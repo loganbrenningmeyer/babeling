@@ -21,13 +21,13 @@ class GeminiAPI:
 
     def translate_text(self, source: str) -> str:
         response = self.client.models.generate_content(
-            model="gemini-3-flash-preview",
+            model="gemini-3.5-flash-lite",
             contents=source,
             config=types.GenerateContentConfig(
                 system_instruction=self.system_translate,
                 temperature=0.1,
                 max_output_tokens=4096,
-                thinking_config=types.ThinkingConfig(thinking_budget=0),
+                thinking_config=types.ThinkingConfig(thinking_level="minimal"),
             ),
         )
 
@@ -87,7 +87,7 @@ class GeminiAPI:
         # Query Gemini for explanation / definition disambiguation
         # -------------------------
         response = self.client.models.generate_content(
-            model="gemini-3-flash-preview",
+            model="gemini-3.5-flash-lite",
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=self.system_explain,
@@ -95,7 +95,7 @@ class GeminiAPI:
                 response_schema=ExplainDefineOut,
                 temperature=0.1,
                 max_output_tokens=256,
-                thinking_config=types.ThinkingConfig(thinking_budget=0),
+                thinking_config=types.ThinkingConfig(thinking_level="minimal"),
             ),
         )
 
