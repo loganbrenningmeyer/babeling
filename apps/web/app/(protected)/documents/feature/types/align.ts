@@ -13,11 +13,7 @@ export type AlignRequest = {
 // -------------------------
 // Backend return type
 // -------------------------
-export type AlignResponseDTO = {
-  src: AlignmentPayload["src"];
-  tgt: AlignmentPayload["tgt"];
-  align: AlignmentPayload["align"];
-};
+export type AlignResponseDTO = AlignmentPayload;
 
 export function toSentenceDTO(sent: TranslateSentence): TranslateSentenceDTO {
   return {

@@ -29,6 +29,7 @@ class Aligner:
         src_segmenter: Segmenter,
         tgt_segmenter: Segmenter,
         threshold: float = 0.5,
+        selective_reverse: bool = False,
     ) -> AlignmentData:
         """
 
@@ -44,4 +45,5 @@ class Aligner:
             src_segmenter=src_segmenter,
             tgt_segmenter=tgt_segmenter, 
             threshold=threshold,
+            selective_reverse=selective_reverse,
         )

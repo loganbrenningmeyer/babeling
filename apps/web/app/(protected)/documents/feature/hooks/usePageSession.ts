@@ -57,6 +57,7 @@ export function usePageSession({ document, pageIndex, tgtLang }: UsePageSessionA
    *    or create a new session after translating + aligning + saving
    **************************/
   const load = useCallback(async () => {
+    const reqId = ++requestIdRef.current;
     if (!document || !documentPageId || !srcLang || !tgtLang) {
       setSession(null);
       setSessionCacheKey(null);
@@ -93,7 +94,6 @@ export function usePageSession({ document, pageIndex, tgtLang }: UsePageSessionA
       }
     }
 
-    const reqId = ++requestIdRef.current;
     setLoading(true);
     setError(null);
 
@@ -119,6 +119,21 @@ export function usePageSession({ document, pageIndex, tgtLang }: UsePageSessionA
         if (cacheKey) cacheRef.current.set(cacheKey, sess);
         setSession(sess);
         setSessionCacheKey(cacheKey);
+        setLoading(false);
+        if (!saved.alignmentData.readerAlignmentVersion && srcLang !== tgtLang &&
+            (srcLang === "en" || tgtLang === "en") && cacheKey) {
+          // Show the saved page immediately and preserve any interactions during inference.
+          const refreshed = await getPageTranslation({
+            documentPageId, srcLang, tgtLang, refreshAlignment: true,
+          }).catch(() => null);
+          const alignment = refreshed?.alignmentData;
+          if (alignment?.readerAlignmentVersion && requestIdRef.current === reqId) {
+            const current = cacheRef.current.get(cacheKey) ?? sess;
+            const updated = { ...current, alignment };
+            cacheRef.current.set(cacheKey, updated);
+            setSession(updated);
+          }
+        }
         return;
       }
 

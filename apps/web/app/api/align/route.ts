@@ -19,6 +19,7 @@ export async function POST(req: Request) {
 
   return NextResponse.json(
     {
+      readerAlignmentVersion: data.reader_alignment_version,
       src: {
         words: data.src.words,
         spaces: data.src.spaces,

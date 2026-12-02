@@ -18,6 +18,7 @@ export type AlignmentMap = {
 };
 
 export type AlignmentPayload = {
+  readerAlignmentVersion?: number;
   src: TokenBlock;
   tgt: TokenBlock;
   align: AlignmentMap;

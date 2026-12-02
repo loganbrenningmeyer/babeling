@@ -30,11 +30,5 @@ export async function align(args: {
     throw new Error("Align failed");
   }
 
-  const data = (await res.json()) as AlignResponseDTO;
-
-  return {
-    src: data.src,
-    tgt: data.tgt,
-    align: data.align,
-  };
+  return (await res.json()) as AlignResponseDTO;
 }

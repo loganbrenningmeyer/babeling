@@ -1,6 +1,8 @@
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+import numpy as np
+
 from binaryalign.models import BinaryAlignModel
 from binaryalign.tokenization import BinaryAlignTokenizer, Segmenter
 from babeling_nlp.schemas.align import AlignedParagraph
@@ -43,6 +45,12 @@ class AlignmentData:
     align: AlignMaps = field(default_factory=AlignMaps)
 
 
+@dataclass
+class ReaderAlignmentData(AlignmentData):
+    # Blank target word -> reverse candidate source word -> ranked first forward.
+    reverse_candidates: dict[int, dict[int, bool]] = field(default_factory=dict)
+
+
 class BinaryAlign:
     def __init__(
         self,
@@ -55,71 +63,49 @@ class BinaryAlign:
     def align_sentence_pair(
         self, src_words: list[str], tgt_words: list[str], threshold: float = 0.1
     ) -> tuple[dict[int, list[int]], dict[int, list[int]]]:
-        """
+        scores = self.word_scores(src_words, tgt_words)
+        return self._word_links(scores, threshold)
 
+    @staticmethod
+    def _word_links(scores, threshold):
+        forward, inverse = defaultdict(list), defaultdict(list)
+        for i, j in zip(*np.nonzero(scores >= threshold)):
+            forward[int(i)].append(int(j))
+            inverse[int(j)].append(int(i))
+        return dict(forward), dict(inverse)
 
-        Args:
+    def word_scores(self, source, target, source_indices=None):
+        """Maximum probability per target word, retaining scores below the cutoff."""
+        if source_indices is None:
+            source_indices = list(range(len(source)))
+        encoding, ids, attention, target_mask = self.create_batch(source, target, source_indices)
+        _, scores, mask = self.model.predict(ids, attention, target_mask)
+        scores, mask = scores.cpu().numpy(), mask.cpu().numpy()
+        result = np.full((len(source_indices), len(target)), -np.inf, dtype=np.float32)
+        for row in range(len(source_indices)):
+            word_ids = encoding.word_ids(row)
+            for token in np.flatnonzero(mask[row]):
+                word = word_ids[token]
+                if word is not None:
+                    result[row, word] = max(result[row, word], scores[row, token])
+        return result
 
-
-        Returns:
-
-        """
-        # -------------------------
-        # Create inputs for BinaryAlignModel
-        # -------------------------
-        encoding, input_ids, attention_mask, target_mask = self.create_batch(
-            src_words, tgt_words
-        )
-
-        # -------------------------
-        # Run inference
-        # -------------------------
-        preds, scores, mask = self.model.predict(
-            input_ids, attention_mask, target_mask, threshold
-        )
-
-        # -- B = # source words, L = # subword tokens
-        B, L = preds.shape
-        src_alignments = defaultdict(list)
-        tgt_alignments = defaultdict(list)
-
-        for b in range(B):
-            # -- Batch b corresponds to src_words[b]
-            word_idxs = encoding.word_ids(b)
-
-            # -- Aggregate target subword scores with max
-            best_score_by_tgt = {}
-
-            # -- Iterate through all subword token indices
-            for l in range(L):
-                # -------------------------
-                # mask: target subword token and not padding
-                # preds: classified subword token as aligned
-                # -------------------------
-                if mask[b, l] and preds[b, l]:
-                    # -- subword token l --> target word index
-                    tgt_word_idx = word_idxs[l]
-                    # -- Ignore special tokens
-                    if tgt_word_idx is None:
-                        continue
-                    # -- Logit for batch b subword token l
-                    score = float(scores[b, l].item())
-                    # -- Track target words' best score (max aggregation)
-                    prev = best_score_by_tgt.get(tgt_word_idx, -1.0)
-                    if score > prev:
-                        best_score_by_tgt[tgt_word_idx] = score
-
-            # -------------------------
-            # src_alignments[src_idx] = [tgt_idx_1, tgt_idx_2, ...]
-            # tgt_alignments[tgt_idx] = [src_idx_1, src_idx_2, ...]
-            # -------------------------
-            aligned_tgt_idxs = best_score_by_tgt.keys()
-
-            for tgt_idx in aligned_tgt_idxs:
-                src_alignments[b].append(tgt_idx)
-                tgt_alignments[tgt_idx].append(b)
-
-        return dict(src_alignments), dict(tgt_alignments)
+    def reader_sentence_links(self, source, target, threshold):
+        forward_scores = self.word_scores(source, target)
+        forward, inverse = self._word_links(forward_scores, threshold)
+        blanks = [j for j in range(len(target)) if j not in inverse]
+        candidates = {}
+        if blanks:
+            reverse_scores = self.word_scores(target, source, blanks)
+            best = forward_scores.max(axis=1)
+            for row, j in enumerate(blanks):
+                matches = {}
+                for i in np.flatnonzero(reverse_scores[row] >= threshold):
+                    score = forward_scores[i, j]
+                    matches[int(i)] = bool(np.isfinite(score) and score == best[i])
+                if matches:
+                    candidates[j] = matches
+        return forward, inverse, candidates
 
     def align_text_pair(
         self,
@@ -271,11 +257,12 @@ class BinaryAlign:
         src_segmenter: Segmenter,
         tgt_segmenter: Segmenter,
         threshold: float = 0.5,
+        selective_reverse: bool = False,
     ) -> AlignmentData:
         """
         
         """
-        out = AlignmentData()
+        out = ReaderAlignmentData() if selective_reverse else AlignmentData()
         global_sent_id = 0
 
         for par_idx, par in enumerate(paragraphs):
@@ -331,7 +318,16 @@ class BinaryAlign:
                     out.tgt.par_to_word_ids[par_id].append(idx)
 
                 if src_words and tgt_words:
-                    src_map, tgt_map = self.align_sentence_pair(src_words, tgt_words, threshold)
+                    if isinstance(out, ReaderAlignmentData):
+                        src_map, tgt_map, candidates = self.reader_sentence_links(
+                            src_words, tgt_words, threshold
+                        )
+                        for j, matches in candidates.items():
+                            out.reverse_candidates[tgt_start + j] = {
+                                src_start + i: ranked for i, ranked in matches.items()
+                            }
+                    else:
+                        src_map, tgt_map = self.align_sentence_pair(src_words, tgt_words, threshold)
 
                     for src_idx, tgt_idxs in src_map.items():
                         out.align.src_to_tgt[src_start + src_idx] = [
@@ -354,7 +350,7 @@ class BinaryAlign:
 
         return out
 
-    def create_batch(self, src_words: list[str], tgt_words: list[str]):
+    def create_batch(self, src_words: list[str], tgt_words: list[str], src_idxs=None):
         """
 
 
@@ -365,7 +361,8 @@ class BinaryAlign:
 
         """
         # -- Align for all source words
-        src_idxs = list(range(len(src_words)))
+        if src_idxs is None:
+            src_idxs = list(range(len(src_words)))
 
         # -- Form batch for each source word
         src_batch = [src_words] * len(src_idxs)

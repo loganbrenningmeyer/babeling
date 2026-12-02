@@ -6,7 +6,7 @@ import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 // GET: /api/page_translation
 // -- Load page translation for source/target language pair
 // -------------------------
-export async function GET(req: Request) {
+async function loadPage(req: Request) {
   const authResult = await getBackendToken();
   if ("error" in authResult) return authResult.error;
 
@@ -43,7 +43,7 @@ export async function GET(req: Request) {
   // Load page translation
   // -------------------------
   const res = await fetch(backendUrl.toString(), {
-    method: "GET",
+    method: req.method,
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -53,6 +53,8 @@ export async function GET(req: Request) {
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }
+
+export { loadPage as GET, loadPage as PATCH };
 
 // -------------------------
 // POST: /api/page_translations

@@ -1,9 +1,9 @@
 import modal
 from pathlib import Path
 from pydantic import BaseModel
-from babeling_nlp.align import Aligner, AlignmentData
+from babeling_nlp.align import Aligner
 from binaryalign.tokenization import Segmenter
-from api.schemas.align import AlignRequest
+from api.schemas.align import AlignRequest, ModelAlignment
 
 app = modal.App("babeling-align")
 
@@ -65,7 +65,7 @@ class AlignService:
         self.aligner = Aligner(model_name="microsoft/mdeberta-v3-base", ckpt_path=CKPT_PATH)
 
     @modal.fastapi_endpoint(method="POST")
-    def align(self, req: AlignRequest) -> AlignmentData:
+    def align(self, req: AlignRequest) -> ModelAlignment:
         # -------------------------
         # Load Segmenter 
         # -------------------------
@@ -75,11 +75,12 @@ class AlignService:
         # -------------------------
         # Align all corresponding source / target sentences
         # -------------------------
-        out: AlignmentData = self.aligner.align(
+        out = self.aligner.align(
             paragraphs=req.paragraphs,
             src_segmenter=src_segmenter,
             tgt_segmenter=tgt_segmenter,
             threshold=0.025,
+            selective_reverse=req.selective_reverse,
         )
 
-        return out
+        return ModelAlignment.model_validate(out, from_attributes=True)

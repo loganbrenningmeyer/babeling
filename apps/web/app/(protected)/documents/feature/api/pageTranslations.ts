@@ -9,6 +9,7 @@ export async function getPageTranslation(args: {
   documentPageId: number;
   srcLang: string;
   tgtLang: string;
+  refreshAlignment?: boolean;
 }): Promise<PageTranslation | null> {
   const params = new URLSearchParams({
     document_page_id: String(args.documentPageId),
@@ -17,7 +18,7 @@ export async function getPageTranslation(args: {
   });
 
   const res = await fetch(`/api/page_translations?${params.toString()}`, {
-    method: "GET",
+    method: args.refreshAlignment ? "PATCH" : "GET",
     cache: "no-store",
   });
 

@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,7 @@ from api.schemas.page_translations import (
     PageTranslationOut,
     PageTranslationResponse,
 )
+from api.services.aligner import saved_reader_alignment, upgrade_saved_alignment
 
 router = APIRouter(prefix="/page_translations", tags=["page_translations"])
 
@@ -28,7 +29,7 @@ def _serialize_page_translation(row: PageTranslation) -> PageTranslationOut:
         src_lang=row.src_lang,
         tgt_lang=row.tgt_lang,
         translated_text=row.translated_text,
-        alignment_data=row.alignment_data,
+        alignment_data=saved_reader_alignment(row.alignment_data, row.src_lang, row.tgt_lang),
         created_at=row.created_at.isoformat() if row.created_at else None,
     )
 
@@ -61,7 +62,9 @@ def _assert_page_access(
 # -- Load saved page translation
 # -------------------------
 @router.get("")
+@router.patch("")
 def load_page_translation(
+    request: Request,
     document_page_id: int = Query(...),
     src_lang: str = Query(...),
     tgt_lang: str = Query(...),
@@ -83,6 +86,18 @@ def load_page_translation(
         .order_by(PageTranslation.id.desc())
     ).scalars().first()    
 
+    if row is not None and request.method == "PATCH":
+        previous = row.alignment_data
+        upgraded = upgrade_saved_alignment(previous, src_lang, tgt_lang)
+        if upgraded is not previous:
+            db.execute(
+                update(PageTranslation)
+                .where(PageTranslation.id == row.id, PageTranslation.alignment_data == previous)
+                .values(alignment_data=upgraded)
+                .execution_options(synchronize_session=False)
+            )
+            db.commit()
+            db.refresh(row)
     return PageTranslationResponse(
         page_translation=_serialize_page_translation(row) if row else None
     )
