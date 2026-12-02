@@ -40,7 +40,7 @@ from api.schemas.documents import (
 )
 from api.utils import strip_control_chars
 
-from api.parsing.epub import EpubDocument, EpubParser, EpubPage
+from api.parsing.epub import EpubDocument, EpubImage, EpubParser, EpubPage
 from api.parsing.pdf import PdfDocument, PdfParser, PdfPage
 
 
@@ -300,6 +300,80 @@ def _save_text_document(
         raise HTTPException(status_code=500, detail=f"Failed to save document: {str(e)}")
 
 
+def _epub_image_row(document_id: int, img: EpubImage) -> DocumentImage:
+    return DocumentImage(
+        document_id=document_id,
+        image_key=img.image_key,
+        href=img.href,
+        media_type=img.media_type,
+        byte_length=img.byte_length,
+        content_sha256=hashlib.sha256(img.data).hexdigest(),
+        data=img.data,
+    )
+
+
+def _restore_epub_image_blocks(
+    db: Session, document_id: int, epub_doc: EpubDocument, pages: list[EpubPage]
+) -> None:
+    """Fill gaps left by unresolved image references on a byte-identical re-upload."""
+    if not epub_doc.images:
+        return
+
+    # Serialize repairs before checking which positions are still missing.
+    db.execute(select(Document.id).where(Document.id == document_id).with_for_update()).one()
+    saved_pages = db.execute(
+        select(DocumentPage.id, DocumentPage.page_number, DocumentPage.src_text)
+        .where(DocumentPage.document_id == document_id)
+        .order_by(DocumentPage.page_number)
+    ).all()
+    if len(saved_pages) != len(pages):
+        return
+
+    saved_blocks = db.execute(
+        select(DocumentPageBlock.document_page_id, DocumentPageBlock.block_index, DocumentPageBlock.text)
+        .join(DocumentPage, DocumentPage.id == DocumentPageBlock.document_page_id)
+        .where(DocumentPage.document_id == document_id)
+    )
+    positions = {(page_id, index): text for page_id, index, text in saved_blocks}
+    missing = []
+    for number, (saved, parsed) in enumerate(zip(saved_pages, pages), start=1):
+        # Only backfill the original layout. Translations and progress use these page IDs.
+        if saved.page_number != number or saved.src_text != parsed.get_page_text():
+            return
+        for index, block in enumerate(parsed.blocks):
+            position = (saved.id, index)
+            if block.type == "text":
+                if positions.get(position) != block.text:
+                    return
+            elif position not in positions and block.image_key in epub_doc.images:
+                missing.append((saved.id, index, block))
+    if not missing:
+        return
+
+    image_ids = dict(db.execute(
+        select(DocumentImage.image_key, DocumentImage.id)
+        .where(DocumentImage.document_id == document_id)
+    ).all())
+    missing_keys = {block.image_key for _, _, block in missing} - image_ids.keys()
+    rows = [
+        _epub_image_row(document_id, epub_doc.images[key])
+        for key in missing_keys if epub_doc.images[key].data
+    ]
+    db.add_all(rows)
+    db.flush()
+    image_ids.update((row.image_key, row.id) for row in rows)
+    db.add_all([
+        DocumentPageBlock(
+            document_page_id=page_id,
+            block_index=index,
+            block_type="image",
+            document_image_id=image_ids[block.image_key],
+            alt=block.alt,
+        )
+        for page_id, index, block in missing if block.image_key in image_ids
+    ])
+
+
 def _save_epub_document(
     *,
     epub_doc: EpubDocument,
@@ -344,6 +418,8 @@ def _save_epub_document(
         # If doc exists, ensure user membership / return ID
         # -------------------------
         if existing_doc is not None:
+            if existing_doc.source_file_hash == source_file_hash:
+                _restore_epub_image_blocks(db, existing_doc.id, epub_doc, epub_pages)
             _update_document_membership(existing_doc, db, user.id)
 
             return DocumentSaveResponse(document_id=existing_doc.id)
@@ -370,20 +446,9 @@ def _save_epub_document(
         # -------------------------
         # Insert DocumentImages
         # -------------------------
-        image_rows: list[DocumentImage] = []
-        for image_key, img in epub_doc.images.items():
-            if not img.data:
-                continue
-            row = DocumentImage(
-                document_id=doc.id,
-                image_key=image_key,
-                href=img.href,
-                media_type=img.media_type,
-                byte_length=img.byte_length,
-                content_sha256=hashlib.sha256(img.data).hexdigest(),
-                data=img.data,
-            )
-            image_rows.append(row)
+        image_rows = [
+            _epub_image_row(doc.id, img) for img in epub_doc.images.values() if img.data
+        ]
 
         db.add_all(image_rows)
         db.flush()
@@ -546,16 +611,19 @@ def _save_epub_document(
     except IntegrityError as e:
         db.rollback()
 
-        existing_doc = _get_existing_uploaded_document(
-            db=db,
-            source_kind="epub",
-            source_file_hash=source_file_hash,
-            src_lang=src_lang,
-            src_text_hash=src_text_hash,
-        )
-        if existing_doc is not None:
-            _update_document_membership(existing_doc, db, user.id)
-            return DocumentSaveResponse(document_id=existing_doc.id)
+        # Only a racing first import can satisfy a failed insert. A failed
+        # repair rolled back its image blocks and must surface the error.
+        if existing_doc is None:
+            concurrent_doc = _get_existing_uploaded_document(
+                db=db,
+                source_kind="epub",
+                source_file_hash=source_file_hash,
+                src_lang=src_lang,
+                src_text_hash=src_text_hash,
+            )
+            if concurrent_doc is not None:
+                _update_document_membership(concurrent_doc, db, user.id)
+                return DocumentSaveResponse(document_id=concurrent_doc.id)
 
         logger.exception(
             "Integrity error while saving EPUB document title=%r src_lang=%s source_filename=%r user_id=%s",
@@ -1027,10 +1095,10 @@ def load_document(
     # Get DocumentImages by ID
     # -------------------------
     images = db.execute(
-        select(DocumentImage)
+        select(DocumentImage.id, DocumentImage.media_type, DocumentImage.byte_length)
         .where(DocumentImage.document_id == doc.id)
         .order_by(DocumentImage.id.asc())
-    ).scalars().all()
+    ).all()
 
     # -------------------------
     # Determine most recent target language
