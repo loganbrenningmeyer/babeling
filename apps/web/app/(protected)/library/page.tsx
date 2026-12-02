@@ -27,6 +27,7 @@ export default function Library() {
     error: docsError,
     removeDocument,
     updateTitle,
+    updateLatestLanguage,
   } = useRecentDocuments();
 
   const {
@@ -115,6 +116,7 @@ export default function Library() {
           <LibraryPage 
             documents={documents}
             onDocumentDeleted={removeDocument}
+            onLatestLanguageChange={updateLatestLanguage}
             onDocumentRenamed={updateTitle}
             glossaryItems={glossaryItems}
           />

@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"npm:dev:web\" \"npm:dev:api\"",
+    "dev": "concurrently --kill-others \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "next dev --webpack",
-    "dev:api": "cd ../../services/api && python -m uvicorn api.main:app --reload --port 8000 --app-dir src",
+    "dev:api": "sh ../../services/api/scripts/dev.sh",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

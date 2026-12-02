@@ -1,12 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { BookText, Clock } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
-import { ResumeTranslationButton } from "../../../../../components/ResumeTranslationButton";
+import { ContinueInButton } from "./ContinueInButton";
 import { LangBadge } from "@/app/components/LangBadge";
 
 import { LibraryDocument } from "../../types/document";
@@ -15,20 +16,20 @@ import { LANG_COLOR_BY_CODE } from "@/types/langs";
 
 import { formatRelativeTime, truncate } from "@/lib/string";
 
-import { LangLabels, toUiLang } from "@/app/i18n/messages";
+import { toUiLang } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
 
 
 export function DocumentFront({
+  children,
   document,
   recentTranslation,
   translationsLoading,
-  langLabels,
 }: {
+  children: ReactNode,
   document: LibraryDocument,
   recentTranslation: LibraryTranslation | null,
   translationsLoading: boolean,
-  langLabels: LangLabels,
 }) {
   const m = useMessages();
   const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(document.srcLang)];
@@ -43,9 +44,6 @@ export function DocumentFront({
     ? `/api/documents/${document.id}/images/${document.coverImageId}`
     : null;
 
-  const sampleLangCode = recentTranslation ? recentTranslation.tgtLang : document.srcLang;
-  const sampleLangLabel = langLabels[toUiLang(sampleLangCode)];
-  const sampleLangColors = LANG_COLOR_BY_CODE[toUiLang(sampleLangCode)];
   const sampleText = truncate(recentTranslation ? recentTranslation.tgtText : document.srcText, 100);
   const sampleMetaLabel = recentTranslation
     ? `${m.library.pageAbbrev} ${recentTranslation.currentPageNumber}`
@@ -62,7 +60,7 @@ export function DocumentFront({
   return (
     <Card 
       className={`
-        relative h-full w-full overflow-hidden
+        relative w-full overflow-hidden
 
         rounded-xl border bg-card p-3 shadow-sm sm:p-5
         
@@ -75,54 +73,41 @@ export function DocumentFront({
         group-focus-visible/doc-front:shadow-md
       `}
     >
+      {children}
       {/* Source Language Accent Strip */}
       <div className={`absolute inset-y-0 left-0 w-1.5 ${srcAccent}`} />
-      <CardContent className="flex h-full flex-col gap-3 p-0 sm:gap-4">
+      <CardContent className="flex flex-1 flex-col gap-3 p-0 sm:gap-4">
         {/* -------------------------
         * Title + Source Language Badge
         * ------------------------- */}
-        <div className="flex items-start justify-between gap-2 pr-8 sm:gap-3">
-          <div className="flex min-w-0 items-start gap-2 sm:gap-3">
-            {/* -------------------------
-            * Cover Image
-            * ------------------------- */}
+        <div className="flex min-h-20 gap-2 pr-8 sm:min-h-[5.25rem] sm:gap-3">
+          {/* -------------------------
+          * Cover Image
+          * ------------------------- */}
+          <div className="relative flex w-10 shrink-0 items-center justify-center self-stretch overflow-hidden rounded-md border border-border/60 bg-muted/40 text-muted-foreground/70 shadow-sm sm:w-12">
             {coverImageSrc ? (
               <Image
                 src={coverImageSrc}
-                alt={
-                  document.title
-                    ? `${document.title} cover`
-                    : m.library.documentCover
-                }
-                width={48}
-                height={64}
+                alt={document.title ? `${document.title} cover` : m.library.documentCover}
+                fill
                 unoptimized
-                className="h-14 w-10 shrink-0 rounded-md border border-border/60 object-cover shadow-sm sm:h-16 sm:w-12"
+                className="object-cover"
               />
             ) : (
-              <div
-                className="
-                  flex h-14 w-10 shrink-0 items-center justify-center sm:h-16 sm:w-12
-                  rounded-md border border-border/60 bg-muted/40 text-muted-foreground/70
-                  shadow-sm
-                "
-                aria-hidden="true"
-              >
-                <BookText className="h-5 w-5 sm:h-6 sm:w-6" />
-              </div>
+              <BookText aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
             )}
-            {/* -------------------------
-            * Title / Author
-            * ------------------------- */}
-            <div className="min-w-0">
-              <h2 className="line-clamp-2 font-reading text-sm font-semibold leading-tight sm:text-md">
-                {document.title}
-              </h2>
-              <h3 className="line-clamp-1 font-ui text-[11px] text-muted-foreground sm:text-xs">
-                {document.author}
-              </h3>
-              <LangBadge lang={document.srcLang} className="w-fit text-[10px]" />
-            </div>
+          </div>
+          {/* -------------------------
+          * Title / Author
+          * ------------------------- */}
+          <div className="flex min-w-0 flex-col">
+            <h2 className="line-clamp-2 font-reading text-sm font-semibold leading-tight sm:text-md">
+              {document.title}
+            </h2>
+            <h3 className="line-clamp-1 font-ui text-[11px] text-muted-foreground sm:text-xs">
+              {document.author}
+            </h3>
+            <LangBadge lang={document.srcLang} className="mt-auto w-fit border-current pt-1 text-[10px] dark:border-current" />
           </div>
         </div>
 
@@ -137,7 +122,7 @@ export function DocumentFront({
               {/* -------------------------
               * Page Number / Last Opened Time
               * ------------------------- */}
-              <span className="border border-border px-2">
+              <span className="shrink-0 whitespace-nowrap border border-border px-2">
                 {sampleMetaLabel}
               </span>
               {sampleTime ? (
@@ -152,10 +137,10 @@ export function DocumentFront({
             * ------------------------- */}
             <p
               className="
-                min-w-0 flex-1
+                min-w-0 min-h-[2lh]
                 font-reading text-[11px] italic sm:text-xs
                 text-muted-foreground leading-relaxed 
-                line-clamp-2 sm:line-clamp-2
+                line-clamp-2
               "
             >
               {sampleText}…
@@ -163,22 +148,15 @@ export function DocumentFront({
             {/* -------------------------
             * Resume Translation Button
             * ------------------------- */}
-            <Separator />
+            <Separator className="mt-auto" />
 
             <div className="flex w-full">
-              <ResumeTranslationButton
+              <ContinueInButton
                 document={document}
                 translation={recentTranslation}
+                className="w-full min-w-0 rounded-none px-2 text-xs [&>div]:min-w-0 [&>div>span]:truncate sm:px-3 sm:text-sm"
                 loading={translationsLoading}
-                className="w-full rounded-none px-2 text-xs sm:px-6 sm:text-sm"
-              >
-                <span className="min-w-0 truncate">
-                  {m.library.continueIn}{" "}
-                  <span className={`rounded-md border px-1.5 font-semibold ${sampleLangColors.chip}`}>
-                    {sampleLangLabel}
-                  </span>
-                </span>
-              </ResumeTranslationButton>
+              />
             </div>
           </div>
         </div>

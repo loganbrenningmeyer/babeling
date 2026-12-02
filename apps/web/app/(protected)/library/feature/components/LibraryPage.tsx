@@ -17,6 +17,8 @@ import type { LibraryDocument } from "../types/document";
 import type { LibraryGlossaryItem } from "../types/glossaryItem";
 import type { LibraryFilterKey } from "./FilterItem";
 
+import { toUiLang } from "@/app/i18n/messages";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
 
 
@@ -25,22 +27,25 @@ export function LibraryPage({
   glossaryItems,
   onDocumentDeleted,
   onDocumentRenamed,
+  onLatestLanguageChange,
 }: {
   documents: LibraryDocument[],
   glossaryItems: LibraryGlossaryItem[],
   onDocumentRenamed: (id: number, title: string) => void,
+  onLatestLanguageChange: (id: number, language: string | null) => void,
   onDocumentDeleted: (id: number) => void,
 }) {
   // -------------------------
   // Load UI language / messages info
   // -------------------------
   const m = useMessages();
+  const { uiLang } = useUserPreferences();
 
   {/* Filtering */}
   const [libraryFilter, setLibraryFilter] = useState<LibraryFilterKey>("all");
 
   {/* Sorting */}
-  type DocumentSortKey = "recent" | "srcLang" | "title";
+  type DocumentSortKey = "recent" | "srcLang" | "latestTgtLang" | "title";
   type GlossarySortKey = "recent" | "language" | "documentTitle" | "word";
   const [documentSort, setDocumentSort] = useState<DocumentSortKey>("recent");
   const [glossarySort, setGlossarySort] = useState<GlossarySortKey>("recent");
@@ -53,7 +58,7 @@ export function LibraryPage({
   //* Documents sorted by DocumentSortKey
   //* ------------------------- */}
   const sortedDocuments = useMemo(() => {
-    const collator = new Intl.Collator(undefined, { sensitivity: "base" });
+    const collator = new Intl.Collator(toUiLang(uiLang), { sensitivity: "base" });
 
     return [...documents].sort((a, b) => {
       switch (documentSort) {
@@ -64,13 +69,18 @@ export function LibraryPage({
         }
         case "srcLang":
           return collator.compare(a.srcLang ?? "", b.srcLang ?? "");
+        case "latestTgtLang":
+          if (!a.latestTgtLang || !b.latestTgtLang) {
+            return Number(Boolean(b.latestTgtLang)) - Number(Boolean(a.latestTgtLang));
+          }
+          return collator.compare(m.langs[toUiLang(a.latestTgtLang)], m.langs[toUiLang(b.latestTgtLang)]);
         case "title":
           return collator.compare(a.title ?? "", b.title ?? "");
         default:
           return 0;
       }
     });
-  }, [documents, documentSort]);
+  }, [documents, documentSort, m.langs, uiLang]);
 
   {/* -------------------------
   //* GlossaryItems sorted by GlossarySortKey
@@ -190,6 +200,7 @@ export function LibraryPage({
                 <SelectContent position="popper" align="end">
                   <SelectItem value="recent">{m.library.recentlyRead}</SelectItem>
                   <SelectItem value="title">{m.library.titleAZ}</SelectItem>
+                  <SelectItem value="latestTgtLang">{m.library.continueLanguageAZ}</SelectItem>
                   <SelectItem value="srcLang">{m.library.originalLanguageAZ}</SelectItem>
                 </SelectContent>
               </Select>
@@ -206,8 +217,8 @@ export function LibraryPage({
                   key={doc.id}
                   document={doc}
                   onDocumentDeleted={onDocumentDeleted}
+                  onLatestLanguageChange={onLatestLanguageChange}
                   onDocumentRenamed={onDocumentRenamed}
-                  langLabels={m.langs}
                 />
               ))}
             </div>

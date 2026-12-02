@@ -216,6 +216,7 @@ type MessagesSchema = {
     recentlyRead: string;
     titleAZ: string;
     originalLanguageAZ: string;
+    continueLanguageAZ: string;
     recentlyAdded: string;
     wordAZ: string;
     languageAZ: string;
@@ -480,6 +481,7 @@ export const en = {
     recentlyRead: "Recently read",
     titleAZ: "Title (A-Z)",
     originalLanguageAZ: "Original language (A-Z)",
+    continueLanguageAZ: "Continue in (A-Z)",
     recentlyAdded: "Recently added",
     wordAZ: "Word (A-Z)",
     languageAZ: "Language (A-Z)",
@@ -744,6 +746,7 @@ export const es = {
     recentlyRead: "Leídos recientemente",
     titleAZ: "Título (A-Z)",
     originalLanguageAZ: "Idioma original (A-Z)",
+    continueLanguageAZ: "Continuar en (A-Z)",
     recentlyAdded: "Añadidos recientemente",
     wordAZ: "Palabra (A-Z)",
     languageAZ: "Idioma (A-Z)",
@@ -1008,6 +1011,7 @@ export const fr = {
     recentlyRead: "Récemment lus",
     titleAZ: "Titre (A-Z)",
     originalLanguageAZ: "Langue d'origine (A-Z)",
+    continueLanguageAZ: "Continuer en (A-Z)",
     recentlyAdded: "Ajoutés récemment",
     wordAZ: "Mot (A-Z)",
     languageAZ: "Langue (A-Z)",
@@ -1272,6 +1276,7 @@ export const de = {
     recentlyRead: "Zuletzt gelesen",
     titleAZ: "Titel (A-Z)",
     originalLanguageAZ: "Originalsprache (A-Z)",
+    continueLanguageAZ: "Weiter auf (A-Z)",
     recentlyAdded: "Zuletzt hinzugefügt",
     wordAZ: "Wort (A-Z)",
     languageAZ: "Sprache (A-Z)",
@@ -1536,6 +1541,7 @@ export const it = {
     recentlyRead: "Letti di recente",
     titleAZ: "Titolo (A-Z)",
     originalLanguageAZ: "Lingua originale (A-Z)",
+    continueLanguageAZ: "Continua in (A-Z)",
     recentlyAdded: "Aggiunti di recente",
     wordAZ: "Parola (A-Z)",
     languageAZ: "Lingua (A-Z)",

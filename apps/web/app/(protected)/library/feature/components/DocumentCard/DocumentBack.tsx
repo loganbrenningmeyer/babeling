@@ -10,28 +10,24 @@ import { RadialProgress } from "@/app/components/RadialProgress";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { ResumeTranslationButton } from "../../../../../components/ResumeTranslationButton";
+import { ContinueInButton } from "./ContinueInButton";
 
 import { LibraryDocument } from "../../types/document";
 import { LibraryTranslation } from "../../types/translation";
 
 import { formatRelativeTime } from "@/lib/string";
 import { getLangColors } from "@/lib/langs";
-import { LangLabels, toUiLang } from "@/app/i18n/messages";
-import { LANG_COLOR_BY_CODE } from "@/types/langs";
 import { useMessages } from "@/app/hooks/useMessages";
 
 
 export function DocumentBack({
   document,
   translations,
-  langLabels,
   loading,
   error,
 }: {
   document: LibraryDocument,
   translations: LibraryTranslation[],
-  langLabels: LangLabels,
   loading: boolean,
   error: string | null,
 }) {
@@ -82,7 +78,7 @@ export function DocumentBack({
   // -------------------------
   if (sortedTranslations.length === 0) {
     return (
-      <Card className="h-full w-full rounded-xl border bg-card p-5 shadow-sm">
+      <Card className="min-w-0 w-full rounded-xl border bg-card p-5 shadow-sm">
         <CardContent className="p-0">
           {m.library.noTranslationsYet}
         </CardContent>
@@ -92,8 +88,8 @@ export function DocumentBack({
 
 
   return (
-    <Card className="h-full w-full rounded-xl border bg-card p-5 shadow-sm">
-      <CardContent className="p-0 h-full flex flex-col">
+    <Card className="min-w-0 w-full rounded-xl border bg-card p-5 shadow-sm">
+      <CardContent className="p-0 flex flex-1 flex-col">
         {/* -------------------------
         //* Document Title
         //* ------------------------- */}
@@ -141,7 +137,7 @@ export function DocumentBack({
           <div className="w-full border-b border-border">
             <TabsList
               className="
-                !inline-flex !w-fit
+                !inline-flex !w-fit max-w-full flex-wrap
                 !justify-start !items-end
                 !bg-transparent !p-0 !rounded-none !h-auto
                 gap-2
@@ -191,7 +187,7 @@ export function DocumentBack({
             <TabsContent 
               key={t.pageTranslationId} 
               value={String(t.pageTranslationId)} 
-              className="flex h-full flex-col"
+              className="flex flex-1 flex-col gap-2"
             >
               {/* -------------------------
               //* Reading Progress
@@ -240,24 +236,12 @@ export function DocumentBack({
                     </div>
 
                     <div className="flex w-full">
-                      <ResumeTranslationButton
+                      <ContinueInButton
                         document={document}
                         translation={t}
-                        loading={false}
                         className="w-full rounded-none"
-                      >
-                        <span>
-                          {m.library.continueIn}{" "}
-                          <span
-                            className={`
-                              rounded-md border px-1.5 font-semibold
-                              ${LANG_COLOR_BY_CODE[toUiLang(t.tgtLang)].chip}
-                            `}
-                          >
-                            {langLabels[toUiLang(t.tgtLang)]}
-                          </span>
-                        </span>
-                      </ResumeTranslationButton>
+                        loading={false}
+                      />
                     </div>
                   </div>
                 </div>

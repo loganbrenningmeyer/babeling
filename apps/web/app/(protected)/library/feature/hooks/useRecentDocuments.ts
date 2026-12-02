@@ -47,7 +47,12 @@ export function useRecentDocuments(args?: { limit?: number | null }) {
     void load();
   }, [load]);
 
+  const updateLatestLanguage = useCallback((id: number, latestTgtLang: string | null) => {
+    setDocuments((current) => current.map((doc) => doc.id === id ? { ...doc, latestTgtLang } : doc));
+  }, []);
+
   return {
+    updateLatestLanguage,
     documents,
     loading,
     error,

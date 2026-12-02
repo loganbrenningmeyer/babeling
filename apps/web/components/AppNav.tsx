@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { SignedIn, SignedOut, SignUpButton } from "@clerk/nextjs";
-import { Book, Languages, Layers } from "lucide-react";
+import { Book, BookOpenText, Languages, Layers } from "lucide-react";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UiLanguageSelect } from "@/components/UiLanguageSelect";
@@ -30,7 +30,7 @@ export function AppNav() {
     <nav className="z-50 border-b border-border/80 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
       <div className="flex h-16 w-full min-w-0 items-center justify-between gap-2 px-3 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-4">
         <div className="flex min-w-0 justify-start">
-          <Link className="group inline-flex min-w-0 items-center gap-2" href="/">
+          <Link className="group inline-flex min-w-0 items-center gap-2" href="/" aria-label="Babeling">
             <span
               className="
                 inline-flex h-8 w-8 shrink-0 items-center justify-center
@@ -39,10 +39,10 @@ export function AppNav() {
               "
               aria-hidden="true"
             >
-              <Languages className="h-4 w-4" />
+              <BookOpenText className="size-5" />
             </span>
 
-            <span className="hidden min-w-0 truncate font-reading text-[21px] font-semibold leading-none tracking-tight text-foreground min-[380px]:inline sm:text-[24px]">
+            <span className="hidden min-w-0 truncate font-reading text-[21px] font-semibold leading-normal tracking-tight text-foreground min-[380px]:inline sm:text-[24px]">
               Babeling
             </span>
           </Link>

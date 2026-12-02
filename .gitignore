@@ -16,3 +16,4 @@ reset_db.sh
 *.pdf
 *.epub
 *.Identifier
+testing/
