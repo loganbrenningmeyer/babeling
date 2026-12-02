@@ -1,4 +1,4 @@
-"""Fill missing French word links from recognized verbal expressions."""
+"""Fill missing reader word links from recognized verbal expressions."""
 
 import sqlite3
 from collections.abc import Iterator
@@ -32,11 +32,7 @@ def verb_phrases(dictionary: Path, lang: str) -> frozenset[str]:
             "SELECT lemma FROM dict_entries WHERE lang=? AND pos='verb' AND instr(lemma, ' ') > 0",
             (lang,),
         )
-        return frozenset(lemma.replace("’", "'") for (lemma,) in rows)
-
-
-def french_verb_phrases(dictionary: Path) -> frozenset[str]:
-    return verb_phrases(dictionary, "fr")
+        return frozenset(lemma.lower().replace("’", "'") for (lemma,) in rows)
 
 
 @lru_cache(maxsize=1)
@@ -67,34 +63,43 @@ def _phrase_members(tokens: Doc, headwords: AbstractSet[str]) -> Iterator[list[i
     """Yield content-word positions from leftmost, longest dictionary matches."""
     start = 0
     while start < len(tokens):
-        head = tokens[start]
         end = start + 1
-        members = [start]
-        if head.pos_ in {"AUX", "VERB"}:
-            text = head.lemma_.lower().replace("’", "'")
-            content = [start]
-            for j in range(start + 1, min(start + MAX_PHRASE_TOKENS, len(tokens))):
-                word = tokens[j]
-                if word.is_punct:
-                    break
-                text += tokens[j - 1].whitespace_ + word.lower_.replace("’", "'")
-                if word.pos_ in CONTENT_POS and not word.text.endswith(("'", "’")):
-                    content.append(j)
-                if len(content) >= 2 and text in headwords:
-                    end = j + 1
-                    members = content.copy()
-        if len(members) >= 2:
+        members = []
+        content = []
+        surface = ""
+        normalized = ""
+        has_verb = False
+        for j in range(start, min(start + MAX_PHRASE_TOKENS, len(tokens))):
+            word = tokens[j]
+            if word.is_punct:
+                break
+            is_verb = word.pos_ in {"AUX", "VERB"}
+            separator = tokens[j - 1].whitespace_ if j > start else ""
+            surface += separator + word.lower_.replace("’", "'")
+            # Match the first verb by lemma, preserving fixed words
+            # elsewhere in the entry (including participles of other verbs).
+            form = word.lemma_.lower() if is_verb and not has_verb else word.lower_
+            has_verb = has_verb or is_verb
+            normalized += separator + form.replace("’", "'")
+            if (is_verb or word.pos_ in CONTENT_POS) and not word.text.endswith(("'", "’")):
+                content.append(j)
+            if has_verb and len(content) >= 2 and (
+                normalized in headwords or surface in headwords
+            ):
+                end = j + 1
+                members = content.copy()
+        if members:
             yield members
         start = end
 
 
-def fill_french_phrase_links(
+def fill_phrase_links(
     source: TokenBlock,
     target: TokenBlock,
     forward: dict[int, list[int]],
     inverse: dict[int, list[int]],
-    french: Language,
-    english: Language,
+    source_nlp: Language,
+    target_nlp: Language,
     headwords: AbstractSet[str],
 ) -> bool:
     """Add only missing links on which the already-aligned members agree."""
@@ -103,7 +108,7 @@ def fill_french_phrase_links(
         tgt_ids = target.sent_to_word_ids.get(sentence)
         if not tgt_ids or all(forward.get(i) for i in src_ids):
             continue
-        tagged_source = _tag_sentence(source, sentence, src_ids, french)
+        tagged_source = _tag_sentence(source, sentence, src_ids, source_nlp)
         if tagged_source is None:
             continue
         target_pos = None
@@ -116,7 +121,7 @@ def fill_french_phrase_links(
                 continue
             targets = seeds.pop()
             if target_pos is None:
-                tagged = _tag_sentence(target, sentence, tgt_ids, english)
+                tagged = _tag_sentence(target, sentence, tgt_ids, target_nlp)
                 if tagged is None:
                     break
                 target_pos = {i: token.pos_ for i, token in zip(tgt_ids, tagged)}

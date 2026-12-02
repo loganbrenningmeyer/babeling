@@ -9,8 +9,7 @@ from babeling_nlp.align import Aligner
 from babeling_nlp.define import DB_PATH
 from babeling_nlp.phrase_alignment import (
     english_phrase_parser,
-    fill_french_phrase_links,
-    french_verb_phrases,
+    fill_phrase_links,
     reader_phrase_words,
     verb_phrases,
 )
@@ -24,7 +23,7 @@ _aligner: Aligner | None = None
 
 
 # -------------------------
-# Local model / French phrase links
+# Local model / reader phrase links
 # -------------------------
 def get_aligner() -> Aligner:
     """Load the local checkpoint on first use / reuse it for later requests."""
@@ -39,26 +38,26 @@ def get_aligner() -> Aligner:
 def apply_reader_phrase_links(
     alignment: AlignResponse, src_lang: str, tgt_lang: str
 ) -> bool:
-    """Fill missing French verb-phrase links in place / report whether any links changed."""
-    if (src_lang, tgt_lang) != ("fr", "en"):
-        return False
+    """Fill missing source verb-phrase links in place / report whether any links changed."""
     try:
-        headwords = french_verb_phrases(DB_PATH)
-        french = get_segmenter("fr").nlp
-        english = get_segmenter("en").nlp
-    except (sqlite3.Error, OSError) as exc:
+        headwords = verb_phrases(DB_PATH, src_lang)
+        if not headwords:
+            return False
+        source_nlp = get_segmenter(src_lang).nlp
+        target_nlp = get_segmenter(tgt_lang).nlp
+    except (sqlite3.Error, OSError, KeyError) as exc:
         # Keep the model's links when the dictionary or a language model is unavailable.
         logging.getLogger(__name__).warning(
-            "French phrase highlights unavailable: %s", exc
+            "Phrase highlights unavailable for %s → %s: %s", src_lang, tgt_lang, exc
         )
         return False
-    return fill_french_phrase_links(
+    return fill_phrase_links(
         alignment.src,
         alignment.tgt,
         alignment.align.src_to_tgt,
         alignment.align.tgt_to_src,
-        french,
-        english,
+        source_nlp,
+        target_nlp,
         headwords,
     )
 

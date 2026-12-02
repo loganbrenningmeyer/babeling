@@ -1,6 +1,9 @@
-"""Regression tests for French phrase highlights on saved reader payloads."""
+"""Regression tests for dictionary phrase highlights on saved reader payloads."""
 
 from copy import deepcopy
+from pathlib import Path
+import sqlite3
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -25,9 +28,48 @@ class ReaderPhraseLinksTest(unittest.TestCase):
             "tgt": token_block("She bounced back .".split()),
             "align": {"srcToTgt": {"2": [1, 2]}, "tgtToSrc": {"1": [2], "2": [2]}},
         }
-        dictionary = patch("api.services.aligner.french_verb_phrases", return_value={"reprendre du poil de la bête"})
-        self.lookup = dictionary.start()
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "definitions.sqlite"
+        db = sqlite3.connect(path)
+        with db:
+            db.execute("CREATE TABLE dict_entries (lang TEXT, pos TEXT, lemma TEXT)")
+            db.executemany(
+                "INSERT INTO dict_entries VALUES (?, 'verb', ?)",
+                [
+                    ("fr", "reprendre du poil de la bête"),
+                    ("en", "pay attention"),
+                    ("es", "cruzar los dedos"),
+                    ("de", "Alarm schlagen"),
+                    ("it", "prendere parte"),
+                ],
+            )
+        db.close()
+        dictionary = patch("api.services.aligner.DB_PATH", path)
+        dictionary.start()
         self.addCleanup(dictionary.stop)
+
+    def test_other_source_languages_fill_only_missing_phrase_members(self):
+        cases = [
+            ("en", "She paid attention .", 1, 2, "fr", "Elle écoutait .", 1),
+            ("es", "Ella cruzó los dedos .", 1, 3, "it", "Incrociò le dita .", 0),
+            ("de", "Sie muss Alarm schlagen .", 3, 2, "es", "Debe alertar .", 1),
+            ("it", "Ha preso parte .", 1, 2, "de", "Sie nahm teil .", 1),
+        ]
+        for src, words, seed, missing, tgt, translation, target in cases:
+            with self.subTest(src=src, tgt=tgt):
+                page = {
+                    "src": token_block(words.split()),
+                    "tgt": token_block(translation.split()),
+                    "align": {
+                        "srcToTgt": {str(seed): [target]},
+                        "tgtToSrc": {str(target): [seed]},
+                    },
+                }
+                updated = saved_reader_alignment(page, src, tgt)
+                self.assertEqual(updated["align"]["srcToTgt"], {seed: [target], missing: [target]})
+                self.assertEqual(updated["align"]["tgtToSrc"], {target: sorted([seed, missing])})
+                self.assertEqual(saved_reader_alignment(updated, src, tgt), updated)
 
     def test_old_page_gains_reciprocal_links_without_changing_stored_data(self):
         original = deepcopy(self.page)
@@ -50,11 +92,11 @@ class ReaderPhraseLinksTest(unittest.TestCase):
                 }
                 self.assertIs(saved_reader_alignment(self.page, "fr", "en"), self.page)
 
-    def test_other_directions_and_legacy_shapes_keep_their_payloads(self):
-        self.assertIs(saved_reader_alignment(self.page, "en", "fr"), self.page)
+    def test_unrecognized_phrases_and_legacy_shapes_keep_their_payloads(self):
+        self.page["src"]["words"][7] = "ville"
+        self.assertIs(saved_reader_alignment(self.page, "fr", "en"), self.page)
         del self.page["src"]["sentToWordIds"]
         self.assertIs(saved_reader_alignment(self.page, "fr", "en"), self.page)
-        self.lookup.assert_not_called()
 
     def test_out_of_range_saved_ids_do_not_attach_to_another_word(self):
         self.page["tgt"]["sentToWordIds"]["0"] = [-1, 0, 1, 2]
