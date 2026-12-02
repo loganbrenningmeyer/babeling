@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Book, Brain, Repeat, Maximize, Minimize } from "lucide-react";
 
 import type { LoadedDocumentImage, SavedPage } from "../types/document";
+import type { TranslateResponse } from "../types/translate";
 import type { ReaderSession } from "../types/readerSession";
 import type { BlurMode } from "@/app/(protected)/documents/feature/components/SourceBlur/BlurModeToggle";
 import {
@@ -45,6 +46,8 @@ type ReaderShellProps = {
 
   session: ReaderSession | null;
   loading: boolean;
+  aligning: boolean;
+  translation: TranslateResponse | null;
 
   pageIndex: number;
   pageCount: number;
@@ -104,6 +107,8 @@ export function ReaderShell({
   currentPage,
   documentImages,
   session,
+  translation,
+  aligning,
   loading,
   pageIndex,
   pageCount,
@@ -117,7 +122,6 @@ export function ReaderShell({
   interaction,
   msgs,
 }: ReaderShellProps) {
-  const renderLoading = loading || !session;
   const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(srcLang)];
   const tgtLangColors = LANG_COLOR_BY_CODE[toUiLang(tgtLang)];
   // Original / translated describe the stored text. Study / help follow the reader's direction.
@@ -233,7 +237,7 @@ export function ReaderShell({
             //* Loading Skeleton || Translation Preview || ParagraphGrid
             //* ------------------------- */}
             <div className="h-full">
-              {renderLoading ? (
+              {loading ? (
                 <div className="h-full overflow-y-auto overscroll-y-contain no-scrollbar">
                   <div
                     className={`grid min-h-full ${columns} pt-4 pb-8 ${gapAndPad}`}
@@ -249,7 +253,11 @@ export function ReaderShell({
               ) : (
                 <ParagraphGrid
                   className="text-[18px] leading-[1.7]"
+                  key={`${currentPage?.id}|${tgtLang}`}
                   session={session}
+                  sourceText={currentPage?.srcText ?? ""}
+                  hideHelp={sourceBlurEnabled}
+                  translation={translation}
                   documentId={documentId ?? 0}
                   pageBlocks={currentPage?.blocks ?? []}
                   documentImages={documentImages}
@@ -335,6 +343,7 @@ export function ReaderShell({
               <Button
                 type="button"
                 variant="outline"
+                disabled={!session}
                 onClick={onOpenPractice}
                 className="gap-2"
               >
@@ -349,6 +358,7 @@ export function ReaderShell({
               <Book size={14} />
               {msgs.toc.pageSingleAbbrev} {pageCount > 0 ? pageIndex + 1 : 0} /{" "}
               {pageCount}
+              {aligning && <span role="status" className="text-xs">{msgs.footer.aligning}</span>}
             </div>
 
             {/* <div className="items-center justify-center mx-auto">

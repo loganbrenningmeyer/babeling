@@ -15,6 +15,9 @@ export async function POST(req: Request) {
     }),
   });
 
+  if (!res.ok) {
+    return NextResponse.json({ error: "Failed to align this page" }, { status: res.status });
+  }
   const data = await res.json();
 
   // Convert FastAPI fields to the reader's saved alignment shape.

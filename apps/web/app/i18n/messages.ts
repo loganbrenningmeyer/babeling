@@ -151,6 +151,11 @@ type MessagesSchema = {
     footer: {
       blur: string;
       swapSourceTarget: string;
+      aligning: string;
+      alignFailed: string;
+      translationFailed: string;
+      saveFailed: string;
+      retry: string;
       swapSaveError: string;
       practice: string;
       newWords: string;
@@ -288,7 +293,7 @@ export const en = {
     to: "To",
     sourceLang: "Source language",
     targetLang: "Reading language",
-    translateAlignInfo: "Translation and alignment usually takes 15-30 seconds",
+    translateAlignInfo: "You can read the translation while word highlights load.",
     startReading: "Start reading",
     tabs: {
       importEbook: "Find a book",
@@ -416,6 +421,11 @@ export const en = {
     footer: {
       blur: "Blur",
       swapSourceTarget: "Reverse practice direction for this book",
+      aligning: "Aligning words…",
+      alignFailed: "Word highlights could not load.",
+      translationFailed: "Could not load the translation.",
+      saveFailed: "Could not save this translation.",
+      retry: "Retry",
       swapSaveError: "Could not save the reading direction. Try swapping again.",
       practice: "Learn new words",
       newWords: "new words",
@@ -553,7 +563,7 @@ export const es = {
     to: "Hacia",
     sourceLang: "Idioma de origen",
     targetLang: "Idioma de lectura",
-    translateAlignInfo: "La traducción y la alineación suelen tardar entre 15 y 30 segundos",
+    translateAlignInfo: "Puedes leer la traducción mientras se prepara el resaltado de palabras.",
     startReading: "Empezar a leer",
     tabs: {
       importEbook: "Buscar un libro",
@@ -681,6 +691,11 @@ export const es = {
     footer: {
       blur: "Desenfoque",
       swapSourceTarget: "Invertir el sentido de la práctica en este libro",
+      aligning: "Alineando palabras…",
+      alignFailed: "No se pudieron cargar los resaltados.",
+      translationFailed: "No se pudo cargar la traducción.",
+      saveFailed: "No se pudo guardar la traducción.",
+      retry: "Reintentar",
       swapSaveError: "No se pudo guardar el sentido de lectura. Inténtalo de nuevo.",
       practice: "Aprender palabras nuevas",
       newWords: "palabras nuevas",
@@ -818,7 +833,7 @@ export const fr = {
     to: "Vers",
     sourceLang: "Langue source",
     targetLang: "Langue de lecture",
-    translateAlignInfo: "La traduction et l'alignement prennent généralement entre 15 et 30 secondes",
+    translateAlignInfo: "Vous pouvez lire la traduction pendant la préparation du surlignage des mots.",
     startReading: "Commencer la lecture",
     tabs: {
       importEbook: "Trouver un livre",
@@ -946,6 +961,11 @@ export const fr = {
     footer: {
       blur: "Flou",
       swapSourceTarget: "Inverser le sens de la pratique pour ce livre",
+      aligning: "Alignement des mots…",
+      alignFailed: "Le surlignage des mots a échoué.",
+      translationFailed: "Impossible de charger la traduction.",
+      saveFailed: "Impossible d’enregistrer la traduction.",
+      retry: "Réessayer",
       swapSaveError: "Impossible d’enregistrer le sens de lecture. Réessayez.",
       practice: "Apprendre de nouveaux mots",
       newWords: "nouveaux mots",
@@ -1083,7 +1103,7 @@ export const de = {
     to: "Nach",
     sourceLang: "Ausgangssprache",
     targetLang: "Lesesprache",
-    translateAlignInfo: "Übersetzung und Ausrichtung dauern in der Regel 15 bis 30 Sekunden",
+    translateAlignInfo: "Du kannst die Übersetzung lesen, während die Wortmarkierungen geladen werden.",
     startReading: "Mit dem Lesen beginnen",
     tabs: {
       importEbook: "Ein Buch finden",
@@ -1211,6 +1231,11 @@ export const de = {
     footer: {
       blur: "Unschärfe",
       swapSourceTarget: "Lernrichtung für dieses Buch wechseln",
+      aligning: "Wörter werden zugeordnet…",
+      alignFailed: "Die Wortmarkierungen konnten nicht geladen werden.",
+      translationFailed: "Die Übersetzung konnte nicht geladen werden.",
+      saveFailed: "Die Übersetzung konnte nicht gespeichert werden.",
+      retry: "Erneut versuchen",
       swapSaveError: "Die Leserichtung konnte nicht gespeichert werden. Versuche es erneut.",
       practice: "Neue Wörter lernen",
       newWords: "neue Wörter",
@@ -1348,7 +1373,7 @@ export const it = {
     to: "A",
     sourceLang: "Lingua di origine",
     targetLang: "Lingua di lettura",
-    translateAlignInfo: "La traduzione e l'allineamento richiedono di solito tra 15 e 30 secondi",
+    translateAlignInfo: "Puoi leggere la traduzione mentre viene preparata l’evidenziazione delle parole.",
     startReading: "Inizia a leggere",
     tabs: {
       importEbook: "Trova un libro",
@@ -1476,6 +1501,11 @@ export const it = {
     footer: {
       blur: "Sfocatura",
       swapSourceTarget: "Inverti la direzione di studio per questo libro",
+      aligning: "Allineamento delle parole…",
+      alignFailed: "Impossibile caricare le evidenziazioni.",
+      translationFailed: "Impossibile caricare la traduzione.",
+      saveFailed: "Impossibile salvare la traduzione.",
+      retry: "Riprova",
       swapSaveError: "Impossibile salvare la direzione di lettura. Riprova.",
       practice: "Impara nuove parole",
       newWords: "nuove parole",

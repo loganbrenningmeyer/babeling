@@ -7,22 +7,28 @@ import type { LoadedDocument, LoadedDocumentDTO } from "../types/document";
  *    Fetches Document from database given the document ID
  **************************/
 export async function getDocumentById(
-  documentId: number
+  documentId: number,
+  pageNumber: number,
+  signal: AbortSignal,
 ): Promise<LoadedDocument> {
   // -------------------------
   // Fetch Document information
   // -------------------------
-  const params = new URLSearchParams({ document_id: String(documentId) });
+  const params = new URLSearchParams({ document_id: String(documentId), page_number: String(pageNumber) });
   const res = await fetch(`/api/documents?${params.toString()}`, {
     method: "GET",
     cache: "no-store",
+    signal,
   });
 
   if (!res.ok) {
     throw new Error("Failed to load document");
   }
 
-  const data = (await res.json()) as LoadedDocumentDTO;
+  return decodeDocument(await res.json());
+}
+
+export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
 
   // -------------------------
   // Sort pages
@@ -69,6 +75,7 @@ export async function getDocumentById(
     coverImageId: data.cover_image_id ?? null,
     srcLang: data.src_lang,
     tgtLang: data.tgt_lang ?? null,
+    totalPages: data.total_pages ?? pages.length,
     pages,
     sections,
     // -------------------------

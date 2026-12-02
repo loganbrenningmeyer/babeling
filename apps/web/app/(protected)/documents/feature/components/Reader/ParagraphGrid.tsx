@@ -3,6 +3,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { readerFonts } from "@/lib/reader-font";
+import type { TranslateResponse } from "../../types/translate";
 import { Separator } from "@/components/ui/separator";
 
 import { HoverText } from "@/app/(protected)/documents/feature/components/HoverText/HoverText";
@@ -14,7 +17,10 @@ import { getBlockStyle } from "./blockStyle";
 export type ReaderPane = "study" | "help";
 
 type ParagraphGridProps = {
-  session: ReaderSession;
+  session: ReaderSession | null;
+  translation: TranslateResponse | null;
+  sourceText: string;
+  hideHelp: boolean;
   documentId: number;
   pageBlocks: SavedPageBlock[];
   documentImages: LoadedDocumentImage[];
@@ -113,18 +119,18 @@ function emptyTextSlice(): TextSlice {
 // -------------------------
 // Build stable ordered paragraph IDs from aligned source text
 // -------------------------
-function buildOrderedParIds(session: ReaderSession) {
-  const uniq = Array.from(new Set(session.alignment.src.parIds));
+function buildOrderedParIds(alignment: ReaderSession["alignment"]) {
+  const uniq = Array.from(new Set(alignment.src.parIds));
   uniq.sort((a, b) => a - b);
   return uniq;
 }
 
 // Get target paragraph id --> word idx map
-function buildTgtParToWordIds(session: ReaderSession) {
+function buildTgtParToWordIds(alignment: ReaderSession["alignment"]) {
   const out: Record<number, number[]> = {};
-  for (let i = 0; i < session.alignment.tgt.words.length; i++) {
-    const sentId = session.alignment.tgt.sentIds[i];
-    const parId = session.alignment.src.sentToParIds[sentId];
+  for (let i = 0; i < alignment.tgt.words.length; i++) {
+    const sentId = alignment.tgt.sentIds[i];
+    const parId = alignment.src.sentToParIds[sentId];
     (out[parId] ??= []).push(i);
   }
   return out;
@@ -207,6 +213,9 @@ function buildRows(
 // -------------------------
 export function ParagraphGrid({
   session,
+  translation,
+  sourceText,
+  hideHelp,
   documentId,
   pageBlocks,
   documentImages,
@@ -229,11 +238,35 @@ export function ParagraphGrid({
   // -------------------------
   // Derived render helpers
   // -------------------------
-  const orderedParIds = useMemo(() => buildOrderedParIds(session), [session]);
+  const { readerFont } = useUserPreferences();
+  const alignment = session?.alignment;
+  const preview = useMemo(() => {
+    const paragraphs = new Map<number, { original: string; translated: string | null }>();
+    if (alignment) return paragraphs;
+    if (translation) {
+      for (const p of translation.paragraphs) {
+        paragraphs.set(p.parId, {
+          original: p.sentences.map(s => s.source).join(" "),
+          translated: p.sentences.map(s => s.target.trim()).join(" "),
+        });
+      }
+    } else {
+      const blocks = pageBlocks.filter(b => b.blockType === "text");
+      const originals = blocks.length ? blocks.map(b => b.text ?? "") : sourceText.split(/\n\s*\n/);
+      originals.forEach((original, id) => {
+        if (original) paragraphs.set(id, { original, translated: null });
+      });
+    }
+    return paragraphs;
+  }, [alignment, translation, sourceText, pageBlocks]);
 
+  const orderedParIds = useMemo(
+    () => alignment ? buildOrderedParIds(alignment) : Array.from(preview.keys()),
+    [alignment, preview]
+  );
   const tgtParToWordIds = useMemo(
-    () => buildTgtParToWordIds(session),
-    [session]
+    () => alignment ? buildTgtParToWordIds(alignment) : {},
+    [alignment]
   );
   const imageIds = useMemo(
     () => new Set(documentImages.map((image) => image.id)),
@@ -370,71 +403,95 @@ export function ParagraphGrid({
           // -------------------------
           const blockStyle = getBlockStyle(row.tag);
 
-          const srcIdxs = session.alignment.src.parToWordIds[row.parId];
-          const srcSlice = sliceWordsSpaces(
-            session.alignment.src.words,
-            session.alignment.src.spaces,
-            srcIdxs
-          );
+          let study: React.ReactNode;
+          let help: React.ReactNode;
+          if (session) {
+            const srcIdxs = session.alignment.src.parToWordIds[row.parId];
+            const srcSlice = sliceWordsSpaces(
+              session.alignment.src.words,
+              session.alignment.src.spaces,
+              srcIdxs
+            );
 
-          if (!srcSlice) return null;
+            if (!srcSlice) return null;
 
-          // Paragraph spacing is handled by the grid row, not by trailing linebreaks
-          srcSlice.spaces = stripTrailingParagraphBreak(srcSlice.spaces);
+            // Paragraph spacing is handled by the grid row, not by trailing linebreaks
+            srcSlice.spaces = stripTrailingParagraphBreak(srcSlice.spaces);
 
-          const tgtSlice =
-            sliceWordsSpaces(
-              session.alignment.tgt.words,
-              session.alignment.tgt.spaces,
-              tgtParToWordIds[row.parId]
-            ) ?? emptyTextSlice();
+            const tgtSlice =
+              sliceWordsSpaces(
+                session.alignment.tgt.words,
+                session.alignment.tgt.spaces,
+                tgtParToWordIds[row.parId]
+              ) ?? emptyTextSlice();
 
-          tgtSlice.spaces = stripTrailingParagraphBreak(tgtSlice.spaces);
+            tgtSlice.spaces = stripTrailingParagraphBreak(tgtSlice.spaces);
 
-          const sourceBlock = isSwapped
-            ? session.alignment.tgt
-            : session.alignment.src;
-          const sourceSlice = isSwapped ? tgtSlice : srcSlice;
-          const targetSlice = isSwapped ? srcSlice : tgtSlice;
+            const sourceBlock = isSwapped
+              ? session.alignment.tgt
+              : session.alignment.src;
+            const sourceSlice = isSwapped ? tgtSlice : srcSlice;
+            const targetSlice = isSwapped ? srcSlice : tgtSlice;
+            study = (
+              <HoverText
+                words={targetSlice.words}
+                spaces={targetSlice.spaces}
+                indexOffset={targetSlice.offset}
+                disabled={targetDisabled}
+                onHover={onTargetHover}
+                highlightClassName={targetHighlightClassName}
+                highlightIndices={targetHighlightIndices}
+                onWordClick={onTargetWordClick}
+                indentFirstLine={blockStyle.indentFirstLine}
+                className={blockStyle.textClassName}
+              />
+            );
+            help = (
+              <HoverText
+                words={sourceSlice.words}
+                spaces={sourceSlice.spaces}
+                indexOffset={sourceSlice.offset}
+                onHover={onSourceHover}
+                highlightClassName={sourceHighlightClassName}
+                highlightIndices={sourceHighlightIndices}
+                blur={{
+                  mode: blurMode,
+                  sentIds: sourceBlock.sentIds,
+                  parIds: sourceBlock.parIds,
+                  sentToWordIds: sourceBlock.sentToWordIds,
+                  parToWordIds: sourceBlock.parToWordIds,
+                  blurred: blurredSource,
+                  setBlurred: setBlurredSource,
+                }}
+                indentFirstLine={blockStyle.indentFirstLine}
+                className={cn("text-muted-foreground", blockStyle.textClassName)}
+              />
+            );
+          } else {
+            const paragraph = preview.get(row.parId);
+            if (!paragraph) return null;
+            const renderText = (value: string | null, isHelp: boolean) => value === null ? (
+              <div className="my-2 h-4 w-2/3 animate-pulse rounded bg-muted-foreground/20" />
+            ) : (
+              <p className={cn(
+                readerFonts[readerFont].className, "whitespace-pre-wrap text-left", blockStyle.textClassName,
+                blockStyle.indentFirstLine && "indent-[1.5em]", isHelp && "text-muted-foreground",
+                isHelp && hideHelp && "select-none blur-sm",
+              )}>{value}</p>
+            );
+            study = renderText(isSwapped ? paragraph.original : paragraph.translated, false);
+            help = renderText(isSwapped ? paragraph.translated : paragraph.original, true);
+          }
 
           return (
             <React.Fragment key={row.key}>
               <div className={rowClassName}>
                 <div hidden={expandedPane === "help"} className={blockStyle.wrapperClassName}>
-                  <HoverText
-                    words={targetSlice.words}
-                    spaces={targetSlice.spaces}
-                    indexOffset={targetSlice.offset}
-                    disabled={targetDisabled}
-                    onHover={onTargetHover}
-                    highlightClassName={targetHighlightClassName}
-                    highlightIndices={targetHighlightIndices}
-                    onWordClick={onTargetWordClick}
-                    indentFirstLine={blockStyle.indentFirstLine}
-                    className={blockStyle.textClassName}
-                  />
+                  {study}
                 </div>
 
                 <div hidden={expandedPane === "study"} className={blockStyle.wrapperClassName}>
-                  <HoverText
-                    words={sourceSlice.words}
-                    spaces={sourceSlice.spaces}
-                    indexOffset={sourceSlice.offset}
-                    onHover={onSourceHover}
-                    highlightClassName={sourceHighlightClassName}
-                    highlightIndices={sourceHighlightIndices}
-                    blur={{
-                      mode: blurMode,
-                      sentIds: sourceBlock.sentIds,
-                      parIds: sourceBlock.parIds,
-                      sentToWordIds: sourceBlock.sentToWordIds,
-                      parToWordIds: sourceBlock.parToWordIds,
-                      blurred: blurredSource,
-                      setBlurred: setBlurredSource,
-                    }}
-                    indentFirstLine={blockStyle.indentFirstLine}
-                    className={cn("text-muted-foreground", blockStyle.textClassName)}
-                  />
+                  {help}
                 </div>
               </div>
 

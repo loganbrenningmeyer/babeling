@@ -1,3 +1,10 @@
+import type { LoadedDocumentDTO } from "../../../documents/feature/types/document";
+import { decodeDocument } from "../../../documents/feature/api/documents";
+
+function decodeUpload(data: { document_id: number; reader?: LoadedDocumentDTO }) {
+  return { documentId: data.document_id, reader: data.reader ? decodeDocument(data.reader) : null };
+}
+
 
 /**************************
  * `createTextDocument()`
@@ -8,7 +15,7 @@ export async function createTextDocument(args: {
   title: string;
   srcLang: string;
   text: string;
-}): Promise<{ documentId: number }> {
+}) {
   const res = await fetch("/api/documents", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -25,7 +32,7 @@ export async function createTextDocument(args: {
 
   const data = await res.json();
 
-  return { documentId: data.document_id };
+  return decodeUpload(data);
 }
 
 
@@ -39,7 +46,7 @@ export async function createFileDocument(args: {
   srcLang: string;
   file: File;
   token: string;
-}): Promise<{ documentId: number }> {
+}) {
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!apiBaseUrl) {
     throw new Error("NEXT_PUBLIC_API_URL is not set");
@@ -58,28 +65,9 @@ export async function createFileDocument(args: {
     body: fd,
   });
 
-  const text = await res.text();
-  let payload: { document_id?: number; detail?: string; error?: string } | null = null;
-
-  try {
-    payload = JSON.parse(text) as { document_id?: number; detail?: string; error?: string };
-  } catch {
-    payload = null;
+  const data = await res.json().catch(() => null);
+  if (!res.ok || typeof data?.document_id !== "number") {
+    throw new Error(data?.detail || data?.error || "Failed to save document");
   }
-
-  if (!res.ok) {
-    throw new Error(
-      payload?.detail ||
-      payload?.error ||
-      text ||
-      "Failed to save document",
-    );
-  }
-
-  const data =
-    payload && typeof payload.document_id === "number"
-      ? payload as { document_id: number }
-      : JSON.parse(text) as { document_id: number };
-
-  return { documentId: data.document_id };
+  return decodeUpload(data);
 }

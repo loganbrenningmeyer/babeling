@@ -1,10 +1,6 @@
 from pydantic import BaseModel
 
 
-class DocumentSaveResponse(BaseModel):
-    document_id: int
-
-
 # -------------------------
 # POST: /api/documents
 # -- Save raw text as document to database
@@ -67,6 +63,12 @@ class DocumentLoadResponse(BaseModel):
     cover_image_id: int | None
     src_lang: str
     tgt_lang: str | None
+    total_pages: int
     pages: list[DocumentPageOut]
     sections: list[DocumentSectionOut]
     images: list[DocumentImageOut]
+
+
+class DocumentSaveResponse(BaseModel):
+    document_id: int
+    reader: DocumentLoadResponse
