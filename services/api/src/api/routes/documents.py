@@ -47,7 +47,9 @@ from api.parsing.pdf import PdfDocument, PdfParser, PdfPage
 router = APIRouter(prefix="/documents", tags=["documents"])
 logger = logging.getLogger(__name__)
 
+
 def _normalize_text_for_hash(text: str) -> str:
+    # Normalize imported line endings / control characters before checking for duplicates.
     return (strip_control_chars(text) or "").replace("\r\n", "\n").replace("\r", "\n").strip()
 
 
@@ -157,7 +159,7 @@ def _derive_ordered_sections(
                 "last_page_number": page_number,
             }
         else:
-            # -- Set last page number on new section
+            # -- Extend the section's range when another page belongs to it
             ordered_secs[sec_key]["last_page_number"] = page_number
 
     return list(ordered_secs.values())
@@ -869,7 +871,7 @@ def split_and_save(
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
 ) -> DocumentSaveResponse:
-    """ """
+    """Save pasted text as a paginated document in the current user's library."""
     return _save_text_document(
         title=req.title,
         src_lang=req.src_lang,
@@ -1104,6 +1106,9 @@ def load_document(
     )
 
 
+# -------------------------
+# Save the user's study direction for this document / null follows the default
+# -------------------------
 @router.patch("/{document_id}/study_direction", status_code=204)
 def save_study_direction(
     document_id: int,

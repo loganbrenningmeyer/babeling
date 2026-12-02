@@ -8,7 +8,7 @@ class DocumentPage(Base):
     """
     Document source text page information
 
-        id (BigInteger): App user ID
+        id (BigInteger): Document page ID
         document_id (ForeignKey): Page origin document ID
         page_number (int): 1-indexed page number in document
         src_text (str): Page's raw text in source language

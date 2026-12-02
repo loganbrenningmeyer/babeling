@@ -6,6 +6,7 @@ def strip_control_chars(
     *,
     preserve_newlines: bool = True,
 ) -> str | None:
+    """Clean imported text while keeping the whitespace needed to lay it out."""
     if text is None:
         return None
 
@@ -21,6 +22,7 @@ def strip_control_chars(
 
 
 def mark_linebreaks(text: str):
+    """Represent line breaks as markers that can travel inside translated text."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     return text.replace("\n", " <LB> ")
 

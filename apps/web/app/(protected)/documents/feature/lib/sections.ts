@@ -8,6 +8,7 @@ export function getCurrentDisplaySectionIds(
   currentPageNumber: number,
   sections: LoadedSection[],
 ): Set<number> {
+  // Page ranges can overlap when a parent and child contain the same page.
   return new Set(
     sections
       .filter((section) => (
@@ -27,6 +28,7 @@ export function getCurrentDisplaySection(
 
   if (!matchingSections.length) return null;
 
+  // Prefer a matching leaf, then the tightest range if several leaves overlap.
   const leafSections = matchingSections.filter((section) => (
     !matchingSections.some((other) => other.parentSectionId === section.id)
   ));

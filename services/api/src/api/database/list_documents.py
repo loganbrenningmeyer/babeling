@@ -23,6 +23,7 @@ def list_documents() -> list[dict[str, str | int]]:
             )
         ).all()
 
+        # Collapse page translations to one entry per document / target language.
         tgt_langs_by_document: dict[int, list[str]] = {}
         for document_id, tgt_lang in page_rows:
             doc_id = int(document_id)

@@ -8,12 +8,8 @@ from api.database.db import Base
 
 
 class GlossaryItem(Base):
-    """
-    
-    
-    Parameters:
-    
-    """
+    """A saved word with its definition / usage and location in the reader."""
+
     __tablename__ = "glossary_items"
 
     # -------------------------

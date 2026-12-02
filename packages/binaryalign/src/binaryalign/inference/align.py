@@ -10,7 +10,7 @@ from babeling_nlp.schemas.align import AlignedParagraph
 
 @dataclass
 class DomainData:
-    """ """
+    """One pane's render tokens and their page-wide sentence / paragraph indices."""
 
     words: list[str] = field(default_factory=list)
     spaces: list[str] = field(default_factory=list)
@@ -30,7 +30,7 @@ class DomainData:
 
 @dataclass
 class AlignMaps:
-    """ """
+    """Word links in both directions, indexed against each pane's token stream."""
 
     src_to_tgt: dict[int, list[int]] = field(default_factory=dict)
     tgt_to_src: dict[int, list[int]] = field(default_factory=dict)
@@ -38,7 +38,7 @@ class AlignMaps:
 
 @dataclass
 class AlignmentData:
-    """ """
+    """Source / target token streams and the links between them."""
 
     src: DomainData = field(default_factory=DomainData)
     tgt: DomainData = field(default_factory=DomainData)
@@ -84,6 +84,7 @@ class BinaryAlign:
         result = np.full((len(source_indices), len(target)), -np.inf, dtype=np.float32)
         for row in range(len(source_indices)):
             word_ids = encoding.word_ids(row)
+            # A target word can span several model tokens. Keep its strongest score.
             for token in np.flatnonzero(mask[row]):
                 word = word_ids[token]
                 if word is not None:
@@ -96,6 +97,7 @@ class BinaryAlign:
         blanks = [j for j in range(len(target)) if j not in inverse]
         candidates = {}
         if blanks:
+            # Score the reverse direction only for blank taps / retain the forward rank.
             reverse_scores = self.word_scores(target, source, blanks)
             best = forward_scores.max(axis=1)
             for row, j in enumerate(blanks):
@@ -115,15 +117,7 @@ class BinaryAlign:
         tgt_segmenter: Segmenter,
         threshold: float = 0.5,
     ) -> AlignmentData:
-        """about:blank#blocked
-
-
-        Args:
-
-
-        Returns:
-
-        """
+        """Segment two raw passages and map paired sentences onto the original token streams."""
         out = AlignmentData()
 
         # -------------------------
@@ -259,9 +253,7 @@ class BinaryAlign:
         threshold: float = 0.5,
         selective_reverse: bool = False,
     ) -> AlignmentData:
-        """
-        
-        """
+        """Align existing sentence pairs using a shared sentence counter across paragraphs."""
         out = ReaderAlignmentData() if selective_reverse else AlignmentData()
         global_sent_id = 0
 
@@ -290,6 +282,7 @@ class BinaryAlign:
                 if tgt_spaces and boundary_ws:
                     tgt_spaces[-1] += boundary_ws
 
+                # Offset sentence-local word IDs into each pane's page-wide token stream.
                 src_start = len(out.src.words)
                 tgt_start = len(out.tgt.words)
 
@@ -351,15 +344,7 @@ class BinaryAlign:
         return out
 
     def create_batch(self, src_words: list[str], tgt_words: list[str], src_idxs=None):
-        """
-
-
-        Args:
-
-
-        Returns:
-
-        """
+        """Build one marked sentence pair per selected source word / keep the target mask."""
         # -- Align for all source words
         if src_idxs is None:
             src_idxs = list(range(len(src_words)))

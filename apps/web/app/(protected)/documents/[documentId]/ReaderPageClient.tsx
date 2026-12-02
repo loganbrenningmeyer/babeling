@@ -180,6 +180,7 @@ export default function ReaderPageClient({
   async function swapStudyLanguage() {
     if (!document || prefsLoading || savingDirection) return;
     const next = !isSwapped;
+    // Clear the saved override when the reader returns to the default direction.
     const override = next === studyOriginalByDefault ? null : next;
     interaction.onPopoverOpenChange(false);
     setSavingDirection(true);

@@ -110,6 +110,7 @@ def fill_french_phrase_links(
         for positions in _phrase_members(tagged_source, headwords):
             members = [src_ids[p] for p in positions]
             missing = [i for i in members if not forward.get(i)]
+            # The phrase can share a highlight when its aligned words agree on the target.
             seeds = {frozenset(forward[i]) for i in members if forward.get(i)}
             if not missing or len(seeds) != 1:
                 continue
@@ -144,6 +145,7 @@ def reader_phrase_words(target, language, nlp, headwords, candidate_ids):
             for group in _phrase_members(doc, headwords):
                 found.update(ids[i] for i in group)
             continue
+        # English verb particles can be separated from their verb by an object.
         for particle in doc:
             verb = particle.head
             if verb.pos_ != "VERB" or particle.dep_ not in {"prt", "advmod"}:

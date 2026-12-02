@@ -84,8 +84,9 @@ def load_page_translation(
             PageTranslation.tgt_lang == tgt_lang,
         )
         .order_by(PageTranslation.id.desc())
-    ).scalars().first()    
+    ).scalars().first()
 
+    # Refresh older highlights on request. Only replace the payload we scored.
     if row is not None and request.method == "PATCH":
         previous = row.alignment_data
         upgraded = upgrade_saved_alignment(previous, src_lang, tgt_lang)

@@ -179,10 +179,7 @@ export function useReaderInteraction({
 
   /**************************
    * `onSourceHover()` / `onTargetHover()`
-   * -- 
-   * 
-   * @param 
-   * @returns 
+   * -- Update hover highlights while no annotation is locked open
    **************************/
   const onSourceHover = useCallback(
     (idx: number | null) => {

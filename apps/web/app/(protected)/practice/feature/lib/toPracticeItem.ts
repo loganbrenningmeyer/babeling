@@ -1,6 +1,7 @@
 import type { LibraryGlossaryItem } from "@/app/(protected)/library/feature/types/glossaryItem";
 import type { PracticeItem } from "../types/practiceItem";
 
+// Use the same key for an on-page annotation and its saved glossary entry.
 export function makePracticeItemKey(args: {
   documentId: number;
   pageId: number;

@@ -34,6 +34,7 @@ def build_translate_paragraphs(
     request: TranslationRequestPayload,
     response: TranslationResponsePayload,
 ) -> list[TranslateParagraph]:
+    """Pair validated target sentences with the original source text and IDs."""
     paragraphs: list[TranslateParagraph] = []
 
     for src_par, tgt_par in zip(request.paragraphs, response.paragraphs):
@@ -59,6 +60,7 @@ def build_translate_paragraphs(
 
 
 def validate_alignment(request: TranslationRequestPayload, response: TranslationResponsePayload) -> bool:
+    # Check IDs in order so a missing or reordered response cannot shift the pairs below.
     # -------------------------
     # Check paragraph alignment
     # -------------------------

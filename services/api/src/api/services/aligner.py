@@ -73,6 +73,7 @@ def complete_reciprocal_links(alignment: AlignResponse) -> bool:
 
 
 def _saved_payload(data: dict, alignment: AlignResponse) -> dict:
+    # Match the key style of the saved payload and keep its token blocks intact.
     if "srcToTgt" in data["align"]:
         maps = {
             "srcToTgt": alignment.align.src_to_tgt,
@@ -111,6 +112,9 @@ def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
 
 
 def align_reader(req: AlignRequest) -> AlignResponse:
+    # -------------------------
+    # Run BinaryAlign on Modal or against the local checkpoint
+    # -------------------------
     if MODAL_ALIGN_URL:
         response = requests.post(
             MODAL_ALIGN_URL, json=req.model_dump(), timeout=(10, 180)
@@ -127,6 +131,9 @@ def align_reader(req: AlignRequest) -> AlignResponse:
         )
         model = ModelAlignment.model_validate(raw, from_attributes=True)
 
+    # -------------------------
+    # Fill reader highlights before returning the model's token indices
+    # -------------------------
     result = AlignResponse(src=model.src, tgt=model.tgt, align=model.align)
     apply_reader_phrase_links(result, req.src_lang, req.tgt_lang)
     if (
@@ -143,6 +150,7 @@ def apply_selective_reverse(
 ) -> bool:
     """Fill blank target taps and report whether all dictionary checks completed."""
     inverse = result.align.tgt_to_src
+    # Only lower-ranked candidates on blank taps need dictionary phrase evidence.
     needs_phrase = {
         tap
         for tap, matches in candidates.items()
@@ -222,6 +230,7 @@ def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
         return data
     if not fresh.reader_alignment_version:
         return data
+    # Fresh links can be reused only if the saved word / sentence / paragraph indices match.
     for old, new in ((saved.src, fresh.src), (saved.tgt, fresh.tgt)):
         if (
             old.words != new.words

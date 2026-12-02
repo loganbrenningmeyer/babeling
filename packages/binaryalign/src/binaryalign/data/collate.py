@@ -4,12 +4,8 @@ from binaryalign.tokenization import BinaryAlignTokenizer
 
 
 class BinaryAlignCollator:
-    """
-    
-    
-    Parameters:
-    
-    """
+    """Encode training pairs and copy each word's alignment label to its target subtokens."""
+
     def __init__(self, tokenizer: BinaryAlignTokenizer):
         self.tokenizer = tokenizer
 
@@ -51,6 +47,3 @@ class BinaryAlignCollator:
             "target_mask": tgt_mask,
             "labels": labels
         }
-
-
-        

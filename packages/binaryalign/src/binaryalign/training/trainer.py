@@ -12,12 +12,7 @@ from binaryalign.models import BinaryAlignModel
 
 
 class Trainer:
-    """
-
-
-    Parameters:
-
-    """
+    """Train BinaryAlign and track validation / checkpoints across training stages."""
 
     def __init__(
         self,
@@ -53,12 +48,7 @@ class Trainer:
         steps: int, 
         stage: str="pretrain"
     ):
-        """
-        Trains the BinaryAlignModel for the specified number of epochs.
-
-        Parameters:
-            epochs (int): Total number of training epochs
-        """
+        """Run a stage for the requested number of batches / repeat epochs as needed."""
         self.model.train()
 
         epoch = 1
@@ -98,9 +88,7 @@ class Trainer:
             epoch += 1
 
     def train_step(self, batch: dict):
-        """
-        
-        """
+        """Compute loss on valid target tokens and advance the optimizer / scheduler."""
         self.model.train()
         self.optimizer.zero_grad()
 
@@ -129,9 +117,7 @@ class Trainer:
     
     @torch.no_grad()
     def validate(self, valid_loader: DataLoader):
-        """
-        
-        """
+        """Measure masked loss and alignment metrics at the configured threshold."""
         self.model.eval()
 
         valid_loss = 0.0
@@ -210,9 +196,7 @@ class Trainer:
             wandb.log({f"{stage}/{label}/loss": loss}, step=step)
 
     def save_checkpoint(self, step: int, stage: str):
-        """
-        
-        """
+        """Save model / optimizer / scheduler state with the current stage and step."""
         ckpt_path = os.path.join(self.train_dir, "checkpoints", f"model-{stage}-step{step}.ckpt")
 
         torch.save({

@@ -18,6 +18,7 @@ export function GlossaryInfoOverlay({
 }) {
   const m = useMessages();
   const [detailsExpanded, setDetailsExpanded] = useState(false);
+  // Reuse the library's detail card for both saved words and page-only annotations.
   const glossaryItem: LibraryGlossaryItem = {
     glossaryItemId: practiceItem.savedGlossaryItemId ?? -1,
     documentTitle: practiceItem.documentTitle,

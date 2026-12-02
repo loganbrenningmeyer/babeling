@@ -13,6 +13,7 @@ async function updateLibraryDocument(
   if (!/^\d+$/.test(document_id)) {
     return Response.json({ error: "Invalid document ID" }, { status: 400 });
   }
+  // Rename sends a patch body. Removing the library link uses only the document ID.
   return fetch(`${api.API_BASE_URL}/library/documents/${document_id}`, {
     method: request.method,
     headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json" },

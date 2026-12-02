@@ -28,7 +28,7 @@ class BinaryAlignModel(nn.Module):
         hidden_states = outputs.last_hidden_state  # (B, L, H)
 
         # ----------
-        # Classify target alignment / mask for target tokens
+        # Produce one alignment logit per input token
         # ----------
         logits = self.classifier(hidden_states)  # (B, L, 1)
         logits = logits.squeeze(-1)  # (B, L)
@@ -43,15 +43,7 @@ class BinaryAlignModel(nn.Module):
         target_mask: torch.Tensor,
         threshold: float=0.5
     ):
-        """
-        
-        
-        Args:
-        
-        
-        Returns:
-        
-        """
+        """Return thresholded target predictions, raw probabilities, and a valid target mask."""
         self.eval()
 
         logits = self.forward(input_ids, attention_mask)    # (B, L)

@@ -21,6 +21,8 @@ class PageBlockType(str, enum.Enum):
 
 
 class DocumentPageBlock(Base):
+    """One ordered row of reader content, carrying text or an image reference."""
+
     __tablename__ = "document_page_blocks"
     __table_args__ = (
         UniqueConstraint("document_page_id", "block_index", name="uq_doc_page_blocks_page_index"),

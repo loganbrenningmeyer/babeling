@@ -51,8 +51,7 @@ DB_PATH = Path(os.environ.get("DEFINITIONS_DB_PATH", "/mnt/data/definitions.sqli
 
 def get_lemmas(word: str, lang: str, cur: Cursor) -> list[str]:
     """
-    Given a word / lang, checks if it is a form of any lemmas in
-    dict_forms, otherwise returns the original word
+    Return the original word first / append any distinct lemmas from dict_forms.
     """
     cur.execute(
         "SELECT lemma FROM dict_forms WHERE lang=? AND form=?",
@@ -129,9 +128,7 @@ def get_definition_candidates(word: str, lang: str) -> list[dict]:
 
 
 def get_lemma_ipa(lemma: str, pos: str, lang: str) -> str:
-    """
-    
-    """
+    """Look up pronunciation for the selected lemma / part of speech."""
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
 

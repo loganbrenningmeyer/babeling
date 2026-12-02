@@ -5,14 +5,26 @@ import { useMessages } from "@/app/hooks/useMessages";
 import { getLangLabel } from "@/app/i18n/messages";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
-  DialogHeader, DialogTitle,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { deleteLibraryItem } from "../../api/documents";
 import type { LibraryDocument } from "../../types/document";
 import type { LibraryTranslation } from "../../types/translation";
 
-export function DeleteLibraryItemDialog({ document, translations, loading, error, onDeleted, onClose }: {
+export function DeleteLibraryItemDialog({
+  document,
+  translations,
+  loading,
+  error,
+  onDeleted,
+  onClose,
+}: {
   document: LibraryDocument;
   translations: LibraryTranslation[];
   loading: boolean;
@@ -29,6 +41,7 @@ export function DeleteLibraryItemDialog({ document, translations, loading, error
     if (selection === null) return;
     setPending(true);
     setFailed(false);
+    // A missing target language removes the entire library entry.
     const tgtLang = selection === "document" ? undefined : selection;
     try {
       await deleteLibraryItem(document.id, tgtLang);
@@ -42,7 +55,12 @@ export function DeleteLibraryItemDialog({ document, translations, loading, error
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open && !pending) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !pending) onClose();
+      }}
+    >
       <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{m.library.deleteFromLibrary}</DialogTitle>

@@ -1,3 +1,4 @@
+// The saved preference key selects both the display label and the reader's font class.
 export const readerFonts = {
   lora: { label: "Lora", className: "font-reading" },
   "dm-sans": { label: "DM Sans", className: "font-ui" },

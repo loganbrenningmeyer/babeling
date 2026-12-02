@@ -18,6 +18,7 @@ fetch_if_missing () {
   echo "Downloading ${path}..."
   mkdir -p "$(dirname "${path}")"
 
+  # Publish the cached file only after the download completes.
   local tmp="${path}.tmp"
   rm -f "${tmp}"
 

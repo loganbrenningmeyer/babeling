@@ -171,6 +171,7 @@ class PdfParser:
             first_page_number = max(1, min(page_count, int(raw_page)))
             last_page_number = page_count
 
+            # A parent section spans its children until the next sibling or ancestor.
             for next_item in toc[index + 1 :]:
                 if len(next_item) < 3:
                     continue
@@ -226,6 +227,7 @@ class PdfParser:
             if section["first_page_number"] <= page_number <= section["last_page_number"]
         ]
 
+        # Pages before the first bookmark fall back to the document root.
         if not matching:
             return {
                 "title": "PDF",
@@ -328,6 +330,7 @@ class PdfParser:
                 if text:
                     line_parts.append(text)
 
+            # Spans can split at font changes, including in the middle of a word.
             joined = "".join(line_parts).strip()
             if joined:
                 parts.append(joined)
@@ -368,6 +371,7 @@ class PdfParser:
         if clipped_bbox[2] <= clipped_bbox[0] or clipped_bbox[3] <= clipped_bbox[1]:
             return None
 
+        # Prefer the original image bytes when they fit the visible block.
         rect = self._load_fitz().Rect(clipped_bbox)
         embedded_image = self._extract_embedded_image(
             doc=doc,
@@ -379,6 +383,7 @@ class PdfParser:
         if embedded_image is not None:
             return embedded_image
 
+        # Render the clipped page region when embedded extraction cannot represent it.
         pix = page.get_pixmap(
             clip=rect,
             matrix=self._load_fitz().Matrix(
@@ -428,6 +433,7 @@ class PdfParser:
                 image_bytes = extracted.get("image")
                 if image_bytes:
                     ext = extracted.get("ext")
+                    # An xref identifies a shared image even when several pages use it.
                     image_key = f"xref:{xref}"
                     return PdfImage(
                         image_key=image_key,

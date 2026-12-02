@@ -305,7 +305,7 @@ export default function UploadPage() {
       >
         {/* -------------------------
         //* Reading direction info
-        //* ------------------------- */} 
+        //* ------------------------- */}
         <div className="flex flex-col gap-2 font-ui">
           <h2 className="text-sm font-semibold uppercase tracking-widest">
             {m.upload.readingDirection}

@@ -30,6 +30,7 @@ def pronounce(req: PronounceRequest):
 
     data = response.json()
 
+    # Unwrap the provider's base64 payload so the browser can play the WAV directly.
     audio_bytes = base64.b64decode(data["audioContent"])
 
     return Response(content=audio_bytes, media_type="audio/wav")

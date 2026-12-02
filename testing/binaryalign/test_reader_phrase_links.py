@@ -8,6 +8,7 @@ from api.services.aligner import saved_reader_alignment
 
 
 def token_block(words):
+    # Match the camelCase payload stored by the reader, including JSON object keys.
     indices = list(range(len(words)))
     return {
         "words": words, "spaces": [" "] * (len(words) - 2) + ["", ""],

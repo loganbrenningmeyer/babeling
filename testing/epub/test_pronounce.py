@@ -1,3 +1,5 @@
+"""Manual Inworld check for audio and word-level timestamps."""
+
 import base64
 import requests
 from api.config import INWORLD_API_KEY, VOICES

@@ -33,10 +33,7 @@ export function makeAnnotationKey(args: {
 
 /**************************
  * `buildContextTokenSlice()`
- * --
- *
- * @param
- * @returns
+ * -- Copy a sentence or paragraph for the glossary / remap highlights to slice-local indices
  **************************/
 export function buildContextTokenSlice(args: {
   block: TokenBlock;
@@ -64,10 +61,7 @@ export function buildContextTokenSlice(args: {
 
 /**************************
  * `buildGlossaryContextAlignment()`
- * --
- *
- * @param
- * @returns
+ * -- Capture sentence / paragraph context in the reader's current study direction
  **************************/
 export function buildGlossaryContextAlignment(args: {
   session: ReaderSession;
@@ -75,6 +69,7 @@ export function buildGlossaryContextAlignment(args: {
   isSwapped: boolean;
 }): GlossaryContextAlignment {
   const { session, tgtIdx, isSwapped } = args;
+  // The clicked word indexes the displayed target, so swap the link map with the panes.
   const src = isSwapped ? session.alignment.tgt : session.alignment.src;
   const tgt = isSwapped ? session.alignment.src : session.alignment.tgt;
   const targetToSource = isSwapped

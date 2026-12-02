@@ -5,6 +5,7 @@ import api.database.models
 
 
 def ensure_database_compatibility():
+    """Remove the legacy glossary column from databases created before the payload changed."""
     inspector = inspect(engine)
 
     if "glossary_items" not in inspector.get_table_names():
@@ -32,6 +33,7 @@ def ensure_database_compatibility():
 def create_database():
     print("Creating database...")
     Base.metadata.create_all(bind=engine)
+    # create_all creates missing tables. Existing tables need explicit updates.
     ensure_database_compatibility()
 
     print("Done.")

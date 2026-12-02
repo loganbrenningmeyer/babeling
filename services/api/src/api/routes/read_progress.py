@@ -28,6 +28,7 @@ def _get_user_document_membership(
     """
     Verifies that the user has access to the document by ID
     """
+    # Lock the library entry so a progress save and library removal run in order.
     return db.execute(
         select(UserDocuments).where(
             UserDocuments.user_id == user_id,
@@ -103,6 +104,7 @@ def save_read_progress(
             row.current_page_number = req.current_page_number
             row.completion_percent = completion_percent
             row.last_read_at = now
+            # Remember the first completion even when the reader revisits an earlier page.
             if req.current_page_number == total_pages and row.completed_at is None:
                 row.completed_at = now
         

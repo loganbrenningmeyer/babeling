@@ -25,6 +25,7 @@ export function AuthModalLauncher({ forceRedirectUrl }: AuthModalLauncherProps) 
       signInForceRedirectUrl: forceRedirectUrl,
     });
 
+    // Consume the modal request in the URL so a reload does not open it again.
     window.history.replaceState(window.history.state, "", pathname);
   }, [clerk, forceRedirectUrl, pathname]);
 

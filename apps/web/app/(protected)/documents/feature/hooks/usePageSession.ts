@@ -47,14 +47,14 @@ export function usePageSession({ document, pageIndex, tgtLang }: UsePageSessionA
   const cacheKey = useMemo(() => {
     if (!documentPageId || !srcLang || !tgtLang) return null;
     return `${documentPageId}|${srcLang}|${tgtLang}`;
-  }, [documentPageId, srcLang, tgtLang])
+  }, [documentPageId, srcLang, tgtLang]);
 
+  // Keep the previous page out of the render while the new cache key is loading.
   const activeSession = sessionCacheKey === cacheKey ? session : null;
 
   /**************************
    * `load()`
-   * -- Build ReaderSession if cached, otherwise try to load saved translation 
-   *    or create a new session after translating + aligning + saving
+   * -- Reuse the in-memory session / try a saved translation / translate and align a new page
    **************************/
   const load = useCallback(async () => {
     const reqId = ++requestIdRef.current;
@@ -115,16 +115,23 @@ export function usePageSession({ document, pageIndex, tgtLang }: UsePageSessionA
           tgtText: saved.translatedText,
           alignment: saved.alignmentData,
         });
-      
+
         if (cacheKey) cacheRef.current.set(cacheKey, sess);
         setSession(sess);
         setSessionCacheKey(cacheKey);
         setLoading(false);
-        if (!saved.alignmentData.readerAlignmentVersion && srcLang !== tgtLang &&
-            (srcLang === "en" || tgtLang === "en") && cacheKey) {
+        if (
+          !saved.alignmentData.readerAlignmentVersion &&
+          srcLang !== tgtLang &&
+          (srcLang === "en" || tgtLang === "en") &&
+          cacheKey
+        ) {
           // Show the saved page immediately and preserve any interactions during inference.
           const refreshed = await getPageTranslation({
-            documentPageId, srcLang, tgtLang, refreshAlignment: true,
+            documentPageId,
+            srcLang,
+            tgtLang,
+            refreshAlignment: true,
           }).catch(() => null);
           const alignment = refreshed?.alignmentData;
           if (alignment?.readerAlignmentVersion && requestIdRef.current === reqId) {

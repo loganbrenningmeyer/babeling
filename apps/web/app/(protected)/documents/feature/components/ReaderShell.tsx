@@ -120,6 +120,7 @@ export function ReaderShell({
   const renderLoading = loading || !session;
   const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(srcLang)];
   const tgtLangColors = LANG_COLOR_BY_CODE[toUiLang(tgtLang)];
+  // Original / translated describe the stored text. Study / help follow the reader's direction.
   const originalPane = { label: langLabels[toUiLang(srcLang)], colors: srcLangColors };
   const translatedPane = { label: langLabels[toUiLang(tgtLang)], colors: tgtLangColors };
   const studyPane = isSwapped ? originalPane : translatedPane;

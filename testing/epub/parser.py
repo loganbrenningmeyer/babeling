@@ -29,10 +29,7 @@ BLOCK_TAGS = {
 
 
 def norm_path(p: str) -> str:
-    """
-    Normalizes EPUB internal paths (POSIX-style /) separators
-    to avoid using OS-specific path separators (e.g., Windows \)
-    """
+    """Use POSIX path rules for EPUB paths on every platform."""
     return str(PurePosixPath(p))
 
 
@@ -372,7 +369,7 @@ class EpubParser:
         return None
 
     def get_entries_by_spine_id(self, book: EpubBook, spine_id: str) -> list[dict]:
-        """ """
+        """Find TOC links for one spine document, including its fragment anchors."""
         # -------------------------
         # Resolve spine_id in { manifest ID -> ITEM_DOCUMENT }
         # -------------------------
@@ -626,9 +623,7 @@ class EpubParser:
             zf.extractall(out_dir)
 
     def _default_entry_for_spine_doc(self, book: EpubBook, spine_id: str) -> dict | None:
-        """
-        
-        """
+        """Use the spine filename to label documents without a matching TOC entry."""
         id_to_item = self.build_id_to_item(book)
         doc = id_to_item.get(spine_id)
         if doc is None:

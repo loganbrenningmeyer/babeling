@@ -107,10 +107,12 @@ def delete_document(document_id: int, *, execute: bool = False) -> dict[str, int
         summary = _build_summary(db, document)
         summary["committed"] = int(execute)
 
+        # Dry run reports the affected rows before issuing any deletes.
         if not execute:
             return summary
 
         try:
+            # Delete dependent rows before removing their pages and document.
             if page_ids:
                 summary["page_translations_deleted"] = _delete_count(
                     db,
@@ -140,6 +142,7 @@ def delete_document(document_id: int, *, execute: bool = False) -> dict[str, int
                 delete(UserDocuments).where(UserDocuments.document_id == document.id),
             )
 
+            # Clear the cover reference before deleting this document's images.
             db.execute(
                 update(Document)
                 .where(Document.id == document.id)

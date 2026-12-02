@@ -23,4 +23,5 @@ if [ ! -d "$API_DIR" ]; then
 fi
 
 cd "$API_DIR"
+# The Python command commits the user cleanup and keeps documents linked by other users.
 PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}" python -m api.database.delete_user "$1"

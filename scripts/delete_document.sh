@@ -28,4 +28,5 @@ if [ ! -d "$API_DIR" ]; then
 fi
 
 cd "$API_DIR"
+# Forward --execute only when supplied / the Python command otherwise reports a dry run.
 PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}" python -m api.database.delete_document "$@"

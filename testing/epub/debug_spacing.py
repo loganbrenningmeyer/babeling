@@ -5,10 +5,10 @@ Debug spacing mismatches between EPUB and raw-text pipelines.
 This script compares two flows using the same Segmenter logic:
 
 1) EPUB pipeline:
-   EpubParser -> EpubDocument.build_pages -> page_text -> split_words/get_token_spaces
+   EpubParser -> EpubDocument.build_pages -> page text -> trace token spacing
 
 2) Raw-text pipeline:
-   EpubParser -> flatten text blocks -> Segmenter.split_pages -> split_words/get_token_spaces
+   EpubParser -> flatten text blocks -> Segmenter.split_pages -> trace token spacing
 
 It prints per-page diagnostics that help isolate root causes when tokens
 render without spaces in the reader.
@@ -79,9 +79,7 @@ def _whitespace_summary(text: str) -> str:
 
 
 def _trace_token_spaces(text: str, tokens: list[str]) -> tuple[list[str], list[str]]:
-    """
-    Mirrors Segmenter.get_token_spaces exactly, but records misses.
-    """
+    """Trace raw-text token lookup and record where it loses track of a token."""
     i = 0
     spaces: list[str] = []
     misses: list[str] = []

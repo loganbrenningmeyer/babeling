@@ -19,6 +19,7 @@ export async function POST(req: Request) {
     return new NextResponse(msg || "Pronounce failed", { status: res.status });
   }
 
+  // Forward WAV bytes directly so the client can use them as an audio source.
   const buf = await res.arrayBuffer();
 
   return new NextResponse(buf, {

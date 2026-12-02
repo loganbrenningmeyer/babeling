@@ -8,12 +8,8 @@ from api.database.db import Base
 
 
 class PageTranslation(Base):
-    """
-    
-    
-    Parameters:
-    
-    """
+    """Save translated text and reader alignment for a page / language pair."""
+
     __tablename__ = "page_translations"
 
     # -------------------------

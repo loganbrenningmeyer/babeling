@@ -3,15 +3,8 @@ import torch.nn as nn
 
 
 class BinaryAlignClassifier(nn.Module):
-    """
-    
-    
-    Args:
-    
-    
-    Returns:
-    
-    """
+    """Project each backbone token state to a single alignment logit."""
+
     def __init__(self, hidden_dim: int):
         super().__init__()
 

@@ -6,12 +6,8 @@ from collections import defaultdict
 
 
 class BinaryAlignDataset(Dataset):
-    """
-    
-    
-    Parameters:
-    
-    """
+    """Load a manifest of language-pair datasets for weighted training or ordered validation."""
+
     def __init__(
         self, 
         manifest_path: str, 
@@ -94,9 +90,7 @@ class BinaryAlignDataset(Dataset):
 
 
 class LanguagePairDataset(Dataset):
-    """
-
-    """
+    """Expand each sentence pair into one training example per source word."""
 
     def __init__(self, jsonl_path: str):
         # ----------

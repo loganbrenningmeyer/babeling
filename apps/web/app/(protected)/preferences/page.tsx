@@ -149,6 +149,9 @@ export default function PreferencesPage() {
   const m = useMessages();
   const p = m.preferences;
 
+  // -------------------------
+  // Localize language choices / use "none" for unset content defaults
+  // -------------------------
   const resolvedUiLang = toUiLang(uiLang);
   const uiLanguageOptions = getUiLangsMap(resolvedUiLang).map((lang) => ({
     value: lang.code,
@@ -231,6 +234,7 @@ export default function PreferencesPage() {
         </section>
 
         <section className="mt-8 grid gap-6">
+          {/* Language defaults for new reading sessions and the interface. */}
           <Card className="gap-0 overflow-hidden border-border/70 bg-card/95 pt-0 pb-6">
             <CardHeader className="border-b border-border/70 bg-muted/30 pt-6">
               <div className="flex items-start gap-3">
@@ -308,7 +312,10 @@ export default function PreferencesPage() {
                 description={p.readerFontDescription}
                 value={readerFont}
                 disabled={loading || savingFont}
-                options={Object.entries(readerFonts).map(([value, font]) => ({ value, ...font }))}
+                options={Object.entries(readerFonts).map(([value, font]) => ({
+                  value,
+                  ...font,
+                }))}
                 onValueChange={async (value) => {
                   if (!isReaderFont(value)) return;
                   setSavingFont(true);
@@ -322,7 +329,11 @@ export default function PreferencesPage() {
                   }
                 }}
               />
-              {fontSaveFailed && <p role="alert" className="mt-2 text-sm">{p.readerFontError}</p>}
+              {fontSaveFailed && (
+                <p role="alert" className="mt-2 text-sm">
+                  {p.readerFontError}
+                </p>
+              )}
 
               <div className="mt-4 rounded-2xl border border-border/70 bg-muted/25 p-4">
                 <div className="flex items-center justify-between gap-4">

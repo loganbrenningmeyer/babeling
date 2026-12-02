@@ -25,6 +25,7 @@ def _delete_count(db, statement) -> int:
 
 
 def _find_orphan_document_ids(db, user_id: int) -> tuple[list[int], list[int]]:
+    """Split the user's documents by whether another library still links to them."""
     user_document_ids = list(
         db.scalars(
             select(UserDocuments.document_id).where(UserDocuments.user_id == user_id)
@@ -97,6 +98,9 @@ def delete_user(user_id: int) -> dict[str, int | list[int]]:
         }
 
         try:
+            # -------------------------
+            # Remove user-owned preferences / glossary items / progress / library links
+            # -------------------------
             summary["user_preferences_deleted"] = _delete_count(
                 db,
                 delete(UserPreferences).where(UserPreferences.user_id == user_id),
@@ -114,6 +118,9 @@ def delete_user(user_id: int) -> dict[str, int | list[int]]:
                 delete(UserDocuments).where(UserDocuments.user_id == user_id),
             )
 
+            # -------------------------
+            # Remove document content only when its last library link is gone
+            # -------------------------
             if orphan_document_ids:
                 if orphan_page_ids:
                     summary["orphan_page_translations_deleted"] = _delete_count(
@@ -148,6 +155,7 @@ def delete_user(user_id: int) -> dict[str, int | list[int]]:
                     ),
                 )
 
+                # Clear the cover references before deleting the image rows.
                 db.execute(
                     update(Document)
                     .where(Document.id.in_(orphan_document_ids))

@@ -12,30 +12,14 @@ def get_current_app_user(
     db: Session = Depends(get_db),
     clerk_user_id: str = Depends(get_current_clerk_user_id),
 ) -> AppUser:
-    """
-    
-    
-    Args:
-    
-    
-    Returns:
-    
-    """
+    """Resolve the authenticated Clerk account to the app's database user."""
     return ensure_app_user(db, clerk_user_id, touch_last_seen=True)
 
 
 def ensure_app_user(
     db: Session, clerk_user_id: str, touch_last_seen: bool = True
 ) -> AppUser:
-    """
-
-
-    Args:
-
-
-    Returns:
-
-    """
+    """Create the local user on first use and optionally update last_seen_at."""
     # -------------------------
     # Find existing user
     # -------------------------

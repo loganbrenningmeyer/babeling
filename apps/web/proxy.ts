@@ -13,6 +13,7 @@ export default clerkMiddleware(async (auth, req) => {
     const { userId } = await auth();
 
     if (!userId) {
+      // Send the full destination to the sign-up modal so it can resume the request.
       const redirectUrl = new URL("/", req.url);
       const requestedPath = `${req.nextUrl.pathname}${req.nextUrl.search}`;
 

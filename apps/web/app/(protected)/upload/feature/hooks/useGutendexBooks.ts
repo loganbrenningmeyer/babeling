@@ -66,13 +66,13 @@ export function useGutendexBooks(args: {
           page,
         });
 
+        // A newer search can finish first. Publish results only for this request ID.
         if (requestIdRef.current !== reqId) return;
 
         setBooks(res.books);
         setCount(res.count);
         setNext(res.next);
         setPrevious(res.previous);
-
       } catch (e: any) {
         if (requestIdRef.current !== reqId) return;
 
@@ -81,7 +81,6 @@ export function useGutendexBooks(args: {
         setNext(null);
         setPrevious(null);
         setError(e?.message ?? "Failed to search eBooks");
-
       } finally {
         if (requestIdRef.current === reqId) {
           setLoading(false);

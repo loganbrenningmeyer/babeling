@@ -6,12 +6,8 @@ from api.database.db import Base
 
 
 class DocumentReadProgress(Base):
-    """
-    
-    
-    Parameters:
-    
-    """
+    """Track one reader's progress per document / translation language."""
+
     __tablename__ = "document_read_progress"
     __table_args__ = (
         UniqueConstraint("user_id", "document_id", "tgt_lang", name="uq_read_progress_user_document_tgt_lang"),

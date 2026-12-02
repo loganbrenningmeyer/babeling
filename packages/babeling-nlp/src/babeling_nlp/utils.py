@@ -4,7 +4,7 @@ def mark_words(
     tag: str,
 ) -> str:
     # -------------------------
-    # Replace marked words + spaces in list
+    # Wrap selected words for the annotation prompt
     # -------------------------
     marked = []
     for i, word in enumerate(words):
@@ -19,15 +19,7 @@ def mark_words(
 def extract_text_group(
     words: list[str], spaces: list[str], group_ids: list[int], group_id: int
 ) -> str:
-    """
-
-
-    Args:
-
-
-    Returns:
-
-    """
+    """Rebuild one sentence or paragraph from its words / trailing spaces."""
     out = []
     for i, (word, space) in enumerate(zip(words, spaces)):
         if group_ids[i] == group_id:

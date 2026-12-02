@@ -26,6 +26,7 @@ image = modal.Image.debian_slim().pip_install(
     "https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl",
     "https://github.com/explosion/spacy-models/releases/download/de_core_news_sm-3.8.0/de_core_news_sm-3.8.0-py3-none-any.whl",
 ).run_commands(
+    # Cache the base model / tokenizer in the image before a worker starts.
     "python -c \"from transformers import AutoModel, AutoTokenizer; "
     "AutoTokenizer.from_pretrained('microsoft/mdeberta-v3-base'); "
     "AutoModel.from_pretrained('microsoft/mdeberta-v3-base')\""
@@ -62,6 +63,7 @@ CKPT_PATH = "/model/model-pretrain-step50000.ckpt"
 class AlignService:
     @modal.enter()
     def load(self):
+        # Load checkpoint weights once per worker.
         self.aligner = Aligner(model_name="microsoft/mdeberta-v3-base", ckpt_path=CKPT_PATH)
 
     @modal.fastapi_endpoint(method="POST")

@@ -34,6 +34,7 @@ class GeminiAPI:
         return response.text.strip()
     
     def translate_segmented(self, request: TranslationRequestPayload) -> TranslationResponsePayload:
+        """Translate the whole passage using the caller's paragraph / sentence IDs."""
         response = self.client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=request.model_dump_json(),
@@ -51,6 +52,7 @@ class GeminiAPI:
                 return parsed
             return TranslationResponsePayload.model_validate(parsed)
 
+        # Some responses expose the structured payload only as JSON text.
         raw_text = getattr(response, "text", None)
         if raw_text:
             return TranslationResponsePayload.model_validate_json(raw_text)
@@ -66,7 +68,7 @@ class GeminiAPI:
         tgt_marked_sent: str,
     ) -> dict:
         # -------------------------
-        # Construct explanation / definition disambigutation prompt
+        # Construct explanation / definition disambiguation prompt
         # -------------------------
         prompt = dedent(
             f"""
@@ -110,6 +112,7 @@ class GeminiAPI:
         ipa_lemma = get_lemma_ipa(data["lemma"], data["pos_lemma"], tgt_lang)
         ipa_form = get_form_ipa(tgt_word, tgt_lang, data["lemma"], data["pos_form"])
 
+        # Prefer dictionary pronunciations when available / keep Gemini's fallback.
         ipa_lemma = data["ipa_lemma"] if ipa_lemma is None else f"/{ipa_lemma}/"
         ipa_form = data["ipa_form"] if ipa_form is None else f"/{ipa_form}/"
 

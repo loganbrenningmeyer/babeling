@@ -7,6 +7,8 @@ from babeling_nlp.schemas.align import AlignedParagraph
 
 
 class Aligner:
+    """Load a BinaryAlign checkpoint and align presegmented reader passages."""
+
     def __init__(self, model_name: str, ckpt_path: str):
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -15,6 +17,7 @@ class Aligner:
         classifier = BinaryAlignClassifier(backbone.config.hidden_size)
         model = BinaryAlignModel(backbone, classifier)
 
+        # Restore on CPU first so a GPU-trained checkpoint also loads on a CPU host.
         ckpt = torch.load(ckpt_path, map_location="cpu")
 
         model.load_state_dict(ckpt["model"])
@@ -31,15 +34,7 @@ class Aligner:
         threshold: float = 0.5,
         selective_reverse: bool = False,
     ) -> AlignmentData:
-        """
-
-
-        Args:
-
-
-        Returns:
-
-        """
+        """Keep the caller's sentence pairs and return links on page-wide word indices."""
         return self.binaryalign.align_segmented_pair(
             paragraphs=paragraphs,
             src_segmenter=src_segmenter,

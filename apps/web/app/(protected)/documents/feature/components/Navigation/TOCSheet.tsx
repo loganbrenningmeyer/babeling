@@ -74,6 +74,7 @@ export function TOCSheet({
     requestedPageNumber <= pageCount;
   const displayPageNumber = pageCount > 0 ? currentPageNumber : 0;
   const progressPercent = pageCount > 0 ? (currentPageNumber / pageCount) * 100 : 0;
+  // Highlight every containing section / use one current row as the scroll target.
   const currentDisplaySectionId = getCurrentDisplaySectionId(currentPageNumber, sections);
   const currentSectionIds = getCurrentDisplaySectionIds(currentPageNumber, sections);
 

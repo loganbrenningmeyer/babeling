@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
+# Resolve the API directory from this script so it can run from any working directory.
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 REPO_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 API_DIR="$REPO_DIR/services/api"

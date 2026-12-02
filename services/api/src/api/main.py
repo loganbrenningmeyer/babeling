@@ -32,7 +32,7 @@ app.add_middleware(
 )
 
 # -------------------------
-# Include API Routers
+# Apply legacy schema compatibility / mount API routers
 # -------------------------
 ensure_database_compatibility()
 app.include_router(align.router)

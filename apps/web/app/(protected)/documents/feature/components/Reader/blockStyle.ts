@@ -4,7 +4,7 @@ export type BlockStyle = {
   indentFirstLine: boolean;
 };
 
-
+// Match imported block tags across both panes / use paragraph spacing for unknown tags.
 export function getBlockStyle(tag: string | null): BlockStyle {
   switch (tag) {
     case "h1":

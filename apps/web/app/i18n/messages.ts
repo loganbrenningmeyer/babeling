@@ -1578,7 +1578,7 @@ export const it = {
 
 // =========================
 // ( messages, UiLang )
-// -- Export all messages together keyed by UiLang 
+// -- Export all messages together keyed by UiLang
 // =========================
 export const messages = {
   en,
@@ -1634,12 +1634,7 @@ export function isUiLang(value: string): value is UiLang {
 
 /**************************
  * `getLangLabel()`
- * -- Checks if the lang code is a supported UI language
- *      true: returns language label 
- *      false: returns code
- * 
- * @param 
- * @returns 
+ * -- Return the localized language name when available / fall back to the code
  **************************/
 export function getLangLabel(
   code: string,

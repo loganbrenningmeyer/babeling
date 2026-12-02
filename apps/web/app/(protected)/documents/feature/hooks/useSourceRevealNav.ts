@@ -3,11 +3,7 @@ import type { ReaderSession } from "../types/readerSession";
 
 /**************************
  * `useSourceRevealNav()`
- * -- Enables source blur/unblur using arrow keys 
- *    (left/right: sentence), (up/down: paragraph)
- * 
- * @param 
- * @returns 
+ * -- Step through the blurred pane by sentence (left / right) or paragraph (up / down)
  **************************/
 export function useSourceRevealNav(args: {
   session: ReaderSession | null;
@@ -30,8 +26,12 @@ export function useSourceRevealNav(args: {
     setNavParId,
   } = args;
 
+  // Follow the displayed source pane when the reader swaps study direction.
   const sourceBlock = isSwapped ? session?.alignment.tgt : session?.alignment.src;
 
+  // -------------------------
+  // Reveal / hide using page-wide word indices
+  // -------------------------
   const revealWordIndices = useCallback((idxs: number[]) => {
     if (!sourceBlurEnabled) return;
     setBlurredSource((prev) => {
@@ -106,6 +106,9 @@ export function useSourceRevealNav(args: {
     return sents.length ? sents[sents.length - 1] : 0;
   }, [sourceBlock]);
 
+  // -------------------------
+  // Find the next step from the current reveal state, including manual reveals
+  // -------------------------
   const findFirstHiddenSentence = useCallback(() => {
     for (let s = 0; s <= getMaxSentId(); s++) {
       if (!isSentenceFullyRevealed(s)) return s;
@@ -142,6 +145,9 @@ export function useSourceRevealNav(args: {
     return findLastRevealedParagraphBefore(getMaxParId());
   }, [findLastRevealedParagraphBefore, getMaxParId]);
 
+  // -------------------------
+  // Move both navigation cursors when stepping in either mode
+  // -------------------------
   const prev = useCallback((mode: "sentence" | "paragraph") => {
     if (!sourceBlock) return;
     if (!sourceBlurEnabled) return;

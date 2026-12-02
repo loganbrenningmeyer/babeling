@@ -248,6 +248,7 @@ def rename_library_document(
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
 ) -> Response:
+    # The custom title belongs to this user's library entry.
     updated_id = db.scalar(
         update(UserDocuments)
         .where(UserDocuments.user_id == user.id, UserDocuments.document_id == document_id)
@@ -286,6 +287,7 @@ def delete_library_translation(
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
 ) -> Response:
+    # Clear this language's library progress / keep shared page translations available.
     db.execute(delete(DocumentReadProgress).where(
         DocumentReadProgress.user_id == user.id,
         DocumentReadProgress.document_id == document_id,

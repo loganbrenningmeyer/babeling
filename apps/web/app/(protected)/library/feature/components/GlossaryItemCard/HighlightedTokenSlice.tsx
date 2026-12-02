@@ -15,6 +15,7 @@ export function HighlightedTokenSlice({
   highlightClassName?: string;
 }) {
   const highlighted = new Set(slice.highlightedLocalWordIds);
+  // Reuse reader clusters so saved highlights keep their punctuation and word boundaries.
   const clusters = buildClusters(slice.words, slice.spaces);
 
   function renderSpace(space: string) {

@@ -17,6 +17,7 @@ export async function POST(req: Request) {
 
   const data = await res.json();
 
+  // Convert FastAPI fields to the reader's saved alignment shape.
   return NextResponse.json(
     {
       readerAlignmentVersion: data.reader_alignment_version,

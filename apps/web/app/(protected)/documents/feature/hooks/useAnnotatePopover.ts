@@ -239,10 +239,7 @@ export function useAnnotatePopover({
 
   /**************************
    * `onPopoverOpenChange()`
-   * -- 
-   * 
-   * @param 
-   * @returns 
+   * -- Clear the locked selection / annotation state when the card closes
    **************************/
   const onPopoverOpenChange = useCallback(
     (open: boolean) => {

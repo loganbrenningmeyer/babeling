@@ -1,6 +1,7 @@
 from binaryalign.tokenization import Segmenter
 
 
+# Load each spaCy model on its first request / reuse it for that language.
 _segmenters: dict[str, Segmenter] = {}
 
 def get_segmenter(lang: str) -> Segmenter:

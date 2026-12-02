@@ -5,12 +5,8 @@ from api.database.db import Base
 
 
 class UserPreferences(Base):
-    """
-    
-    
-    Parameters:
-    
-    """
+    """Store per-user language defaults, appearance, and reader font."""
+
     __tablename__ = "user_preferences"
     # -------------------------
     # Enforce src != tgt

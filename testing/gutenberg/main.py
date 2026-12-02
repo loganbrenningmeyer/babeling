@@ -1,3 +1,5 @@
+"""Manual Gutendex download check that saves the selected EPUB locally."""
+
 import requests
 from pathlib import Path
 

@@ -8,10 +8,12 @@ CLERK_ISSUER = os.environ["CLERK_ISSUER"]
 CLERK_JWKS_URL = os.environ["CLERK_JWKS_URL"]
 CLERK_AUDIENCE = os.environ.get("CLERK_AUDIENCE")
 
+# Reuse Clerk's signing-key client across requests.
 _jwk_client = PyJWKClient(CLERK_JWKS_URL)
 
 
 def get_current_clerk_user_id(authorization: str | None = Header(default=None)) -> str:
+    """Verify the bearer token and return Clerk's user ID from its subject."""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing Bearer token")
     

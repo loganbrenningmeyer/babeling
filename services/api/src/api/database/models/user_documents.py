@@ -6,12 +6,8 @@ from api.database.db import Base
 
 
 class UserDocuments(Base):
-    """
-    
-    
-    Parameters:
-    
-    """
+    """Link a user to a shared document / store that user's title and study direction."""
+
     __tablename__ = "user_documents"
     __table_args__ = (
         UniqueConstraint("user_id", "document_id", name="uq_user_documents_user_document"),

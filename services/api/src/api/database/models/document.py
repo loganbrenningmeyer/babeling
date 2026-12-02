@@ -22,12 +22,8 @@ class DocumentSourceKind(str, enum.Enum):
 
 
 class Document(Base):
-    """
-    
-    
-    Parameters:
-    
-    """
+    """Shared source document / file metadata used by pages and library entries."""
+
     __tablename__ = "documents"
     __table_args__ = (
         # text-based dedupe

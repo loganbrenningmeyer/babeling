@@ -1,4 +1,5 @@
 export type Cluster = {
+  // Inclusive bounds in the caller's word list.
   start: number;
   end: number;
   text: string;
@@ -6,6 +7,11 @@ export type Cluster = {
   afterSpace: string;
 };
 
+/**************************
+ * `buildClusters()`
+ * -- Group punctuation / clitics with nearby words for rendering
+ * -- Keep the original word indices for hover and saved highlights
+ **************************/
 export function buildClusters(words: string[], spaces: string[]): Cluster[] {
   const LEADING_PUNCT = new Set(['"', "'", "“", "‘", "«", "(", "[", "{"]);
   const TRAILING_PUNCT = new Set([
@@ -32,6 +38,7 @@ export function buildClusters(words: string[], spaces: string[]): Cluster[] {
     if (!TRAILING_PUNCT.has(nextToken)) return space;
 
     if (isInlineNoNewlineSpace(space)) {
+      // Keep inline punctuation attached across line wraps, including spaced French punctuation.
       return space.replace(/ /g, "\u00A0").replace(/\u202F/g, "\u00A0");
     }
     return space;
@@ -96,6 +103,7 @@ export function buildClusters(words: string[], spaces: string[]): Cluster[] {
       end += 2;
     }
 
+    // Use the following word as the tap target when a cluster opens with punctuation.
     const anchorLocalIndex =
       LEADING_PUNCT.has(words[start] ?? "") && end > start ? start + 1 : start;
 

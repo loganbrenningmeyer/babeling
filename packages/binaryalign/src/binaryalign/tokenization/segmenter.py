@@ -20,7 +20,7 @@ class Segmenter:
         self.nlp.enable_pipe("senter")
 
     def split_words(self, text: str) -> list[str]:
-        """ """
+        """Return the same words that the reader renders."""
         # -- Reuse the same one-pass tokenizer that also produces spaces, so
         #    the render token stream always comes from one canonical source.
         words, _ = self.tokenize_with_spaces(text)
@@ -100,7 +100,7 @@ class Segmenter:
         )
 
     def split_sents(self, text: str) -> list[str]:
-        """ """
+        """Split sentences using the language model's sentence boundaries."""
         doc = self.nlp(text)
         sents = [s.text.strip() for s in doc.sents if s.text.strip()]
         return sents
@@ -222,7 +222,7 @@ class Segmenter:
         return merged
 
     def split_pars(self, text: str) -> list[str]:
-        """ """
+        """Split paragraphs at blank lines, including in Windows-formatted text."""
         # -- Normalize windows newlines
         text = text.replace("\r\n", "\n").replace("\r", "\n")
         # -- Split on blank lines (one or more)
@@ -231,7 +231,7 @@ class Segmenter:
         return [p.strip() for p in pars if p.strip()]
 
     def split_par_sents(self, text: str) -> list[list[str]]:
-        """ """
+        """Keep paragraph boundaries while applying the punctuation-based sentence splitter."""
         pars = self.split_pars(text)
 
         par_sents = []
@@ -243,7 +243,7 @@ class Segmenter:
         return par_sents
     
     def split_par_sent_words(self, text: str) -> list[list[list[str]]]:
-        """ """
+        """Return word lists grouped by paragraph / sentence."""
         par_sents = self.split_par_sents(text)
 
         par_sent_words = []
@@ -260,7 +260,7 @@ class Segmenter:
         return par_sent_words
 
     def split_pages(self, text: str, max_chars: int=2500) -> list[str]:
-        """ """
+        """Paginate at paragraph boundaries, allowing a page to exceed the character target."""
         # -------------------------
         # Normalize whitespace / split into pars[sents]
         # -------------------------
@@ -314,7 +314,7 @@ class Segmenter:
         # De-wrap each paragraph: replace remaining newlines with spaces
         paras = [re.sub(r"\s*\n\s*", " ", p).strip() for p in paras if p.strip()]
 
-        # Re-join paragraphs with a single newline (already spaced by ParagraphGrid)
+        # Rejoin with a blank line so paragraph boundaries survive normalization.
         return "\n\n".join(paras)
     
     def get_token_spaces(self, text: str, tokens: list[str]) -> list[str]:

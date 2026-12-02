@@ -165,6 +165,7 @@ export function UserPreferencesProvider({
     patchPrefs({ theme: next });
   };
 
+  // Apply the new reader font after the save succeeds so a failed save keeps the prior choice.
   const setReaderFont = async (next: ReaderFont) => {
     const res = await patchPrefs({ reader_font: next });
     if (!res.ok) throw new Error("Failed to save reader font");

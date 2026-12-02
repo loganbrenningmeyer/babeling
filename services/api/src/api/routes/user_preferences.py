@@ -63,10 +63,10 @@ def patch_user_preferences(
     req: UserPreferencesRequest,
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
-) -> UserPreferencesResponse: 
+) -> UserPreferencesResponse:
     row = _get_or_create_prefs(db, user.id)
 
-    # -- Get updates sent from client
+    # -- Omitted fields keep their value / explicit null can clear a language preference
     updates = req.model_dump(exclude_unset=True)
     # -- No changes: return row
     if not updates:

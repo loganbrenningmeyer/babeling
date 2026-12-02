@@ -6,10 +6,8 @@ import { toParagraphsDTO } from "../types/align";
 
 /**************************
  * `align()`
- * -- 
- * 
- * @param 
- * @returns 
+ * -- Send the translated sentence pairs for word alignment
+ * -- Return the token streams / links used by the reader and saved translations
  **************************/
 export async function align(args: {
   paragraphs: TranslateParagraph[];

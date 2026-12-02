@@ -23,6 +23,7 @@ export function DocumentActions({ onRenamed, ...props }: Props) {
   const [failed, setFailed] = useState(false);
 
   function close() {
+    // Return focus to the card menu after either dialog closes.
     setAction(null);
     trigger.current?.focus();
   }
@@ -53,9 +54,13 @@ export function DocumentActions({ onRenamed, ...props }: Props) {
             <Ellipsis aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" onCloseAutoFocus={(event) => {
-          if (action) event.preventDefault();
-        }}>
+        <DropdownMenuContent
+          align="end"
+          onCloseAutoFocus={(event) => {
+            // Let the selected dialog take focus when it opens from the menu.
+            if (action) event.preventDefault();
+          }}
+        >
           <DropdownMenuItem onSelect={() => {
             setTitle(props.document.title);
             setFailed(false);

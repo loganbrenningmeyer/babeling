@@ -95,6 +95,9 @@ export function PracticeDeck({
   const [transitionAction, setTransitionAction] =
     useState<PracticeTransitionAction | null>(null);
 
+  // -------------------------
+  // Start a shuffled deck / keep card types and answer choices stable during the session
+  // -------------------------
   useEffect(() => {
     const frameId = window.requestAnimationFrame(() => {
       const ids = practiceItems.map((item) => item.practiceItemId);
@@ -171,6 +174,7 @@ export function PracticeDeck({
     setTransitionAction("known");
   }
 
+  // Update the queue after the exit animation so the card can finish moving.
   function commitTransition() {
     if (transitionAction === "again") {
       setQueue((prev) => {
@@ -194,6 +198,7 @@ export function PracticeDeck({
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 sm:gap-6">
       <div className="grid min-h-0 flex-1 items-center py-2 sm:py-8">
+        {/* Stage the next card behind the current one for the transition. */}
         {nextItem ? (
           <motion.div
             aria-hidden="true"
