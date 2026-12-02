@@ -35,13 +35,13 @@ class GeminiAPI:
     
     def translate_segmented(self, request: TranslationRequestPayload) -> TranslationResponsePayload:
         response = self.client.models.generate_content(
-            model="gemini-3-flash-preview",
+            model="gemini-3.5-flash-lite",
             contents=request.model_dump_json(),
             config=types.GenerateContentConfig(
                 system_instruction=self.system_translate,
                 response_mime_type="application/json",
                 response_schema=TranslationResponsePayload,
-                thinking_config=types.ThinkingConfig(thinking_budget=0),
+                thinking_config=types.ThinkingConfig(thinking_level="minimal"),
             ),
         )
 
