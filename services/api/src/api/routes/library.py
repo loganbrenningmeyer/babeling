@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy import delete, select, func, and_
+from sqlalchemy import delete, select, func, and_, update
 from sqlalchemy.orm import Session
 
 from api.database.db import get_db
@@ -13,6 +13,7 @@ from api.database.models import (
     UserDocuments,
 )
 from api.schemas.library import (
+    RenameLibraryDocument,
     LibraryDocumentOut,
     LibraryDocumentResponse,
     LibraryTranslationOut,
@@ -84,7 +85,7 @@ def get_library_documents(
         documents.append(
             LibraryDocumentOut(
                 id=doc.id,
-                title=doc.title,
+                title=user_doc.custom_title or doc.title,
                 author=doc.source_file_author,
                 src_text=doc.src_text,
                 src_lang=doc.src_lang,
@@ -238,6 +239,25 @@ def get_library_document_translations(
         )
     
     return LibraryTranslationResponse(translations=translations)
+
+
+@router.patch("/documents/{document_id}", status_code=204)
+def rename_library_document(
+    document_id: int,
+    body: RenameLibraryDocument,
+    db: Session = Depends(get_db),
+    user: AppUser = Depends(get_current_app_user),
+) -> Response:
+    updated_id = db.scalar(
+        update(UserDocuments)
+        .where(UserDocuments.user_id == user.id, UserDocuments.document_id == document_id)
+        .values(custom_title=body.title)
+        .returning(UserDocuments.id)
+    )
+    if updated_id is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    db.commit()
+    return Response(status_code=204)
 
 
 @router.delete("/documents/{document_id}", status_code=204)

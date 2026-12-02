@@ -976,13 +976,13 @@ def load_document(
     # Authorize via user_documents ownership
     # -------------------------
     entry = db.execute(
-        select(Document, UserDocuments.study_original)
+        select(Document, UserDocuments.study_original, UserDocuments.custom_title)
         .join(UserDocuments, UserDocuments.document_id == Document.id)
         .where(Document.id == document_id, UserDocuments.user_id == user.id)
     ).one_or_none()
     if entry is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    doc, study_original = entry
+    doc, study_original, custom_title = entry
 
     # -------------------------
     # Get DocumentSections by order_index
@@ -1053,7 +1053,7 @@ def load_document(
     return DocumentLoadResponse(
         study_original=study_original,
         document_id=doc.id,
-        title=doc.title,
+        title=custom_title or doc.title,
         author=doc.source_file_author,
         source_kind=doc.source_kind,
         cover_image_id=doc.cover_image_id,

@@ -1,27 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
 import { useMessages } from "@/app/hooks/useMessages";
 import { getLangLabel } from "@/app/i18n/messages";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
-  DialogHeader, DialogTitle, DialogTrigger,
+  DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { deleteLibraryItem } from "../../api/documents";
 import type { LibraryDocument } from "../../types/document";
 import type { LibraryTranslation } from "../../types/translation";
 
-export function DeleteLibraryItemDialog({ document, translations, loading, error, onDeleted }: {
+export function DeleteLibraryItemDialog({ document, translations, loading, error, onDeleted, onClose }: {
   document: LibraryDocument;
   translations: LibraryTranslation[];
   loading: boolean;
   error: string | null;
+  onClose: () => void;
   onDeleted: (tgtLang?: string) => void;
 }) {
   const m = useMessages();
-  const [open, setOpen] = useState(false);
   const [selection, setSelection] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -33,7 +32,7 @@ export function DeleteLibraryItemDialog({ document, translations, loading, error
     const tgtLang = selection === "document" ? undefined : selection;
     try {
       await deleteLibraryItem(document.id, tgtLang);
-      setOpen(false);
+      onClose();
       onDeleted(tgtLang);
     } catch {
       setFailed(true);
@@ -43,22 +42,7 @@ export function DeleteLibraryItemDialog({ document, translations, loading, error
   }
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => {
-      if (pending) return;
-      setOpen(nextOpen);
-      if (nextOpen) {
-        setSelection(null);
-        setFailed(false);
-      }
-    }}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="ghost" size="icon-sm"
-          className="absolute right-2 top-2 z-10 text-muted-foreground hover:text-destructive sm:right-3 sm:top-3"
-          aria-label={`${m.library.deleteFromLibrary} · ${document.title}`}
-          title={m.library.deleteFromLibrary}>
-          <Trash2 aria-hidden="true" />
-        </Button>
-      </DialogTrigger>
+    <Dialog open onOpenChange={(open) => { if (!open && !pending) onClose(); }}>
       <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{m.library.deleteFromLibrary}</DialogTitle>

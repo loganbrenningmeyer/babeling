@@ -121,7 +121,7 @@ export function DocumentFront({
               <h3 className="line-clamp-1 font-ui text-[11px] text-muted-foreground sm:text-xs">
                 {document.author}
               </h3>
-              <LangBadge lang={document.srcLang} className="text-[10px]" />
+              <LangBadge lang={document.srcLang} className="w-fit text-[10px]" />
             </div>
           </div>
         </div>

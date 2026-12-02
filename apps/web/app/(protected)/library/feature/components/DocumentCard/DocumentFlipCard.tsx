@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { DeleteLibraryItemDialog } from "./DeleteLibraryItemDialog";
+import { DocumentActions } from "./DocumentActions";
 import { DocumentFront } from "./DocumentFront";
 import { DocumentBack } from "./DocumentBack";
 
@@ -17,9 +17,11 @@ export function DocumentFlipCard({
   document,
   langLabels,
   onDocumentDeleted,
+  onDocumentRenamed,
 }: {
   document: LibraryDocument,
   langLabels: LangLabels,
+  onDocumentRenamed: (id: number, title: string) => void,
   onDocumentDeleted: (id: number) => void,
 }) {
   const [flipped, setFlipped] = useState(false);
@@ -42,16 +44,6 @@ export function DocumentFlipCard({
     <div
       className="relative w-full justify-self-stretch text-left sm:max-w-sm sm:justify-self-start"
     >
-      <DeleteLibraryItemDialog
-        document={document}
-        translations={translations}
-        loading={translationsLoading}
-        error={translationsError}
-        onDeleted={(tgtLang) => {
-          void removeTranslations(tgtLang);
-          if (tgtLang === undefined) onDocumentDeleted(document.id);
-        }}
-      />
       <div role="button" tabIndex={0}
         onClick={() => setFlipped((v) => !v)}
         onKeyDown={(event) => {
@@ -69,8 +61,19 @@ export function DocumentFlipCard({
           {/* -------------------------
           * ( Front ): Document Info
           * ------------------------- */}
-          <div inert={flipped} className="absolute inset-0 [backface-visibility:hidden] cursor-pointer">
+          <div inert={flipped} aria-hidden={flipped} className="absolute inset-0 [backface-visibility:hidden] cursor-pointer">
             <div className={`h-full w-full ${flipped ? "" : "group/doc-front"}`}>
+              <DocumentActions
+                document={document}
+                onRenamed={(title) => onDocumentRenamed(document.id, title)}
+                translations={translations}
+                loading={translationsLoading}
+                error={translationsError}
+                onDeleted={(tgtLang) => {
+                  void removeTranslations(tgtLang);
+                  if (tgtLang === undefined) onDocumentDeleted(document.id);
+                }}
+              />
               <DocumentFront 
                 document={document}
                 recentTranslation={recentTranslation}
@@ -82,7 +85,7 @@ export function DocumentFlipCard({
           {/* -------------------------
           * ( Back ): Translations Info
           * ------------------------- */}
-          <div inert={!flipped} className="absolute inset-0 cursor-pointer [backface-visibility:hidden] [transform:rotateY(-180deg)]">
+          <div inert={!flipped} aria-hidden={!flipped} className="absolute inset-0 cursor-pointer [backface-visibility:hidden] [transform:rotateY(-180deg)]">
             <div className={`h-full w-full ${!flipped ? "" : "group/doc-back"}`}>
               <DocumentBack 
                 document={document}

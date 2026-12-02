@@ -65,3 +65,9 @@ class UserPreferences(Base):
         nullable=False,
         server_default=text("'system'"),
     )
+
+    reader_font: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        server_default=text("'lora'"),
+    )

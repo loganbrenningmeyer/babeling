@@ -39,6 +39,7 @@ class UserDocuments(Base):
     # -------------------------
     # Metadata
     # -------------------------
+    custom_title: Mapped[str | None] = mapped_column(Text, nullable=True)
     study_original: Mapped[bool | None] = mapped_column(nullable=True)
     added_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

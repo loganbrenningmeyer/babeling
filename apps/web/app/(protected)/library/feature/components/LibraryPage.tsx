@@ -24,9 +24,11 @@ export function LibraryPage({
   documents,
   glossaryItems,
   onDocumentDeleted,
+  onDocumentRenamed,
 }: {
   documents: LibraryDocument[],
   glossaryItems: LibraryGlossaryItem[],
+  onDocumentRenamed: (id: number, title: string) => void,
   onDocumentDeleted: (id: number) => void,
 }) {
   // -------------------------
@@ -204,6 +206,7 @@ export function LibraryPage({
                   key={doc.id}
                   document={doc}
                   onDocumentDeleted={onDocumentDeleted}
+                  onDocumentRenamed={onDocumentRenamed}
                   langLabels={m.langs}
                 />
               ))}

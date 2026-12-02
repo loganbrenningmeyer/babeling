@@ -317,6 +317,7 @@ export function ReaderShell({
               onClick={onPrevPage}
               disabled={pageIndex <= 0}
               className="
+                w-14
                 bg-muted/60
                 border border-foreground/20
                 text-muted-foreground
@@ -370,6 +371,7 @@ export function ReaderShell({
               onClick={onNextPage}
               disabled={pageIndex >= pageCount - 1}
               className="
+                w-14
                 bg-muted/60
                 border border-foreground/20
                 text-muted-foreground

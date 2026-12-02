@@ -48,3 +48,12 @@ export async function deleteLibraryItem(documentId: number, tgtLang?: string) {
   const response = await fetch(url, { method: "DELETE" });
   if (!response.ok) throw new Error("Library deletion failed");
 }
+
+export async function renameLibraryDocument(documentId: number, title: string) {
+  const response = await fetch(`/api/library/documents/${documentId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title }),
+  });
+  if (!response.ok) throw new Error("Library rename failed");
+}

@@ -1,5 +1,7 @@
 import React from "react";
 import { useState } from "react";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { readerFonts } from "@/lib/reader-font";
 import { cn } from "@/lib/utils";
 
 import { BlurMode } from "@/app/(protected)/documents/feature/components/SourceBlur/BlurModeToggle";
@@ -44,6 +46,8 @@ export function HoverText({
   indentFirstLine,
   className,
 }: HoverTextProps) {
+  const { readerFont } = useUserPreferences();
+
   // Toggle blur/unblur (initially all blurred source)
   const [internalBlurred, internalSetBlurred] = useState<Set<number>>(() =>
     blur ? new Set(words.map((_, i) => i)) : new Set()
@@ -145,7 +149,8 @@ export function HoverText({
   return (
     <p 
       className={cn(
-        "font-reading whitespace-pre-wrap text-left", 
+        readerFonts[readerFont].className,
+        "whitespace-pre-wrap text-left",
         disabled ? "pointer-events-none" : "",  
         className
       )}

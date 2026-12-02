@@ -37,6 +37,7 @@ def _to_response(row: UserPreferences) -> UserPreferencesResponse:
         preferred_tgt_lang=row.preferred_tgt_lang,
         preferred_ui_lang=row.preferred_ui_lang,
         theme=row.theme,
+        reader_font=row.reader_font,
     )
 
 

@@ -179,6 +179,9 @@ type MessagesSchema = {
     interfaceLanguageDescription: string;
     appearanceTitle: string;
     appearanceInfo: string;
+    readerFontLabel: string;
+    readerFontDescription: string;
+    readerFontError: string;
     quickSwitchTitle: string;
     quickSwitchDescription: string;
     noPreference: string;
@@ -219,6 +222,10 @@ type MessagesSchema = {
     documentTitleAZ: string;
     noDocuments: string;
     openText: string;
+    moreOptions: string;
+    rename: string;
+    documentTitle: string;
+    renameFailed: string;
     deleteFromLibrary: string;
     textAndTranslations: string;
     deleteTextDetail: string;
@@ -436,6 +443,9 @@ export const en = {
     interfaceLanguageDescription: "This changes menus, controls, and labels throughout the app.",
     appearanceTitle: "Appearance",
     appearanceInfo: "Keep the interface synced to your device or pin it to a specific theme.",
+    readerFontLabel: "Reader font",
+    readerFontDescription: "Choose the font for both reading panes.",
+    readerFontError: "Couldn’t save the font. Try again.",
     quickSwitchTitle: "Quick light or dark switch",
     quickSwitchDescription: "Use the toggle for fast changes, or pick a fixed mode below.",
     noPreference: "No preference",
@@ -476,6 +486,10 @@ export const en = {
     documentTitleAZ: "Document title (A-Z)",
     noDocuments: "No documents yet. Start a reading session to save your first document.",
     openText: "Open text",
+    moreOptions: "More options",
+    rename: "Rename",
+    documentTitle: "Document title",
+    renameFailed: "Could not rename this document.",
     deleteFromLibrary: "Delete from library",
     textAndTranslations: "Text and all translations",
     deleteTextDetail: "This removes the text, all its translations, and their reading progress from your library.",
@@ -693,6 +707,9 @@ export const es = {
     interfaceLanguageDescription: "Esto cambia menús, controles y etiquetas en toda la app.",
     appearanceTitle: "Apariencia",
     appearanceInfo: "Mantén la interfaz sincronizada con tu dispositivo o fíjala en un tema específico.",
+    readerFontLabel: "Fuente de lectura",
+    readerFontDescription: "Elige la fuente para ambos paneles de lectura.",
+    readerFontError: "No se pudo guardar la fuente. Inténtalo de nuevo.",
     quickSwitchTitle: "Cambio rápido entre claro y oscuro",
     quickSwitchDescription: "Usa el interruptor para cambios rápidos o elige un modo fijo abajo.",
     noPreference: "Sin preferencia",
@@ -733,6 +750,10 @@ export const es = {
     documentTitleAZ: "Título del texto (A-Z)",
     noDocuments: "Aún no hay documentos. Inicia una sesión de lectura para guardar tu primer documento.",
     openText: "Abrir texto",
+    moreOptions: "Más opciones",
+    rename: "Cambiar nombre",
+    documentTitle: "Título del documento",
+    renameFailed: "No se pudo cambiar el título.",
     deleteFromLibrary: "Eliminar de la biblioteca",
     textAndTranslations: "Texto y todas sus traducciones",
     deleteTextDetail: "Se eliminarán de tu biblioteca el texto, todas sus traducciones y su progreso de lectura.",
@@ -950,6 +971,9 @@ export const fr = {
     interfaceLanguageDescription: "Cela modifie les menus, contrôles et libellés dans toute l'application.",
     appearanceTitle: "Apparence",
     appearanceInfo: "Gardez l'interface synchronisée avec votre appareil ou fixez-la sur un thème spécifique.",
+    readerFontLabel: "Police de lecture",
+    readerFontDescription: "Choisissez la police des deux volets de lecture.",
+    readerFontError: "Impossible d’enregistrer la police. Réessayez.",
     quickSwitchTitle: "Bascule rapide clair/sombre",
     quickSwitchDescription: "Utilisez l'interrupteur pour un changement rapide, ou choisissez un mode fixe ci-dessous.",
     noPreference: "Aucune préférence",
@@ -990,6 +1014,10 @@ export const fr = {
     documentTitleAZ: "Titre du texte (A-Z)",
     noDocuments: "Aucun document pour l'instant. Commencez une session de lecture pour enregistrer votre premier document.",
     openText: "Ouvrir le texte",
+    moreOptions: "Plus d’options",
+    rename: "Renommer",
+    documentTitle: "Titre du document",
+    renameFailed: "Impossible de renommer le document.",
     deleteFromLibrary: "Supprimer de la bibliothèque",
     textAndTranslations: "Texte et toutes ses traductions",
     deleteTextDetail: "Le texte, toutes ses traductions et leur progression de lecture seront supprimés de votre bibliothèque.",
@@ -1207,6 +1235,9 @@ export const de = {
     interfaceLanguageDescription: "Dadurch ändern sich Menüs, Bedienelemente und Beschriftungen in der gesamten App.",
     appearanceTitle: "Erscheinungsbild",
     appearanceInfo: "Halte die Oberfläche mit deinem Gerät synchron oder setze sie auf ein festes Design.",
+    readerFontLabel: "Leseschrift",
+    readerFontDescription: "Wähle die Schrift für beide Lesebereiche.",
+    readerFontError: "Die Schrift konnte nicht gespeichert werden. Versuche es erneut.",
     quickSwitchTitle: "Schneller Hell/Dunkel-Wechsel",
     quickSwitchDescription: "Nutze den Schalter für schnelle Änderungen oder wähle unten einen festen Modus.",
     noPreference: "Keine Präferenz",
@@ -1247,6 +1278,10 @@ export const de = {
     documentTitleAZ: "Dokumenttitel (A-Z)",
     noDocuments: "Noch keine Dokumente. Starte eine Lesesitzung, um dein erstes Dokument zu speichern.",
     openText: "Text öffnen",
+    moreOptions: "Weitere Optionen",
+    rename: "Umbenennen",
+    documentTitle: "Dokumenttitel",
+    renameFailed: "Das Dokument konnte nicht umbenannt werden.",
     deleteFromLibrary: "Aus der Bibliothek löschen",
     textAndTranslations: "Text und alle Übersetzungen",
     deleteTextDetail: "Der Text, alle Übersetzungen und der zugehörige Lesefortschritt werden aus deiner Bibliothek gelöscht.",
@@ -1464,6 +1499,9 @@ export const it = {
     interfaceLanguageDescription: "Questo cambia menu, controlli ed etichette in tutta l'app.",
     appearanceTitle: "Aspetto",
     appearanceInfo: "Mantieni l'interfaccia sincronizzata con il tuo dispositivo oppure fissala su un tema specifico.",
+    readerFontLabel: "Carattere di lettura",
+    readerFontDescription: "Scegli il carattere per entrambi i riquadri di lettura.",
+    readerFontError: "Impossibile salvare il carattere. Riprova.",
     quickSwitchTitle: "Cambio rapido chiaro/scuro",
     quickSwitchDescription: "Usa l'interruttore per cambi rapidi oppure scegli sotto una modalità fissa.",
     noPreference: "Nessuna preferenza",
@@ -1504,6 +1542,10 @@ export const it = {
     documentTitleAZ: "Titolo del testo (A-Z)",
     noDocuments: "Nessun documento ancora. Avvia una sessione di lettura per salvare il tuo primo documento.",
     openText: "Apri testo",
+    moreOptions: "Altre opzioni",
+    rename: "Rinomina",
+    documentTitle: "Titolo del documento",
+    renameFailed: "Impossibile rinominare il documento.",
     deleteFromLibrary: "Elimina dalla biblioteca",
     textAndTranslations: "Testo e tutte le traduzioni",
     deleteTextDetail: "Il testo, tutte le sue traduzioni e i relativi progressi di lettura verranno eliminati dalla tua biblioteca.",

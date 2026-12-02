@@ -1,4 +1,11 @@
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import BaseModel, StringConstraints
+
+
+class RenameLibraryDocument(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
 
 # -------------------------
 # GET: /api/library/documents

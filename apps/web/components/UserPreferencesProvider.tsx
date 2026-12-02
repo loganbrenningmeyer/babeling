@@ -7,6 +7,8 @@ import React, {
   useState,
 } from "react";
 
+import { isReaderFont, type ReaderFont } from "@/lib/reader-font";
+
 type ThemePref = "system" | "light" | "dark";
 
 type UserPrefsState = {
@@ -14,6 +16,9 @@ type UserPrefsState = {
   srcLang: string | null;
   tgtLang: string | null;
   theme: ThemePref;
+
+  readerFont: ReaderFont;
+  setReaderFont: (next: ReaderFont) => Promise<void>;
 
   setUiLang: (next: string) => void;
   setSrcLang: (next: string | null) => void;
@@ -36,6 +41,7 @@ export function UserPreferencesProvider({
   const [srcLang, setSrcLangState] = useState<string | null>(null);
   const [tgtLang, setTgtLangState] = useState<string | null>(null);
   const [theme, setThemeState] = useState<ThemePref>(initialTheme);
+  const [readerFont, setReaderFontState] = useState<ReaderFont>("lora");
   const [loading, setLoading] = useState(true);
 
   // -------------------------
@@ -45,11 +51,12 @@ export function UserPreferencesProvider({
     preferred_ui_lang: string;
     preferred_src_lang: string | null;
     preferred_tgt_lang: string | null;
+    reader_font: ReaderFont;
     theme: ThemePref;
   }>;
 
   const patchPrefs = (partial: UserPrefsPatch) => {
-    void fetch("/api/user_preferences", {
+    return fetch("/api/user_preferences", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(partial),
@@ -80,6 +87,7 @@ export function UserPreferencesProvider({
         // Non-nullable in DB (server defaults ensure these exist)
         setUiLangState(data.preferred_ui_lang);
         setThemeState(data.theme);
+        if (isReaderFont(data.reader_font)) setReaderFontState(data.reader_font);
         // Nullable in DB
         setSrcLangState(data.preferred_src_lang ?? null);
         setTgtLangState(data.preferred_tgt_lang ?? null);
@@ -157,7 +165,15 @@ export function UserPreferencesProvider({
     patchPrefs({ theme: next });
   };
 
+  const setReaderFont = async (next: ReaderFont) => {
+    const res = await patchPrefs({ reader_font: next });
+    if (!res.ok) throw new Error("Failed to save reader font");
+    setReaderFontState(next);
+  };
+
   const value = {
+    readerFont,
+    setReaderFont,
     uiLang,
     srcLang,
     tgtLang,

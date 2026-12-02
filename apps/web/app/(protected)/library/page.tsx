@@ -26,6 +26,7 @@ export default function Library() {
     loading: docsLoading,
     error: docsError,
     removeDocument,
+    updateTitle,
   } = useRecentDocuments();
 
   const {
@@ -114,6 +115,7 @@ export default function Library() {
           <LibraryPage 
             documents={documents}
             onDocumentDeleted={removeDocument}
+            onDocumentRenamed={updateTitle}
             glossaryItems={glossaryItems}
           />
         )}

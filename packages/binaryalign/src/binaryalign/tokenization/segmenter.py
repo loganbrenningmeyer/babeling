@@ -30,7 +30,7 @@ class Segmenter:
         """
         Tokenizes `text` once with spaCy and returns:
         1) the renderable tokens (excluding pure whitespace tokens)
-        2) the exact trailing whitespace for each token
+        2) the trailing separator used to render each token
 
         This is the canonical render tokenization path. The key idea is that
         the words and spaces come from the same spaCy document pass, which
@@ -44,13 +44,24 @@ class Segmenter:
         words: list[str] = []
         spaces: list[str] = []
 
+        previous_end = 0
         for token in doc:
             # -- Skip pure whitespace tokens
             if token.is_space:
                 continue
 
+            # spaCy can emit a line wrap or tab as its own token. Keep a
+            # visible separator if skipping it would join two words.
+            if (
+                words and not spaces[-1] and token.idx > previous_end
+                and not token.is_sent_start
+                and words[-1][-1].isalnum() and token.text[0].isalnum()
+            ):
+                spaces[-1] = " "
+
             words.append(token.text)
             spaces.append(token.whitespace_)
+            previous_end = token.idx + len(token.text)
 
         return words, spaces
 

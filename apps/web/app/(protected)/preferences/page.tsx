@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Globe2, Languages, Monitor, Moon, Sparkles, Sun } from "lucide-react";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -18,6 +18,8 @@ import { getLangLabel, getUiLangsMap, toUiLang } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
 import { cn } from "@/lib/utils";
 
+import { isReaderFont, readerFonts } from "@/lib/reader-font";
+
 type ThemePref = "system" | "light" | "dark";
 
 const CONTENT_LANGS = ["en", "es", "fr", "de", "it"] as const;
@@ -29,13 +31,15 @@ function PreferenceField({
   value,
   onValueChange,
   options,
+  disabled,
 }: {
   id: string;
   label: string;
   description: string;
   value: string;
   onValueChange: (value: string) => void;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; className?: string }[];
+  disabled?: boolean;
 }) {
   return (
     <div className="rounded-2xl border border-border/70 bg-background/80 p-4 shadow-sm">
@@ -48,7 +52,7 @@ function PreferenceField({
         </p>
       </div>
 
-      <Select onValueChange={onValueChange} value={value}>
+      <Select disabled={disabled} onValueChange={onValueChange} value={value}>
         <SelectTrigger
           className="w-full bg-muted/40 font-ui"
           id={id}
@@ -58,7 +62,7 @@ function PreferenceField({
         <SelectContent align="start" position="popper">
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              <span className={option.className}>{option.label}</span>
             </SelectItem>
           ))}
         </SelectContent>
@@ -128,6 +132,9 @@ function ThemeOptionButton({
 
 export default function PreferencesPage() {
   const {
+    readerFont,
+    setReaderFont,
+    loading,
     srcLang,
     tgtLang,
     theme,
@@ -137,6 +144,8 @@ export default function PreferencesPage() {
     setTheme,
     setUiLang,
   } = useUserPreferences();
+  const [savingFont, setSavingFont] = useState(false);
+  const [fontSaveFailed, setFontSaveFailed] = useState(false);
   const m = useMessages();
   const p = m.preferences;
 
@@ -293,7 +302,29 @@ export default function PreferencesPage() {
             </CardHeader>
 
             <CardContent className="pt-6">
-              <div className="rounded-2xl border border-border/70 bg-muted/25 p-4">
+              <PreferenceField
+                id="reader-font"
+                label={p.readerFontLabel}
+                description={p.readerFontDescription}
+                value={readerFont}
+                disabled={loading || savingFont}
+                options={Object.entries(readerFonts).map(([value, font]) => ({ value, ...font }))}
+                onValueChange={async (value) => {
+                  if (!isReaderFont(value)) return;
+                  setSavingFont(true);
+                  setFontSaveFailed(false);
+                  try {
+                    await setReaderFont(value);
+                  } catch {
+                    setFontSaveFailed(true);
+                  } finally {
+                    setSavingFont(false);
+                  }
+                }}
+              />
+              {fontSaveFailed && <p role="alert" className="mt-2 text-sm">{p.readerFontError}</p>}
+
+              <div className="mt-4 rounded-2xl border border-border/70 bg-muted/25 p-4">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className="font-ui text-sm font-semibold text-foreground">
