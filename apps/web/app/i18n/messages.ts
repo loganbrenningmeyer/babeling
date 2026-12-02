@@ -131,6 +131,8 @@ type MessagesSchema = {
 
     // ---- ( General UI )
     general: {
+      expandText: string;
+      showBothTexts: string;
       showHelpText: string;
       hideHelpText: string;
       page: string;
@@ -386,6 +388,8 @@ export const en = {
 
     // ---- ( General UI )
     general: {
+      expandText: "Expand text",
+      showBothTexts: "Show both texts",
       showHelpText: "Show text",
       hideHelpText: "Hide text",
       page: "Page",
@@ -641,6 +645,8 @@ export const es = {
 
     // ---- ( General UI )
     general: {
+      expandText: "Ampliar texto",
+      showBothTexts: "Mostrar ambos textos",
       showHelpText: "Mostrar el texto de ayuda",
       hideHelpText: "Ocultar el texto de ayuda",
       page: "Página",
@@ -896,6 +902,8 @@ export const fr = {
 
     // ---- ( General UI )
     general: {
+      expandText: "Agrandir le texte",
+      showBothTexts: "Afficher les deux textes",
       showHelpText: "Afficher le texte d’aide",
       hideHelpText: "Masquer le texte d’aide",
       page: "Page",
@@ -1151,6 +1159,8 @@ export const de = {
 
     // ---- ( General UI )
     general: {
+      expandText: "Text vergrößern",
+      showBothTexts: "Beide Texte anzeigen",
       showHelpText: "Hilfstext anzeigen",
       hideHelpText: "Hilfstext ausblenden",
       page: "Seite",
@@ -1406,6 +1416,8 @@ export const it = {
 
     // ---- ( General UI )
     general: {
+      expandText: "Espandi testo",
+      showBothTexts: "Mostra entrambi i testi",
       showHelpText: "Mostra il testo di aiuto",
       hideHelpText: "Nascondi il testo di aiuto",
       page: "Pagina",

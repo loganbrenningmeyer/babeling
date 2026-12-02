@@ -11,12 +11,15 @@ import type { LoadedDocumentImage, SavedPageBlock } from "../../types/document";
 import type { ReaderSession } from "../../types/readerSession";
 import { getBlockStyle } from "./blockStyle";
 
+export type ReaderPane = "study" | "help";
+
 type ParagraphGridProps = {
   session: ReaderSession;
   documentId: number;
   pageBlocks: SavedPageBlock[];
   documentImages: LoadedDocumentImage[];
   isSwapped: boolean;
+  expandedPane: ReaderPane | null;
 
   // Blur
   blurMode: BlurMode;
@@ -208,6 +211,7 @@ export function ParagraphGrid({
   pageBlocks,
   documentImages,
   isSwapped,
+  expandedPane,
   blurMode,
   blurredSource,
   setBlurredSource,
@@ -235,6 +239,7 @@ export function ParagraphGrid({
     () => new Set(documentImages.map((image) => image.id)),
     [documentImages]
   );
+  const rowClassName = `grid ${expandedPane ? "grid-cols-1" : "grid-cols-2"} ${gapAndPad ?? ""}`;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [gridWidth, setGridWidth] = useState<number | null>(null);
   const [imageNaturalSizes, setImageNaturalSizes] = useState<
@@ -297,8 +302,8 @@ export function ParagraphGrid({
 
             return (
               <React.Fragment key={row.key}>
-                <div className={`grid grid-cols-2 ${gapAndPad ?? ""}`}>
-                  <div className="col-span-2 flex justify-center py-2">
+                <div className={rowClassName}>
+                  <div className="col-span-full flex justify-center py-2">
                     <figure
                       className="
                       mx-auto flex max-w-full flex-col
@@ -349,8 +354,8 @@ export function ParagraphGrid({
                 </div>
 
                 {idx < rows.length - 1 && (
-                  <div className={`grid grid-cols-2 ${gapAndPad ?? ""}`}>
-                    <div className="col-span-2 py-4">
+                  <div className={rowClassName}>
+                    <div className="col-span-full py-4">
                       <Separator />
                     </div>
                   </div>
@@ -394,8 +399,8 @@ export function ParagraphGrid({
 
           return (
             <React.Fragment key={row.key}>
-              <div className={`grid grid-cols-2 ${gapAndPad ?? ""}`}>
-                <div className={blockStyle.wrapperClassName}>
+              <div className={rowClassName}>
+                <div hidden={expandedPane === "help"} className={blockStyle.wrapperClassName}>
                   <HoverText
                     words={targetSlice.words}
                     spaces={targetSlice.spaces}
@@ -410,7 +415,7 @@ export function ParagraphGrid({
                   />
                 </div>
 
-                <div className={blockStyle.wrapperClassName}>
+                <div hidden={expandedPane === "study"} className={blockStyle.wrapperClassName}>
                   <HoverText
                     words={sourceSlice.words}
                     spaces={sourceSlice.spaces}
@@ -437,13 +442,11 @@ export function ParagraphGrid({
                * Paragraph Separator Lines
                * ------------------------- */}
               {idx < rows.length - 1 && (
-                <div className={`grid grid-cols-2 ${gapAndPad ?? ""}`}>
+                <div className={rowClassName}>
                   <div className="py-4">
                     <Separator />
                   </div>
-                  <div className="py-4">
-                    <Separator />
-                  </div>
+                  {!expandedPane && <div className="py-4"><Separator /></div>}
                 </div>
               )}
             </React.Fragment>
