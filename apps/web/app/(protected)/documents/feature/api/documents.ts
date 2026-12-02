@@ -62,6 +62,7 @@ export async function getDocumentById(
 
   return {
     documentId: data.document_id,
+    studyOriginal: data.study_original ?? null,
     title: data.title,
     author: data.author,
     sourceKind: data.source_kind,
@@ -79,4 +80,14 @@ export async function getDocumentById(
       byteLength: image.byte_length,
     })),
   };
+}
+
+export async function saveStudyDirection(documentId: number, studyOriginal: boolean | null) {
+  const response = await fetch(`/api/documents?document_id=${documentId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ study_original: studyOriginal }),
+    keepalive: true,
+  });
+  if (!response.ok) throw new Error("Could not save study direction");
 }

@@ -83,7 +83,7 @@ export function DocumentBack({
   if (sortedTranslations.length === 0) {
     return (
       <Card className="h-full w-full rounded-xl border bg-card p-5 shadow-sm">
-        <CardContent className="p-0">
+        <CardContent className="p-0 pr-8">
           {m.library.noTranslationsYet}
         </CardContent>
       </Card>
@@ -100,7 +100,7 @@ export function DocumentBack({
         <div 
           className="
             inline-flex items-center justify-between 
-            gap-3 mb-3
+            gap-3 mb-3 pr-8
           "
         >
           <h2 className="text-md font-reading font-semibold leading-tight line-clamp-2">

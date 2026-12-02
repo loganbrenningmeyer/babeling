@@ -81,7 +81,7 @@ export function DocumentFront({
         {/* -------------------------
         * Title + Source Language Badge
         * ------------------------- */}
-        <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <div className="flex items-start justify-between gap-2 pr-8 sm:gap-3">
           <div className="flex min-w-0 items-start gap-2 sm:gap-3">
             {/* -------------------------
             * Cover Image
@@ -121,9 +121,9 @@ export function DocumentFront({
               <h3 className="line-clamp-1 font-ui text-[11px] text-muted-foreground sm:text-xs">
                 {document.author}
               </h3>
+              <LangBadge lang={document.srcLang} className="text-[10px]" />
             </div>
           </div>
-          <LangBadge lang={document.srcLang} className="shrink-0 text-[10px] sm:text-xs"/>
         </div>
 
         <Separator />

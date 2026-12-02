@@ -25,6 +25,7 @@ export default function Library() {
     documents,
     loading: docsLoading,
     error: docsError,
+    removeDocument,
   } = useRecentDocuments();
 
   const {
@@ -108,9 +109,11 @@ export default function Library() {
           ">
             {m.library.noDocuments}
           </div>
-        ) : (
+        ) : null}
+        {(documents.length > 0 || glossaryItems.length > 0) && (
           <LibraryPage 
             documents={documents}
+            onDocumentDeleted={removeDocument}
             glossaryItems={glossaryItems}
           />
         )}

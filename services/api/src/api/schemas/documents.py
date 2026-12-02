@@ -54,7 +54,12 @@ class DocumentPageOut(BaseModel):
     blocks: list[DocumentPageBlockOut]
 
 
+class DocumentStudyDirection(BaseModel):
+    study_original: bool | None
+
+
 class DocumentLoadResponse(BaseModel):
+    study_original: bool | None
     document_id: int
     title: str
     author: str | None

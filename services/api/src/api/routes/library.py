@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select, func, and_
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import delete, select, func, and_
 from sqlalchemy.orm import Session
 
 from api.database.db import get_db
@@ -238,3 +238,38 @@ def get_library_document_translations(
         )
     
     return LibraryTranslationResponse(translations=translations)
+
+
+@router.delete("/documents/{document_id}", status_code=204)
+def delete_library_document(
+    document_id: int,
+    db: Session = Depends(get_db),
+    user: AppUser = Depends(get_current_app_user),
+) -> Response:
+    # Delete membership first so a concurrent progress save finishes before cleanup.
+    db.execute(delete(UserDocuments).where(
+        UserDocuments.user_id == user.id,
+        UserDocuments.document_id == document_id,
+    ))
+    db.execute(delete(DocumentReadProgress).where(
+        DocumentReadProgress.user_id == user.id,
+        DocumentReadProgress.document_id == document_id,
+    ))
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.delete("/documents/{document_id}/translations", status_code=204)
+def delete_library_translation(
+    document_id: int,
+    tgt_lang: str,
+    db: Session = Depends(get_db),
+    user: AppUser = Depends(get_current_app_user),
+) -> Response:
+    db.execute(delete(DocumentReadProgress).where(
+        DocumentReadProgress.user_id == user.id,
+        DocumentReadProgress.document_id == document_id,
+        DocumentReadProgress.tgt_lang == tgt_lang,
+    ))
+    db.commit()
+    return Response(status_code=204)

@@ -31,7 +31,10 @@ export function ResumeTranslationButton({
   const m = useMessages();
 
   function openRecentTranslation() {
-    if (!translation) return;
+    if (!translation) {
+      router.push(`/documents/${document.id}`);
+      return;
+    }
 
     const sp = new URLSearchParams();
 
@@ -64,7 +67,7 @@ export function ResumeTranslationButton({
           </span>
           {m.library.loading}
         </Button>
-      ) : translation ? (
+      ) : (
         <Button
           onClick={(e) => {
             e.stopPropagation();
@@ -94,18 +97,8 @@ export function ResumeTranslationButton({
                 motion-reduce:transition-none
               "
             />
-            <span className="leading-none">{children}</span>
+            <span className="leading-none">{translation ? children : m.library.openText}</span>
           </div>
-        </Button>
-      ) : (
-        <Button
-          disabled
-          onClick={(e) => {
-            e.stopPropagation();
-          }}
-          className="rounded-full border border-border bg-muted px-6 text-muted-foreground"
-        >
-          {m.library.continue}
         </Button>
       )}
     </>

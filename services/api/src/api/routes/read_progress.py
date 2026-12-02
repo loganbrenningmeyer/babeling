@@ -32,7 +32,7 @@ def _get_user_document_membership(
         select(UserDocuments).where(
             UserDocuments.user_id == user_id,
             UserDocuments.document_id == document_id,
-        )
+        ).with_for_update()
     ).scalar_one_or_none()
 
 # -------------------------
@@ -83,7 +83,7 @@ def save_read_progress(
              DocumentReadProgress.user_id == user.id,
              DocumentReadProgress.document_id == req.document_id,
              DocumentReadProgress.tgt_lang == req.tgt_lang,
-        )
+        ).with_for_update()
     ).scalar_one_or_none()
 
     try:

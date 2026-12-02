@@ -397,6 +397,21 @@ export function ParagraphGrid({
               <div className={`grid grid-cols-2 ${gapAndPad ?? ""}`}>
                 <div className={blockStyle.wrapperClassName}>
                   <HoverText
+                    words={targetSlice.words}
+                    spaces={targetSlice.spaces}
+                    indexOffset={targetSlice.offset}
+                    disabled={targetDisabled}
+                    onHover={onTargetHover}
+                    highlightClassName={targetHighlightClassName}
+                    highlightIndices={targetHighlightIndices}
+                    onWordClick={onTargetWordClick}
+                    indentFirstLine={blockStyle.indentFirstLine}
+                    className={blockStyle.textClassName}
+                  />
+                </div>
+
+                <div className={blockStyle.wrapperClassName}>
+                  <HoverText
                     words={sourceSlice.words}
                     spaces={sourceSlice.spaces}
                     indexOffset={sourceSlice.offset}
@@ -414,21 +429,6 @@ export function ParagraphGrid({
                     }}
                     indentFirstLine={blockStyle.indentFirstLine}
                     className={cn("text-muted-foreground", blockStyle.textClassName)}
-                  />
-                </div>
-
-                <div className={blockStyle.wrapperClassName}>
-                  <HoverText
-                    words={targetSlice.words}
-                    spaces={targetSlice.spaces}
-                    indexOffset={targetSlice.offset}
-                    disabled={targetDisabled}
-                    onHover={onTargetHover}
-                    highlightClassName={targetHighlightClassName}
-                    highlightIndices={targetHighlightIndices}
-                    onWordClick={onTargetWordClick}
-                    indentFirstLine={blockStyle.indentFirstLine}
-                    className={blockStyle.textClassName}
                   />
                 </div>
               </div>

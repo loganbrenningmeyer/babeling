@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { DeleteLibraryItemDialog } from "./DeleteLibraryItemDialog";
 import { DocumentFront } from "./DocumentFront";
 import { DocumentBack } from "./DocumentBack";
 
@@ -15,9 +16,11 @@ import type { LangLabels } from "@/app/i18n/messages";
 export function DocumentFlipCard({
   document,
   langLabels,
+  onDocumentDeleted,
 }: {
   document: LibraryDocument,
-  langLabels: LangLabels, 
+  langLabels: LangLabels,
+  onDocumentDeleted: (id: number) => void,
 }) {
   const [flipped, setFlipped] = useState(false);
 
@@ -25,6 +28,7 @@ export function DocumentFlipCard({
     translations,
     loading: translationsLoading,
     error: translationsError,
+    removeTranslations,
   } = useRecentTranslations({
     documentId: document.id,
   });
@@ -36,11 +40,27 @@ export function DocumentFlipCard({
 
   return (
     <div
-      role="button"
-      onClick={() => setFlipped((v) => !v)}
-      className="w-full justify-self-stretch text-left sm:max-w-sm sm:justify-self-start"
+      className="relative w-full justify-self-stretch text-left sm:max-w-sm sm:justify-self-start"
     >
-      <div className="relative min-h-[17.5rem] w-full [perspective:1400px] sm:aspect-[5/4] sm:min-h-0">
+      <DeleteLibraryItemDialog
+        document={document}
+        translations={translations}
+        loading={translationsLoading}
+        error={translationsError}
+        onDeleted={(tgtLang) => {
+          void removeTranslations(tgtLang);
+          if (tgtLang === undefined) onDocumentDeleted(document.id);
+        }}
+      />
+      <div role="button" tabIndex={0}
+        onClick={() => setFlipped((v) => !v)}
+        onKeyDown={(event) => {
+          if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            setFlipped((value) => !value);
+          }
+        }}
+        className="relative min-h-[17.5rem] w-full [perspective:1400px] sm:aspect-[5/4] sm:min-h-0">
         <motion.div
           animate={{ rotateY: flipped ? -180 : 0 }}
           transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
@@ -49,7 +69,7 @@ export function DocumentFlipCard({
           {/* -------------------------
           * ( Front ): Document Info
           * ------------------------- */}
-          <div className="absolute inset-0 [backface-visibility:hidden] cursor-pointer">
+          <div inert={flipped} className="absolute inset-0 [backface-visibility:hidden] cursor-pointer">
             <div className={`h-full w-full ${flipped ? "" : "group/doc-front"}`}>
               <DocumentFront 
                 document={document}
@@ -62,7 +82,7 @@ export function DocumentFlipCard({
           {/* -------------------------
           * ( Back ): Translations Info
           * ------------------------- */}
-          <div className="absolute inset-0 cursor-pointer [backface-visibility:hidden] [transform:rotateY(-180deg)]">
+          <div inert={!flipped} className="absolute inset-0 cursor-pointer [backface-visibility:hidden] [transform:rotateY(-180deg)]">
             <div className={`h-full w-full ${!flipped ? "" : "group/doc-back"}`}>
               <DocumentBack 
                 document={document}

@@ -37,6 +37,7 @@ type ReaderShellProps = {
   langLabels: LangLabels;
   isSwapped: boolean;
   onSwapSides: () => void;
+  savingDirection: boolean;
 
   documentId: number | null;
   currentPage: SavedPage | null;
@@ -98,6 +99,7 @@ export function ReaderShell({
   langLabels,
   isSwapped,
   onSwapSides,
+  savingDirection,
   documentId,
   currentPage,
   documentImages,
@@ -118,32 +120,10 @@ export function ReaderShell({
   const renderLoading = loading || !session;
   const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(srcLang)];
   const tgtLangColors = LANG_COLOR_BY_CODE[toUiLang(tgtLang)];
-  // `tgtLang` always comes from the URL / user preferences, so it's known
-  // immediately. `srcLang` comes from the document itself, which is still
-  // loading on first paint (it falls back to a placeholder until then) — so
-  // only the source-language pane needs to wait before showing its label.
-  const sourcePane = isSwapped
-    ? {
-        label: langLabels[toUiLang(tgtLang)],
-        colors: tgtLangColors,
-        known: true,
-      }
-    : {
-        label: langLabels[toUiLang(srcLang)],
-        colors: srcLangColors,
-        known: srcLangReady,
-      };
-  const targetPane = isSwapped
-    ? {
-        label: langLabels[toUiLang(srcLang)],
-        colors: srcLangColors,
-        known: srcLangReady,
-      }
-    : {
-        label: langLabels[toUiLang(tgtLang)],
-        colors: tgtLangColors,
-        known: true,
-      };
+  const originalPane = { label: langLabels[toUiLang(srcLang)], colors: srcLangColors };
+  const translatedPane = { label: langLabels[toUiLang(tgtLang)], colors: tgtLangColors };
+  const studyPane = isSwapped ? originalPane : translatedPane;
+  const helpPane = isSwapped ? translatedPane : originalPane;
   const annotateTgtLang = isSwapped ? srcLang : tgtLang;
 
   const layoutPresets = {
@@ -167,7 +147,7 @@ export function ReaderShell({
             className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-border/60"
           />
           {/* -------------------------
-           * Source / Target Language Headers
+           * Source / Study Language Headers
            * ------------------------- */}
           <div
             className={`
@@ -185,6 +165,8 @@ export function ReaderShell({
               variant="outline"
               size="icon"
               onClick={onSwapSides}
+              disabled={!srcLangReady || savingDirection}
+              title={msgs.footer.swapSourceTarget}
               className="
                 absolute left-1/2 top-1/2 z-10 h-9 w-9
                 -translate-x-1/2 -translate-y-1/2 rounded-full
@@ -201,58 +183,58 @@ export function ReaderShell({
               <Repeat className="h-4 w-4" />
             </Button>
             {/* -------------------------
-             * Source Langugage Header
+             * Study Language Header
+             * ------------------------- */}
+            <div className="pt-4 pb-3">
+              <div className="flex justify-center">
+                <div
+                  className={
+                    srcLangReady
+                      ? `
+                        inline-flex items-center
+                        rounded-md border px-2 py-1
+                        text-md font-ui
+                        ${studyPane.colors.bg} ${studyPane.colors.text}
+                        ${studyPane.colors.border}
+                      `
+                      : "inline-flex h-[30px] w-16 animate-pulse items-center rounded-md border border-border bg-muted"
+                  }
+                >
+                  {srcLangReady ? studyPane.label : null}
+                </div>
+              </div>
+            </div>
+            {/* -------------------------
+             * Help Language Header
              * ------------------------- */}
             <div className="pt-4 pb-3">
               <div className="relative flex items-center justify-center">
                 <div className="flex justify-center">
                   <div
                     className={
-                      sourcePane.known
+                      srcLangReady
                         ? `
                           rounded-md border px-2 py-1
                           text-md font-ui
-                          ${sourcePane.colors.bg} ${sourcePane.colors.text}
-                          ${sourcePane.colors.border}
+                          ${helpPane.colors.bg} ${helpPane.colors.text}
+                          ${helpPane.colors.border}
                         `
                         : "h-[30px] w-16 animate-pulse rounded-md border border-border bg-muted"
                     }
                   >
-                    {sourcePane.known ? sourcePane.label : null}
+                    {srcLangReady ? helpPane.label : null}
                   </div>
                 </div>
                 {/* -------------------------
-                 * Source Show / Hide Button
+                 * Help Text Visibility
                  * ------------------------- */}
                 <div className="absolute right-0 top-1/2 -translate-y-1/2">
                   <SourceBlurButton
                     value={sourceBlurEnabled}
                     onChange={onSourceBlurEnabledChange}
-                    showLabel={msgs.general.showOriginal}
-                    hideLabel={msgs.general.hideOriginal}
+                    showLabel={msgs.general.showHelpText}
+                    hideLabel={msgs.general.hideHelpText}
                   />
-                </div>
-              </div>
-            </div>
-            {/* -------------------------
-             * Target Language Header
-             * ------------------------- */}
-            <div className="pt-4 pb-3">
-              <div className="flex justify-center">
-                <div
-                  className={
-                    targetPane.known
-                      ? `
-                        inline-flex items-center
-                        rounded-md border px-2 py-1
-                        text-md font-ui
-                        ${targetPane.colors.bg} ${targetPane.colors.text}
-                        ${targetPane.colors.border}
-                      `
-                      : "inline-flex h-[30px] w-16 animate-pulse items-center rounded-md border border-border bg-muted"
-                  }
-                >
-                  {targetPane.known ? targetPane.label : null}
                 </div>
               </div>
             </div>
@@ -272,10 +254,10 @@ export function ReaderShell({
                     className={`grid min-h-full grid-cols-2 pt-4 pb-8 ${gapAndPad}`}
                   >
                     <div>
-                      <TextSkeleton blurClassName="blur-sm" />
+                      <TextSkeleton />
                     </div>
                     <div>
-                      <TextSkeleton />
+                      <TextSkeleton blurClassName="blur-sm" />
                     </div>
                   </div>
                 </div>
@@ -295,8 +277,8 @@ export function ReaderShell({
                   }
                   sourceHighlightIndices={interaction.sourceHighlightIndices}
                   targetHighlightIndices={interaction.targetHighlightIndices}
-                  sourceHighlightClassName={sourcePane.colors.highlight}
-                  targetHighlightClassName={targetPane.colors.highlight}
+                  sourceHighlightClassName={helpPane.colors.highlight}
+                  targetHighlightClassName={studyPane.colors.highlight}
                   isSwapped={isSwapped}
                   onSourceHover={interaction.onSourceHover}
                   onTargetHover={interaction.onTargetHover}
@@ -333,13 +315,18 @@ export function ReaderShell({
               <ChevronLeft className="h-4 w-4" />
             </Button>
             {/* -------------------------
-            //* Blur-mode toggle
+            //* Practice page
             //* ------------------------- */}
-            <div className="inline-flex items-center justify-center gap-3">
-              <span className="text-sm text-muted-foreground">
-                {msgs.footer.blur}
-              </span>
-              <BlurModeToggle value={blurMode} onChange={onBlurModeChange} />
+            <div className="inline-flex items-center justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onOpenPractice}
+                className="gap-2"
+              >
+                <Brain className="h-4 w-4" />
+                {msgs.footer.practice}
+              </Button>
             </div>
             {/* -------------------------
             //* Page counter / Help popover
@@ -354,18 +341,13 @@ export function ReaderShell({
               <HelpPopover />
             </div> */}
             {/* -------------------------
-            //* Practice page
+            //* Blur-mode toggle
             //* ------------------------- */}
-            <div className="inline-flex items-center justify-center">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onOpenPractice}
-                className="gap-2"
-              >
-                <Brain className="h-4 w-4" />
-                {msgs.footer.practice}
-              </Button>
+            <div className="inline-flex items-center justify-center gap-3">
+              <span className="text-sm text-muted-foreground">
+                {msgs.footer.blur}
+              </span>
+              <BlurModeToggle value={blurMode} onChange={onBlurModeChange} />
             </div>
             {/* -------------------------
             //* Next page

@@ -131,8 +131,8 @@ type MessagesSchema = {
 
     // ---- ( General UI )
     general: {
-      showOriginal: string;
-      hideOriginal: string;
+      showHelpText: string;
+      hideHelpText: string;
       page: string;
     },
     toc: {
@@ -149,6 +149,7 @@ type MessagesSchema = {
     footer: {
       blur: string;
       swapSourceTarget: string;
+      swapSaveError: string;
       practice: string;
       newWords: string;
       noPracticeItems: string;
@@ -215,6 +216,15 @@ type MessagesSchema = {
     languageAZ: string;
     documentTitleAZ: string;
     noDocuments: string;
+    openText: string;
+    deleteFromLibrary: string;
+    textAndTranslations: string;
+    deleteTextDetail: string;
+    deleteTranslationDetail: (lang: string) => string;
+    translationsLoadFailed: string;
+    deleteFailed: string;
+    cancel: string;
+    delete: string;
     noTranslationsYet: string;
     progress: string;
     back: string;
@@ -376,8 +386,8 @@ export const en = {
 
     // ---- ( General UI )
     general: {
-      showOriginal: "Show original",
-      hideOriginal: "Hide original",
+      showHelpText: "Show text",
+      hideHelpText: "Hide text",
       page: "Page",
     },
     toc: {
@@ -393,7 +403,8 @@ export const en = {
     },
     footer: {
       blur: "Blur",
-      swapSourceTarget: "Swap source and target roles",
+      swapSourceTarget: "Reverse practice direction for this book",
+      swapSaveError: "Could not save the reading direction. Try swapping again.",
       practice: "Learn new words",
       newWords: "new words",
       noPracticeItems: "No practice words on this page yet.",
@@ -460,6 +471,15 @@ export const en = {
     languageAZ: "Language (A-Z)",
     documentTitleAZ: "Document title (A-Z)",
     noDocuments: "No documents yet. Start a reading session to save your first document.",
+    openText: "Open text",
+    deleteFromLibrary: "Delete from library",
+    textAndTranslations: "Text and all translations",
+    deleteTextDetail: "This removes the text, all its translations, and their reading progress from your library.",
+    deleteTranslationDetail: (lang: string) => `This removes the translation in ${lang} and its reading progress from your library.`,
+    translationsLoadFailed: "Couldn’t load the translations.",
+    deleteFailed: "Couldn’t delete this item. Try again.",
+    cancel: "Cancel",
+    delete: "Delete",
     noTranslationsYet: "No translations yet",
     progress: "Progress",
     back: "Back",
@@ -621,8 +641,8 @@ export const es = {
 
     // ---- ( General UI )
     general: {
-      showOriginal: "Mostrar original",
-      hideOriginal: "Ocultar original",
+      showHelpText: "Mostrar el texto de ayuda",
+      hideHelpText: "Ocultar el texto de ayuda",
       page: "Página",
     },
     toc: {
@@ -638,7 +658,8 @@ export const es = {
     },
     footer: {
       blur: "Desenfoque",
-      swapSourceTarget: "Intercambiar origen y destino",
+      swapSourceTarget: "Invertir el sentido de la práctica en este libro",
+      swapSaveError: "No se pudo guardar el sentido de lectura. Inténtalo de nuevo.",
       practice: "Aprender palabras nuevas",
       newWords: "palabras nuevas",
       noPracticeItems: "Todavía no hay palabras para practicar en esta página.",
@@ -705,6 +726,15 @@ export const es = {
     languageAZ: "Idioma (A-Z)",
     documentTitleAZ: "Título del texto (A-Z)",
     noDocuments: "Aún no hay documentos. Inicia una sesión de lectura para guardar tu primer documento.",
+    openText: "Abrir texto",
+    deleteFromLibrary: "Eliminar de la biblioteca",
+    textAndTranslations: "Texto y todas sus traducciones",
+    deleteTextDetail: "Se eliminarán de tu biblioteca el texto, todas sus traducciones y su progreso de lectura.",
+    deleteTranslationDetail: (lang: string) => `Se eliminarán de tu biblioteca la traducción en ${lang.toLocaleLowerCase()} y su progreso de lectura.`,
+    translationsLoadFailed: "No se pudieron cargar las traducciones.",
+    deleteFailed: "No se pudo eliminar el elemento. Inténtalo de nuevo.",
+    cancel: "Cancelar",
+    delete: "Eliminar",
     noTranslationsYet: "Aún no hay traducciones",
     progress: "Progreso",
     back: "Volver",
@@ -866,8 +896,8 @@ export const fr = {
 
     // ---- ( General UI )
     general: {
-      showOriginal: "Afficher l'original",
-      hideOriginal: "Masquer l'original",
+      showHelpText: "Afficher le texte d’aide",
+      hideHelpText: "Masquer le texte d’aide",
       page: "Page",
     },
     toc: {
@@ -883,7 +913,8 @@ export const fr = {
     },
     footer: {
       blur: "Flou",
-      swapSourceTarget: "Inverser source et cible",
+      swapSourceTarget: "Inverser le sens de la pratique pour ce livre",
+      swapSaveError: "Impossible d’enregistrer le sens de lecture. Réessayez.",
       practice: "Apprendre de nouveaux mots",
       newWords: "nouveaux mots",
       noPracticeItems: "Il n'y a pas encore de mots à pratiquer sur cette page.",
@@ -950,6 +981,15 @@ export const fr = {
     languageAZ: "Langue (A-Z)",
     documentTitleAZ: "Titre du texte (A-Z)",
     noDocuments: "Aucun document pour l'instant. Commencez une session de lecture pour enregistrer votre premier document.",
+    openText: "Ouvrir le texte",
+    deleteFromLibrary: "Supprimer de la bibliothèque",
+    textAndTranslations: "Texte et toutes ses traductions",
+    deleteTextDetail: "Le texte, toutes ses traductions et leur progression de lecture seront supprimés de votre bibliothèque.",
+    deleteTranslationDetail: (lang: string) => `La traduction en ${lang.toLocaleLowerCase()} et sa progression de lecture seront supprimées de votre bibliothèque.`,
+    translationsLoadFailed: "Impossible de charger les traductions.",
+    deleteFailed: "La suppression a échoué. Veuillez réessayer.",
+    cancel: "Annuler",
+    delete: "Supprimer",
     noTranslationsYet: "Aucune traduction pour le moment",
     progress: "Progression",
     back: "Retour",
@@ -1111,8 +1151,8 @@ export const de = {
 
     // ---- ( General UI )
     general: {
-      showOriginal: "Original anzeigen",
-      hideOriginal: "Original ausblenden",
+      showHelpText: "Hilfstext anzeigen",
+      hideHelpText: "Hilfstext ausblenden",
       page: "Seite",
     },
     toc: {
@@ -1128,7 +1168,8 @@ export const de = {
     },
     footer: {
       blur: "Unschärfe",
-      swapSourceTarget: "Quell- und Zielrolle tauschen",
+      swapSourceTarget: "Lernrichtung für dieses Buch wechseln",
+      swapSaveError: "Die Leserichtung konnte nicht gespeichert werden. Versuche es erneut.",
       practice: "Neue Wörter lernen",
       newWords: "neue Wörter",
       noPracticeItems: "Auf dieser Seite gibt es noch keine Übungswörter.",
@@ -1195,6 +1236,15 @@ export const de = {
     languageAZ: "Sprache (A-Z)",
     documentTitleAZ: "Dokumenttitel (A-Z)",
     noDocuments: "Noch keine Dokumente. Starte eine Lesesitzung, um dein erstes Dokument zu speichern.",
+    openText: "Text öffnen",
+    deleteFromLibrary: "Aus der Bibliothek löschen",
+    textAndTranslations: "Text und alle Übersetzungen",
+    deleteTextDetail: "Der Text, alle Übersetzungen und der zugehörige Lesefortschritt werden aus deiner Bibliothek gelöscht.",
+    deleteTranslationDetail: (lang: string) => `Die Übersetzung auf ${lang} und der zugehörige Lesefortschritt werden aus deiner Bibliothek gelöscht.`,
+    translationsLoadFailed: "Die Übersetzungen konnten nicht geladen werden.",
+    deleteFailed: "Löschen fehlgeschlagen. Bitte versuche es erneut.",
+    cancel: "Abbrechen",
+    delete: "Löschen",
     noTranslationsYet: "Noch keine Übersetzungen",
     progress: "Fortschritt",
     back: "Zurück",
@@ -1356,8 +1406,8 @@ export const it = {
 
     // ---- ( General UI )
     general: {
-      showOriginal: "Mostra originale",
-      hideOriginal: "Nascondi originale",
+      showHelpText: "Mostra il testo di aiuto",
+      hideHelpText: "Nascondi il testo di aiuto",
       page: "Pagina",
     },
     toc: {
@@ -1373,7 +1423,8 @@ export const it = {
     },
     footer: {
       blur: "Sfocatura",
-      swapSourceTarget: "Scambia ruoli origine e destinazione",
+      swapSourceTarget: "Inverti la direzione di studio per questo libro",
+      swapSaveError: "Impossibile salvare la direzione di lettura. Riprova.",
       practice: "Impara nuove parole",
       newWords: "nuove parole",
       noPracticeItems: "Non ci sono ancora parole da praticare in questa pagina.",
@@ -1440,6 +1491,15 @@ export const it = {
     languageAZ: "Lingua (A-Z)",
     documentTitleAZ: "Titolo del testo (A-Z)",
     noDocuments: "Nessun documento ancora. Avvia una sessione di lettura per salvare il tuo primo documento.",
+    openText: "Apri testo",
+    deleteFromLibrary: "Elimina dalla biblioteca",
+    textAndTranslations: "Testo e tutte le traduzioni",
+    deleteTextDetail: "Il testo, tutte le sue traduzioni e i relativi progressi di lettura verranno eliminati dalla tua biblioteca.",
+    deleteTranslationDetail: (lang: string) => `La traduzione in ${lang.toLocaleLowerCase()} e i relativi progressi di lettura verranno eliminati dalla tua biblioteca.`,
+    translationsLoadFailed: "Impossibile caricare le traduzioni.",
+    deleteFailed: "Eliminazione non riuscita. Riprova.",
+    cancel: "Annulla",
+    delete: "Elimina",
     noTranslationsYet: "Nessuna traduzione ancora",
     progress: "Avanzamento",
     back: "Indietro",

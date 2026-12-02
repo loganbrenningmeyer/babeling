@@ -52,5 +52,6 @@ export function useRecentDocuments(args?: { limit?: number | null }) {
     loading,
     error,
     reload: load,
+    removeDocument: (id: number) => setDocuments((current) => current.filter((doc) => doc.id !== id)),
   };
 }

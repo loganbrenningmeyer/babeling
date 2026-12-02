@@ -12,7 +12,7 @@ export default async function ReaderPage({
 
   return (
     <div className="fixed inset-x-0 bottom-0 top-[65px] overflow-hidden bg-background">
-      <ReaderPageClient documentId={documentId} searchParams={sp} />
+      <ReaderPageClient key={documentId} documentId={documentId} searchParams={sp} />
     </div>
   );
 }

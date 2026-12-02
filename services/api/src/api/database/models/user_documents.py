@@ -39,6 +39,7 @@ class UserDocuments(Base):
     # -------------------------
     # Metadata
     # -------------------------
+    study_original: Mapped[bool | None] = mapped_column(nullable=True)
     added_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

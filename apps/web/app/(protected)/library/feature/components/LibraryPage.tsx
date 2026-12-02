@@ -23,9 +23,11 @@ import { useMessages } from "@/app/hooks/useMessages";
 export function LibraryPage({
   documents,
   glossaryItems,
+  onDocumentDeleted,
 }: {
   documents: LibraryDocument[],
   glossaryItems: LibraryGlossaryItem[],
+  onDocumentDeleted: (id: number) => void,
 }) {
   // -------------------------
   // Load UI language / messages info
@@ -201,6 +203,7 @@ export function LibraryPage({
                 <DocumentFlipCard
                   key={doc.id}
                   document={doc}
+                  onDocumentDeleted={onDocumentDeleted}
                   langLabels={m.langs}
                 />
               ))}
@@ -212,7 +215,7 @@ export function LibraryPage({
       * ------------------------- */}
       {(filteredGlossaryItems.length > 0 && (libraryFilter === "all" || libraryFilter === "glossary")) && (
         <>
-          {libraryFilter === "all" && <Separator/>}
+          {libraryFilter === "all" && filteredDocuments.length > 0 && <Separator/>}
 
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

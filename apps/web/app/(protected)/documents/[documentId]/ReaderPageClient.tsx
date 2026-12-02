@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
@@ -13,6 +13,7 @@ import { BlurMode } from "../feature/types/blur";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useDocumentLoader } from "../feature/hooks/useDocumentLoader";
 import { usePageSession } from "../feature/hooks/usePageSession";
+import { saveStudyDirection } from "../feature/api/documents";
 import { saveReadProgress } from "../feature/api/readProgress";
 import {
   getCurrentDisplaySection,
@@ -39,7 +40,12 @@ export default function ReaderPageClient({
   const router = useRouter();
   const m = useMessages();
 
-  const { srcLang: prefSrcLang, tgtLang: prefTgtLang, uiLang: prefUiLang } = useUserPreferences();
+  const {
+    srcLang: prefSrcLang,
+    tgtLang: prefTgtLang,
+    uiLang: prefUiLang,
+    loading: prefsLoading,
+  } = useUserPreferences();
 
   // -------------------------
   // Normalize / default search params (documentId, tgtLang, pageIndex)
@@ -125,7 +131,16 @@ export default function ReaderPageClient({
   // -------------------------
   const [blurMode, setBlurMode] = useState<BlurMode>("sentence");
   const [sourceBlurEnabled, setSourceBlurEnabled] = useState(true);
-  const [isSwapped, setIsSwapped] = useState(false);
+  const uiLang = toUiLang(prefUiLang);
+  // isSwapped tells alignment, annotations and practice to use the original as study text.
+  // If neither language matches the interface, study the requested translation.
+  const studyOriginalByDefault = tgtLang.toLowerCase().split("-")[0] === uiLang
+    && document?.srcLang.toLowerCase().split("-")[0] !== uiLang;
+  const [directionOverride, setDirectionOverride] = useState<boolean | null | undefined>();
+  const savedDirection = directionOverride === undefined ? document?.studyOriginal : directionOverride;
+  const isSwapped = savedDirection ?? studyOriginalByDefault;
+  const [savingDirection, setSavingDirection] = useState(false);
+  const [directionSaveFailed, setDirectionSaveFailed] = useState(false);
   const [practiceOpen, setPracticeOpen] = useState(false);
 
   // -------------------------
@@ -148,8 +163,6 @@ export default function ReaderPageClient({
   // -------------------------
   // Interaction hook
   // -------------------------
-  const uiLang = toUiLang(prefUiLang);
-
   const interaction = useReaderInteraction({
     session,
     isSwapped,
@@ -163,6 +176,24 @@ export default function ReaderPageClient({
     setBlurredSource,
     updateCachedUi,
   });
+
+  async function swapStudyLanguage() {
+    if (!document || prefsLoading || savingDirection) return;
+    const next = !isSwapped;
+    const override = next === studyOriginalByDefault ? null : next;
+    interaction.onPopoverOpenChange(false);
+    setSavingDirection(true);
+    setDirectionSaveFailed(false);
+    setDirectionOverride(override);
+    try {
+      await saveStudyDirection(document.documentId, override);
+    } catch {
+      setDirectionOverride(directionOverride);
+      setDirectionSaveFailed(true);
+    } finally {
+      setSavingDirection(false);
+    }
+  }
 
   // -------------------------
   // Page practice items
@@ -212,7 +243,7 @@ export default function ReaderPageClient({
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!session || !currentPage?.id) return;
 
     const nextKey = `${currentPage.id}|${tgtLang}|${isSwapped ? "swapped" : "default"}`;
@@ -400,20 +431,27 @@ export default function ReaderPageClient({
 
       <div aria-hidden="true" className="shrink-0 border-b-2 border-border" />
 
+      {directionSaveFailed && (
+        <p role="alert" className="px-4 text-center text-sm text-destructive">
+          {m.reader.footer.swapSaveError}
+        </p>
+      )}
+
       <div className="min-h-0 flex-1 overflow-hidden">
         <div className="mx-auto h-full w-full max-w-[90rem] overflow-hidden">
           <ReaderShell
             srcLang={document?.srcLang ?? prefSrcLang ?? "en"}
-            srcLangReady={document != null}
+            srcLangReady={document != null && !prefsLoading}
             tgtLang={tgtLang}
             langLabels={m.langs}
             isSwapped={isSwapped}
-            onSwapSides={() => setIsSwapped((prev) => !prev)}
+            onSwapSides={swapStudyLanguage}
+            savingDirection={savingDirection}
             documentId={document?.documentId ?? null}
             currentPage={currentPage}
             documentImages={document?.images ?? []}
             session={session}
-            loading={documentLoading || sessLoading}
+            loading={prefsLoading || documentLoading || sessLoading}
             pageIndex={pageIndex}
             pageCount={pageCount}
             onPrevPage={onPrevPage}

@@ -11,7 +11,7 @@ from fastapi import (
     Response, 
     UploadFile, 
 )
-from sqlalchemy import select, func, and_, or_
+from sqlalchemy import update, select, func, and_, or_
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
@@ -29,6 +29,7 @@ from api.database.models import (
 )
 from api.services.segmenter import get_segmenter
 from api.schemas.documents import (
+    DocumentStudyDirection,
     DocumentImageOut,
     DocumentLoadResponse, 
     DocumentPageOut,
@@ -52,24 +53,6 @@ def _normalize_text_for_hash(text: str) -> str:
 
 def _text_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _get_accessible_document(
-    db: Session,
-    user_id: int,
-    document_id: int,
-) -> Document | None:
-    """
-    Returns Document if owned by user_id in user_documents, otherwise None
-    """
-    return db.execute(
-        select(Document)
-        .join(UserDocuments, UserDocuments.document_id == Document.id)
-        .where(
-            Document.id == document_id,
-            UserDocuments.user_id == user_id,
-        )
-    ).scalar_one_or_none()
 
 
 def _get_existing_uploaded_document(
@@ -992,11 +975,15 @@ def load_document(
     # -------------------------
     # Authorize via user_documents ownership
     # -------------------------
-    doc = _get_accessible_document(db, user.id, document_id)
-
-    if doc is None:
+    entry = db.execute(
+        select(Document, UserDocuments.study_original)
+        .join(UserDocuments, UserDocuments.document_id == Document.id)
+        .where(Document.id == document_id, UserDocuments.user_id == user.id)
+    ).one_or_none()
+    if entry is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    
+    doc, study_original = entry
+
     # -------------------------
     # Get DocumentSections by order_index
     # -------------------------
@@ -1064,6 +1051,7 @@ def load_document(
     ).scalar_one_or_none()
 
     return DocumentLoadResponse(
+        study_original=study_original,
         document_id=doc.id,
         title=doc.title,
         author=doc.source_file_author,
@@ -1114,6 +1102,24 @@ def load_document(
             for img in images
         ]
     )
+
+
+@router.patch("/{document_id}/study_direction", status_code=204)
+def save_study_direction(
+    document_id: int,
+    direction: DocumentStudyDirection,
+    db: Session = Depends(get_db),
+    user: AppUser = Depends(get_current_app_user),
+) -> Response:
+    result = db.execute(
+        update(UserDocuments)
+        .where(UserDocuments.document_id == document_id, UserDocuments.user_id == user.id)
+        .values(study_original=direction.study_original)
+    )
+    if result.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Document not found")
+    db.commit()
+    return Response(status_code=204)
 
 
 # -------------------------

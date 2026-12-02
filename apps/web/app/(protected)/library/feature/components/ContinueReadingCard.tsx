@@ -34,11 +34,10 @@ export function ContinueReadingCard({
   // -------------------------
   const { translations, loading } = useRecentTranslations({
     documentId: document.id,
-    limit: 1,
   });
 
   const recentTranslation = translations[0] ?? null;
-  const tgtLang = recentTranslation?.tgtLang ?? document.latestTgtLang;
+  const tgtLang = recentTranslation?.tgtLang ?? (loading ? document.latestTgtLang : null);
   const currentPageNumber = recentTranslation?.currentPageNumber ?? 1;
   const completionPercent = recentTranslation?.completionPercent ?? 0;
 

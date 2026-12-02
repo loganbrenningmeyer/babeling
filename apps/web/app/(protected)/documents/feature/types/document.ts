@@ -37,6 +37,7 @@ export type LoadedDocumentImage = {
 };
 
 export type LoadedDocument = {
+  studyOriginal: boolean | null;
   documentId: number;
   title: string;
   author: string | null;
@@ -89,6 +90,7 @@ export type LoadedDocumentImageDTO = {
 };
 
 export type LoadedDocumentDTO = {
+  study_original: boolean | null;
   document_id: number;
   title: string;
   author: string | null;

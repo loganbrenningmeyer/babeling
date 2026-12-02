@@ -74,3 +74,24 @@ export async function POST(req: Request) {
 
   return NextResponse.json(data, { status: res.status });
 }
+
+export async function PATCH(req: Request) {
+  const auth = await getBackendToken();
+  if ("error" in auth) return auth.error;
+  const base = getApiBaseUrl();
+  if ("error" in base) return base.error;
+
+  const id = new URL(req.url).searchParams.get("document_id");
+  const body = await req.json().catch(() => null);
+  if (!id || !/^[1-9]\d*$/.test(id) ||
+      (body?.study_original !== null && typeof body?.study_original !== "boolean")) {
+    return NextResponse.json({ error: "Invalid document study direction" }, { status: 400 });
+  }
+  const response = await fetch(`${base.API_BASE_URL}/documents/${id}/study_direction`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ study_original: body.study_original }),
+  });
+  if (response.ok) return new Response(null, { status: 204 });
+  return NextResponse.json({ error: "Could not save study direction" }, { status: response.status });
+}

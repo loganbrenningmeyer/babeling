@@ -40,3 +40,11 @@ export async function getRecentDocuments(args: {
 }
 
 
+export async function deleteLibraryItem(documentId: number, tgtLang?: string) {
+  const path = `/api/library/documents/${documentId}`;
+  const url = tgtLang === undefined
+    ? path
+    : `${path}/translations?${new URLSearchParams({ tgt_lang: tgtLang })}`;
+  const response = await fetch(url, { method: "DELETE" });
+  if (!response.ok) throw new Error("Library deletion failed");
+}

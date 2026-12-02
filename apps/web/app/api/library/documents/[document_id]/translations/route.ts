@@ -35,3 +35,24 @@ export async function GET(
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ document_id: string }> },
+) {
+  const auth = await getBackendToken();
+  if ("error" in auth) return auth.error;
+  const api = getApiBaseUrl();
+  if ("error" in api) return api.error;
+
+  const { document_id } = await params;
+  const tgtLang = new URL(request.url).searchParams.get("tgt_lang");
+  if (!/^\d+$/.test(document_id) || !tgtLang) {
+    return Response.json({ error: "Expected document ID and target language" }, { status: 400 });
+  }
+  const query = new URLSearchParams({ tgt_lang: tgtLang });
+  return fetch(`${api.API_BASE_URL}/library/documents/${document_id}/translations?${query}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${auth.token}` },
+  });
+}
