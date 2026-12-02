@@ -2,6 +2,7 @@
 set -e
 
 cd "$(dirname "$0")/.."
+# Reuse an active Python environment before looking for the Babeling Conda env.
 if [ -n "${VIRTUAL_ENV:-}" ]; then
     exec "$VIRTUAL_ENV/bin/python" scripts/dev.py "$@"
 fi

@@ -58,6 +58,7 @@ function SheetContent({
   viewportTopClassName?: string
   showOverlay?: boolean
 }) {
+  // Side panels can share the backdrop's top bound to keep the reader header clear.
   const verticalBoundsClassName = viewportTopClassName ?? "top-0"
 
   return (

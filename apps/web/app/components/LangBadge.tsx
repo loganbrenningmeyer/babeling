@@ -21,6 +21,7 @@ export function LangBadge({
     border: "border-border",
   };
 
+  // Compact layouts use the language code / callers can opt into a localized name.
   const text = (useLabel && labels) ? labels[toUiLang(lang)] : lang.toUpperCase();
 
   return (

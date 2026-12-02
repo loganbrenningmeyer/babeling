@@ -5,6 +5,7 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 
 import { cn } from "@/lib/utils"
 
+// Show hints immediately by default / allow callers to supply a delay.
 function TooltipProvider({
   delayDuration = 0,
   ...props

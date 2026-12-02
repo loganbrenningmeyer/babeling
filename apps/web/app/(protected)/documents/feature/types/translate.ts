@@ -15,6 +15,7 @@ export type TranslateParagraph = {
 export type TranslateResponse = {
   sourceText: string;
   targetText: string;
+  // Alignment uses these pairs to keep the original sentence boundaries.
   paragraphs: TranslateParagraph[];
 };
 

@@ -48,6 +48,7 @@ export function AppNav() {
           </Link>
         </div>
 
+        {/* Use a centered link row on desktop / the compact row renders separately on mobile. */}
         <div className="hidden grid-flow-col auto-cols-fr gap-2 text-sm sm:grid">
           <SignedIn>
             {/* -------------------------

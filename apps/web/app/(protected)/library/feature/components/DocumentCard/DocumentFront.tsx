@@ -44,6 +44,7 @@ export function DocumentFront({
     ? `/api/documents/${document.id}/images/${document.coverImageId}`
     : null;
 
+  // Preview the last-read translation when available / fall back to the original passage.
   const sampleText = truncate(recentTranslation ? recentTranslation.tgtText : document.srcText, 100);
   const sampleMetaLabel = recentTranslation
     ? `${m.library.pageAbbrev} ${recentTranslation.currentPageNumber}`

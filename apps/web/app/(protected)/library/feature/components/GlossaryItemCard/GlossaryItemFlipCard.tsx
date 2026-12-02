@@ -71,6 +71,7 @@ export function GlossaryItemFlipCard({
   );
 
   {/* Unique layoutId for each GlossaryItem card */}
+  // Share a layout ID between the tile and its expanded overlay.
   const layoutId = `glossary-${glossaryItem.glossaryItemId}`;
   
   return (

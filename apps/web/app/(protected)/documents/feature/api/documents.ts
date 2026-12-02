@@ -82,6 +82,7 @@ export async function getDocumentById(
   };
 }
 
+// Null clears the document override so the reader can follow its default direction.
 export async function saveStudyDirection(documentId: number, studyOriginal: boolean | null) {
   const response = await fetch(`/api/documents?document_id=${documentId}`, {
     method: "PATCH",

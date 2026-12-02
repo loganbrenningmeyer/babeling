@@ -17,6 +17,7 @@ function PopoverTrigger({
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
+// Position the portaled panel against its trigger or an explicit anchor.
 function PopoverContent({
   className,
   align = "center",

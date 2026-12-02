@@ -10,6 +10,7 @@ import { LibraryGlossaryItem } from "../types/glossaryItem";
  * -- Hook to fetch user's recently saved glossary items up to a limit count
  **************************/
 export function useRecentGlossaryItems(args?: { limit?: number | null }) {
+  // The full library and smaller recent views share this loader.
   const limit = args?.limit ?? null;
 
   const [glossaryItems, setGlossaryItems] = useState<LibraryGlossaryItem[]>([]);

@@ -10,6 +10,7 @@ export type SavedPage = {
   blocks: SavedPageBlock[];
 };
 
+// Plain text can render from srcText. Imported pages also retain ordered text / image blocks.
 export type SavedPageBlock = {
   id: number;
   blockIndex: number;

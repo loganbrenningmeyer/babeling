@@ -6,6 +6,7 @@ import { messages, UiLang } from "@/app/i18n/messages";
 
 type ipaClickMessages = (typeof messages)[UiLang]["reader"]["helpPopover"]["ipaClick"];
 
+// Match the IPA example to the clickable text on the reader's annotation card.
 export function IPAClickInfo({ msgs }: { msgs: ipaClickMessages }) {
   return (
     <div className="flex justify-center">

@@ -21,6 +21,7 @@ export function DefinitionCard({
   practiceItem: PracticeItem,
 }) {
   const [flipped, setFlipped] = useState(false);
+  // Page practice can offer context up front for words the reader has just encountered.
   const showInfoFromStart = practiceItem.source === "page";
 
   return (

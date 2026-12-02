@@ -18,6 +18,7 @@ def annotate(req: AnnotateRequest):
     # -------------------------
     # Extract source / target sentence / paragraph
     # -------------------------
+    # Both panes share these IDs, even when the reader studies the original text.
     sent_id = req.tgt.sent_ids[req.tgt_idx]
     par_id = req.tgt.par_ids[req.tgt_idx]
 

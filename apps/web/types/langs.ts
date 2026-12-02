@@ -1,5 +1,6 @@
 import { toUiLang } from "@/app/i18n/messages";
 
+// Keep badge, reader highlight, and library colors together for each language.
 export const LANG_COLOR_BY_CODE = {
   en: {
     bg: "bg-blue-50 dark:bg-blue-500/15",

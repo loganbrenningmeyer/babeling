@@ -29,6 +29,7 @@ export type Session = {
     tgtToSrc: Record<number, number[]>;
   };
 
+  // Interactive reveal state belongs with the token indices used by the session.
   state: {
     blurredSource: Set<number>;
     navSentId: number;

@@ -79,12 +79,11 @@ export function buildRecognitionChoices(args: {
   const preferredDistractors: string[] = [];
   const fallbackDistractors: string[] = [];
   const seenGlosses = new Set<string>([correctGlossKey]);
+  // Keep the choices stable within a deck / vary their order per word and session.
   const itemSeed = choiceSeed + hashStringSeed(practiceItem.practiceItemId) * 31;
 
   // -------------------------
-  // Prefer same-language and same-POS
-  // distractors before falling back
-  // to the rest of the glossary pool
+  // Visit same-language items first / prefer matching parts of speech when choosing distractors
   // -------------------------
   const sameLanguageItems = practiceItems.filter(
     (item) => item.tgtLang === practiceItem.tgtLang

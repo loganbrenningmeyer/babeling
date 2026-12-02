@@ -700,6 +700,7 @@ function setFilter(btn, type) {
   const s1 = document.getElementById('sep1');
   const s2 = document.getElementById('sep2');
 
+  // Restore all sections first so switching away from a filter also restores its separators.
   show(ts); show(tr); show(gl); show(s1); show(s2);
   if (type === 'texts')        { hide(tr); hide(gl); hide(s1); hide(s2); }
   if (type === 'translations') { hide(ts); hide(gl); hide(s1); hide(s2); }

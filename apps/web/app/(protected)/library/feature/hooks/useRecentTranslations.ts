@@ -7,6 +7,7 @@ import { getRecentTranslations } from "../api/translations";
 export function useRecentTranslations({ documentId }: { documentId: number }) {
   const { user } = useAppUser();
   // The document card and Continue Reading share one list for this reader.
+  // Scope cached reading positions to the current user and document.
   const { data, error, isLoading, mutate } = useSWR(
     user ? ["library-translations", user.id, documentId] : null,
     () => getRecentTranslations({ documentId }),

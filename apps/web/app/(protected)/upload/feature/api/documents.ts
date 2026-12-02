@@ -45,6 +45,7 @@ export async function createFileDocument(args: {
     throw new Error("NEXT_PUBLIC_API_URL is not set");
   }
 
+  // Send file bytes / metadata as multipart. fetch sets the boundary from the form.
   const fd = new FormData();
   fd.append("title", args.title);
   fd.append("src_lang", args.srcLang);

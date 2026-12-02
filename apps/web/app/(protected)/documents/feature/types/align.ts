@@ -15,6 +15,7 @@ export type AlignRequest = {
 // -------------------------
 export type AlignResponseDTO = AlignmentPayload;
 
+// Rename the fields for the API while preserving the translator's sentence ID.
 export function toSentenceDTO(sent: TranslateSentence): TranslateSentenceDTO {
   return {
     sent_id: sent.sentId,

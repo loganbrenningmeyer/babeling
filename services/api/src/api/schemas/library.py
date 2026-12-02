@@ -28,6 +28,7 @@ class LibraryDocumentResponse(BaseModel):
 # GET: /api/library/documents/{document_id}/translations
 # -------------------------
 class LibraryTranslationOut(BaseModel):
+    # Preview text comes from a saved page. Progress describes the whole document in this language.
     page_translation_id: int
     tgt_text: str
     tgt_lang: str

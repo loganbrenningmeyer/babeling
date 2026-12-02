@@ -65,6 +65,7 @@ function DocCardSkeleton({ animateClassName }: { animateClassName: string }) {
   );
 }
 
+// Keep the library controls and card grid in place while both collections load.
 export function LibrarySkeleton({
   containerClassName,
   animateClassName = "bg-muted-foreground/20 animate-pulse",

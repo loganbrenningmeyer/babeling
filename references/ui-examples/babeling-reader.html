@@ -1011,6 +1011,7 @@ function updateUI() {
 }
 
 function goToPage(page) {
+  // TOC, scrubber, and page buttons share the same one-based bounds.
   currentPage = Math.max(1, Math.min(TOTAL_PAGES, page));
   renderPage();
   // Scroll reader to top

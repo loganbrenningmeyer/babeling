@@ -73,6 +73,7 @@ export function PronounceButton({
     <div
       role="button"
       onClick={(e) => {
+        // Keep this control from triggering the card's own click handler.
         e.stopPropagation();
         playing || loading ? stop() : play(text, tgtLang);
       }}

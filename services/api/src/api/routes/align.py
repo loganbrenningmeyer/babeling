@@ -9,4 +9,5 @@ router = APIRouter(prefix="/align", tags=["align"])
 
 @router.post("")
 def align(req: AlignRequest) -> AlignResponse:
+    # The reader service adds the same highlight rules to local and Modal results.
     return align_reader(req)

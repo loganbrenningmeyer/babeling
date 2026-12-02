@@ -5,6 +5,7 @@ from datetime import datetime
 class GlossaryContextTokenSlice(BaseModel):
     words: list[str]
     spaces: list[str]
+    # Page-wide IDs identify the saved words / local IDs paint the highlight within this slice.
     global_word_ids: list[int]
     highlighted_local_word_ids: list[int]
 

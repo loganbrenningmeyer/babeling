@@ -22,6 +22,7 @@ export async function POST(req: Request) {
   // -------------------------
   // Save glossary item to database
   // -------------------------
+  // Forward the saved context snapshot together with the definition and usage.
   const body = await req.json();
 
   const res = await fetch(`${API_BASE_URL}/glossary_items`, {

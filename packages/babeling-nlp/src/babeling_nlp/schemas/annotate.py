@@ -6,6 +6,7 @@ class ExplainExample(BaseModel):
     target: str
 
 
+# Gemini returns a selected lemma / pronunciation and an explanation in context.
 class ExplainDefineOut(BaseModel):
     lemma: str
     pos_lemma: str

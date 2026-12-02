@@ -39,6 +39,7 @@ export function DocumentFlipCard({
   // -------------------------
   const recentTranslation = getMostRecentTranslation(translations);
 
+  // Update library sorting from loaded translations / leave the summary alone during a failed load.
   const resumeLanguage = recentTranslation?.tgtLang ?? null;
   useEffect(() => {
     if (!translationsLoading && !translationsError && document.latestTgtLang !== resumeLanguage) {

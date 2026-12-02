@@ -53,6 +53,7 @@ const useFormField = () => {
     throw new Error("useFormField should be used within <FormField>")
   }
 
+  // Derive control, hint, and error IDs from one ID so their ARIA links agree.
   const { id } = itemContext
 
   return {

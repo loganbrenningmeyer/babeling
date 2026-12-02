@@ -5,6 +5,7 @@ import { messages, UiLang } from "@/app/i18n/messages";
 
 type sourceClickMessages = (typeof messages)[UiLang]["reader"]["helpPopover"]["sourceClick"]
 
+// Show the click gesture for the help pane's blur / reveal behavior.
 export function SourceClickInfo({ msgs }: { msgs: sourceClickMessages }) {
   return (
     <div className="flex justify-center">

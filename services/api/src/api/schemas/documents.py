@@ -50,10 +50,12 @@ class DocumentPageOut(BaseModel):
     page_number: int
     src_text: str
     section_id: int | None
+    # page_number is one-based across the document / this index is relative to the section.
     section_page_index: int | None
     blocks: list[DocumentPageBlockOut]
 
 
+# A null override lets the reader choose its default study direction.
 class DocumentStudyDirection(BaseModel):
     study_original: bool | None
 

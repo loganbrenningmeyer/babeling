@@ -6,8 +6,7 @@ import { useMessages } from "@/app/hooks/useMessages";
 
 /**************************
  * `SelectionCard()`
- * -- Given a source sentence with highlighted word, 
- * select the proper target word 
+ * -- Placeholder for choosing a target word from a highlighted source sentence
  **************************/
 export function SelectionCard({
   glossaryItem,

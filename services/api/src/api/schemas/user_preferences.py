@@ -9,6 +9,7 @@ ReaderFont = Literal["lora", "dm-sans", "georgia"]
 # -------------------------
 # /api/user_preferences
 # -------------------------
+# PATCH applies only supplied fields / explicit null can clear a language preference.
 class UserPreferencesRequest(BaseModel):
     preferred_src_lang: str | None = None
     preferred_tgt_lang: str | None = None

@@ -76,6 +76,7 @@ export function ImportEbookPanel({
 
   const hasSearched = search.trim().length > 0 || author.trim().length > 0 || selectedLanguages.length > 0;
 
+  // Recheck filters against the returned metadata before showing a selectable book.
   const filteredBooks = books.filter((b) => {
     // -------------------------
     // Language filter

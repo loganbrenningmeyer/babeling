@@ -13,6 +13,7 @@ import {
 import { PronounceButton } from "../Pronounce/PronounceButton";
 import { useMessages } from "@/app/hooks/useMessages";
 
+// Keep both the clicked form and the dictionary lemma for display and bookmark creation.
 export type DefineEntry = {
   form: string;
   posForm: string;

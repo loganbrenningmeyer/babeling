@@ -5,6 +5,7 @@ export type GutendexBook = {
   languages: string[];
   summaries: string[];
   downloadCount: number;
+  // The import route selects these URLs from the upstream MIME-type map.
   epubUrl: string | null;
   coverUrl: string | null;
 };

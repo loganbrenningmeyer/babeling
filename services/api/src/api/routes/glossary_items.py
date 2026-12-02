@@ -78,6 +78,7 @@ def save_glossary(
     # -------------------------
     # 3) Check if bookmark already exists
     # -------------------------
+    # A bookmark identifies this word occurrence / target language for this reader.
     existing = db.execute(
         select(GlossaryItem).where(
             GlossaryItem.user_id == user.id,
@@ -127,6 +128,7 @@ def save_glossary(
         tgt_sentence=req.definition.tgt_sentence,
         tgt_paragraph=req.definition.tgt_paragraph,
         # -- Tokenized alignment snapshot
+        # Keep highlights usable from the library without reopening the reader page.
         context_alignment=req.definition.context_alignment.model_dump(),
     )
 

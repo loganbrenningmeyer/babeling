@@ -4,6 +4,7 @@ export type SaveReadProgressRequest = {
   currentPageNumber: number; // 1-indexed for backend
 };
 
+// The server returns progress for one document / translated language.
 export type SaveReadProgressResponseDTO = {
   document_id: number;
   tgt_lang: string;

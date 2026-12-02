@@ -5,6 +5,7 @@ import { messages, UiLang } from "@/app/i18n/messages";
 
 type pageNavMessages = (typeof messages)[UiLang]["reader"]["helpPopover"]["pageNav"];
 
+// Page shortcuts use a modifier so plain arrows can reveal text within the page.
 export function PageNavInfo({ msgs }: { msgs: pageNavMessages }) {
   return (
     <div className="flex justify-center">

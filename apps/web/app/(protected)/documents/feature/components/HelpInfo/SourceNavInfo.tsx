@@ -5,6 +5,7 @@ import { messages, UiLang } from "@/app/i18n/messages";
 
 type sourceNavMessages = (typeof messages)[UiLang]["reader"]["helpPopover"]["sourceNav"]
 
+// Horizontal arrows step by sentence / vertical arrows step by paragraph.
 export function SourceNavInfo({ msgs }: { msgs: sourceNavMessages }) {
   return (
     <div className="flex justify-center">

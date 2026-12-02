@@ -68,6 +68,7 @@ export function usePronunciation() {
           throw new Error(`Pronounce failed (${res.status}) ${msg}`);
         }
         
+        // Give the WAV a local playback URL / cleanup releases it when playback ends.
         const buf = await res.arrayBuffer();
         const blob = new Blob([buf], { type: "audio/wav" });
         const url = URL.createObjectURL(blob);

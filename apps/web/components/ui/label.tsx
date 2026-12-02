@@ -5,6 +5,7 @@ import * as LabelPrimitive from "@radix-ui/react-label"
 
 import { cn } from "@/lib/utils"
 
+// The label reflects disabled state from either its field group or its peer input.
 function Label({
   className,
   ...props

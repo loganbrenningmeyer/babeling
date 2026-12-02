@@ -18,6 +18,7 @@ export type CreateDocumentInput = {
  * -- Saves document to database given the title, srcLang, and text
  **************************/
 export function useCreateDocument() {
+  // File uploads use the backend Clerk token because they go directly to FastAPI.
   const { getToken } = useAuth();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);

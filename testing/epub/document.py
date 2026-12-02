@@ -34,6 +34,7 @@ class EpubSection:
     parent_title: Optional[str] = None
     parent_key: Optional[str] = None
 
+    # Include the fragment so chapters sharing one XHTML file stay distinct.
     @property
     def key(self) -> str:
         return f"{self.path}#{self.fragment or ''}"
@@ -118,6 +119,7 @@ class EpubDocument:
                 else:
                     add = 0
 
+                # This harness checks whether a small tail block can stay on the current page.
                 if page_blocks and cur_len + add > max_chars:
                     # -- Add final block
                     page_blocks.append(b)

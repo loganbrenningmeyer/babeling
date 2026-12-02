@@ -28,6 +28,7 @@ export function makeReaderSession(args: {
     srcText: args.srcText,
     tgtText: args.tgtText,
     alignment: args.alignment,
+    // Each page session starts with its own reveal state, including for saved translations.
     ui: makeInitialUiState(srcWordsCount),
   };
 }

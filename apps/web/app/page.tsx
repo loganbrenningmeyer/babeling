@@ -26,6 +26,7 @@ export default async function Home({
     typeof sp.redirect_to === "string" && sp.redirect_to.startsWith("/")
       ? sp.redirect_to
       : "/upload";
+  // A fresh auth request key lets the modal launch again after a new redirect.
   const authRequestKey =
     typeof sp.auth_request === "string" ? sp.auth_request : redirectedModalTarget;
   const shouldAutoOpenSignUp = !userId && sp.auth === "sign-up";

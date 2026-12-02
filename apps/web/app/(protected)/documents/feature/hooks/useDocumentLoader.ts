@@ -22,7 +22,7 @@ export function useDocumentLoader(documentId: number | null) {
   const load = useCallback(async () => {
     if (documentId == null) return;
 
-    // Track request order
+    // Bind the response to this load so a previous document cannot replace it.
     const reqId = ++requestIdRef.current;
     setLoading(true);
     setError(null);

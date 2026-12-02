@@ -9,6 +9,7 @@ type Props = Pick<ComponentProps<typeof ResumeTranslationButton>, "document" | "
 
 export function ContinueInButton({ document, translation, loading, className }: Props) {
   const m = useMessages();
+  // Style a resume action by the translation language / use the original for a new reading.
   const lang = toUiLang(translation?.tgtLang ?? document.srcLang);
   const colors = LANG_COLOR_BY_CODE[lang];
 

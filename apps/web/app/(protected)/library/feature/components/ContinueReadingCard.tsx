@@ -37,6 +37,7 @@ export function ContinueReadingCard({
   });
 
   const recentTranslation = translations[0] ?? null;
+  // Use the library summary while progress loads / use the actual translation as soon as it resolves.
   const tgtLang = recentTranslation?.tgtLang ?? (loading ? document.latestTgtLang : null);
   const currentPageNumber = recentTranslation?.currentPageNumber ?? 1;
   const completionPercent = recentTranslation?.completionPercent ?? 0;

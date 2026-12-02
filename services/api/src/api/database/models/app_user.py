@@ -21,6 +21,7 @@ class AppUser(Base):
         autoincrement=True
     )
 
+    # Keep the Clerk ID unique so sign-ins resolve to the same local user.
     clerk_user_id: Mapped[str] = mapped_column(
         Text,
         unique=True,

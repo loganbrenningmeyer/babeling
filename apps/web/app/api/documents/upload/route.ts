@@ -22,6 +22,7 @@ export async function POST(req: Request) {
   // -------------------------
   // Parse document file / save to database
   // -------------------------
+  // Forward multipart fields / let fetch set the content type and boundary.
   const form = await req.formData();
 
   const res = await fetch(`${API_BASE_URL}/documents/upload`, {

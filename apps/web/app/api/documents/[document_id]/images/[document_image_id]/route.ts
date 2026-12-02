@@ -52,6 +52,7 @@ export async function GET(
   const contentType = res.headers.get("content-type");
   const contentLength = res.headers.get("content-length");
   const cacheControl = res.headers.get("cache-control");
+  // Keep the backend validator with the image response.
   const etag = res.headers.get("etag");
 
   if (contentType) headers.set("Content-Type", contentType);

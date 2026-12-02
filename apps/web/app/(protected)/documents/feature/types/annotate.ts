@@ -4,6 +4,7 @@ import { DefineEntry, ExplainEntry } from "../components/Annotate/AnnotateCard";
 // -------------------------
 // Frontend return types
 // -------------------------
+// Keep page-wide word offsets and group IDs so the API can rebuild the selected context.
 export type AnnotateDomainData = {
   words: string[];
   spaces: string[];

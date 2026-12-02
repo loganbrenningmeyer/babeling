@@ -31,6 +31,7 @@ export function Dropzone({
         setOver(true);
       }}
       onDragOver={(e) => {
+        // Cancel native drag handling so the browser accepts files dropped here.
         e.preventDefault();
         e.stopPropagation();
         setOver(true);

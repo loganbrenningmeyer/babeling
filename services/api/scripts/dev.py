@@ -36,6 +36,7 @@ def wait_for_database(url, tunnel):
                     "Railway tunnel exited before connecting. Check Railway CLI "
                     "sign-in, the Babeling project link, and the Postgres service."
                 )
+            # Check Postgres itself / an open tunnel port may still be starting up.
             try:
                 with engine.connect() as connection:
                     connection.exec_driver_sql("SELECT 1")
@@ -133,6 +134,7 @@ def main():
     finally:
         if api is not None:
             stop_process_group(api)
+        # Clean up only the tunnel owned by this invocation.
         if tunnel is not None:
             stop_tunnel(tunnel)
 

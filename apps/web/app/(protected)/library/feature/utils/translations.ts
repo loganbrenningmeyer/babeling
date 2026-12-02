@@ -8,6 +8,7 @@ export function getMostRecentTranslation(
   translations: LibraryTranslation[]
 ): LibraryTranslation | null {
   return translations
+    // An entry without a timestamp cannot be selected as the most recently read.
     .filter((t) => t.lastOpenedAt)
     .reduce<LibraryTranslation | null>((latest, t) => {
       if (!latest) return t;

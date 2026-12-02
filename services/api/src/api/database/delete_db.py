@@ -1,4 +1,5 @@
 from api.database.db import engine, Base
+# Import models so Base.metadata includes all Babeling tables.
 import api.database.models
 
 

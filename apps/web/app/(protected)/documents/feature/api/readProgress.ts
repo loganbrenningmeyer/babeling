@@ -11,6 +11,7 @@ import type {
 export async function saveReadProgress(
   args: SaveReadProgressRequest
 ): Promise<SaveReadProgressResponseDTO> {
+  // The document / target-language pair identifies the reader's resumable position.
   const res = await fetch("/api/read_progress", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

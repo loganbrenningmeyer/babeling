@@ -6,6 +6,7 @@ import api.database.models
 
 
 def drop_table(table_name: str):
+    # CASCADE also drops database objects that depend on the selected table.
     with engine.begin() as conn:
         conn.execute(text(f'DROP TABLE IF EXISTS "{table_name}" CASCADE'))
     print(f"Dropped table: {table_name}")

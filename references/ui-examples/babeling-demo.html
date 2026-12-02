@@ -1387,6 +1387,7 @@ document.querySelectorAll('.lang-pill[data-src]').forEach(pill => {
 // AUTO-DEMO
 // Briefly pulses a word on load to draw attention
 // =====================
+// Stop the guided highlights as soon as the reader interacts with the demo.
 function runAutoDemo() {
   if (interacted) return;
   autoRunning = true;

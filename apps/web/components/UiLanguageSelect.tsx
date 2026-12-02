@@ -13,6 +13,7 @@ import { UI_LANGS_MAP } from "@/app/i18n/messages";
 
 export function UiLanguageSelect() {
   const { uiLang, setUiLang } = useUserPreferences();
+  // This dropdown changes interface labels / reading-language defaults live separately.
   const selectedLang = UI_LANGS_MAP.find((l) => l.code === uiLang);
 
   return (

@@ -5,6 +5,7 @@ export type GlossaryContextTokenSlice = {
   words: string[];
   spaces: string[];
   globalWordIds: number[];
+  // These indices refer to words in this slice. globalWordIds links back to the full page.
   highlightedLocalWordIds: number[];
 };
 

@@ -82,6 +82,7 @@ export async function PATCH(req: Request) {
   if ("error" in base) return base.error;
 
   const id = new URL(req.url).searchParams.get("document_id");
+  // Accept null as a request to clear the saved direction override.
   const body = await req.json().catch(() => null);
   if (!id || !/^[1-9]\d*$/.test(id) ||
       (body?.study_original !== null && typeof body?.study_original !== "boolean")) {

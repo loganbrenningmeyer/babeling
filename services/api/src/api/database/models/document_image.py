@@ -16,6 +16,7 @@ from api.database.db import Base
 
 class DocumentImage(Base):
     __tablename__ = "document_images"
+    # Page blocks and covers can reuse the same imported image within a document.
     __table_args__ = (
         UniqueConstraint("document_id", "image_key", name="uq_document_images_doc_image"),
     )

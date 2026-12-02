@@ -136,6 +136,7 @@ export function usePagePracticeItems(args: {
   const seenWordIdsKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
+    // Remember words across batches until the page / study direction changes or the dialog closes.
     const nextSeenKey = open
       ? `${documentId ?? "x"}|${pageId ?? "x"}|${tgtLang}|${isSwapped ? "swapped" : "default"}`
       : null;
@@ -168,9 +169,7 @@ export function usePagePracticeItems(args: {
     void (async () => {
       try {
         // -------------------------
-        // Load saved glossary items
-        // to exclude already-known
-        // words from this page
+        // Load glossary bookmarks so the practice batch can skip saved words
         // -------------------------
         const { glossaryItems } = await loadGlossaryItems();
         if (requestIdRef.current !== reqId) return;
@@ -183,9 +182,7 @@ export function usePagePracticeItems(args: {
         );
 
         // -------------------------
-        // Exclude already-saved page
-        // words before selecting new
-        // candidate practice tokens
+        // Exclude saved occurrences and words already used in this practice session
         // -------------------------
         const excludedWordIds = new Set<number>([
           ...savedGlossaryItemsForPage.map((item) => item.definition.wordId),

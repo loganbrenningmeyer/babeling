@@ -42,6 +42,7 @@ export async function getRecentDocuments(args: {
 
 export async function deleteLibraryItem(documentId: number, tgtLang?: string) {
   const path = `/api/library/documents/${documentId}`;
+  // A language removes that reading position / an omitted language removes the library entry.
   const url = tgtLang === undefined
     ? path
     : `${path}/translations?${new URLSearchParams({ tgt_lang: tgtLang })}`;

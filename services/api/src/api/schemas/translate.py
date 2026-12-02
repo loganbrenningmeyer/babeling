@@ -19,4 +19,5 @@ class TranslateParagraph(BaseModel):
 class TranslateResponse(BaseModel):
     source_text: str
     target_text: str
+    # The reader uses these source / translated sentence pairs for alignment.
     paragraphs: list[TranslateParagraph]

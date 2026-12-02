@@ -13,6 +13,7 @@ function Slider({
   max = 100,
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root>) {
+  // One thumb per controlled or initial value / use the bounds for the default range.
   const _values = React.useMemo(
     () =>
       Array.isArray(value)

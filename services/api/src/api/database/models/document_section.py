@@ -15,6 +15,7 @@ from api.database.db import Base
 
 class DocumentSection(Base):
     __tablename__ = "document_sections"
+    # Page ranges are inclusive and can overlap for nested sections.
     __table_args__ = (
         UniqueConstraint("document_id", "section_key", name="uq_doc_sections_doc_key"),
         UniqueConstraint("document_id", "order_index", name="uq_doc_sections_doc_order"),

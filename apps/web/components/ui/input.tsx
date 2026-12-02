@@ -2,6 +2,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+// Keep native input behavior, including file selection, while styling focus and validation.
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input

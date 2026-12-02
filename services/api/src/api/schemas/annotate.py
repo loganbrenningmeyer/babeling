@@ -38,6 +38,7 @@ class AnnotateRequest(BaseModel):
     ui_lang: str
     src: AnnotateDomainData
     tgt: AnnotateDomainData
+    # Source / target refer to the current study direction, which may swap the stored panes.
     tgt_to_src: dict[int, list[int]]
     tgt_idx: int
 

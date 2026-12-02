@@ -54,6 +54,7 @@ export function AppUserProvider( { children }: { children: React.ReactNode }) {
     // Get user info from Clerk
     // -------------------------
     try {
+      // The API expects the backend JWT template for the local user lookup.
       const token = await getToken({ template: "backend" });
       if (!token) throw new Error("No Clerk token returned");
 

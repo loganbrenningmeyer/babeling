@@ -3,6 +3,7 @@ import type {
   GlossaryItemUsage,
 } from "@/app/(protected)/documents/feature/types/glossaryItem";
 
+// Saved glossary entries and fresh page annotations share the same deck format.
 export type PracticeItemSource = "saved" | "page";
 
 export type PracticeItem = {

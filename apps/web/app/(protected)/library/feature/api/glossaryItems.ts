@@ -35,6 +35,7 @@ export async function getRecentGlossaryItems(args: {
   });
 
   return {
+    // Apply the optional cap after sorting so small views still show the newest words.
     glossaryItems: limit == null ? glossaryItems : glossaryItems.slice(0, limit),
   };
 }

@@ -4,6 +4,7 @@ export function apiUrl(path: string) {
   return `${base}${path}`;
 }
 
+// Use this for direct backend calls that already have a Clerk backend token.
 export async function apiFetch(path: string, token: string, init?: RequestInit) {
   const res = await fetch(apiUrl(path), {
     ...init,

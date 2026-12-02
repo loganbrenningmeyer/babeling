@@ -13,6 +13,7 @@ export async function searchGutendexBooks(args: {
   // -------------------------
   // Set Gutendex API URL search params
   // -------------------------
+  // Pass only active filters so paging and search use the same query.
   const params = new URLSearchParams();
 
   if (args.search.trim()) params.set("search", args.search.trim());

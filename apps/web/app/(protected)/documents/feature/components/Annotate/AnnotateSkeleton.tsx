@@ -20,6 +20,7 @@ function BulletSkeletonLine({
   );
 }
 
+// Reserve space for the definition / explanation / examples while the annotation loads.
 export function ExplainSkeleton({
   containerClassName = "min-h-[360px]",
   animateClassName = "bg-muted-foreground/20 animate-pulse",

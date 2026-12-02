@@ -7,6 +7,7 @@ export type LibraryDocument = {
   totalPages: number;
   coverImageId: number | null;
   lastOpenedAt: string | null;
+  // Used as the initial resume language until translation progress loads.
   latestTgtLang: string | null;
 };
 

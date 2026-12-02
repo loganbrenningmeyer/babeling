@@ -1045,6 +1045,7 @@
   dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag-over'); });
 
   // TRANSLATE BUTTON
+  // Simulate the loading state locally for the upload prototype.
   const translateBtn = document.getElementById('translateBtn');
   translateBtn.addEventListener('click', () => {
     translateBtn.classList.add('loading');

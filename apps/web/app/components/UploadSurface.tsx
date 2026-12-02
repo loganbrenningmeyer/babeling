@@ -44,6 +44,7 @@ export function UploadSurface({
   const inputRef = React.useRef<HTMLInputElement | null>(null);
 
   // Allowed files as a single string
+  // Browser file picker expects a comma-separated list of extensions with leading dots.
   const accept = allowedFiles.map(ext => `.${ext}`).join(",")
 
   function handleFiles(files: FileList | null) {

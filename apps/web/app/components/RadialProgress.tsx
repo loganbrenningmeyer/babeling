@@ -18,7 +18,8 @@ export function RadialProgress({
   const val = clamp(value);
   const rad = (size - strokeWidth) / 2;   // radius
   const cir = 2 * Math.PI * rad;          // circumference
-  const dash = (val / 100) * cir;         // % of filled circumference
+  // Map progress to the visible part of the SVG stroke.
+  const dash = (val / 100) * cir;
 
   return (
     <div className="relative" style={{ width: size, height: size }}>

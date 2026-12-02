@@ -35,6 +35,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Resolve the saved theme before the first render to reduce theme flicker.
   const initialTheme = await getInitialTheme();
 
   return (

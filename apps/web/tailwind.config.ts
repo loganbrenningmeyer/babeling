@@ -9,6 +9,7 @@ export default {
   ],
   theme: {
     extend: {
+      // Reading and UI classes use the font variables installed by RootLayout.
       fontFamily: {
         reading: ["var(--font-lora)", "Georgia", "ui-serif"],
         ui: ["var(--font-dm_sans)", "ui-sans-serif", "system-ui"],

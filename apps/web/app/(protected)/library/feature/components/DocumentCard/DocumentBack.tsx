@@ -43,6 +43,7 @@ export function DocumentBack({
     });
   }, [translations]);
 
+  // Use preview IDs as tab values so manual selections survive reordering.
   const firstSortedValue = sortedTranslations.length
     ? String(sortedTranslations[0].pageTranslationId)
     : "";

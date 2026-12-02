@@ -363,6 +363,7 @@ def main():
     init_db(db_path)
 
     source_langs = ["en", "fr", "es", "it", "de"]
+    # Each dump supplies glosses in its edition's language / entries keep their own language code.
     for source_lang in source_langs:
         json_path = Path.home() / "data" / "babeling" / f"{source_lang}-extract.jsonl.gz"
 

@@ -34,6 +34,7 @@ export function HelpPopover() {
     setOpen(true);
   };
 
+  // Give the pointer time to move from the trigger into the help panel.
   const closePopoverWithDelay = () => {
     closeTimeout.current = setTimeout(() => {
       setOpen(false);

@@ -10,5 +10,6 @@ export default async function ProtectedLayout({ children }: { children: React.Re
     redirect("/?auth=sign-up&redirect_to=/upload&auth_request=protected-layout");
   }
 
+  // Bridge the authenticated Clerk session to the app's database user for these routes.
   return <AppUserProvider>{children}</AppUserProvider>;
 }

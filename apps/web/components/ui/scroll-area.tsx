@@ -5,6 +5,7 @@ import { ScrollArea as ScrollAreaPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// Keep content in Radix's viewport so the bar tracks the scroll position.
 function ScrollArea({
   className,
   children,

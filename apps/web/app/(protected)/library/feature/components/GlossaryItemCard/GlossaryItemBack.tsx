@@ -28,6 +28,7 @@ export function GlossaryItemBack({
   onClose: () => void;
 }) {
   const m = useMessages();
+  // Use the saved study direction to match the highlight colors from the reader.
   const srcHighlightClass = LANG_COLOR_BY_CODE[toUiLang(glossaryItem.srcLang)].highlight;
   const tgtHighlightClass = LANG_COLOR_BY_CODE[toUiLang(glossaryItem.tgtLang)].highlight;
 

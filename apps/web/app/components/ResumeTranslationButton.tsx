@@ -36,6 +36,7 @@ export function ResumeTranslationButton({
       return;
     }
 
+    // Resume links carry both the last page and the language whose progress was saved.
     const sp = new URLSearchParams();
 
     sp.set("page", String(translation.currentPageNumber));

@@ -23,6 +23,7 @@ export async function translate(args: {
     throw new Error("Translate failed");
   }
 
+  // Keep the paragraph / sentence IDs for the follow-up word alignment.
   const data = (await res.json()) as TranslateResponseDTO;
 
   return {

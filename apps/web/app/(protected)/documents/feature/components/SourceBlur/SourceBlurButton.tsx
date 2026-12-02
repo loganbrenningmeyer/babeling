@@ -13,6 +13,7 @@ export function SourceBlurButton({
   showLabel: string;
   hideLabel: string;
 }) {
+  // Label the action the click will take based on the current blur state.
   const label = value ? showLabel : hideLabel;
 
   return (

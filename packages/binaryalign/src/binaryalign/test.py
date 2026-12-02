@@ -32,6 +32,7 @@ def main():
     test_config = load_config(args.config)
 
     train_dir = Path(test_config.run.run_dir) / "training"
+    # Rebuild the tokenizer and backbone from the training configuration.
     train_config = load_config(train_dir / "config.yml")
 
     # ---------

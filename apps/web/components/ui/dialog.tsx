@@ -46,6 +46,7 @@ function DialogOverlay({
   )
 }
 
+// The shared overlay / centered panel can be styled separately by the caller.
 function DialogContent({
   className,
   overlayClassName,

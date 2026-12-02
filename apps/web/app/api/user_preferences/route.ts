@@ -55,6 +55,7 @@ export async function PATCH(req: Request) {
   // -------------------------
   // Update user preferences / return
   // -------------------------
+  // Preserve partial updates so omitted preferences keep their existing values.
   const body = await req.json();
 
   const res = await fetch(`${API_BASE_URL}/user_preferences`, {

@@ -12,6 +12,7 @@ class InputParagraph(BaseModel):
 class TranslationRequestPayload(BaseModel):
     paragraphs: list[InputParagraph]
 
+# Echo the input IDs so the API can verify the model preserved sentence order.
 class OutputSentence(BaseModel):
     sent_id: int
     target: str

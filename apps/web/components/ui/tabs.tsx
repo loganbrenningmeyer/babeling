@@ -34,6 +34,7 @@ function TabsList({
   )
 }
 
+// Style selection from Radix's active state so keyboard and click selection agree.
 function TabsTrigger({
   className,
   ...props

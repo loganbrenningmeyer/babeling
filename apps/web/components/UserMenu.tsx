@@ -23,6 +23,7 @@ export function UserMenu() {
 
       <SignedIn>
         <UserButton>
+          {/* Keep Babeling's preferences alongside the Clerk account controls. */}
           <UserButton.MenuItems>
             <UserButton.Link
               href="/preferences"

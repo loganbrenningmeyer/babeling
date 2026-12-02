@@ -17,6 +17,7 @@ export async function getPageTranslation(args: {
     tgt_lang: args.tgtLang,
   });
 
+  // GET loads the cached page. PATCH also persists any alignment upgrade the server can make.
   const res = await fetch(`/api/page_translations?${params.toString()}`, {
     method: args.refreshAlignment ? "PATCH" : "GET",
     cache: "no-store",
@@ -24,14 +25,14 @@ export async function getPageTranslation(args: {
 
   if (res.status === 404) return null;
 
-  if (!res.ok) { 
+  if (!res.ok) {
     throw new Error("Failed to load page translation");
   }
 
   const data = (await res.json()) as PageTranslationResponseDTO;
   const page_translation = data.page_translation;
 
-  // No translation found, create a new one
+  // A missing row leaves translation / alignment to the page loader.
   if (!page_translation) return null;
 
   return {

@@ -46,6 +46,7 @@ function Button({
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
   }) {
+  // A link or menu trigger can take the button styles while keeping its own element.
   const Comp = asChild ? Slot : "button"
 
   return (

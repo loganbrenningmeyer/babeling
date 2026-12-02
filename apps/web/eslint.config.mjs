@@ -5,7 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  // Keep generated Next.js files out of source linting when overriding the defaults.
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",

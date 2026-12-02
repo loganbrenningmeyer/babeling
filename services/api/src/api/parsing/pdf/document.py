@@ -65,6 +65,7 @@ class PdfDocument:
     pages: list[PdfPage] = field(default_factory=list)
     images: dict[str, PdfImage] = field(default_factory=dict)
 
+    # Keep blank PDF pages in pages for numbering / skip them in text aggregation.
     def iter_content_pages(self) -> Iterable[PdfPage]:
         for page in self.pages:
             if not page.blocks:

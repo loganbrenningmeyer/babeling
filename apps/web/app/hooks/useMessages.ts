@@ -14,6 +14,7 @@ const DEFAULT_LANG: UiLang = "en";
 export function useMessages() {
   const { uiLang } = useUserPreferences();
 
+  // Fall back to English if a saved preference has no matching UI catalog.
   const lang = (uiLang in messages ? (uiLang as UiLang) : DEFAULT_LANG);
   return messages[lang];
 }

@@ -5,6 +5,7 @@ import { Separator as SeparatorPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// Decorative rules stay out of the accessibility tree unless a caller opts in.
 function Separator({
   className,
   orientation = "horizontal",

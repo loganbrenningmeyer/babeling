@@ -1,3 +1,5 @@
+"""Build reader highlights from model links and backfill links on saved pages."""
+
 import logging
 import sqlite3
 from pathlib import Path
@@ -21,7 +23,11 @@ from api.services.segmenter import get_segmenter
 _aligner: Aligner | None = None
 
 
+# -------------------------
+# Local model / French phrase links
+# -------------------------
 def get_aligner() -> Aligner:
+    """Load the local checkpoint on first use / reuse it for later requests."""
     global _aligner
     if _aligner is None:
         _aligner = Aligner(
@@ -33,6 +39,7 @@ def get_aligner() -> Aligner:
 def apply_reader_phrase_links(
     alignment: AlignResponse, src_lang: str, tgt_lang: str
 ) -> bool:
+    """Fill missing French verb-phrase links in place / report whether any links changed."""
     if (src_lang, tgt_lang) != ("fr", "en"):
         return False
     try:
@@ -40,6 +47,7 @@ def apply_reader_phrase_links(
         french = get_segmenter("fr").nlp
         english = get_segmenter("en").nlp
     except (sqlite3.Error, OSError) as exc:
+        # Keep the model's links when the dictionary or a language model is unavailable.
         logging.getLogger(__name__).warning(
             "French phrase highlights unavailable: %s", exc
         )
@@ -55,13 +63,15 @@ def apply_reader_phrase_links(
     )
 
 
+# 0 / missing: legacy links. 1: accepted reverse links. 2: reciprocal reader links.
 READER_ALIGNMENT_VERSION = 2
 
 
 def complete_reciprocal_links(alignment: AlignResponse) -> bool:
-    """Make every existing word pair reachable from either pane."""
+    """Mirror each existing word pair into the opposite map / report any additions."""
     forward, inverse = alignment.align.src_to_tgt, alignment.align.tgt_to_src
     changed = False
+    # Either map can contain a one-way link on pages saved before version 2.
     for links, opposite in ((inverse, forward), (forward, inverse)):
         for word, partners in links.items():
             for partner in partners:
@@ -72,8 +82,11 @@ def complete_reciprocal_links(alignment: AlignResponse) -> bool:
     return changed
 
 
+# -------------------------
+# Upgrade saved links without running the model
+# -------------------------
 def _saved_payload(data: dict, alignment: AlignResponse) -> dict:
-    # Match the key style of the saved payload and keep its token blocks intact.
+    """Replace the saved link maps / preserve the token blocks and original key format."""
     if "srcToTgt" in data["align"]:
         maps = {
             "srcToTgt": alignment.align.src_to_tgt,
@@ -90,9 +103,11 @@ def _saved_payload(data: dict, alignment: AlignResponse) -> dict:
 
 
 def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
+    """Repair older maps for display using existing links and dictionary evidence."""
     version = data.get(
         "readerAlignmentVersion", data.get("reader_alignment_version", 0)
     )
+    # Leave current and future formats intact. Legacy payloads must validate first.
     if isinstance(version, int) and version >= READER_ALIGNMENT_VERSION:
         return data
     try:
@@ -101,6 +116,7 @@ def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
         return data
     changed = False
     if alignment.reader_alignment_version == 0:
+        # Keep unversioned pages eligible for rescoring even after this repair.
         changed = apply_reader_phrase_links(alignment, src_lang, tgt_lang)
     reciprocal_change = complete_reciprocal_links(alignment)
     if alignment.reader_alignment_version == 1:
@@ -112,6 +128,7 @@ def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
 
 
 def align_reader(req: AlignRequest) -> AlignResponse:
+    """Score paired sentences / return links on the token indices used by the reader."""
     # -------------------------
     # Run BinaryAlign on Modal or against the local checkpoint
     # -------------------------
@@ -136,6 +153,7 @@ def align_reader(req: AlignRequest) -> AlignResponse:
     # -------------------------
     result = AlignResponse(src=model.src, tgt=model.tgt, align=model.align)
     apply_reader_phrase_links(result, req.src_lang, req.tgt_lang)
+    # Older workers may omit reverse candidates. Mark the version after a complete pass.
     if (
         model.reverse_candidates is not None
         and req.selective_reverse
@@ -174,6 +192,7 @@ def apply_selective_reverse(
             logging.getLogger(__name__).warning(
                 "Dictionary phrase lookup unavailable: %s", exc
             )
+    # Accept a top-ranked forward match or a dictionary phrase member on each blank tap.
     for tap, matches in candidates.items():
         if inverse.get(tap):
             continue
@@ -184,14 +203,19 @@ def apply_selective_reverse(
         )
         if accepted:
             inverse[tap] = accepted
+    # Keep any accepted links usable from either pane, even if the dictionary was unavailable.
     complete_reciprocal_links(result)
     return dictionary_available
 
 
+# -------------------------
+# Rescore saved pages using their original sentence boundaries
+# -------------------------
 def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
     """Upgrade version 1 from its maps, or score older pages at their saved boundaries."""
     if data.get("readerAlignmentVersion", data.get("reader_alignment_version")) == 1:
         return saved_reader_alignment(data, src_lang, tgt_lang)
+    # Rescore only unversioned pairs with English on one side and another language on the other.
     if (
         "en" not in (src_lang, tgt_lang)
         or src_lang == tgt_lang
@@ -224,6 +248,7 @@ def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
         RuntimeError,
         requests.RequestException,
     ) as exc:
+        # A failed refresh should still let the reader open the saved page.
         logging.getLogger(__name__).warning(
             "Saved alignment refresh unavailable: %s", exc
         )

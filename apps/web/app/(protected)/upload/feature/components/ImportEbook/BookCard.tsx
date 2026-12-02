@@ -8,6 +8,7 @@ import { LangBadge } from "@/app/components/LangBadge";
 import type { GutendexBook } from "../../types/gutendex";
 
 
+// The parent owns the selection so only one ebook is active at a time.
 export function BookCard({
   book,
   selected,

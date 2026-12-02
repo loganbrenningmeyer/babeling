@@ -895,6 +895,7 @@ const TOTAL = 35;
 
 // ── RENDER ────────────────────────────────────────────────────
 function renderPage() {
+  // Reuse the last sample passage when the page count exceeds the demo text.
   const page = PAGES[Math.min(currentPage, PAGES.length-1)];
   const content = document.getElementById('readerContent');
 

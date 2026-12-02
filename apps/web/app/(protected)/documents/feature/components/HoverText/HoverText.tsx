@@ -166,6 +166,7 @@ export function HoverText({
       )}
 
       {clusters.map((c) => {
+        // Taps use the cluster anchor. A highlight on any member colors the whole cluster.
         const baseIndex = c.anchorLocalIndex + indexOffset;
         const isHighlighted = Array.from(
           { length: c.end - c.start + 1 },

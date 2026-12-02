@@ -11,6 +11,7 @@ export async function POST(req: Request) {
     body: JSON.stringify({ source_text, src_lang, tgt_lang }),
   });
 
+  // Pass the paired sentences through for the reader's next alignment request.
   const data = await res.json();
 
   return NextResponse.json(data, { status: res.status });

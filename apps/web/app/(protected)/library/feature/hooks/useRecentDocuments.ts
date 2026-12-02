@@ -47,6 +47,7 @@ export function useRecentDocuments(args?: { limit?: number | null }) {
     void load();
   }, [load]);
 
+  // Feed the card's resolved resume language back into the library sort.
   const updateLatestLanguage = useCallback((id: number, latestTgtLang: string | null) => {
     setDocuments((current) => current.map((doc) => doc.id === id ? { ...doc, latestTgtLang } : doc));
   }, []);

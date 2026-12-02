@@ -32,6 +32,7 @@ function Badge({
   ...props
 }: React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+  // Apply badge styling to a child link when it needs to keep its own element.
   const Comp = asChild ? Slot : "span"
 
   return (

@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
   // Set Gutendex API URL search params
   // -------------------------
   const upstreamParams = new URLSearchParams();
+  // Gutendex matches titles and authors through the same search parameter.
   const upstreamSearch = [search, author].filter(Boolean).join(" ");
 
   if (upstreamSearch) upstreamParams.set("search", upstreamSearch);
@@ -59,26 +60,26 @@ export async function GET(req: NextRequest) {
       );
     }
 
-  // -------------------------
-  // Get book info for each result
-  // -------------------------
-  const books = data.results
-    .map((book) => {
-      const epubUrl = book.formats["application/epub+zip"] ?? null;
-      const coverUrl = book.formats["image/jpeg"] ?? null;
+    // -------------------------
+    // Pick the importable EPUB and optional cover from each format map
+    // -------------------------
+    const books = data.results
+      .map((book) => {
+        const epubUrl = book.formats["application/epub+zip"] ?? null;
+        const coverUrl = book.formats["image/jpeg"] ?? null;
 
-      return {
-        id: book.id,
-        title: book.title,
-        authors: book.authors.map((author) => author.name),
-        languages: book.languages,
-        summaries: book.summaries,
-        downloadCount: book.download_count,
-        epubUrl,
-        coverUrl,
-      };
-    })
-    .filter((book) => Boolean(book.epubUrl));
+        return {
+          id: book.id,
+          title: book.title,
+          authors: book.authors.map((author) => author.name),
+          languages: book.languages,
+          summaries: book.summaries,
+          downloadCount: book.download_count,
+          epubUrl,
+          coverUrl,
+        };
+      })
+      .filter((book) => Boolean(book.epubUrl));
 
     return NextResponse.json(
       {

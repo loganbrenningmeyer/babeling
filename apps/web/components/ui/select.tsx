@@ -50,6 +50,7 @@ function SelectTrigger({
   )
 }
 
+// Popper mode positions against the trigger and uses its width as a minimum.
 function SelectContent({
   className,
   children,

@@ -47,6 +47,7 @@ function formatRelativeTime(iso: string | null) {
 }
 
 
+// Let the caller resolve a resume destination from the selected library document.
 export function RecentDocumentsPanel({
   documents,
   loading,

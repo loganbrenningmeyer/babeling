@@ -43,6 +43,7 @@ async function loadPage(req: Request) {
   // Load page translation
   // -------------------------
   const res = await fetch(backendUrl.toString(), {
+    // PATCH can refresh stored alignment. GET is the normal cached-page lookup.
     method: req.method,
     headers: {
       Authorization: `Bearer ${token}`,

@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+// Let wide tables scroll inside their container without widening the page.
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div

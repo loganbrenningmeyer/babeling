@@ -11,6 +11,7 @@ import { useMessages } from "@/app/hooks/useMessages";
 
 
 export default function Library() {
+  // This route owns the collections shared by the summary and filterable library.
   const m = useMessages();
 
   // -------------------------

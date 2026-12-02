@@ -2,6 +2,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+// Grow with content by default / fixed-height editors can override sizing.
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea

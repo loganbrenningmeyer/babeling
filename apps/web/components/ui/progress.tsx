@@ -5,6 +5,7 @@ import { Progress as ProgressPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// Shift a full-width indicator inside the clipped track to show the percentage filled.
 function Progress({
   className,
   indicatorClassName,

@@ -25,6 +25,7 @@ export function ThemeToggle() {
     };
   }, []);
 
+  // In system mode, the switch still shows the opposite of the effective theme.
   const isDark = theme === "system" ? systemPrefersDark : theme === "dark";
   const nextTheme = isDark ? "light" : "dark";
   const nextLabel = isDark ? "light" : "dark";

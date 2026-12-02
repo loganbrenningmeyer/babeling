@@ -18,6 +18,7 @@ def me(
     # -------------------------
     # Find or Create AppUser
     # -------------------------
+    # The app's numeric user ID identifies the reader's database records.
     user: AppUser = ensure_app_user(db, clerk_user_id)
 
     # -------------------------

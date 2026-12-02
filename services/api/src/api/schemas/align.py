@@ -7,6 +7,7 @@ class _AlignmentFields(BaseModel):
 
 
 class AlignDomainDataPayload(_AlignmentFields):
+    # These arrays share a pane-local word index / spaces hold each word's trailing separator.
     words: list[str]
     spaces: list[str]
     sent_ids: list[int] = Field(validation_alias="sentIds")
@@ -60,4 +61,5 @@ class ModelAlignment(BaseModel):
     src: AlignDomainDataPayload
     tgt: AlignDomainDataPayload
     align: AlignMapsPayload
+    # Blank target index -> candidate source index -> whether it was a top forward match.
     reverse_candidates: dict[int, dict[int, bool]] | None = None

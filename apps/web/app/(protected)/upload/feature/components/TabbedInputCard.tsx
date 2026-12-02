@@ -66,6 +66,7 @@ export function TabbedInputCard({
   langLabels: LangLabels;
   uploadMsgs: UploadMsgs;
 }) {
+  // Each tab keeps its draft so switching input modes preserves the current selection.
   const [tab, setTab] = useState<TabKey>("import");
 
   const [text, setText] = useState("");

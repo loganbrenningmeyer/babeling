@@ -39,6 +39,7 @@ const LibraryFilterColors: Record<LibraryFilterKey, string> = {
 }
 
 
+// The label / count stay together while the parent controls the active filter.
 export function FilterItem({
   value,
   count,

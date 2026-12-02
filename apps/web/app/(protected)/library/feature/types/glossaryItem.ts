@@ -11,6 +11,7 @@ export type LibraryGlossaryItem = {
   documentTitle: string;
   srcLang: string;
   tgtLang: string;
+  // Share definition / usage with the reader so the library retains the original context.
   definition: GlossaryItemDefinition;
   usage: GlossaryItemUsage;
   createdAt: string;

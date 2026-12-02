@@ -729,6 +729,7 @@ function renderCards() {
   grid.innerHTML = '';
 
   BOOKS.forEach((book, i) => {
+    // Cycle the bookshelf palette so adjacent mock cards remain distinct.
     const accent = ACCENTS[i % ACCENTS.length];
     const shell = document.createElement('div');
     shell.className = 'card-shell';

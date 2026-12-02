@@ -249,6 +249,7 @@ export function ParagraphGrid({
     () => buildRows(pageBlocks, orderedParIds),
     [pageBlocks, orderedParIds]
   );
+  // Cap figures against the measured reader width in both split and expanded views.
   const maxImageWidth = gridWidth
     ? Math.max(gridWidth * IMAGE_MAX_WIDTH_RATIO, 0)
     : null;
@@ -379,7 +380,7 @@ export function ParagraphGrid({
 
           if (!srcSlice) return null;
 
-          // Paragraph spacing is handled by the grid row, not by trailing linebreaks
+          // The grid row provides the paragraph gap / strip the stored break to avoid doubling it
           srcSlice.spaces = stripTrailingParagraphBreak(srcSlice.spaces);
 
           const tgtSlice =
@@ -391,6 +392,7 @@ export function ParagraphGrid({
 
           tgtSlice.spaces = stripTrailingParagraphBreak(tgtSlice.spaces);
 
+          // Pick the blur maps and slices together so a swap keeps word IDs tied to the right pane.
           const sourceBlock = isSwapped
             ? session.alignment.tgt
             : session.alignment.src;

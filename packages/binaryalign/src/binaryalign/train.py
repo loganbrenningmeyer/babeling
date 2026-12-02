@@ -229,6 +229,7 @@ def main():
             num_warmup_steps=int(lr_warmup * config.train.finetune.steps),
             num_training_steps=config.train.finetune.steps
         )
+        # Fine-tuning uses its own scheduler settings with the same trainer.
         trainer.scheduler = scheduler
 
         trainer.train(

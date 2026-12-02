@@ -50,6 +50,7 @@ export async function DELETE(
   if (!/^\d+$/.test(document_id) || !tgtLang) {
     return Response.json({ error: "Expected document ID and target language" }, { status: 400 });
   }
+  // Target the reading position for one translation language.
   const query = new URLSearchParams({ tgt_lang: tgtLang });
   return fetch(`${api.API_BASE_URL}/library/documents/${document_id}/translations?${query}`, {
     method: "DELETE",

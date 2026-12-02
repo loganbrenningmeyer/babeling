@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { AppSurface } from "./AppSurface";
 
 
+// Apply sizing to the outer surface / forward input props to the textarea.
 export function AppTextarea({
   className,
   ...props

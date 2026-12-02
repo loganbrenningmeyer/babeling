@@ -45,6 +45,7 @@ export default function Review() {
     [glossaryItems, selectedTargetLanguages]
   );
 
+  // Keep the input array stable so unrelated UI updates do not reshuffle the deck.
   const practiceItems = useMemo(
     () => filteredGlossaryItems.map(fromLibraryGlossaryItem),
     [filteredGlossaryItems]

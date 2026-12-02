@@ -16,6 +16,7 @@ from binaryalign.inference import BinaryAlign
 
 
 def page():
+    # Use the serialized reader shape to exercise the same validation as saved pages.
     def block(words):
         ids = list(range(len(words)))
         return {

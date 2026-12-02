@@ -20,6 +20,7 @@ export async function POST(req: Request) {
 
   const { document_id, tgt_lang, current_page_number } = await req.json();
 
+  // Check the request fields here / the API checks the page against the document length.
   if (
     !document_id ||
     !tgt_lang ||

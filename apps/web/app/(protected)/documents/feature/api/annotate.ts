@@ -24,6 +24,7 @@ function toDomainDTO(d: AnnotateDomainData): AnnotateDomainDataDTO {
  * -- Gets annotation information (definition, explanation, examples)
  **************************/
 export async function annotate(args: AnnotateArgs): Promise<AnnotateResponse> {
+  // Send the selected page-wide target index and the link map for the displayed panes.
   const body: AnnotateRequestDTO = {
     src_lang: args.srcLang,
     tgt_lang: args.tgtLang,

@@ -26,6 +26,7 @@ export function BlurModeToggle({
   {/* -------------------------
   * Set sliding pill left / width based on selection
   * ------------------------- */}
+  // Remeasure on label changes because translated options can have different widths.
   useLayoutEffect(() => {
     const root = trackRef.current;
     if (!root) return;

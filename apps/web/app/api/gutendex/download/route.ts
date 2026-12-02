@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Return the file body so the upload tab can submit it through the normal EPUB path.
     const bytes = await res.arrayBuffer();
     const contentType =
       res.headers.get("content-type") ?? "application/epub+zip";

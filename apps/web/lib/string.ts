@@ -6,6 +6,7 @@ export function truncate(text: string, maxChars: number) {
   if (text.length <= maxChars) return text;
 
   const trimmed = text.slice(0, maxChars);
+  // Prefer whole words / fall back to the limit when the first word is too long.
   const lastSpace = trimmed.lastIndexOf(" ");
 
   return trimmed.slice(0, lastSpace > 0 ? lastSpace : maxChars);

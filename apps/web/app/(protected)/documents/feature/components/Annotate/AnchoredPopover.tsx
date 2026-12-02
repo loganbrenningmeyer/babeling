@@ -28,6 +28,7 @@ export function AnchoredPopover({
     const update = () => setAnchorRect(anchorEl.getBoundingClientRect());
     update();
 
+    // Capture scroll events from the reader pane as well as the window.
     window.addEventListener("scroll", update, true);
     window.addEventListener("resize", update);
 

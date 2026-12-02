@@ -15,6 +15,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// Switch to two columns when a CardAction shares the header.
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

@@ -14,6 +14,7 @@ export async function getBackendToken() {
 
   let token: string | null = null;
   try {
+    // FastAPI verifies the backend token template using Clerk's signing keys.
     token = await getToken({ template: "backend" });
   } catch {
     return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };

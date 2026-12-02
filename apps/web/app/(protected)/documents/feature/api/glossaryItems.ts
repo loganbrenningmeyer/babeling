@@ -67,6 +67,7 @@ export async function loadGlossaryItem(glossary_item_id: number): Promise<Glossa
  * `loadGlossaryItems()`
  * -- Gets all glossary items from user's library
  **************************/
+// Page practice uses the same glossary list to filter out saved word occurrences.
 export async function loadGlossaryItems(): Promise<GlossaryItemsLoadResponse> {
   const res = await fetch("/api/glossary_items", {
     method: "GET",

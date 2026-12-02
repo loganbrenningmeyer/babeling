@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 
+// Read-only text surface sets line height while the caller chooses wrapping / truncation.
 export function TextSurface({
   className,
   children,

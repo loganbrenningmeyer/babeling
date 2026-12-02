@@ -41,7 +41,7 @@ export function useSavedPageTranslation(args: {
     setError(null);
 
     // -------------------------
-    // Get saved PageTranslation by documentId, src/tgtLangs
+    // Look up the specific page / language pair so another translation cannot supply its tokens.
     // -------------------------
     try {
       const result = await getPageTranslation({
@@ -53,7 +53,7 @@ export function useSavedPageTranslation(args: {
       // Ignore if a newer request started
       if (requestIdRef.current !== reqId) return;
 
-      // Result is either PageTranslation or null (404)
+      // The helper normalizes a missing saved translation to null.
       setTranslation(result);
     } catch (e: any) {
       if (requestIdRef.current !== reqId) return;

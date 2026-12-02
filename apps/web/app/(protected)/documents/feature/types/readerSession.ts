@@ -6,6 +6,7 @@ export type ReaderSession = {
 
   alignment: AlignmentPayload;
 
+  // Cache reveal state with the page so back / forward navigation can restore it.
   ui: {
     blurredSource: Set<number>;
     navSentId: number;

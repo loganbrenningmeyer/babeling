@@ -78,6 +78,7 @@ export function TargetClozeSentence({
           i === slice.words.length - 1
             ? rawSpace.replace(/\s+$/, "")
             : rawSpace;
+        // Keep a clickable blank visually separate even beside an attached token.
         const renderedSpace = isBlank && space === "" ? " " : space;
 
         return (

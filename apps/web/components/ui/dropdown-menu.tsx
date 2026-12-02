@@ -31,6 +31,7 @@ function DropdownMenuTrigger({
   )
 }
 
+// Portal the menu so its options can escape a card's overflow clipping.
 function DropdownMenuContent({
   className,
   sideOffset = 4,

@@ -541,6 +541,7 @@ export function ContextClozeCard({
   // -------------------------
   // Remap visible target state
   // -------------------------
+  // Convert original sentence indices to the truncated display slice before rendering blanks.
   const visibleFilledChoiceIndexByWordId = useMemo(
     () =>
       Object.fromEntries(
@@ -585,6 +586,7 @@ export function ContextClozeCard({
   function handleChoiceClick(choiceIndex: number) {
     if (usedChoices.has(choiceIndex)) return;
 
+    // Assignment follows logical blank order, even when the choice bank is shuffled.
     const nextBlankWordId = blankWordIds.find(
       (wordId) => filledChoiceIndexByWordId[wordId] == null
     );

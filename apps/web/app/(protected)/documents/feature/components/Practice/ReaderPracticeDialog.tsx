@@ -53,6 +53,7 @@ export function ReaderPracticeDialog({
   const progressValue =
     totalCount === 0 ? 0 : (completedCount / totalCount) * 100;
   const batchComplete = totalCount > 0 && remainingCount === 0;
+  // A finished deck can still have another batch of candidates on this page.
   const pageExhausted = batchComplete && !canRestart;
 
   return (

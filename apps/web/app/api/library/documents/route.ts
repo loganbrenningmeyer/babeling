@@ -44,6 +44,7 @@ export async function GET() {
     return NextResponse.json(errorPayload, { status: res.status });
   }
 
+  // Normalize older bare-array responses to the envelope expected by the library.
   if (Array.isArray(data)) {
     return NextResponse.json({ documents: data }, { status: res.status });
   }

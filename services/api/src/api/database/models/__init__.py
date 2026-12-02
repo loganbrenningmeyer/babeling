@@ -1,3 +1,5 @@
+"""Register the mapped tables on the shared SQLAlchemy metadata."""
+
 from .app_user import AppUser
 from .document import Document
 from .document_image import DocumentImage

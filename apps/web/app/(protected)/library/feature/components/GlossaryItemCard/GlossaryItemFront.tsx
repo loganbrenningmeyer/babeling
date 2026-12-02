@@ -17,6 +17,7 @@ export function GlossaryItemFront({
   glossaryItem: LibraryGlossaryItem,
 }) {
   const m = useMessages();
+  // Color the tile by the language of the saved word.
   const langColors = LANG_COLOR_BY_CODE[toUiLang(glossaryItem.tgtLang)];
   const langAccent = langColors.accent;
   const glossaryHoverBorder = langColors.glossaryHoverBorder;

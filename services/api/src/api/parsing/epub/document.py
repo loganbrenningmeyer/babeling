@@ -34,6 +34,7 @@ class EpubSection:
     parent_title: Optional[str] = None
     parent_key: Optional[str] = None
 
+    # Several TOC entries can point into the same XHTML file at different anchors.
     @property
     def key(self) -> str:
         return f"{self.path}#{self.fragment or ''}"
@@ -112,6 +113,7 @@ class EpubDocument:
             cur_len = 0
             page_idx = 0
 
+            # Images keep their place in the page but add nothing to its character budget.
             for b in s.blocks:
                 if b.type == "text":
                     add = len(b.text) + 2

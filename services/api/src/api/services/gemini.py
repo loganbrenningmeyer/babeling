@@ -28,6 +28,7 @@ def get_gemini(src_lang: str, tgt_lang: str, ui_lang: str | None = None) -> Gemi
     resolved_ui_lang = ui_lang or src_lang
     key = (src_lang, tgt_lang, resolved_ui_lang)
     if key not in _gemini:
+        # Translation uses the reading pair. Annotation can explain it in a third language.
         system_translate = load_prompt("translate_segmented.txt", src_lang, tgt_lang)
         system_explain = load_prompt(
             "annotate.txt", src_lang, tgt_lang, resolved_ui_lang

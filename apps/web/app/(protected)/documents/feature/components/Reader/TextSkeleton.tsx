@@ -6,6 +6,7 @@ type TextSkeletonProps = {
   blurClassName?: string;
 };
 
+// Use paragraph-shaped placeholders in the same pane that will render aligned text.
 export function TextSkeleton({
   containerClassName,
   animateClassName = "bg-muted-foreground/20 animate-pulse",

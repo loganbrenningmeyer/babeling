@@ -9,6 +9,7 @@ import {
 import type { LibraryGlossaryItem } from "../../types/glossaryItem";
 
 
+// Render bilingual examples in the saved source / study order.
 export function UsageInfo({
   explanation,
   examples,

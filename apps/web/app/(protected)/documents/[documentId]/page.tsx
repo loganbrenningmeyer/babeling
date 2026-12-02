@@ -7,6 +7,7 @@ export default async function ReaderPage({
   params: Promise<{ documentId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  // Resolve route params on the server before handing the URL state to the reader.
   const { documentId } = await params;
   const sp = await searchParams;
 

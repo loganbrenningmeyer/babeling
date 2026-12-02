@@ -6,6 +6,7 @@ export type TokenBlock = {
   spaces: string[];
   sentIds: number[];
   parIds: number[];
+  // Group lookups resolve a sentence / paragraph to its page-wide word indices.
   sentToParIds: Record<number, number>;
   sentToWordIds: Record<number, number[]>;
   parToSentIds: Record<number, number[]>;

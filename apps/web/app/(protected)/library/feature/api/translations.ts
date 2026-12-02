@@ -33,6 +33,7 @@ export async function getRecentTranslations(args: {
     data as LibraryTranslationResponseDTO
   );
 
+  // Sort before slicing so a caller limiting the result still gets the latest reading positions.
   translations.sort((a, b) => {
     const ta = a.lastOpenedAt ? new Date(a.lastOpenedAt).getTime() : 0;
     const tb = b.lastOpenedAt ? new Date(b.lastOpenedAt).getTime() : 0;

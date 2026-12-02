@@ -5,6 +5,7 @@ import { messages, UiLang } from "@/app/i18n/messages";
 
 type targetClickMessages = (typeof messages)[UiLang]["reader"]["helpPopover"]["targetClick"]
 
+// Keep the click / escape instructions with the study-pane annotation examples.
 export function TargetClickInfo({ msgs }: { msgs: targetClickMessages }) {
   return (
     <div className="flex justify-center">

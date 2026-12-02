@@ -60,6 +60,7 @@ export async function DELETE(
   // -------------------------
   // Delete saved glossary item by ID
   // -------------------------
+  // The backend uses the reader's identity to scope bookmark removal.
   const { glossary_item_id } = await params;
 
   const res = await fetch(`${API_BASE_URL}/glossary_items/${glossary_item_id}`, {

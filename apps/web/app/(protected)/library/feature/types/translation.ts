@@ -1,4 +1,5 @@
 export type LibraryTranslation = {
+  // The preview is one saved page. The progress fields apply to the full document.
   pageTranslationId: number;
   tgtText: string;
   tgtLang: string;

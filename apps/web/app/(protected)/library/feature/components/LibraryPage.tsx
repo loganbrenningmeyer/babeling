@@ -69,6 +69,7 @@ export function LibraryPage({
         }
         case "srcLang":
           return collator.compare(a.srcLang ?? "", b.srcLang ?? "");
+        // Sort translated items by the displayed language name / place unread items last.
         case "latestTgtLang":
           if (!a.latestTgtLang || !b.latestTgtLang) {
             return Number(Boolean(b.latestTgtLang)) - Number(Boolean(a.latestTgtLang));
