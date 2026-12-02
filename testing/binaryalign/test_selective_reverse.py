@@ -9,6 +9,7 @@ from api.schemas.align import AlignRequest, AlignResponse
 from api.services.aligner import (
     align_reader,
     apply_selective_reverse,
+    saved_reader_alignment,
     upgrade_saved_alignment,
 )
 from binaryalign.inference import BinaryAlign
@@ -62,7 +63,7 @@ class SelectiveReverseTest(unittest.TestCase):
             self.assertEqual(aligner.reader_sentence_links(["a"], ["b"], 0.025)[2], {})
         score.assert_called_once()
 
-    def test_dictionary_and_rank_gates_preserve_existing_taps_and_source_map(self):
+    def test_dictionary_and_rank_gates_mirror_only_accepted_links(self):
         result = AlignResponse.model_validate(page())
         result.align.src_to_tgt[1] = [0]
         result.align.tgt_to_src[0] = [1]
@@ -77,7 +78,10 @@ class SelectiveReverseTest(unittest.TestCase):
                 output = result.model_copy(deep=True)
                 apply_selective_reverse(output, candidates, "fr")
                 self.assertEqual(output.align.tgt_to_src, {0: [1], 1: expected})
-                self.assertEqual(output.align.src_to_tgt, {1: [0]})
+                self.assertEqual(
+                    output.align.src_to_tgt,
+                    {1: [0, 1], **({0: [1]} if phrases else {})},
+                )
 
     def test_modal_contract_accepts_new_and_old_worker_outputs(self):
         req = AlignRequest(paragraphs=[], src_lang="en", tgt_lang="fr")
@@ -91,20 +95,44 @@ class SelectiveReverseTest(unittest.TestCase):
             )
             result = align_reader(req)
             self.assertEqual(result.align.tgt_to_src, {0: [1]})
-            self.assertEqual(result.reader_alignment_version, 1)
+            self.assertEqual(result.reader_alignment_version, 2)
+            self.assertEqual(result.align.src_to_tgt, {1: [0]})
             self.assertNotIn("reverse_candidates", result.model_dump())
             post.return_value.json.return_value = payload
             self.assertEqual(align_reader(req).reader_alignment_version, 0)
+
+    def test_version_one_savais_links_work_both_ways_without_inference(self):
+        for forward, inverse, version in (
+            ("srcToTgt", "tgtToSrc", "readerAlignmentVersion"),
+            ("src_to_tgt", "tgt_to_src", "reader_alignment_version"),
+        ):
+            original = page()
+            original[version] = 1
+            original["align"] = {forward: {"1": [1]}, inverse: {"0": [0, 1], "1": [1]}}
+            before = deepcopy(original)
+            with (
+                self.subTest(version=version),
+                patch("api.services.aligner.align_reader") as infer,
+            ):
+                read = saved_reader_alignment(original, "en", "fr")
+                self.assertEqual(read["align"][forward], {0: [0], 1: [0, 1]})
+                self.assertEqual(read["align"][inverse], {0: [0, 1], 1: [1]})
+                self.assertEqual(read[version], 2)
+                self.assertEqual(upgrade_saved_alignment(original, "en", "fr"), read)
+                self.assertIs(saved_reader_alignment(read, "en", "fr"), read)
+                self.assertEqual(original, before)
+                infer.assert_not_called()
 
     def test_saved_refresh_preserves_ids_existing_links_and_future_versions(self):
         original = page()
         original["align"]["tgtToSrc"] = {"1": [0]}
         updated = AlignResponse.model_validate(page())
-        updated.reader_alignment_version = 1
+        updated.reader_alignment_version = 2
         updated.align.tgt_to_src = {0: [0, 1], 1: [1]}
         with patch("api.services.aligner.align_reader", return_value=updated) as infer:
             saved = upgrade_saved_alignment(original, "en", "fr")
             self.assertEqual(saved["align"]["tgtToSrc"], {0: [0, 1], 1: [0]})
+            self.assertEqual(saved["align"]["srcToTgt"], {0: [0, 1], 1: [0]})
             self.assertIs(saved["tgt"], original["tgt"])
             self.assertIs(upgrade_saved_alignment(saved, "en", "fr"), saved)
             self.assertEqual(infer.call_count, 1)

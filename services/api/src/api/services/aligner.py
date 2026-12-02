@@ -55,31 +55,59 @@ def apply_reader_phrase_links(
     )
 
 
-def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
-    if (
-        data.get("readerAlignmentVersion")
-        or data.get("reader_alignment_version")
-        or (src_lang, tgt_lang) != ("fr", "en")
-    ):
-        return data
-    try:
-        alignment = AlignResponse.model_validate(data)
-    except ValidationError:
-        # Older payloads may lack the canonical sentence maps.
-        return data
-    if not apply_reader_phrase_links(alignment, src_lang, tgt_lang):
-        return data
+READER_ALIGNMENT_VERSION = 2
+
+
+def complete_reciprocal_links(alignment: AlignResponse) -> bool:
+    """Make every existing word pair reachable from either pane."""
+    forward, inverse = alignment.align.src_to_tgt, alignment.align.tgt_to_src
+    changed = False
+    for links, opposite in ((inverse, forward), (forward, inverse)):
+        for word, partners in links.items():
+            for partner in partners:
+                existing = opposite.get(partner, [])
+                if word not in existing:
+                    opposite[partner] = sorted([*existing, word])
+                    changed = True
+    return changed
+
+
+def _saved_payload(data: dict, alignment: AlignResponse) -> dict:
     if "srcToTgt" in data["align"]:
         maps = {
             "srcToTgt": alignment.align.src_to_tgt,
             "tgtToSrc": alignment.align.tgt_to_src,
         }
+        version_key = "readerAlignmentVersion"
     else:
         maps = alignment.align.model_dump()
-    return {**data, "align": maps}
+        version_key = "reader_alignment_version"
+    result = {**data, "align": maps}
+    if alignment.reader_alignment_version:
+        result[version_key] = alignment.reader_alignment_version
+    return result
 
 
-READER_ALIGNMENT_VERSION = 1
+def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
+    version = data.get(
+        "readerAlignmentVersion", data.get("reader_alignment_version", 0)
+    )
+    if isinstance(version, int) and version >= READER_ALIGNMENT_VERSION:
+        return data
+    try:
+        alignment = AlignResponse.model_validate(data)
+    except ValidationError:
+        return data
+    changed = False
+    if alignment.reader_alignment_version == 0:
+        changed = apply_reader_phrase_links(alignment, src_lang, tgt_lang)
+    reciprocal_change = complete_reciprocal_links(alignment)
+    if alignment.reader_alignment_version == 1:
+        # Version 1 already contains every accepted reverse candidate.
+        alignment.reader_alignment_version = READER_ALIGNMENT_VERSION
+    elif not changed and not reciprocal_change:
+        return data
+    return _saved_payload(data, alignment)
 
 
 def align_reader(req: AlignRequest) -> AlignResponse:
@@ -148,11 +176,14 @@ def apply_selective_reverse(
         )
         if accepted:
             inverse[tap] = accepted
+    complete_reciprocal_links(result)
     return dictionary_available
 
 
 def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
-    """Re-score legacy English pairs using their saved sentence boundaries."""
+    """Upgrade version 1 from its maps, or score older pages at their saved boundaries."""
+    if data.get("readerAlignmentVersion", data.get("reader_alignment_version")) == 1:
+        return saved_reader_alignment(data, src_lang, tgt_lang)
     if (
         "en" not in (src_lang, tgt_lang)
         or src_lang == tgt_lang
@@ -207,15 +238,6 @@ def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
         for i, links in new.items():
             if not old.get(i):
                 old[i] = links
-    if "srcToTgt" in data["align"]:
-        maps = {"srcToTgt": saved.align.src_to_tgt, "tgtToSrc": saved.align.tgt_to_src}
-        return {
-            **data,
-            "align": maps,
-            "readerAlignmentVersion": fresh.reader_alignment_version,
-        }
-    return {
-        **data,
-        "align": saved.align.model_dump(),
-        "reader_alignment_version": fresh.reader_alignment_version,
-    }
+    complete_reciprocal_links(saved)
+    saved.reader_alignment_version = fresh.reader_alignment_version
+    return _saved_payload(data, saved)

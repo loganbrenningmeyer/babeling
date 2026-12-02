@@ -43,6 +43,10 @@ class ReaderPhraseLinksTest(unittest.TestCase):
         for links in ({}, {"2": [1], "4": [2]}, {"2": [3]}):
             with self.subTest(links=links):
                 self.page["align"]["srcToTgt"] = links
+                self.page["align"]["tgtToSrc"] = {
+                    str(j): [int(i) for i, targets in links.items() if j in targets]
+                    for targets in links.values() for j in targets
+                }
                 self.assertIs(saved_reader_alignment(self.page, "fr", "en"), self.page)
 
     def test_other_directions_and_legacy_shapes_keep_their_payloads(self):
