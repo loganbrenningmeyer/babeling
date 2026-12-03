@@ -28,11 +28,17 @@ To update the Modal worker, activate the Babeling Python environment and run `sh
 ### Build an offline catalog book
 
 From the repository root, activate the Babeling Python environment and export
-`GEMINI_API_KEY`. Run the following with a UTF-8 plain-text book and its original language:
+`GEMINI_API_KEY`. Supply a UTF-8 text file, EPUB, or PDF and the language of the
+text in that particular edition:
 
 ```sh
-python scripts/build_catalog.py book.txt --source en --output catalog/my-book
+python scripts/build_catalog.py testing/epub/the-little-prince.epub --source en --output work/catalog/the-little-prince
 ```
+
+Add `--prepare-only` to inspect the extracted book before submitting translations.
+EPUB and PDF use the app's importers. Their `layout.json` maps source pages to
+catalog pages and preserves the ordered text and illustration blocks. Image-only
+pages remain in the layout. Scanned PDFs need an OCR text layer for translation.
 
 The script submits the four other languages to Gemini Batch, polls for completion,
 then runs BinaryAlign once for each of the ten language pairs on each page.

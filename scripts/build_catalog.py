@@ -1,12 +1,14 @@
-"""Build a resumable five-language reader bundle from a UTF-8 text file."""
+"""Build a resumable five-language reader bundle from text, EPUB, or PDF."""
 import argparse
 import fcntl
 import hashlib
 import json
+import mimetypes
 import os
 import sys
 import textwrap
 import time
+from dataclasses import asdict
 from itertools import combinations
 from pathlib import Path
 
@@ -62,6 +64,54 @@ def save(path, data):
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_input(path, source):
+    suffix = path.suffix.lower()
+    segmenter = get_segmenter(source)
+    if suffix not in (".pdf", ".epub"):
+        text = strip_control_chars(path.read_text(encoding="utf-8-sig"))
+        return list(catalog_pages(text, segmenter)), None, {}
+
+    contents = path.read_bytes()
+    if suffix == ".epub":
+        from api.parsing.epub import EpubParser
+        doc = EpubParser().build_document(epub_bytes=contents)
+        imported = doc.build_pages(max_chars=PAGE_CHARS)
+    else:
+        from api.parsing.pdf import PdfParser
+        doc = PdfParser().build_document(pdf_bytes=contents)
+        imported = doc.pages
+
+    pages = []
+    layout = {"title": doc.title, "author": doc.author, "language": doc.language,
+              "sha256": hashlib.sha256(contents).hexdigest(), "pages": [], "images": {}}
+    for number, page in enumerate(imported, 1):
+        text = (strip_control_chars(page.get_page_text()) or "").strip()
+        first = len(pages) + 1
+        if len(text) > PAGE_CHARS * 2:
+            pages.extend(catalog_pages(text, segmenter))
+        elif text:
+            pages.append(text)
+        layout["pages"].append({
+            "source_page": getattr(page, "page_number", number), "section": page.section_title,
+            "section_key": page.section_key, "catalog_pages": list(range(first, len(pages) + 1)),
+            "blocks": [asdict(block) for block in page.blocks],
+        })
+
+    assets = {}
+    def asset(data, media_type):
+        if not data:
+            return None
+        extension = mimetypes.guess_extension(media_type or "application/octet-stream") or ".bin"
+        name = "images/" + hashlib.sha256(data).hexdigest() + extension
+        assets[name] = data
+        return name
+
+    for key, image in doc.images.items():
+        layout["images"][key] = asset(image.data, image.media_type)
+    layout["cover"] = asset(doc.cover_bytes, doc.cover_media_type)
+    return pages, layout, assets
 
 
 def edition_path(out, page, lang):
@@ -150,20 +200,20 @@ def align_pages(out, requests, pairs):
 def build(args):
     out = args.output
     source = args.source
-    text = strip_control_chars(args.text.read_text(encoding="utf-8-sig"))
-    if not text or not text.strip():
-        raise SystemExit("The input text is empty.")
+    pages, layout, assets = load_input(args.text, source)
     prompts = {lang: load_prompt("translate_segmented.txt", source, lang) for lang in LANGS if lang != source}
-    pages = list(catalog_pages(text, get_segmenter(source)))
     requests = [build_translation_request(page, source) for page in pages]
     if not requests or any(not req.paragraphs for req in requests):
-        raise SystemExit("No usable page segments.")
+        raise SystemExit("No extractable text. Image-only scans require OCR before translation.")
     pairs = list(combinations([source, *prompts], 2))
     signature = hashlib.sha256(json.dumps([source, MODEL, prompts, [r.model_dump() for r in requests]],
                                           ensure_ascii=False).encode()).hexdigest()
     manifest = {"format_version": 1, "signature": signature, "source": source, "model": MODEL,
                 "pages": len(pages), "languages": list(LANGS), "pairs": [list(p) for p in pairs]}
     state = out / "manifest.json"
+    if layout is not None:
+        manifest["source_layout"] = "layout.json"
+        manifest["source_file_sha256"] = layout["sha256"]
     if state.exists():
         if read(state) != manifest:
             raise SystemExit("Input or build settings differ. Choose another output directory.")
@@ -171,11 +221,22 @@ def build(args):
         raise SystemExit("Choose an empty output directory for a new book.")
     else:
         save(state, manifest)
+    if layout is not None:
+        for name, data in assets.items():
+            path = out / name
+            path.parent.mkdir(exist_ok=True)
+            temporary = path.with_suffix(".tmp")
+            temporary.write_bytes(data)
+            temporary.replace(path)
+        save(out / "layout.json", layout)
     for i, request in enumerate(requests):
         original = {"paragraphs": [
             {"par_id": par.par_id, "sentences": [{"sent_id": s.sent_id, "target": s.source}
                                                  for s in par.sentences]} for par in request.paragraphs]}
         save(edition_path(out, i, source), original)
+    if args.prepare_only:
+        print(f"Prepared {len(pages)} text pages in {out}.")
+        return
     translate(out, source, requests, prompts)
     align_pages(out, requests, pairs)
     save(out / "complete.json", manifest)
@@ -186,6 +247,7 @@ def main():
     parser.add_argument("text", type=Path)
     parser.add_argument("--source", required=True, choices=LANGS)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--prepare-only", action="store_true", help="Extract the book without calling providers.")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with (args.output / ".lock").open("a") as lock:
