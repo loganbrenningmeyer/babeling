@@ -15,7 +15,8 @@ COPY packages/binaryalign ./packages/binaryalign
 COPY packages/babeling-nlp ./packages/babeling-nlp
 
 ENV PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    BABELING_ALIGN_BACKEND=modal
 
 # Install dependencies
 RUN pip install --upgrade pip \

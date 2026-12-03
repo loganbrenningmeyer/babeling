@@ -13,6 +13,7 @@ from babeling_nlp.phrase_alignment import (
 )
 from pydantic import ValidationError
 
+from api.config import ALIGN_BACKEND
 from api.modal_worker import ALIGN_APP
 from api.schemas.align import AlignRequest, AlignResponse, ModelAlignment
 from api.services.segmenter import get_segmenter
@@ -111,8 +112,13 @@ def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
 
 def align_reader(req: AlignRequest) -> AlignResponse:
     """Score paired sentences / return links on the token indices used by the reader."""
-    worker = modal.Cls.from_name(ALIGN_APP, "AlignService")()
-    model = ModelAlignment.model_validate(worker.align.remote(req.model_dump()))
+    if ALIGN_BACKEND == "modal":
+        worker = modal.Cls.from_name(ALIGN_APP, "AlignService")()
+        model = ModelAlignment.model_validate(worker.align.remote(req.model_dump()))
+    else:
+        from api.services.binaryalign_model import align_locally
+
+        model = align_locally(req)
 
     # -------------------------
     # Fill reader highlights before returning the model's token indices

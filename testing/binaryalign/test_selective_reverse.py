@@ -84,6 +84,23 @@ class SelectiveReverseTest(unittest.TestCase):
                     {1: [0, 1], **({0: [1]} if phrases else {})},
                 )
 
+    @patch("api.services.aligner.ALIGN_BACKEND", "local")
+    def test_local_alignment_skips_modal_and_applies_reader_links(self):
+        from api.schemas.align import ModelAlignment
+
+        req = AlignRequest(paragraphs=[], src_lang="en", tgt_lang="fr")
+        model = ModelAlignment.model_validate(dict(page(), reverse_candidates={0: {1: True}}))
+        with (
+            patch("api.services.binaryalign_model.align_locally", return_value=model) as local,
+            patch("api.services.aligner.modal.Cls.from_name") as lookup,
+        ):
+            result = align_reader(req)
+        local.assert_called_once_with(req)
+        lookup.assert_not_called()
+        self.assertEqual(result.align.tgt_to_src, {0: [1]})
+        self.assertEqual(result.reader_alignment_version, 2)
+
+    @patch("api.services.aligner.ALIGN_BACKEND", "modal")
     def test_modal_contract_accepts_new_and_old_worker_outputs(self):
         req = AlignRequest(paragraphs=[], src_lang="en", tgt_lang="fr")
         with patch("api.services.aligner.modal.Cls.from_name") as lookup:

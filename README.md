@@ -17,8 +17,10 @@ When the database URL points at that local port, the API launcher opens the Post
 
 ### Reader alignment
 
-The Python API calls the private `babeling-align-cpu-trial` Modal app for BinaryAlign. Use a Modal profile with access to that deployment for local development. On a hosted API, provide the same workspace access through `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` and select the deployment’s environment with `MODAL_ENVIRONMENT`.
+With `npm run dev`, the Python API loads BinaryAlign on your machine the first time a page needs alignment. The default checkpoint is `artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt`. Set `BINARYALIGN_CKPT_PATH` if you keep it elsewhere.
 
-Once the current page has a translation, the reader starts preparing the following page. It can translate that page while the current page aligns. Each reader sends one alignment at a time to the 8-core, 8 GiB worker. Turning the page reuses work in progress or the saved result.
+The hosted API image sets `BABELING_ALIGN_BACKEND=modal` and calls the private `babeling-align-cpu-trial` app. For other hosted launchers, set the same variable. Provide workspace access through `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, and select the deployment’s environment with `MODAL_ENVIRONMENT`.
 
-To update the worker, activate the Babeling Python environment and run `sh scripts/modal_deploy.sh`. Only deployment needs the checkpoint at `artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt` or the path supplied in `BINARYALIGN_CKPT_PATH`.
+Once the current page has a translation, the reader starts preparing the following page. It can translate that page while the current page aligns. Each reader schedules one alignment at a time. Hosted alignment uses an 8-core, 8 GiB CPU worker. Turning the page reuses work in progress or the saved result.
+
+To update the Modal worker, activate the Babeling Python environment and run `sh scripts/modal_deploy.sh` from a checkout with the checkpoint.

@@ -47,15 +47,8 @@ class AlignService:
 
     @modal.method()
     def align(self, payload: dict) -> dict:
-        from api.schemas.align import AlignRequest, ModelAlignment
-        from api.services.segmenter import get_segmenter
+        from api.schemas.align import AlignRequest
+        from api.services.binaryalign_model import score_page
 
         req = AlignRequest.model_validate(payload)
-        result = self.aligner.align(
-            paragraphs=req.paragraphs,
-            src_segmenter=get_segmenter(req.src_lang),
-            tgt_segmenter=get_segmenter(req.tgt_lang),
-            threshold=0.025,
-            selective_reverse=req.selective_reverse,
-        )
-        return ModelAlignment.model_validate(result, from_attributes=True).model_dump()
+        return score_page(self.aligner, req).model_dump()
