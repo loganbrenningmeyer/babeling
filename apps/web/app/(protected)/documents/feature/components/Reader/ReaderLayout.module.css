@@ -47,6 +47,36 @@
   min-width: 0;
 }
 
+/* Paint beneath the glyphs on the unfiltered word and space boxes. */
+.row [data-preview-underline] {
+  background-image: linear-gradient(var(--muted-foreground) 0 100%);
+  background-size: 100% 1px;
+  background-position: center calc(50% + .55em);
+  background-repeat: no-repeat;
+}
+
+.cell + .cell [data-preview-underline] {
+  --dot-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+  background-image: radial-gradient(circle, var(--dot-color) .7px, transparent 1px);
+  background-size: 4px 2px;
+  background-repeat: repeat-x;
+}
+
+.row[data-preview-paragraph] .cell > div {
+  position: relative;
+  align-self: start;
+}
+
+.row[data-preview-paragraph] .cell > div::before {
+  content: "";
+  position: absolute;
+  inset-block: .25em;
+  inset-inline-start: -.55rem;
+  border-inline-start: 2px solid var(--muted-foreground);
+  opacity: .65;
+  pointer-events: none;
+}
+
 /* Leave three blur radii around visible paragraphs for the 8px text blur. */
 @supports (overflow-clip-margin: 1px) {
   .cell:not([inert]) {

@@ -39,6 +39,7 @@ type ParagraphGridProps = {
   helpBorderClassName: string;
 
   // Highlight + hover
+  hoveredReferenceIndex: number | null;
   sourceHighlightIndices: number[];
   targetHighlightIndices: number[];
   sourceHighlightClassName: string;
@@ -232,6 +233,7 @@ export function ParagraphGrid({
   blurMode,
   blurredSource,
   setBlurredSource,
+  hoveredReferenceIndex,
   sourceHighlightIndices,
   targetHighlightIndices,
   studyBorderClassName,
@@ -251,6 +253,10 @@ export function ParagraphGrid({
   // -------------------------
   const { readerFont } = useUserPreferences();
   const alignment = session?.alignment;
+  const reference = isSwapped ? alignment?.tgt : alignment?.src;
+  const previewIndex = hideHelp ? hoveredReferenceIndex : null;
+  const previewSentence = blurMode === "sentence" && previewIndex !== null ? reference?.sentIds[previewIndex] : undefined;
+  const previewParagraph = blurMode === "paragraph" && previewIndex !== null ? reference?.parIds[previewIndex] : undefined;
   const preview = useMemo(() => {
     const paragraphs = new Map<number, { original: string; translated: string | null }>();
     if (alignment) return paragraphs;
@@ -493,6 +499,7 @@ export function ParagraphGrid({
             study = (
               <HoverText
                 sentenceIds={(isSwapped ? session.alignment.src : session.alignment.tgt).sentIds}
+                previewSentence={previewSentence}
                 words={targetSlice.words}
                 spaces={targetSlice.spaces}
                 indexOffset={targetSlice.offset}
@@ -513,6 +520,7 @@ export function ParagraphGrid({
             help = (
               <HoverText
                 words={sourceSlice.words}
+                previewSentence={previewSentence}
                 spaces={sourceSlice.spaces}
                 indexOffset={sourceSlice.offset}
                 listen={listenScope && expandedPane === "help" ? {
@@ -560,7 +568,7 @@ export function ParagraphGrid({
 
           return (
             <React.Fragment key={row.key}>
-              <div data-reading-row className={layout.row}>
+              <div data-reading-row data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
                 <div className={cn(layout.cell, studyBorderClassName)} inert={expandedPane === "help"}>
                   <div className={blockStyle.wrapperClassName}>{study}</div>
                 </div>

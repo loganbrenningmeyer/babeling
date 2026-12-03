@@ -10,6 +10,7 @@ import { useSourceRevealNav } from "./useSourceRevealNav";
 
 export type ReaderInteraction = {
   // Source / target highlighting
+  hoveredReferenceIndex: number | null;
   sourceHighlightIndices: number[];
   targetHighlightIndices: number[];
   onSourceHover: (idx: number | null) => void;
@@ -199,6 +200,7 @@ export function useReaderInteraction({
 
   return {
     // Source / target highlighting
+    hoveredReferenceIndex: activeSourceIndex,
     sourceHighlightIndices,
     targetHighlightIndices,
     onSourceHover,

@@ -91,6 +91,7 @@ type ReaderShellProps = {
       updater: Set<number> | ((prev: Set<number>) => Set<number>)
     ) => void;
 
+    hoveredReferenceIndex: number | null;
     sourceHighlightIndices: number[];
     targetHighlightIndices: number[];
 
@@ -407,6 +408,7 @@ export function ReaderShell({
                   blurMode={blurMode}
                   blurredSource={interaction.blurredSource}
                   setBlurredSource={interaction.setBlurredSource}
+                  hoveredReferenceIndex={mobileReader || expandedPane ? null : interaction.hoveredReferenceIndex}
                   sourceHighlightIndices={interaction.sourceHighlightIndices}
                   targetHighlightIndices={interaction.targetHighlightIndices}
                   studyBorderClassName={studyPane.colors.border}

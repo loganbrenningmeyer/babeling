@@ -12,12 +12,13 @@ export type ListenSelection = {
   onPlay: (text: string, observe: ObservePronunciation) => void;
 };
 
-export function ListenText({ clusters, words, spaces, offset, listen, highlightClassName }: {
+export function ListenText({ clusters, words, spaces, offset, listen, isPreviewed, highlightClassName }: {
   clusters: Cluster[];
   words: string[];
   spaces: string[];
   offset: number;
   listen: ListenSelection;
+  isPreviewed: (localIndex: number) => boolean;
   highlightClassName: string;
 }) {
   const { spoken, observePassage } = useSpokenPassage();
@@ -25,9 +26,13 @@ export function ListenText({ clusters, words, spaces, offset, listen, highlightC
 
   function afterSpace(cluster: Cluster) {
     if (!cluster.afterSpace) return null;
-    return <span className={styles.ink} data-speaking={
-      spoken && cluster.start >= spoken.start && cluster.end < spoken.end || undefined
-    }>{cluster.afterSpace}</span>;
+    return (
+      <span className={styles.ink}
+        data-preview-underline={(isPreviewed(cluster.end) && isPreviewed(cluster.end + 1)) || undefined}
+        data-speaking={spoken && cluster.start >= spoken.start && cluster.end < spoken.end || undefined}>
+        {cluster.afterSpace}
+      </span>
+    );
   }
   // Each HoverText already represents a single paragraph. Group its displayed
   // clusters by the saved sentence IDs so wrapping and click targets agree.
@@ -72,7 +77,7 @@ export function ListenText({ clusters, words, spaces, offset, listen, highlightC
         >
           {group.map(cluster => (
             <Fragment key={cluster.start}>
-              <span className={cn(
+              <span data-preview-underline={isPreviewed(cluster.anchorLocalIndex) || undefined} className={cn(
                 styles.ink, "inline-block rounded-sm",
                 spoken?.cue && cluster.start >= spoken.cue.first && cluster.start <= spoken.cue.last && highlightClassName,
               )} data-speaking={spoken && cluster.start >= spoken.start && cluster.end <= spoken.end || undefined}>

@@ -28,6 +28,7 @@ type HoverTextProps = {
   spaces: string[];
   indexOffset?: number;
   sentenceIds?: number[];
+  previewSentence?: number;
   highlightIndices?: number[];
   revealHighlighted?: boolean;
   highlightClassName: string;
@@ -45,6 +46,7 @@ export function HoverText({
   spaces,
   indexOffset = 0,
   sentenceIds,
+  previewSentence,
   highlightIndices = [],
   revealHighlighted = false,
   highlightClassName,
@@ -162,6 +164,9 @@ export function HoverText({
 
   const clusters = useMemo(() => buildClusters(words, spaces), [words, spaces]);
   const highlightSet = new Set(highlightIndices);
+  const previewIds = sentenceIds ?? blur?.sentIds;
+  const isPreviewed = (localIndex: number) => previewSentence !== undefined
+    && previewIds?.[indexOffset + localIndex] === previewSentence;
 
   return (
     <p 
@@ -183,7 +188,8 @@ export function HoverText({
       )}
 
       {listen ? (
-        <ListenText clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen} highlightClassName={highlightClassName} />
+        <ListenText clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
+          isPreviewed={isPreviewed} highlightClassName={highlightClassName} />
       ) : clusters.map((c) => {
         // Taps use the cluster anchor. A highlight on any member colors the whole cluster.
         const baseIndex = c.anchorLocalIndex + indexOffset;
@@ -197,15 +203,17 @@ export function HoverText({
         const isBlurred = blur && blurred.has(baseIndex) && !(revealHighlighted && isHighlighted);
 
         return (
-          <span key={baseIndex} className="inline">
+          <span key={baseIndex} className="inline"
+            onPointerEnter={event => {
+              if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(baseIndex);
+            }}
+            onPointerLeave={event => {
+              if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(null);
+            }}
+          >
             <span
               data-study-sentence={sentenceIds?.[baseIndex]}
-              onPointerEnter={event => {
-                if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(baseIndex);
-              }}
-              onPointerLeave={event => {
-                if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(null);
-              }}
+              data-preview-underline={isPreviewed(c.anchorLocalIndex) || undefined}
               onClick={(e) => handleClick(baseIndex, e)}
               className={`inline-block rounded cursor-pointer touch-manipulation transition-colors duration-75 ${
                 isHighlighted ? highlightClassName : ""
@@ -218,6 +226,7 @@ export function HoverText({
             </span>
 
             <span aria-hidden data-speaking={(speaking && c.end < spoken.end) || undefined}
+              data-preview-underline={(isPreviewed(c.end) && isPreviewed(c.end + 1)) || undefined}
               className={cn("select-none whitespace-pre-wrap", sentenceIds && listenStyles.ink)}>
               {renderSpace(c.afterSpace)}
             </span>
