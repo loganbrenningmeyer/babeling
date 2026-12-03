@@ -58,6 +58,14 @@ def _text_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _pdf_import_hash(contents: bytes, version: int = 2) -> str:
+    # Scope the file cache to this layout version. Re-importing a legacy PDF
+    # can create corrected pages without invalidating its saved alignments.
+    digest = hashlib.sha256(f"babeling:pdf:paragraphs:v{version}\0".encode())
+    digest.update(contents)
+    return digest.hexdigest()
+
+
 def _get_existing_uploaded_document(
     *,
     db: Session,
@@ -681,13 +689,19 @@ def _save_pdf_document(
     # -------------------------
     # Compute text / file hashes
     # -------------------------
-    src_text_hash = _text_sha256(_normalize_text_for_hash(full_src_text))
+    content_hash = hashlib.sha256(_normalize_text_for_hash(full_src_text).encode())
+    # Removing diagram labels can leave different illustrated PDFs with the
+    # same prose (even empty text). Include each rendered figure at its position.
+    for key, image in pdf_doc.images.items():
+        if key.endswith(":figure") and image.data:
+            content_hash.update(b"\0" + key.encode() + b"\0" + hashlib.sha256(image.data).digest())
+    src_text_hash = content_hash.hexdigest()
 
     # -------------------------
     # Dedupe by source_file_hash
     # -------------------------
     if source_file_hash is None:
-        source_file_hash = hashlib.sha256(file_bytes).hexdigest()
+        source_file_hash = _pdf_import_hash(file_bytes)
     existing_doc = _get_existing_uploaded_document(
         db=db,
         source_kind="pdf",
@@ -701,6 +715,11 @@ def _save_pdf_document(
         # If doc exists, ensure user membership / return ID
         # -------------------------
         if existing_doc is not None:
+            # A legacy import with identical extracted text can reuse its pages.
+            if existing_doc.source_file_hash != source_file_hash and existing_doc.source_file_hash in (
+                hashlib.sha256(file_bytes).hexdigest(), _pdf_import_hash(file_bytes, version=1),
+            ):
+                existing_doc.source_file_hash = source_file_hash
             document_id = _update_document_membership(existing_doc, db, user.id)
             return _reader_start(db, user, document_id)
         
@@ -988,7 +1007,7 @@ def create_document_with_file(
             )
 
         if suffix in {".epub", ".pdf"}:
-            file_hash = hashlib.sha256(contents).hexdigest()
+            file_hash = _pdf_import_hash(contents) if suffix == ".pdf" else hashlib.sha256(contents).hexdigest()
             known_file = select(Document).options(defer(Document.src_text)).where(
                 Document.source_kind == suffix[1:], Document.source_file_hash == file_hash
             )

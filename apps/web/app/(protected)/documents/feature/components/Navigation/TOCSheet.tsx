@@ -118,8 +118,11 @@ export function TOCSheet({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={msgs.toc.tableOfContents}
+          title={msgs.toc.tableOfContents}
           className="
             font-ui text-muted-foreground
             border border-border
@@ -128,7 +131,7 @@ export function TOCSheet({
             hover:border-foreground/20
           "
         >
-          <TableOfContents /> {msgs.toc.contents}
+          <TableOfContents className="size-5" aria-hidden="true" />
         </Button>
       </SheetTrigger>
 

@@ -5,7 +5,7 @@ import type { ReaderSession } from "../types/readerSession";
 import type { TranslateResponse } from "../types/translate";
 import { makeEmptyReaderSession, makeReaderSession } from "./session";
 
-type Stage = "idle" | "loading" | "aligning" | "saving" | "refreshing" | "ready";
+type Stage = "idle" | "loading" | "translating" | "aligning" | "saving" | "refreshing" | "ready";
 type PageState = {
   stage: Stage;
   translation: TranslateResponse | null;
@@ -47,26 +47,36 @@ export class PageSession {
     this.publish({ session: { ...session, ui } });
   };
 
-  private refreshMode: "force" | "pending" = "pending";
+  private refreshMode: "force" | "pending" | null = null;
 
   async retranslate(mode: "force" | "pending" = "force") {
-    if (this.state.stage !== "ready" && !(this.state.stage === "refreshing" && this.state.failed)) return;
+    if (this.state.stage !== "ready" && !(this.refreshMode && this.state.failed)) return;
     this.refreshMode = mode;
-    this.publish({ stage: "refreshing", failed: false });
+    const previous = this.state.session;
+    const showProgress = mode === "force";
+    this.publish({
+      stage: showProgress ? "translating" : "refreshing",
+      session: showProgress ? null : previous,
+      translation: null, failed: false,
+    });
     try {
-      const saved = await getPageTranslation({ ...this.page, personal: mode });
+      const saved = await getPageTranslation({
+        ...this.page, personal: mode,
+        onTranslation: showProgress ? translation => this.publish({ stage: "aligning", translation }) : undefined,
+      });
       if (!saved) throw new Error("Missing personal translation");
       const session = makeReaderSession({
         srcText: this.sourceText, tgtText: saved.translatedText, alignment: saved.alignmentData,
       });
-      this.publish({ stage: "ready", session });
+      this.refreshMode = null;
+      this.publish({ stage: "ready", session, translation: null });
     } catch {
-      this.publish({ failed: true });
+      this.publish({ failed: true, session: previous, translation: null });
     }
   }
 
   async load() {
-    if (this.state.stage === "refreshing") {
+    if (this.refreshMode) {
       if (this.state.failed) await this.retranslate(this.refreshMode);
       return;
     }
@@ -90,6 +100,7 @@ export class PageSession {
           session = makeReaderSession({
             srcText: this.sourceText, tgtText: saved.translatedText, alignment: saved.alignmentData,
           });
+          this.refreshMode = null;
           this.publish({ stage: "ready", session });
           if (!saved.alignmentData.readerAlignmentVersion && srcLang !== tgtLang &&
               (srcLang === "en" || tgtLang === "en")) {
@@ -105,6 +116,7 @@ export class PageSession {
           this.publish({ stage: "idle" });
           return;
         }
+        this.publish({ stage: "translating" });
         translation = await translate({ sourceText: this.sourceText, srcLang, tgtLang });
         if (!this.listeners.size) {
           this.publish({ stage: "idle", translation });

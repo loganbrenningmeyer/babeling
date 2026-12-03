@@ -16,17 +16,23 @@ test("alignment and save failures retain completed stages and retry independentl
   entry.subscribe(() => stages.push(entry.snapshot().stage));
   const calls = { translate: 0, align: 0, save: 0 };
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
-    if (url.startsWith("/api/page_translations?")) return Response.json({ page_translation: null });
+    if (url.startsWith("/api/page_translations?")) {
+      assert.equal(entry.snapshot().stage, "loading");
+      return Response.json({ page_translation: null });
+    }
     if (url === "/api/translate") {
+      assert.equal(entry.snapshot().stage, "translating");
       calls.translate++;
       return Response.json(translation);
     }
     if (url === "/api/align") {
+      assert.equal(entry.snapshot().stage, "aligning");
       calls.align++;
       assert.equal(entry.snapshot().translation?.targetText, "Hola");
       return calls.align === 1 ? new Response(null, { status: 503 }) : Response.json(alignment);
     }
     assert.equal(init.method, "POST");
+    assert.equal(entry.snapshot().stage, "saving");
     calls.save++;
     assert.equal(entry.snapshot().session?.tgtText, "Hola");
     return calls.save === 1 ? new Response(null, { status: 503 }) :
@@ -89,24 +95,41 @@ test("leaving during translation retains the prose and defers GPU work until the
   assert.equal(alignCalls, 1);
 });
 
-test("retranslation preserves the previous page on failure and retries privately", async t => {
+test("manual retranslation shows the fresh-page stages, restores failures and retries privately", async t => {
   const entry = new PageSession(page, "Hello");
+  const states: string[] = [];
+  entry.subscribe(() => {
+    const { stage, translation, session } = entry.snapshot();
+    states.push([stage, translation?.targetText, session?.tgtText].join("|"));
+  });
   const writes: string[] = [];
+  const saved = (text: string) => ({ page_translation: { translated_text: text, alignment_data: alignment } });
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
-    if (init.method === "PUT") {
-      writes.push(url);
-      assert.equal(entry.snapshot().session?.tgtText, "Hola");
-      if (writes.length === 1) return new Response(null, { status: 503 });
-    }
-    return Response.json({ page_translation: {
-      translated_text: init.method === "PUT" ? "Buenas" : "Hola", alignment_data: alignment,
-    } });
+    if (init.method === "GET") return Response.json(saved("Anterior"));
+    writes.push(url);
+    assert.equal(init.method, "PUT");
+    assert.equal(new Headers(init.headers).get("Accept"), "application/x-ndjson");
+    const preview = JSON.stringify({ translation }) + "\n";
+    const end = writes.length === 1 ? { error: "Failed" } : saved("Hola");
+    const stream = new ReadableStream({
+      start(controller) {
+        const encoder = new TextEncoder();
+        controller.enqueue(encoder.encode(preview.slice(0, 11)));
+        controller.enqueue(encoder.encode(preview.slice(11) + JSON.stringify(end) + "\n"));
+        controller.close();
+      },
+    });
+    return new Response(stream, { headers: { "Content-Type": "application/x-ndjson" } });
   });
   await entry.load();
-  await entry.retranslate();
+  states.length = 0;
+  await Promise.all([entry.retranslate(), entry.retranslate()]);
   assert.equal(entry.snapshot().failed, true);
+  assert.deepEqual(states, ["translating||", "aligning|Hola|", "aligning||Anterior"]);
+  states.length = 0;
   await entry.load();
-  assert.equal(entry.snapshot().session?.tgtText, "Buenas");
+  assert.equal(entry.snapshot().failed, false);
+  assert.deepEqual(states, ["translating||", "aligning|Hola|", "ready||Hola"]);
   assert.equal(writes.length, 2);
   assert.ok(writes.every(url => url.includes("force=true")));
 });

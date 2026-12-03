@@ -1,7 +1,9 @@
 import type { LoadedDocumentDTO } from "../../../documents/feature/types/document";
 import { decodeDocument } from "../../../documents/feature/api/documents";
 
-function decodeUpload(data: { document_id: number; reader?: LoadedDocumentDTO }) {
+type UploadResponse = { document_id: number; reader?: LoadedDocumentDTO };
+
+function decodeUpload(data: UploadResponse) {
   return { documentId: data.document_id, reader: data.reader ? decodeDocument(data.reader) : null };
 }
 
@@ -46,29 +48,36 @@ export async function createFileDocument(args: {
   srcLang: string;
   file: File;
   token: string;
+  onUploaded: () => void;
 }) {
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!apiBaseUrl) {
     throw new Error("NEXT_PUBLIC_API_URL is not set");
   }
 
-  // Send file bytes / metadata as multipart. fetch sets the boundary from the form.
+  // The browser sets the multipart boundary when sending FormData.
   const fd = new FormData();
   fd.append("title", args.title);
   fd.append("src_lang", args.srcLang);
   fd.append("file", args.file);
 
-  const res = await fetch(`${apiBaseUrl}/documents/upload`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${args.token}`,
-    },
-    body: fd,
+  // Upload completion and the server's response can be far apart for large books.
+  const data = await new Promise<UploadResponse>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.upload.onload = args.onUploaded;
+    xhr.open("POST", `${apiBaseUrl}/documents/upload`);
+    xhr.setRequestHeader("Authorization", `Bearer ${args.token}`);
+    xhr.responseType = "json";
+    xhr.onload = () => {
+      const data = xhr.response;
+      if (xhr.status >= 200 && xhr.status < 300 && typeof data?.document_id === "number") {
+        resolve(data);
+      } else {
+        reject(new Error(data?.detail || data?.error || "Failed to save document"));
+      }
+    };
+    xhr.onerror = xhr.onabort = () => reject(new Error("Failed to upload document"));
+    xhr.send(fd);
   });
-
-  const data = await res.json().catch(() => null);
-  if (!res.ok || typeof data?.document_id !== "number") {
-    throw new Error(data?.detail || data?.error || "Failed to save document");
-  }
   return decodeUpload(data);
 }

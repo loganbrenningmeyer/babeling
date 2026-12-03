@@ -101,7 +101,9 @@ export function AppNav() {
         </div>
 
         <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
-          <ThemeToggle />
+          <SignedOut>
+            <ThemeToggle />
+          </SignedOut>
           <UiLanguageSelect />
           <UserMenu />
         </div>

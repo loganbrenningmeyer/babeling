@@ -1,0 +1,159 @@
+.reader {
+  --split-padding: 0.5rem;
+  --split-gap: 2.5rem;
+  --expanded-padding: 1rem;
+  --slide: 320ms ease-in-out;
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .reader {
+    --split-padding: 2rem;
+    --split-gap: 4rem;
+    --expanded-padding: 3rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .reader {
+    --split-padding: 3.5rem;
+    --split-gap: 7rem;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--split-gap);
+  padding-inline: var(--split-padding);
+  transition: grid-template-columns var(--slide), column-gap var(--slide), padding-inline var(--slide);
+}
+
+.reader[data-expanded] .row {
+  column-gap: 0;
+  padding-inline: var(--expanded-padding);
+}
+
+.reader[data-expanded="study"] .row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 0fr);
+}
+
+.reader[data-expanded="help"] .row {
+  grid-template-columns: minmax(0, 0fr) minmax(0, 2fr);
+}
+
+.cell {
+  display: flex;
+  min-width: 0;
+}
+
+/* Leave three blur radii around visible paragraphs for the 8px text blur. */
+@supports (overflow-clip-margin: 1px) {
+  .cell:not([inert]) {
+    overflow: clip;
+    overflow-clip-margin: 24px;
+  }
+}
+
+.cell:first-child {
+  justify-content: flex-end;
+}
+
+/* Clip the outgoing paragraph at its split width so it can't wrap to one word per line. */
+.cell > * {
+  width: 100%;
+  min-width: calc(50cqw - var(--split-padding) - var(--split-gap) / 2);
+}
+
+.cell[inert] {
+  overflow: clip;
+  contain: size;
+}
+
+.header {
+  --tag-inset: calc(var(--split-padding) / 2 - var(--split-gap) / 4);
+  --study-center: calc(25% + var(--tag-inset));
+  --help-center: calc(75% - var(--tag-inset));
+  --flip-center: 50%;
+  --eye-inset: 0.5rem;
+  display: grid;
+  align-items: center;
+  min-height: 3.25rem;
+}
+
+@media (min-width: 40rem) {
+  .header {
+    --eye-inset: 1rem;
+  }
+}
+
+.reader[data-expanded="study"] .header {
+  --study-center: 50%;
+  --help-center: 100%;
+  --flip-center: calc(50% + var(--study-tag-half) + 0.5rem + 1.125rem);
+}
+
+.reader[data-expanded="help"] .header {
+  --study-center: 0%;
+  --help-center: 50%;
+  --flip-center: calc(50% - var(--help-tag-half) - 0.5rem - 1.125rem);
+}
+
+.tagSlot {
+  grid-area: 1 / 1;
+  display: grid;
+  pointer-events: none;
+  transition: opacity var(--slide);
+}
+
+.tagSlot > span {
+  position: relative;
+  display: block;
+  justify-self: start;
+  pointer-events: auto;
+  max-width: calc(50% - 2 * (var(--eye-inset) + 1.625rem));
+  left: var(--study-center);
+  translate: -50% 0;
+  transition: left var(--slide);
+}
+
+.tagSlot:last-child > span {
+  left: var(--help-center);
+}
+
+/* Keep the visibility control outside the moving help tag on narrow readers. */
+.tagSlot > button {
+  right: min(var(--eye-inset), calc(100% - var(--help-center) - var(--help-tag-half) - 2rem));
+  pointer-events: auto;
+  transition: right var(--slide), opacity var(--slide);
+}
+
+.tagSlot[inert] {
+  opacity: 0;
+}
+
+.header > .flip {
+  left: var(--flip-center);
+  top: 50%;
+  translate: -50% -50%;
+  transition: left var(--slide), rotate var(--slide), background-color var(--slide), color var(--slide);
+}
+
+.divider {
+  left: 50%;
+  transition: left var(--slide);
+}
+
+.reader[data-expanded="study"] .divider {
+  left: 100%;
+}
+
+.reader[data-expanded="help"] .divider {
+  left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader {
+    --slide: 0s;
+  }
+}

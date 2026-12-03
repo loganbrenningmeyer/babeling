@@ -1,3 +1,6 @@
+import logging
+
+from babeling_nlp.gemini_api import InvalidTranslationPayload
 from api.services.segmenter import get_segmenter
 from api.services.gemini import get_gemini
 from babeling_nlp.schemas.translate import (
@@ -12,6 +15,13 @@ from api.schemas.translate import (
     TranslateResponse,
 )
 from api.utils import strip_control_chars
+
+
+logger = logging.getLogger(__name__)
+
+
+class TranslationFailedError(Exception):
+    """Both attempts produced a translation the reader cannot use."""
 
 
 def build_target_text(response: TranslationResponsePayload) -> str:
@@ -59,30 +69,23 @@ def build_translate_paragraphs(
     return paragraphs
 
 
-def validate_alignment(request: TranslationRequestPayload, response: TranslationResponsePayload) -> bool:
-    # Check IDs in order so a missing or reordered response cannot shift the pairs below.
-    # -------------------------
-    # Check paragraph alignment
-    # -------------------------
+def alignment_issue(
+    request: TranslationRequestPayload, response: TranslationResponsePayload
+) -> str | None:
     src_par_ids = [par.par_id for par in request.paragraphs]
     tgt_par_ids = [par.par_id for par in response.paragraphs]
-
     if src_par_ids != tgt_par_ids:
-        print(f"[ Paragraph IDs not aligned ]\n-- [ Source ]: {src_par_ids}\n-- [ Target ]: {tgt_par_ids}", flush=False)
-        return False
+        return f"Expected paragraph IDs {src_par_ids}, received {tgt_par_ids}."
 
-    # -------------------------
-    # Check sentence alignment per paragraph
-    # -------------------------
     for src_par, tgt_par in zip(request.paragraphs, response.paragraphs):
-        src_sent_ids = [sent.sent_id for sent in src_par.sentences]
-        tgt_sent_ids = [sent.sent_id for sent in tgt_par.sentences]
-
-        if src_sent_ids != tgt_sent_ids:
-            print(f"[ Sentence IDs not aligned ]\n-- [ Source Par {src_par.par_id} ]: {src_sent_ids}\n-- [ Target Par {tgt_par.par_id} ]: {tgt_sent_ids}", flush=False)
-            return False
-        
-    return True
+        src_ids = [sent.sent_id for sent in src_par.sentences]
+        tgt_ids = [sent.sent_id for sent in tgt_par.sentences]
+        if src_ids != tgt_ids:
+            return f"Paragraph {src_par.par_id} expected sentence IDs {src_ids}, received {tgt_ids}."
+        for src, tgt in zip(src_par.sentences, tgt_par.sentences):
+            if src.source.strip() and not tgt.target.strip():
+                return f"Paragraph {src_par.par_id}, sentence {src.sent_id} needs a nonblank translation."
+    return None
 
 
 def build_translation_request(source_text: str, src_lang: str) -> TranslationRequestPayload:
@@ -128,17 +131,20 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
     # Load Gemini model / translate
     # -------------------------
     gemini = get_gemini(src_lang, tgt_lang)
-    response: TranslationResponsePayload = gemini.translate_segmented(request)
-
-    if response is None:
-        raise ValueError("Gemini returned no structured translation payload")
-
-    # -------------------------
-    # Validate paragraph / sentence alignment
-    # -------------------------
-    is_aligned = validate_alignment(request, response)
-    if not is_aligned:
-        raise ValueError("Translated response is not aligned with source text paragraphs or sentences")
+    issue = None
+    for attempt in (1, 2):
+        try:
+            response = gemini.translate_segmented(request, feedback=issue)
+            issue = alignment_issue(request, response)
+        except InvalidTranslationPayload as exc:
+            issue = str(exc)
+        if issue is None:
+            break
+        logger.warning("Invalid Gemini translation on attempt %d: %s", attempt, issue)
+    else:
+        raise TranslationFailedError(
+            "Gemini could not return a complete translation for this page. Please retry."
+        )
 
     # -------------------------
     # Build translation response information
@@ -151,9 +157,3 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
         target_text=target_text,
         paragraphs=paragraphs,
     )
-    
-
-
-
-
-    

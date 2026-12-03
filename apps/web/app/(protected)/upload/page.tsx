@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { rememberUpload } from "../documents/feature/lib/uploadHandoff";
 import { useRouter } from "next/navigation";
@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { ArrowRight, Clock, Repeat } from "lucide-react";
 
-import { CreateDocumentInput, useCreateDocument } from "./feature/hooks/useCreateDocument";
+import { createFileDocument, createTextDocument } from "./feature/api/documents";
 
 // =========================
 // ( User Information / UI Language Providers & Helpers )
@@ -26,6 +26,7 @@ import { toUiLang } from "@/app/i18n/messages";
 // =========================
 // ( Components )
 // =========================
+import { StageProgress } from "@/app/components/StageProgress";
 import { LangBadge } from "@/app/components/LangBadge";
 import { TabbedInputCard } from "./feature/components/TabbedInputCard";
 import { Separator } from "@/components/ui/separator";
@@ -35,9 +36,16 @@ type LangCode = "en" | "fr" | "es" | "de" | "it";
 
 const LANGS: LangCode[] = ["en", "fr", "es", "de", "it"];
 
+const fileSteps = ["preparingUpload", "uploadingDocument", "preparingPages", "openingReader"] as const;
+const uploadSteps = {
+  file: fileSteps,
+  book: ["downloadingBook", ...fileSteps],
+  text: ["savingText", "openingReader"],
+} as const;
+
 export default function UploadPage() {
   const router = useRouter();
-  const { userId } = useAuth();
+  const { userId, getToken } = useAuth();
 
   const {
     srcLang: prefSrcLang,
@@ -49,10 +57,12 @@ export default function UploadPage() {
   // -------------------------
   const m = useMessages();
 
-  // -------------------------
-  // Load document creation hook
-  // -------------------------
-  const { create, creating, error: createError } = useCreateDocument();
+  const [stage, setStage] = useState<keyof typeof m.upload.progress | null>(null);
+  const [inputKind, setInputKind] = useState<keyof typeof uploadSteps>("text");
+  const [openingReader, startNavigation] = useTransition();
+  const [createError, setCreateError] = useState<string | null>(null);
+  const activeStage = openingReader ? "openingReader" : stage;
+  const statusLabel = activeStage ? m.upload.progress[activeStage] : "";
 
   // -------------------------
   // Set source / target language codes & labels
@@ -66,7 +76,6 @@ export default function UploadPage() {
   // -------------------------
   // Upload File Information
   // -------------------------
-  const title = "";
   const [srcText, setSrcText] = useState("");
   const [srcFile, setSrcFile] = useState<File | null>(null);
 
@@ -166,7 +175,9 @@ export default function UploadPage() {
    * -- Uploads or loads document to/from database, then begins reading session
    **************************/
   async function onClickTranslate() {
-    if (!canTranslate) return;
+    if (!canTranslate || activeStage) return;
+    setCreateError(null);
+    setInputKind(selectedGutenbergBook?.epubUrl ? "book" : srcFile ? "file" : "text");
 
     try {
       const normalizedFileTitle = srcFile?.name
@@ -174,63 +185,43 @@ export default function UploadPage() {
         .replace(/[-_]+/g, " ")
         .trim();
       const documentTitle =
-        title.trim() ||
         selectedGutenbergBook?.title ||
         normalizedFileTitle ||
         "Untitled document";
 
-      // -------------------------
-      // Create document creation input
-      // -------------------------
-      let input: CreateDocumentInput;
-
+      let file = srcFile;
       if (selectedGutenbergBook?.epubUrl) {
-        const importedFile = await fetchSelectedGutenbergFile({
-          title: selectedGutenbergBook.title,
-          format: selectedGutenbergBook.format,
-          epubUrl: selectedGutenbergBook.epubUrl,
-        });
-
-        input = {
-          title: documentTitle,
-          srcLang,
-          source: {
-            kind: "file",
-            file: importedFile,
-          },
-        };
-      } else if (srcFile) {
-        input = {
-          title: documentTitle,
-          srcLang,
-          source: {
-            kind: "file",
-            file: srcFile,
-          },
-        };
-      } else {
-        input = {
-          title: documentTitle,
-          srcLang,
-          source: {
-            kind: "text",
-            text: srcText,
-          }
-        };
+        setStage("downloadingBook");
+        file = await fetchSelectedGutenbergFile(selectedGutenbergBook);
       }
 
-      const result = await create(input);
+      let result;
+      if (file) {
+        setStage("preparingUpload");
+        const token = await getToken({ template: "backend" });
+        if (!token) throw new Error("Missing backend token");
 
-      if (!result) return;
+        setStage("uploadingDocument");
+        result = await createFileDocument({
+          title: documentTitle,
+          srcLang,
+          file,
+          token,
+          onUploaded: () => setStage("preparingPages"),
+        });
+      } else {
+        setStage("savingText");
+        result = await createTextDocument({ title: documentTitle, srcLang, text: srcText });
+      }
 
       if (userId && result.reader) rememberUpload(userId, result.reader);
-
-      // Begin document reading session with tgtLang on the first page
-      router.push(
-        `/documents/${result.documentId}?tgt=${encodeURIComponent(tgtLang)}&page=1`
-      );
+      startNavigation(() => {
+        router.push(`/documents/${result.documentId}?tgt=${encodeURIComponent(tgtLang)}&page=1`);
+      });
     } catch (e) {
-      console.error("Failed to start reading session", e);
+      setCreateError(e instanceof Error ? e.message : "Failed to start reading session");
+    } finally {
+      setStage(null);
     }
   }
 
@@ -467,9 +458,9 @@ export default function UploadPage() {
         <Button
           type="button"
           onClick={() => void onClickTranslate()}
-          disabled={!canTranslate || creating}
-          className="
-            group h-12 w-full rounded-xl px-6 font-semibold sm:w-auto
+          disabled={!canTranslate || !!activeStage}
+          className={cn(
+            `group h-12 w-full rounded-xl px-6 font-semibold sm:w-auto
             bg-primary/90 text-primary-foreground
             border border-primary/60
             shadow-lg shadow-primary/40
@@ -477,11 +468,17 @@ export default function UploadPage() {
             transition-transform duration-200 ease-out
             hover:bg-primary
             hover:-translate-y-0.5
-            motion-reduce:transform-none
-          "
+            motion-reduce:transform-none`,
+            activeStage && "border-border bg-card px-3 text-card-foreground shadow-sm disabled:opacity-100",
+          )}
         >
-          {creating ? (
-            "Uploading document..."
+          {activeStage ? (
+            <StageProgress
+              steps={uploadSteps[inputKind]}
+              current={activeStage}
+              labels={m.upload.progress}
+              className="w-full sm:min-w-44"
+            />
           ) : (
             <span className="inline-flex items-center gap-3 text-[16px]">
               <span>{m.upload.startReading}</span>
@@ -497,8 +494,9 @@ export default function UploadPage() {
           )}
         </Button>
       </div>
+      <span role="status" className="sr-only">{statusLabel}</span>
       {createError ? (
-        <p className="mt-3 font-ui text-sm text-red-600">
+        <p role="alert" className="mt-3 font-ui text-sm text-red-600">
           {createError}
         </p>
       ) : null}

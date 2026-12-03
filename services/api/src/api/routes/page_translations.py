@@ -1,10 +1,14 @@
+import json
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from api.auth.users import get_current_app_user
-from api.database.db import get_db
+from api.database.db import SessionLocal, get_db
 from api.database.models import (
     AppUser, 
     Document, 
@@ -20,7 +24,9 @@ from api.schemas.page_translations import (
 from api.database.models.document_read_progress import ReaderPage
 from api.routes.read_progress import save_read_progress
 from api.schemas.read_progress import SaveReadProgressRequest
-from api.services.personal_translations import progress_for_page, generate_page
+from api.schemas.translate import TranslateResponse
+from api.services.personal_translations import progress_for_page, generate_page, generate_page_steps
+from api.services.translation_pipeline import TranslationFailedError
 from api.services.aligner import saved_reader_alignment, upgrade_saved_alignment
 
 router = APIRouter(prefix="/page_translations", tags=["page_translations"])
@@ -68,11 +74,30 @@ def _personal_response(entry, src_lang, tgt_lang):
     )
 
 
-@router.put("")
+def _stream_page_refresh(progress_id, page_id, edition, src_lang, tgt_lang):
+    # Own the session for the lifetime of the stream and roll back unfinished work.
+    try:
+        with SessionLocal() as db:
+            for step in generate_page_steps(db, progress_id, page_id, edition, force=True):
+                if isinstance(step, TranslateResponse):
+                    yield json.dumps({"translation": step.model_dump()}, ensure_ascii=False) + "\n"
+                else:
+                    saved = PageTranslationResponse(page_translation=_personal_response(step, src_lang, tgt_lang))
+                    yield saved.model_dump_json() + "\n"
+                    return
+    except TranslationFailedError as exc:
+        yield json.dumps({"error": str(exc)}) + "\n"
+        return
+    except Exception:
+        logging.getLogger(__name__).exception("Failed to retranslate reader page %s", page_id)
+    yield '{"error":"Page refresh failed"}\n'
+
+
+@router.put("", response_model=PageTranslationResponse)
 def refresh_page_translation(
-    document_page_id: int, src_lang: str, tgt_lang: str, force: bool = False,
+    request: Request, document_page_id: int, src_lang: str, tgt_lang: str, force: bool = False,
     db: Session = Depends(get_db), user: AppUser = Depends(get_current_app_user),
-) -> PageTranslationResponse:
+) -> PageTranslationResponse | StreamingResponse:
     _assert_page_access(db, user, document_page_id)
     progress = progress_for_page(db, user.id, document_page_id, src_lang, tgt_lang)
     if force and progress is None:
@@ -86,6 +111,15 @@ def refresh_page_translation(
         progress = progress_for_page(db, user.id, document_page_id, src_lang, tgt_lang)
     if progress is None or (not force and progress.translation_edition is None):
         raise HTTPException(409, "Reading progress changed. Open the page again.")
+    if force and request.headers.get("accept") == "application/x-ndjson":
+        stream = _stream_page_refresh(
+            progress.id, document_page_id, progress.translation_edition, src_lang, tgt_lang,
+        )
+        db.close()  # Release the lookup connection before streaming with its own session.
+        return StreamingResponse(
+            stream, media_type="application/x-ndjson",
+            headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"},
+        )
     entry = generate_page(db, progress.id, document_page_id, progress.translation_edition, force)
     if entry is None:
         raise HTTPException(409, "Page or translation edition changed")

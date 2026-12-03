@@ -25,6 +25,7 @@ type UploadMsgs = {
     author: string;
     filterByAuthor: string;
     searchGutenberg: string;
+    searching: string;
     enterTitle: string;
     booksFound: string;
     showing: string;

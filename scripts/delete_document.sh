@@ -1,20 +1,8 @@
 #!/usr/bin/env sh
 set -eu
 
-if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-  echo "Usage: sh scripts/delete_document.sh <document_id> [--execute]"
-  exit 1
-fi
-
-case "$1" in
-  ''|*[!0-9]*)
-    echo "document_id must be a positive integer"
-    exit 1
-    ;;
-esac
-
-if [ "$#" -eq 2 ] && [ "$2" != "--execute" ]; then
-  echo "Only supported flag is --execute"
+if [ "$#" -eq 0 ]; then
+  echo "Usage: sh scripts/delete_document.sh <document_id> [<document_id> ...] [--execute]"
   exit 1
 fi
 

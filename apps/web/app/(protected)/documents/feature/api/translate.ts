@@ -24,8 +24,10 @@ export async function translate(args: {
   }
 
   // Keep the paragraph / sentence IDs for the follow-up word alignment.
-  const data = (await res.json()) as TranslateResponseDTO;
+  return toTranslation(await res.json());
+}
 
+export function toTranslation(data: TranslateResponseDTO): TranslateResponse {
   return {
     sourceText: data.source_text,
     targetText: data.target_text,

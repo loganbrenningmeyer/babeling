@@ -100,87 +100,96 @@ def _build_summary(db, document: Document) -> dict[str, int | str | None]:
     return summary
 
 
-def delete_document(document_id: int, *, execute: bool = False) -> dict[str, int | str | None]:
-    with SessionLocal() as db:
-        document = _get_document_or_raise(db, document_id)
-        page_ids = _get_document_page_ids(db, document.id)
-        summary = _build_summary(db, document)
-        summary["committed"] = int(execute)
+def _process_document(db, document_id: int, *, execute: bool) -> dict[str, int | str | None]:
+    document = _get_document_or_raise(db, document_id)
+    page_ids = _get_document_page_ids(db, document.id)
+    summary = _build_summary(db, document)
+    summary["committed"] = int(execute)
 
-        # Dry run reports the affected rows before issuing any deletes.
-        if not execute:
-            return summary
-
-        try:
-            # Delete dependent rows before removing their pages and document.
-            if page_ids:
-                summary["page_translations_deleted"] = _delete_count(
-                    db,
-                    delete(PageTranslation).where(
-                        PageTranslation.document_page_id.in_(page_ids)
-                    ),
-                )
-                summary["document_page_blocks_deleted"] = _delete_count(
-                    db,
-                    delete(DocumentPageBlock).where(
-                        DocumentPageBlock.document_page_id.in_(page_ids)
-                    ),
-                )
-
-            summary["glossary_items_deleted"] = _delete_count(
-                db,
-                delete(GlossaryItem).where(GlossaryItem.document_id == document.id),
-            )
-            summary["read_progress_deleted"] = _delete_count(
-                db,
-                delete(DocumentReadProgress).where(
-                    DocumentReadProgress.document_id == document.id
-                ),
-            )
-            summary["user_document_links_deleted"] = _delete_count(
-                db,
-                delete(UserDocuments).where(UserDocuments.document_id == document.id),
-            )
-
-            # Clear the cover reference before deleting this document's images.
-            db.execute(
-                update(Document)
-                .where(Document.id == document.id)
-                .values(cover_image_id=None)
-            )
-
-            summary["document_pages_deleted"] = _delete_count(
-                db,
-                delete(DocumentPage).where(DocumentPage.document_id == document.id),
-            )
-            summary["document_sections_deleted"] = _delete_count(
-                db,
-                delete(DocumentSection).where(DocumentSection.document_id == document.id),
-            )
-            summary["document_images_deleted"] = _delete_count(
-                db,
-                delete(DocumentImage).where(DocumentImage.document_id == document.id),
-            )
-            summary["documents_deleted"] = _delete_count(
-                db,
-                delete(Document).where(Document.id == document.id),
-            )
-            db.commit()
-        except Exception:
-            db.rollback()
-            raise
-
+    # Dry run reports the affected rows before issuing any deletes.
+    if not execute:
         return summary
+
+    # Delete dependent rows before removing their pages and document.
+    if page_ids:
+        summary["page_translations_deleted"] = _delete_count(
+            db,
+            delete(PageTranslation).where(
+                PageTranslation.document_page_id.in_(page_ids)
+            ),
+        )
+        summary["document_page_blocks_deleted"] = _delete_count(
+            db,
+            delete(DocumentPageBlock).where(
+                DocumentPageBlock.document_page_id.in_(page_ids)
+            ),
+        )
+
+    summary["glossary_items_deleted"] = _delete_count(
+        db,
+        delete(GlossaryItem).where(GlossaryItem.document_id == document.id),
+    )
+    summary["read_progress_deleted"] = _delete_count(
+        db,
+        delete(DocumentReadProgress).where(
+            DocumentReadProgress.document_id == document.id
+        ),
+    )
+    summary["user_document_links_deleted"] = _delete_count(
+        db,
+        delete(UserDocuments).where(UserDocuments.document_id == document.id),
+    )
+
+    # Clear the cover reference before deleting this document's images.
+    db.execute(
+        update(Document)
+        .where(Document.id == document.id)
+        .values(cover_image_id=None)
+    )
+
+    summary["document_pages_deleted"] = _delete_count(
+        db,
+        delete(DocumentPage).where(DocumentPage.document_id == document.id),
+    )
+    summary["document_sections_deleted"] = _delete_count(
+        db,
+        delete(DocumentSection).where(DocumentSection.document_id == document.id),
+    )
+    summary["document_images_deleted"] = _delete_count(
+        db,
+        delete(DocumentImage).where(DocumentImage.document_id == document.id),
+    )
+    summary["documents_deleted"] = _delete_count(
+        db,
+        delete(Document).where(Document.id == document.id),
+    )
+    return summary
+
+
+def delete_documents(document_ids: list[int], *, execute: bool = False) -> list[dict[str, int | str | None]]:
+    with SessionLocal() as db:
+        summaries = [
+            _process_document(db, document_id, execute=execute)
+            for document_id in dict.fromkeys(document_ids)
+        ]
+        if execute:
+            db.commit()
+        return summaries
+
+
+def delete_document(document_id: int, *, execute: bool = False) -> dict[str, int | str | None]:
+    return delete_documents([document_id], execute=execute)[0]
 
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
+        allow_abbrev=False,
         description=(
-            "Delete a document and all dependent rows. "
+            "Delete one or more documents and their dependent rows. "
             "Runs in dry-run mode unless --execute is provided."
         )
     )
-    parser.add_argument("document_id", type=int, help="Document ID to inspect or delete")
+    parser.add_argument("document_ids", metavar="document_id", nargs="+", type=int, help="Document ID to inspect or delete")
     parser.add_argument(
         "--execute",
         action="store_true",
@@ -188,7 +197,7 @@ def _parse_args() -> argparse.Namespace:
     )
     args = parser.parse_args()
 
-    if args.document_id <= 0:
+    if any(document_id <= 0 for document_id in args.document_ids):
         raise SystemExit("document_id must be a positive integer")
 
     return args
@@ -222,8 +231,9 @@ if __name__ == "__main__":
     args = _parse_args()
 
     try:
-        result = delete_document(args.document_id, execute=args.execute)
+        results = delete_documents(args.document_ids, execute=args.execute)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
 
-    _print_summary(result)
+    for result in results:
+        _print_summary(result)

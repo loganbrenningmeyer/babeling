@@ -50,12 +50,19 @@ async function loadPage(req: Request) {
     method: req.method,
     headers: {
       Authorization: `Bearer ${token}`,
+      Accept: req.headers.get("accept") ?? "application/json",
     },
     cache: "no-store",
   });
 
-  const data = await res.json();
-  return NextResponse.json(data, { status: res.status });
+  return new Response(res.body, {
+    status: res.status,
+    headers: {
+      "Content-Type": res.headers.get("content-type") ?? "application/json",
+      "Cache-Control": "no-store, no-transform",
+      "X-Accel-Buffering": "no",
+    },
+  });
 }
 
 export { loadPage as GET, loadPage as PATCH, loadPage as PUT };

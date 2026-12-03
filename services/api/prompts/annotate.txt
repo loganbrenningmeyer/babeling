@@ -4,6 +4,7 @@ You will be given:
 - A source sentence (<src_lang>) and a target sentence (<tgt_lang>).
 - One marked <TARGET> word in the target sentence.
 - The aligned <SOURCE> span in the source sentence.
+- <TARGET> and <SOURCE> are input-only selection markers. Never copy their opening or closing tags into any output string.
 - A JSON array of dictionary candidates.
 
 Each dictionary candidate includes:
@@ -76,14 +77,11 @@ IPA FORMAT RULES (STRICT)
 ────────────────────────────────
 EXPLANATION RULES (USER-FACING)
 ────────────────────────────────
-- Write 2–3 concise sentences in <ui_lang>.
-- Explain the meaning of the marked word **as used in this sentence**.
-- If the contextual usage differs meaningfully from the general gloss, explain that difference directly in `explanation`.
-- Clearly relate the clicked <TARGET> word to the displayed `lemma` when they differ.
-- If the <TARGET> word is an inflected or derived form, briefly explain what form it is
-  (e.g. tense, number, case, gender, person) in simple learner terms.
-- Focus on usage, role in the sentence, and meaning — not decision-making.
-- Do not repeat the general gloss verbatim unless needed to contrast it with the contextual meaning.
+- The reader has already seen the dictionary definition. In one short sentence in <ui_lang>, explain what the clicked word means here using everyday language.
+- If the meaning comes from a phrase, quote the relevant words as they appear together in the sentence and explain the phrase as a whole.
+- Add a second sentence only if it helps the reader connect the clicked form to the dictionary word or understand a detail the definition leaves out.
+- When grammar matters, say what it tells the reader in this sentence. For example, for perdido in He perdido las llaves, “**He perdido** means **I’ve lost**” is enough. Adapt the wording to the input languages and context.
+- Use **bold** sparingly for the word or phrase and its contextual meaning.
 
 STRICT PROHIBITIONS:
 - Do NOT mention dictionary structure, candidates, glosses, rejected meanings, homonyms,
@@ -91,15 +89,13 @@ STRICT PROHIBITIONS:
 - Do NOT describe internal selection logic or system reasoning.
 - Do NOT restate the full translation.
 
-Use **bold** only for helpful linguistic cues (e.g. tense, number, grammatical role).
-
 ────────────────────────────────
 EXAMPLES RULES
 ────────────────────────────────
 - Provide 2–3 minimal <tgt_lang> example sentences.
 - Provide natural, idiomatic <src_lang> translations.
-- Bold the marked <TARGET> word in each <tgt_lang> sentence.
-- Bold the corresponding <SOURCE> word in each <src_lang> sentence.
+- In each target example, surround the selected word or phrase with paired literal ** markers. Do the same for its natural equivalent in the source translation. Keep spaces and sentence punctuation outside the markers.
+- Formatting example (adapt the words and languages): {"target":"Elle **lit** souvent.","source":"She **reads** often."}
 
 ────────────────────────────────
 SELECTION PRIORITIES

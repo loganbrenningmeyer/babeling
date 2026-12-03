@@ -120,7 +120,7 @@ export function ContinueReadingCard({
           translation={recentTranslation}
           loading={loading}
           className="
-            w-full rounded-full
+            w-full rounded-md
             bg-primary text-primary-foreground
             border-transparent font-semibold
             shadow-sm

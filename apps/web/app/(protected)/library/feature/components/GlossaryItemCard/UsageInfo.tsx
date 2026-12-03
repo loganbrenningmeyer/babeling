@@ -1,3 +1,4 @@
+import { formatAnnotationExample } from "@/lib/annotationExample";
 import ReactMarkdown from "react-markdown";
 import {
   Tooltip,
@@ -52,7 +53,7 @@ export function UsageInfo({
                         p: ({ children }) => <span>{children}</span>
                       }}
                       >
-                      {ex.target}
+                      {formatAnnotationExample(ex.target)}
                     </ReactMarkdown>
                   </span>
                 </TooltipTrigger>
@@ -63,7 +64,7 @@ export function UsageInfo({
                       p: ({ children }) => <p className="m-0 text-background">{children}</p>
                     }}
                     >
-                    {ex.source}
+                    {formatAnnotationExample(ex.source)}
                   </ReactMarkdown>
                 </TooltipContent>
               </Tooltip>

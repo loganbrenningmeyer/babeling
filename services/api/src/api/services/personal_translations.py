@@ -1,5 +1,6 @@
 """Generate private replacements for pages in a reader's library."""
 import logging
+from collections.abc import Iterator
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -9,6 +10,7 @@ from api.database.db import SessionLocal
 from api.database.models import Document, DocumentPage, DocumentReadProgress
 from api.database.models.document_read_progress import ReaderPage
 from api.schemas.align import AlignRequest
+from api.schemas.translate import TranslateResponse
 from api.services.aligner import align_reader
 from api.services.translation_pipeline import run_translation_pipeline
 
@@ -23,7 +25,9 @@ def progress_for_page(db, user_id, page_id, src_lang, tgt_lang):
                DocumentReadProgress.user_id == user_id, DocumentReadProgress.tgt_lang == tgt_lang))
 
 
-def generate_page(db: Session, progress_id: int, page_id: int, edition: str | None, force: bool):
+def generate_page_steps(
+    db: Session, progress_id: int, page_id: int, edition: str | None, force: bool,
+) -> Iterator[TranslateResponse | ReaderPage]:
     # Serialize work on just this reader's page. A failed model call rolls back both fields.
     db.execute(insert(ReaderPage).values(progress_id=progress_id, page_id=page_id).on_conflict_do_nothing())
     entry = db.scalar(select(ReaderPage).where(
@@ -31,14 +35,16 @@ def generate_page(db: Session, progress_id: int, page_id: int, edition: str | No
     ).with_for_update().execution_options(populate_existing=True))
     progress = db.get(DocumentReadProgress, progress_id, populate_existing=True)
     if progress.translation_edition != edition:
-        return None
+        return
     if not force and entry.translated_text is not None and entry.edition == edition:
-        return entry
+        yield entry
+        return
     page = db.get(DocumentPage, page_id)
     document = db.get(Document, progress.document_id)
     if page.document_id != document.id or not page.src_text.strip():
-        return None
+        return
     translation = run_translation_pipeline(page.src_text, document.src_lang, progress.tgt_lang)
+    yield translation
     alignment = align_reader(AlignRequest(
         src_lang=document.src_lang, tgt_lang=progress.tgt_lang,
         paragraphs=[p.model_dump() for p in translation.paragraphs],
@@ -47,7 +53,14 @@ def generate_page(db: Session, progress_id: int, page_id: int, edition: str | No
     entry.translated_text = translation.target_text
     entry.alignment_data = alignment.model_dump(mode="json", by_alias=True)
     db.commit()
-    return entry
+    yield entry
+
+
+def generate_page(db: Session, progress_id: int, page_id: int, edition: str | None, force: bool):
+    for step in generate_page_steps(db, progress_id, page_id, edition, force):
+        if isinstance(step, ReaderPage):
+            return step
+    return None
 
 
 def refresh_visited_pages(progress_id: int, edition: str, page_ids: list[int]):

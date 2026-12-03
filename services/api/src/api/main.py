@@ -1,8 +1,10 @@
 import os
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from api.database.init_db import ensure_database_compatibility
+from api.services.translation_pipeline import TranslationFailedError
 from api.routes import (
     align,
     annotate,
@@ -22,6 +24,12 @@ from api.routes import (
 # -------------------------
 print("Initializing FastAPI...", flush=False)
 app = FastAPI()
+
+
+@app.exception_handler(TranslationFailedError)
+async def translation_failed(request: Request, exc: TranslationFailedError) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": str(exc)})
+
 
 app.add_middleware(
     CORSMiddleware,

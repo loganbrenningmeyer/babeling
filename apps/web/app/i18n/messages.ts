@@ -45,6 +45,14 @@ type MessagesSchema = {
     targetLang: string;
     translateAlignInfo: string;
     startReading: string;
+    progress: {
+      downloadingBook: string;
+      preparingUpload: string;
+      uploadingDocument: string;
+      preparingPages: string;
+      savingText: string;
+      openingReader: string;
+    };
     tabs: {
       importEbook: string;
       uploadFile: string;
@@ -56,6 +64,7 @@ type MessagesSchema = {
       author: string;
       filterByAuthor: string;
       searchGutenberg: string;
+      searching: string;
       enterTitle: string;
       booksFound: string;
       showing: string;
@@ -152,7 +161,9 @@ type MessagesSchema = {
       retranslatePage: string;
       blur: string;
       swapSourceTarget: string;
+      translating: string;
       aligning: string;
+      complete: string;
       alignFailed: string;
       translationFailed: string;
       saveFailed: string;
@@ -299,6 +310,14 @@ export const en = {
     targetLang: "Reading language",
     translateAlignInfo: "You can read the translation while word highlights load.",
     startReading: "Start reading",
+    progress: {
+      downloadingBook: "Downloading book…",
+      preparingUpload: "Preparing upload…",
+      uploadingDocument: "Uploading document…",
+      preparingPages: "Preparing pages…",
+      savingText: "Saving text…",
+      openingReader: "Opening reader…",
+    },
     tabs: {
       importEbook: "Find a book",
       uploadFile: "Upload a file",
@@ -310,6 +329,7 @@ export const en = {
       author: "Author",
       filterByAuthor: "Filter by author...",
       searchGutenberg: "Search for a book or author",
+      searching: "Searching for books…",
       enterTitle: "Enter a title or author, then press Enter.",
       booksFound: "Books found",
       showing: "Showing",
@@ -426,7 +446,9 @@ export const en = {
       retranslatePage: "Retranslate this page",
       blur: "Blur",
       swapSourceTarget: "Reverse practice direction for this book",
+      translating: "Translating…",
       aligning: "Aligning words…",
+      complete: "Alignment complete",
       alignFailed: "Word highlights could not load.",
       translationFailed: "Could not load the translation.",
       saveFailed: "Could not save this translation.",
@@ -573,6 +595,14 @@ export const es = {
     targetLang: "Idioma de lectura",
     translateAlignInfo: "Puedes leer la traducción mientras se prepara el resaltado de palabras.",
     startReading: "Empezar a leer",
+    progress: {
+      downloadingBook: "Descargando el libro…",
+      preparingUpload: "Preparando la subida…",
+      uploadingDocument: "Subiendo el documento…",
+      preparingPages: "Preparando las páginas…",
+      savingText: "Guardando el texto…",
+      openingReader: "Abriendo el lector…",
+    },
     tabs: {
       importEbook: "Buscar un libro",
       uploadFile: "Subir un archivo",
@@ -584,6 +614,7 @@ export const es = {
       author: "Autor",
       filterByAuthor: "Filtrar por autor...",
       searchGutenberg: "Buscar un libro o autor",
+      searching: "Buscando libros…",
       enterTitle: "Ingresa un título o autor y luego presiona Enter.",
       booksFound: "Libros encontrados",
       showing: "Mostrando",
@@ -700,7 +731,9 @@ export const es = {
       retranslatePage: "Volver a traducir esta página",
       blur: "Desenfoque",
       swapSourceTarget: "Invertir el sentido de la práctica en este libro",
+      translating: "Traduciendo…",
       aligning: "Alineando palabras…",
+      complete: "Alineación completada",
       alignFailed: "No se pudieron cargar los resaltados.",
       translationFailed: "No se pudo cargar la traducción.",
       saveFailed: "No se pudo guardar la traducción.",
@@ -847,6 +880,14 @@ export const fr = {
     targetLang: "Langue de lecture",
     translateAlignInfo: "Vous pouvez lire la traduction pendant la préparation du surlignage des mots.",
     startReading: "Commencer la lecture",
+    progress: {
+      downloadingBook: "Téléchargement du livre…",
+      preparingUpload: "Préparation de l’envoi…",
+      uploadingDocument: "Envoi du document…",
+      preparingPages: "Préparation des pages…",
+      savingText: "Enregistrement du texte…",
+      openingReader: "Ouverture du lecteur…",
+    },
     tabs: {
       importEbook: "Trouver un livre",
       uploadFile: "Téléverser un fichier",
@@ -858,6 +899,7 @@ export const fr = {
       author: "Auteur",
       filterByAuthor: "Filtrer par auteur...",
       searchGutenberg: "Rechercher un livre ou un auteur",
+      searching: "Recherche de livres…",
       enterTitle: "Entrez un titre ou un auteur, puis appuyez sur Entrée.",
       booksFound: "Livres trouvés",
       showing: "Affichage",
@@ -974,7 +1016,9 @@ export const fr = {
       retranslatePage: "Retraduire cette page",
       blur: "Flou",
       swapSourceTarget: "Inverser le sens de la pratique pour ce livre",
+      translating: "Traduction en cours…",
       aligning: "Alignement des mots…",
+      complete: "Alignement terminé",
       alignFailed: "Le surlignage des mots a échoué.",
       translationFailed: "Impossible de charger la traduction.",
       saveFailed: "Impossible d’enregistrer la traduction.",
@@ -1121,6 +1165,14 @@ export const de = {
     targetLang: "Lesesprache",
     translateAlignInfo: "Du kannst die Übersetzung lesen, während die Wortmarkierungen geladen werden.",
     startReading: "Mit dem Lesen beginnen",
+    progress: {
+      downloadingBook: "Buch wird heruntergeladen…",
+      preparingUpload: "Upload wird vorbereitet…",
+      uploadingDocument: "Dokument wird hochgeladen…",
+      preparingPages: "Seiten werden vorbereitet…",
+      savingText: "Text wird gespeichert…",
+      openingReader: "Leseansicht wird geöffnet…",
+    },
     tabs: {
       importEbook: "Ein Buch finden",
       uploadFile: "Datei hochladen",
@@ -1132,6 +1184,7 @@ export const de = {
       author: "Autor",
       filterByAuthor: "Nach Autor filtern...",
       searchGutenberg: "Nach einem Buch oder Autor suchen",
+      searching: "Bücher werden gesucht…",
       enterTitle: "Gib einen Titel oder Autor ein und drücke dann Enter.",
       booksFound: "Bücher gefunden",
       showing: "Angezeigt",
@@ -1248,7 +1301,9 @@ export const de = {
       retranslatePage: "Diese Seite neu übersetzen",
       blur: "Unschärfe",
       swapSourceTarget: "Lernrichtung für dieses Buch wechseln",
+      translating: "Übersetzung läuft…",
       aligning: "Wörter werden zugeordnet…",
+      complete: "Wortzuordnung abgeschlossen",
       alignFailed: "Die Wortmarkierungen konnten nicht geladen werden.",
       translationFailed: "Die Übersetzung konnte nicht geladen werden.",
       saveFailed: "Die Übersetzung konnte nicht gespeichert werden.",
@@ -1395,6 +1450,14 @@ export const it = {
     targetLang: "Lingua di lettura",
     translateAlignInfo: "Puoi leggere la traduzione mentre viene preparata l’evidenziazione delle parole.",
     startReading: "Inizia a leggere",
+    progress: {
+      downloadingBook: "Download del libro…",
+      preparingUpload: "Preparazione del caricamento…",
+      uploadingDocument: "Caricamento del documento…",
+      preparingPages: "Preparazione delle pagine…",
+      savingText: "Salvataggio del testo…",
+      openingReader: "Apertura del lettore…",
+    },
     tabs: {
       importEbook: "Trova un libro",
       uploadFile: "Carica un file",
@@ -1406,6 +1469,7 @@ export const it = {
       author: "Autore",
       filterByAuthor: "Filtra per autore...",
       searchGutenberg: "Cerca un libro o autore",
+      searching: "Ricerca di libri…",
       enterTitle: "Inserisci un titolo o un autore, poi premi Invio.",
       booksFound: "Libri trovati",
       showing: "Mostrati",
@@ -1522,7 +1586,9 @@ export const it = {
       retranslatePage: "Ritraduci questa pagina",
       blur: "Sfocatura",
       swapSourceTarget: "Inverti la direzione di studio per questo libro",
+      translating: "Traduzione in corso…",
       aligning: "Allineamento delle parole…",
+      complete: "Allineamento completato",
       alignFailed: "Impossibile caricare le evidenziazioni.",
       translationFailed: "Impossibile caricare la traduzione.",
       saveFailed: "Impossibile salvare la traduzione.",

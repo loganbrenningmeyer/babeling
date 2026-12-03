@@ -23,6 +23,7 @@ type ImportEbookMsgs = {
   author: string;
   filterByAuthor: string;
   searchGutenberg: string;
+  searching: string;
   enterTitle: string;
   booksFound: string;
   showing: string;
@@ -294,8 +295,9 @@ export function ImportEbookPanel({
         ) : (
           <>
             {loading ? (
-              <div className="flex h-full items-center justify-center sm:-mt-4">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground"/>
+              <div role="status" className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground sm:-mt-4">
+                <Loader2 aria-hidden="true" className="size-5 motion-safe:animate-spin" />
+                {msgs.searching}
               </div>
             ) : error ? (
               <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">

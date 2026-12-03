@@ -1,9 +1,12 @@
 import math
 import mimetypes
+from itertools import groupby
 from pathlib import Path
 from typing import Any
 
 from .document import PdfBlock, PdfDocument, PdfImage, PdfPage, PdfSection
+from .figures import render_labelled_figures
+from .paragraphs import paragraph_blocks
 
 FALLBACK_IMAGE_RENDER_SCALE = 2.0
 IMAGE_ASPECT_RATIO_TOLERANCE = 0.02
@@ -253,38 +256,19 @@ class PdfParser:
         Extracts ordered page blocks from PyMuPDF
         """
         layout = page.get_text("dict", sort=True)
-        raw_blocks = layout.get("blocks", [])
+        raw_blocks = render_labelled_figures(page, layout.get("blocks", []))
 
         blocks: list[PdfBlock] = []
         images: dict[str, PdfImage] = {}
 
-        for block_index, raw_block in enumerate(raw_blocks):
-            block_type = int(raw_block.get("type", -1))
-            bbox = self._round_bbox(raw_block.get("bbox", (0, 0, 0, 0)))
-
-            # -------------------------
-            # Text blocks
-            # -------------------------
-            if block_type == 0:
-                text = self.extract_text_from_block(raw_block)
-                if not text:
-                    continue
-
-                blocks.append(
-                    PdfBlock(
-                        type="text",
-                        block_index=block_index,
-                        bbox=bbox,
-                        tag="p",
-                        text=text,
-                    )
-                )
+        for is_text, group in groupby(enumerate(raw_blocks), key=lambda item: item[1]["type"] == 0):
+            if is_text:
+                blocks.extend(paragraph_blocks((block for _, block in group), len(blocks)))
                 continue
 
-            # -------------------------
-            # Image blocks
-            # -------------------------
-            if block_type == 1:
+            for block_index, raw_block in group:
+                if raw_block["type"] != 1:
+                    continue
                 try:
                     image = self.extract_image(
                         doc=doc,
@@ -307,35 +291,14 @@ class PdfParser:
                 blocks.append(
                     PdfBlock(
                         type="image",
-                        block_index=block_index,
-                        bbox=bbox,
+                        block_index=len(blocks),
+                        bbox=self._round_bbox(raw_block["bbox"]),
                         image_key=image.image_key,
                         alt=raw_block.get("alt"),
                     )
                 )
 
         return blocks, images
-
-    def extract_text_from_block(self, block: dict[str, Any]) -> str:
-        """
-        Collects text from PyMuPDF line / span dictionaries
-        """
-        parts: list[str] = []
-
-        for line in block.get("lines", []):
-            line_parts: list[str] = []
-
-            for span in line.get("spans", []):
-                text = span.get("text", "")
-                if text:
-                    line_parts.append(text)
-
-            # Spans can split at font changes, including in the middle of a word.
-            joined = "".join(line_parts).strip()
-            if joined:
-                parts.append(joined)
-
-        return "\n".join(parts).strip()
 
     def extract_image(
         self,
@@ -360,7 +323,7 @@ class PdfParser:
         if x1 <= x0 or y1 <= y0:
             return None
 
-        page_rect = page.rect
+        page_rect = page.rect * page.derotation_matrix
         clipped_bbox = (
             max(x0, page_rect.x0),
             max(y0, page_rect.y0),
@@ -385,7 +348,7 @@ class PdfParser:
 
         # Render the clipped page region when embedded extraction cannot represent it.
         pix = page.get_pixmap(
-            clip=rect,
+            clip=rect * page.rotation_matrix,
             matrix=self._load_fitz().Matrix(
                 FALLBACK_IMAGE_RENDER_SCALE,
                 FALLBACK_IMAGE_RENDER_SCALE,
@@ -446,7 +409,8 @@ class PdfParser:
         raw_image_bytes = block.get("image")
         if isinstance(raw_image_bytes, (bytes, bytearray)) and raw_image_bytes:
             ext = block.get("ext")
-            image_key = f"page:{page_number}:block:{block_index}:embedded"
+            kind = "figure" if block.get("vector_figure") else "embedded"
+            image_key = f"page:{page_number}:block:{block_index}:{kind}"
             return PdfImage(
                 image_key=image_key,
                 href=image_key,

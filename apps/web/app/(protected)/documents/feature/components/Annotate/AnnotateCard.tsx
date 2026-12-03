@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAnnotationExample } from "@/lib/annotationExample";
 import ReactMarkdown from "react-markdown";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -166,7 +167,7 @@ export function AnnotateCard({
                             p: ({ children }) => <span>{children}</span>,
                           }}
                         >
-                          {ex.target}
+                          {formatAnnotationExample(ex.target)}
                         </ReactMarkdown>
                       </span>
                     </TooltipTrigger>
@@ -177,7 +178,7 @@ export function AnnotateCard({
                           p: ({ children }) => <p className="m-0 text-background">{children}</p>,
                         }}
                       >
-                        {ex.source}
+                        {formatAnnotationExample(ex.source)}
                       </ReactMarkdown>
                     </TooltipContent>
                   </Tooltip>

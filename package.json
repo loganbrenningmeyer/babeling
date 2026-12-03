@@ -1,0 +1,7 @@
+{
+  "name": "babeling",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix apps/web run dev"
+  }
+}

@@ -11,8 +11,14 @@ export async function POST(req: Request) {
     body: JSON.stringify({ source_text, src_lang, tgt_lang }),
   });
 
-  // Pass the paired sentences through for the reader's next alignment request.
-  const data = await res.json();
-
-  return NextResponse.json(data, { status: res.status });
+  if (!res.headers.get("content-type")?.includes("application/json")) {
+    return NextResponse.json(
+      { detail: "The translation service could not complete the request. Please retry." },
+      { status: res.ok ? 502 : res.status },
+    );
+  }
+  return new Response(res.body, {
+    status: res.status,
+    headers: { "Content-Type": "application/json" },
+  });
 }

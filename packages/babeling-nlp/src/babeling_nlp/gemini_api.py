@@ -2,6 +2,7 @@ import os
 import json
 from google import genai
 from google.genai import types
+from pydantic import ValidationError
 from textwrap import dedent
 
 from babeling_nlp.define import get_lemma_ipa, get_form_ipa
@@ -11,6 +12,10 @@ from babeling_nlp.schemas.translate import (
     TranslationResponsePayload,
 )
 from babeling_nlp.schemas.annotate import ExplainDefineOut
+
+
+class InvalidTranslationPayload(ValueError):
+    """The model returned an unusable segmented translation."""
 
 
 class GeminiAPI:
@@ -33,13 +38,18 @@ class GeminiAPI:
 
         return response.text.strip()
     
-    def translate_segmented(self, request: TranslationRequestPayload) -> TranslationResponsePayload:
+    def translate_segmented(
+        self, request: TranslationRequestPayload, *, feedback: str | None = None
+    ) -> TranslationResponsePayload:
         """Translate the whole passage using the caller's paragraph / sentence IDs."""
+        instruction = self.system_translate
+        if feedback:
+            instruction += f"\nYour previous response failed validation. {feedback} Return the complete corrected translation."
         response = self.client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=request.model_dump_json(),
             config=types.GenerateContentConfig(
-                system_instruction=self.system_translate,
+                system_instruction=instruction,
                 response_mime_type="application/json",
                 response_schema=TranslationResponsePayload,
                 thinking_config=types.ThinkingConfig(thinking_level="minimal"),
@@ -47,17 +57,15 @@ class GeminiAPI:
         )
 
         parsed = getattr(response, "parsed", None)
-        if parsed is not None:
-            if isinstance(parsed, TranslationResponsePayload):
-                return parsed
-            return TranslationResponsePayload.model_validate(parsed)
-
-        # Some responses expose the structured payload only as JSON text.
-        raw_text = getattr(response, "text", None)
-        if raw_text:
-            return TranslationResponsePayload.model_validate_json(raw_text)
-
-        raise ValueError("Gemini returned no translation payload")
+        try:
+            if parsed is not None:
+                return TranslationResponsePayload.model_validate(parsed)
+            # Some responses expose the structured payload only as JSON text.
+            if response.text:
+                return TranslationResponsePayload.model_validate_json(response.text)
+        except ValidationError:
+            raise InvalidTranslationPayload("Return JSON matching the translation schema.") from None
+        raise InvalidTranslationPayload("The translation payload was empty.")
 
     def annotate(
         self,

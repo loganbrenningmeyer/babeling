@@ -225,7 +225,10 @@ export default function ReaderPageClient({
   }, []);
 
   useLayoutEffect(() => {
-    if (!session || !currentPage?.id) return;
+    if (!session || !currentPage?.id) {
+      blurSyncKeyRef.current = null;
+      return;
+    }
 
     const nextKey = `${currentPage.id}|${tgtLang}|${isSwapped ? "swapped" : "default"}`;
     if (blurSyncKeyRef.current === nextKey) return;
@@ -446,7 +449,9 @@ export default function ReaderPageClient({
             session={session}
             translation={translation}
             loading={prefsLoading || !currentPage}
-            aligning={stage === "aligning" && !failed}
+            activeStep={failed ? null
+              : stage === "translating" || stage === "aligning" ? stage
+              : stage === "saving" || stage === "ready" ? "complete" : null}
             pageIndex={pageIndex}
             pageCount={pageCount}
             onRetranslate={retranslate}

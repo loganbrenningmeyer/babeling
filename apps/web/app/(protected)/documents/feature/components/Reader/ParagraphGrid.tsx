@@ -12,6 +12,7 @@ import { HoverText } from "@/app/(protected)/documents/feature/components/HoverT
 import type { BlurMode } from "@/app/(protected)/documents/feature/components/SourceBlur/BlurModeToggle";
 import type { LoadedDocumentImage, SavedPageBlock } from "../../types/document";
 import type { ReaderSession } from "../../types/readerSession";
+import layout from "./ReaderLayout.module.css";
 import { getBlockStyle } from "./blockStyle";
 
 export type ReaderPane = "study" | "help";
@@ -45,7 +46,6 @@ type ParagraphGridProps = {
   targetDisabled?: boolean;
 
   className?: string;
-  gapAndPad?: string;
 };
 
 type TextSlice = {
@@ -233,7 +233,6 @@ export function ParagraphGrid({
   onTargetWordClick,
   targetDisabled,
   className,
-  gapAndPad,
 }: ParagraphGridProps) {
   // -------------------------
   // Derived render helpers
@@ -272,7 +271,6 @@ export function ParagraphGrid({
     () => new Set(documentImages.map((image) => image.id)),
     [documentImages]
   );
-  const rowClassName = `grid ${expandedPane ? "grid-cols-1" : "grid-cols-2"} ${gapAndPad ?? ""}`;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [gridWidth, setGridWidth] = useState<number | null>(null);
   const [imageNaturalSizes, setImageNaturalSizes] = useState<
@@ -336,7 +334,7 @@ export function ParagraphGrid({
 
             return (
               <React.Fragment key={row.key}>
-                <div className={rowClassName}>
+                <div className={layout.row}>
                   <div className="col-span-full flex justify-center py-2">
                     <figure
                       className="
@@ -388,7 +386,7 @@ export function ParagraphGrid({
                 </div>
 
                 {idx < rows.length - 1 && (
-                  <div className={rowClassName}>
+                  <div className={layout.row}>
                     <div className="col-span-full py-4">
                       <Separator />
                     </div>
@@ -472,14 +470,18 @@ export function ParagraphGrid({
           } else {
             const paragraph = preview.get(row.parId);
             if (!paragraph) return null;
-            const renderText = (value: string | null, isHelp: boolean) => value === null ? (
-              <div className="my-2 h-4 w-2/3 animate-pulse rounded bg-muted-foreground/20" />
-            ) : (
-              <p className={cn(
+            const renderText = (value: string | null, isHelp: boolean) => (
+              <p aria-hidden={value === null || undefined} className={cn(
                 readerFonts[readerFont].className, "whitespace-pre-wrap text-left", blockStyle.textClassName,
                 blockStyle.indentFirstLine && "indent-[1.5em]", isHelp && "text-muted-foreground",
-                isHelp && hideHelp && "select-none blur-sm",
-              )}>{value}</p>
+                value !== null && isHelp && hideHelp && "select-none blur-sm",
+              )}>
+                {value ?? (
+                  <span className="select-none box-decoration-clone rounded bg-muted-foreground/20 text-transparent motion-safe:animate-pulse">
+                    {paragraph.original}
+                  </span>
+                )}
+              </p>
             );
             study = renderText(isSwapped ? paragraph.original : paragraph.translated, false);
             help = renderText(isSwapped ? paragraph.translated : paragraph.original, true);
@@ -487,13 +489,13 @@ export function ParagraphGrid({
 
           return (
             <React.Fragment key={row.key}>
-              <div className={rowClassName}>
-                <div hidden={expandedPane === "help"} className={blockStyle.wrapperClassName}>
-                  {study}
+              <div className={layout.row}>
+                <div className={layout.cell} inert={expandedPane === "help"}>
+                  <div className={blockStyle.wrapperClassName}>{study}</div>
                 </div>
 
-                <div hidden={expandedPane === "study"} className={blockStyle.wrapperClassName}>
-                  {help}
+                <div className={layout.cell} inert={expandedPane === "study"}>
+                  <div className={blockStyle.wrapperClassName}>{help}</div>
                 </div>
               </div>
 
@@ -501,11 +503,11 @@ export function ParagraphGrid({
                * Paragraph Separator Lines
                * ------------------------- */}
               {idx < rows.length - 1 && (
-                <div className={rowClassName}>
+                <div className={layout.row}>
                   <div className="py-4">
                     <Separator />
                   </div>
-                  {!expandedPane && <div className="py-4"><Separator /></div>}
+                  <div className="py-4"><Separator /></div>
                 </div>
               )}
             </React.Fragment>

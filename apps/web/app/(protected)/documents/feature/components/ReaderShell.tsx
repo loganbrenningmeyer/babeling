@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, ChevronLeft, ChevronRight, Book, Brain, Repeat, Maximize, Minimize } from "lucide-react";
 
@@ -16,6 +16,8 @@ import {
 } from "@/app/i18n/messages";
 
 import { ParagraphGrid, type ReaderPane } from "@/app/(protected)/documents/feature/components/Reader/ParagraphGrid";
+import layout from "./Reader/ReaderLayout.module.css";
+import { StageProgress } from "@/app/components/StageProgress";
 import { TextSurface } from "@/app/components/TextSurface";
 import { TextSkeleton } from "@/app/(protected)/documents/feature/components/Reader/TextSkeleton";
 import { AnchoredPopover } from "@/app/(protected)/documents/feature/components/Annotate/AnchoredPopover";
@@ -28,6 +30,8 @@ import {
 import { SourceBlurButton } from "@/app/(protected)/documents/feature/components/SourceBlur/SourceBlurButton";
 import { BlurModeToggle } from "@/app/(protected)/documents/feature/components/SourceBlur/BlurModeToggle";
 import { LANG_COLOR_BY_CODE } from "@/types/langs";
+
+const readerSteps = ["translating", "aligning"] as const;
 
 export type ReaderMsgs = (typeof messages)[UiLang]["reader"];
 
@@ -46,7 +50,7 @@ type ReaderShellProps = {
 
   session: ReaderSession | null;
   loading: boolean;
-  aligning: boolean;
+  activeStep: (typeof readerSteps)[number] | "complete" | null;
   translation: TranslateResponse | null;
 
   pageIndex: number;
@@ -111,7 +115,7 @@ export function ReaderShell({
   documentImages,
   session,
   translation,
-  aligning,
+  activeStep,
   loading,
   pageIndex,
   pageCount,
@@ -141,8 +145,27 @@ export function ReaderShell({
   const switchLabel = expandedPane
     ? `${msgs.general.expandText} · ${expandedPane === "study" ? helpPane.label : studyPane.label}`
     : msgs.footer.swapSourceTarget;
-  const columns = expandedPane ? "grid-cols-1" : "grid-cols-2";
-  const gapAndPad = expandedPane ? "px-4 sm:px-12" : "gap-x-10 px-2 sm:gap-x-16 sm:px-8 lg:gap-x-28 lg:px-14";
+  const headerRef = useRef<HTMLDivElement>(null);
+  const studyTagRef = useRef<HTMLSpanElement>(null);
+  const helpTagRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    const study = studyTagRef.current;
+    const help = helpTagRef.current;
+    if (!header || !study || !help) return;
+
+    // Localized tag widths determine where the flip button docks.
+    const measure = () => {
+      header.style.setProperty("--study-tag-half", `${study.getBoundingClientRect().width / 2}px`);
+      header.style.setProperty("--help-tag-half", `${help.getBoundingClientRect().width / 2}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(study);
+    observer.observe(help);
+    return () => observer.disconnect();
+  }, [srcLangReady]);
 
   const swapButton = (
     <Button
@@ -160,10 +183,9 @@ export function ReaderShell({
       disabled={!srcLangReady || (!expandedPane && savingDirection)}
       title={switchLabel}
       className={`
-        absolute ${expandedPane ? "left-full ml-2" : "left-1/2 -translate-x-1/2"} top-1/2 z-10 h-9 w-9
-        -translate-y-1/2 rounded-full
+        ${layout.flip} absolute z-10 h-9 w-9 rounded-full
         border-border/80 bg-background dark:bg-background
-        text-muted-foreground shadow-sm
+        cursor-pointer text-muted-foreground shadow-sm
         transition duration-300 ease-out
         hover:text-foreground
         hover:bg-background dark:hover:bg-background
@@ -176,53 +198,48 @@ export function ReaderShell({
     </Button>
   );
 
+  function renderTag(side: ReaderPane) {
+    const pane = side === "study" ? studyPane : helpPane;
+    const tagRef = side === "study" ? studyTagRef : helpTagRef;
+    return (
+      <div className={layout.tagSlot} inert={expandedPane !== null && expandedPane !== side}>
+        {srcLangReady ? (
+          <span ref={tagRef} className={`truncate rounded-md border px-2 py-1 ${pane.colors.bg} ${pane.colors.text} ${pane.colors.border}`}>
+            {pane.label}
+          </span>
+        ) : (
+          <span ref={tagRef} className="h-[30px] w-16 max-w-full animate-pulse rounded-md border border-border bg-muted" />
+        )}
+        {side === "help" && (
+          <SourceBlurButton
+            value={sourceBlurEnabled}
+            onChange={onSourceBlurEnabledChange}
+            showLabel={msgs.general.showHelpText}
+            hideLabel={msgs.general.hideHelpText}
+          />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
       <TextSurface className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden border-b">
+        <div
+          data-expanded={expandedPane ?? undefined}
+          className={`${layout.reader} relative flex-1 min-h-0 flex flex-col overflow-hidden border-b`}
+        >
           <div
-            hidden={expandedPane !== null}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-border/60"
+            className={`${layout.divider} pointer-events-none absolute inset-y-0 border-l border-border/60`}
           />
           {/* -------------------------
            * Source / Study Language Headers
            * ------------------------- */}
-          <div
-            className={`
-              relative shrink-0 grid ${columns} border-b
-              text-[16px] font-medium font-ui
-              leading-none text-foreground/90
-              ${gapAndPad}
-            `}
-          >
-            {!expandedPane && swapButton}
-            {(["study", "help"] as const).map((side) => {
-              if (expandedPane && expandedPane !== side) return null;
-              const pane = side === "study" ? studyPane : helpPane;
-              return (
-                <div key={side} className="flex min-w-0 items-center justify-center py-3">
-                  <div className="relative inline-flex">
-                    {srcLangReady ? (
-                      <span className={`rounded-md border px-2 py-1 ${pane.colors.bg} ${pane.colors.text} ${pane.colors.border}`}>
-                        {pane.label}
-                      </span>
-                    ) : (
-                      <span className="h-[30px] w-16 animate-pulse rounded-md border border-border bg-muted" />
-                    )}
-                    {expandedPane && swapButton}
-                  </div>
-                  {side === "help" && (
-                    <SourceBlurButton
-                      value={sourceBlurEnabled}
-                      onChange={onSourceBlurEnabledChange}
-                      showLabel={msgs.general.showHelpText}
-                      hideLabel={msgs.general.hideHelpText}
-                    />
-                  )}
-                </div>
-              );
-            })}
+          <div ref={headerRef} className={`${layout.header} relative shrink-0 border-b py-2 text-[16px] font-medium font-ui leading-none text-foreground/90`}>
+            {renderTag("study")}
+            {swapButton}
+            {renderTag("help")}
           </div>
 
           {/* -------------------------
@@ -244,12 +261,12 @@ export function ReaderShell({
               {loading ? (
                 <div className="h-full overflow-y-auto overscroll-y-contain no-scrollbar">
                   <div
-                    className={`grid min-h-full ${columns} pt-4 pb-8 ${gapAndPad}`}
+                    className={`${layout.row} min-h-full pt-4 pb-8`}
                   >
-                    <div hidden={expandedPane === "help"}>
+                    <div className={layout.cell} inert={expandedPane === "help"}>
                       <TextSkeleton />
                     </div>
-                    <div hidden={expandedPane === "study"}>
+                    <div className={layout.cell} inert={expandedPane === "study"}>
                       <TextSkeleton blurClassName="blur-sm" />
                     </div>
                   </div>
@@ -282,11 +299,10 @@ export function ReaderShell({
                   onTargetWordClick={interaction.onTargetWordClick}
                   targetDisabled={interaction.targetDisabled}
                   expandedPane={expandedPane}
-                  gapAndPad={gapAndPad}
                 />
               )}
             </div>
-            <div className={`pointer-events-none absolute inset-x-0 top-0 grid ${columns}`}>
+            <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between">
               {(["study", "help"] as const).map((side) => {
                 if (expandedPane && expandedPane !== side) return null;
                 const pane = side === "study" ? studyPane : helpPane;
@@ -302,17 +318,33 @@ export function ReaderShell({
                     title={label}
                     aria-label={label}
                     aria-pressed={expandedPane === side}
-                    className={`m-2 ${!expandedPane && side === "study" ? "justify-self-start" : "justify-self-end"} bg-transparent hover:bg-transparent dark:hover:bg-transparent focus-visible:pointer-events-auto focus-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 ${hoveredPane === side ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
+                    className={`group m-2 cursor-pointer ${side === "help" ? "ml-auto" : ""} bg-transparent hover:bg-transparent dark:hover:bg-transparent focus-visible:pointer-events-auto focus-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 ${hoveredPane === side ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
                     onClick={() => {
                       interaction.onPopoverOpenChange(false);
                       setExpandedPane(expandedPane ? null : side);
                     }}
                   >
-                    {expandedPane ? <Minimize /> : <Maximize />}
+                    {expandedPane ? (
+                      <Minimize className="group-hover:scale-90 motion-safe:transition-transform" />
+                    ) : (
+                      <Maximize className="group-hover:scale-110 motion-safe:transition-transform" />
+                    )}
                   </Button>
                 );
               })}
             </div>
+          </div>
+          <div role="status" aria-atomic="true" className="pointer-events-none absolute bottom-3 right-3 z-20">
+            {activeStep && (
+              <StageProgress
+                key={`${currentPage?.id}|${tgtLang}`}
+                steps={readerSteps}
+                variant="reader"
+                current={activeStep}
+                labels={msgs.footer}
+                className="rounded-xl border bg-popover px-3 py-2 text-popover-foreground shadow-md"
+              />
+            )}
           </div>
         </div>
 
@@ -366,7 +398,6 @@ export function ReaderShell({
               <Book size={14} />
               {msgs.toc.pageSingleAbbrev} {pageCount > 0 ? pageIndex + 1 : 0} /{" "}
               {pageCount}
-              {aligning && <span role="status" className="text-xs">{msgs.footer.aligning}</span>}
             </div>
 
             {/* <div className="items-center justify-center mx-auto">

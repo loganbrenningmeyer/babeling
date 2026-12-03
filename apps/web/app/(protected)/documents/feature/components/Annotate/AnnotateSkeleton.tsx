@@ -44,12 +44,10 @@ export function ExplainSkeleton({
         <div className={cn("h-4 w-full rounded", animateClassName)} />
         <div className={cn("h-4 w-full rounded", animateClassName)} />
         <div className={cn("h-4 w-full rounded", animateClassName)} />
-        <div className={cn("h-4 w-full rounded", animateClassName)} />
       </div>
 
       {/* Examples */}
       <div className="space-y-8">
-        <BulletSkeletonLine className={animateClassName} />
         <BulletSkeletonLine className={animateClassName} />
         <BulletSkeletonLine className={animateClassName} />
       </div>
