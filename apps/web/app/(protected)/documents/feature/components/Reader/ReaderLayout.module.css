@@ -42,6 +42,19 @@
   grid-template-columns: minmax(0, 0fr) minmax(0, 2fr);
 }
 
+.blurredText {
+  filter: blur(var(--blur-sm));
+}
+
+@media (width < 48rem) {
+  /* Draw the concealed glyphs without a separate blur filter for each word. */
+  .blurredText {
+    filter: none;
+    color: transparent;
+    text-shadow: 0 0 var(--blur-sm) color-mix(in srgb, var(--foreground) 80%, transparent);
+  }
+}
+
 .cell {
   display: flex;
   min-width: 0;

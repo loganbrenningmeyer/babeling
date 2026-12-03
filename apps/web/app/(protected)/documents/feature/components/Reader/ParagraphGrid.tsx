@@ -553,7 +553,7 @@ export function ParagraphGrid({
                 readerFonts[readerFont].className, "whitespace-pre-wrap text-left",
                 isHelp ? referenceTextClass : blockStyle.textClassName,
                 blockStyle.indentFirstLine && "indent-[1.5em]",
-                value !== null && isHelp && hideHelp && "select-none blur-sm",
+                value !== null && isHelp && hideHelp && ["select-none", layout.blurredText],
               )}>
                 {value ?? (
                   <span className="select-none box-decoration-clone rounded bg-muted-foreground/20 text-transparent motion-safe:animate-pulse">

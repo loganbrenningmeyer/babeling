@@ -9,6 +9,7 @@ import { buildClusters } from "@/lib/textClusters";
 
 import { ListenText, type ListenSelection } from "./ListenText";
 import { useSpokenPassage, type ObserveDefinitionPassage } from "./useSpokenPassage";
+import layout from "../Reader/ReaderLayout.module.css";
 import listenStyles from "./ListenText.module.css";
 
 type IdToWords = Record<number, number[]>;
@@ -220,7 +221,7 @@ export function HoverText({
               }`}
             >
               <span data-speaking={speaking || undefined}
-                className={cn("inline-block", sentenceIds && listenStyles.ink, isBlurred ? "blur-sm" : "blur-none")}>
+                className={cn("inline-block", sentenceIds && listenStyles.ink, isBlurred && layout.blurredText)}>
                 {c.text}
               </span>
             </span>
