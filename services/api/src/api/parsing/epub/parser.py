@@ -1,5 +1,6 @@
 import io
 import itertools
+import posixpath
 import re
 import zipfile
 from ebooklib import epub, ITEM_COVER, ITEM_IMAGE, ITEM_DOCUMENT
@@ -58,15 +59,9 @@ def resolve_src(doc_path: str, src: str) -> str:
     src = src.split("#", 1)[0].split("?", 1)[0]
     src = unquote(src)
 
-    # -- Resolve relative path to document directory (e.g., "OEBPS/doc.xhtml" -> "OEBPS")
-    base_dir = PurePosixPath(norm_path(doc_path)).parent
-
-    # -- Rooted at EPUB root ("/OEBPS/image67.jpg")
-    if src.startswith("/"):
-        return norm_path(src.lstrip("/"))
-    # -- Relative path, connect to base_dir ("OEBPS/" + "image67.jpg")
-    else:
-        return norm_path(str(base_dir / src))
+    # Manifest paths use POSIX separators and resolve parent-directory segments.
+    base_dir = posixpath.dirname(doc_path)
+    return posixpath.normpath(posixpath.join(base_dir, src)).lstrip("/")
 
 
 def is_texty_leaf_div(el: Tag) -> bool:
