@@ -59,6 +59,7 @@ export function ReaderPracticeDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        closeLabel={m.library.close}
         overlayClassName="bg-background/35 backdrop-blur-sm"
         className="
           max-w-4xl border-none bg-transparent p-2 shadow-none sm:p-0

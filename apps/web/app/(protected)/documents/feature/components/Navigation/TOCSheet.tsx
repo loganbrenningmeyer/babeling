@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import Image from "next/image";
 
 import { MoveRight } from "lucide-react";
 
@@ -18,7 +19,6 @@ import { Progress } from "@/components/ui/progress"
 import { LangBadge } from "@/app/components/LangBadge"
 
 import { LoadedSection } from "../../types/document"
-import { READER_OVERLAY_TOP_CLASS } from "../../lib/layout-constants";
 import {
   getCurrentDisplaySectionId,
   getCurrentDisplaySectionIds,
@@ -37,9 +37,12 @@ function isCurrentSection(
 }
 
 export function TOCSheet({
+  titleBarRef,
+  chapterTitle,
   sections,
   documentTitle,
   documentAuthor,
+  coverImageSrc,
   srcLang,
   tgtLang,
   langLabels,
@@ -49,9 +52,12 @@ export function TOCSheet({
   onSelectSection,
   onGoToPage,
 }: {
+  titleBarRef: RefObject<HTMLDivElement | null>,
+  chapterTitle: string,
   sections: LoadedSection[],
   documentTitle: string,
   documentAuthor?: string | null,
+  coverImageSrc: string | null,
   srcLang: string,
   tgtLang: string,
   langLabels: LangLabels,
@@ -62,6 +68,23 @@ export function TOCSheet({
   onGoToPage: (pageNumber: number) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [panelTop, setPanelTop] = useState(0);
+  useLayoutEffect(() => {
+    const bar = titleBarRef.current;
+    if (!open || !bar) return;
+    const measure = () => setPanelTop(bar.getBoundingClientRect().bottom);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    // A wrapping navigation row changes the reader height and its viewport origin.
+    if (bar.parentElement) observer.observe(bar.parentElement);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [open, titleBarRef]);
+
   const [pageInputOverride, setPageInputOverride] = useState<string | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const currentSectionRef = useRef<HTMLButtonElement | null>(null);
@@ -119,31 +142,26 @@ export function TOCSheet({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button
-          variant="outline"
-          size="icon"
-          aria-label={msgs.toc.tableOfContents}
+          variant="ghost"
           title={msgs.toc.tableOfContents}
-          className="
-            font-ui text-muted-foreground
-            border border-border
-            bg-muted/60
-            hover:text-foreground
-            hover:border-foreground/20
-          "
+          className="h-11 min-w-0 max-w-full justify-self-start justify-start font-ui text-muted-foreground"
         >
           <TableOfContents className="size-5" aria-hidden="true" />
+          <span className="truncate">{chapterTitle}</span>
+          <span className="sr-only">{msgs.toc.tableOfContents}</span>
         </Button>
       </SheetTrigger>
 
       <SheetContent
+        closeLabel={msgs.helpPopover.targetClick.close}
         side="left"
-        viewportTopClassName={READER_OVERLAY_TOP_CLASS}
+        style={{ top: panelTop }}
         showOverlay={false}
         onOpenAutoFocus={(e) => {
           e.preventDefault();
         }}
         className="
-          w-[20rem] font-ui 
+          w-[min(18rem,calc(100vw-2rem))] font-ui md:w-[20rem]
           border-t-2 border-r-2 border-border
         "
       >
@@ -157,15 +175,27 @@ export function TOCSheet({
             >
               {msgs.toc.tableOfContents}
             </SheetTitle>
-            <div>
-              <h2 className="font-reading text-xl font-semibold leading-tight text-foreground">
-                {documentTitle}
-              </h2>
-              {documentAuthor && (
-                <span className="min-w-0 font-ui text-sm text-muted-foreground">
-                  {documentAuthor}
-                </span>
+            <div className="flex max-h-[25dvh] items-start gap-3 overflow-y-auto">
+              {coverImageSrc && (
+                <Image
+                  src={coverImageSrc}
+                  alt=""
+                  width={48}
+                  height={64}
+                  unoptimized
+                  className="h-16 w-12 shrink-0 rounded-sm border border-border/60 object-contain"
+                />
               )}
+              <div className="min-w-0 wrap-anywhere">
+                <h2 className="font-reading text-xl font-semibold leading-tight text-foreground">
+                  {documentTitle}
+                </h2>
+                {documentAuthor && (
+                  <span className="font-ui text-sm text-muted-foreground">
+                    {documentAuthor}
+                  </span>
+                )}
+              </div>
             </div>
             <span className="inline-flex shrink-0 items-center gap-2">
               <LangBadge lang={srcLang} labels={langLabels} useLabel={true}/>
@@ -192,7 +222,7 @@ export function TOCSheet({
 
           <form
             onSubmit={handleGoToPage}
-            className="flex flex-nowrap items-center justify-between gap-3 border-b px-4 py-4"
+            className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-4 md:gap-3 md:px-4"
           >
             <span className="flex items-center gap-2">
               <span className="shrink-0 text-xs uppercase tracking-wider text-muted-foreground">

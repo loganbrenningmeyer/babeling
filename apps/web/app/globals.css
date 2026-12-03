@@ -460,3 +460,29 @@ body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
     transform: translateX(100%);
   }
 }
+
+/* The document reader fills the viewport space left by the app navigation. */
+body:has([data-document-reader]) {
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+body:has([data-document-reader]) [data-app-nav] {
+  /* Animate the navigation's natural height as the reader takes its space. */
+  display: grid;
+  grid-template-rows: 1fr;
+  flex-shrink: 0;
+  overflow: clip;
+}
+body:has([data-document-reader]) > main { flex: 1; min-height: 0; }
+body:has([data-reader-maximized]) [data-app-nav] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has([data-document-reader]) [data-app-nav] {
+    transition: grid-template-rows 280ms ease-in-out, visibility 280ms;
+  }
+}

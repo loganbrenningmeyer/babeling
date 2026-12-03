@@ -133,8 +133,6 @@ export function useReaderInteraction({
     srcLang,
     tgtLang,
     uiLang,
-    sourceBlurEnabled,
-    setBlurredSource,
   });
 
   // -------------------------
@@ -184,6 +182,7 @@ export function useReaderInteraction({
   const onSourceHover = useCallback(
     (idx: number | null) => {
       if (pop.popoverOpen) return;
+      if (idx !== null) setHoveredTargetIndex(null);
       setHoveredSourceIndex(idx);
     },
     [pop.popoverOpen]
@@ -192,6 +191,7 @@ export function useReaderInteraction({
   const onTargetHover = useCallback(
     (idx: number | null) => {
       if (pop.popoverOpen) return;
+      if (idx !== null) setHoveredSourceIndex(null);
       setHoveredTargetIndex(idx);
     },
     [pop.popoverOpen]

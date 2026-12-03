@@ -21,16 +21,33 @@ def pronounce(req: PronounceRequest):
     payload = {
         "text": str(req.text).strip(".") + ".",
         "voiceId": VOICES[req.tgt_lang],
-        "modelId": "inworld-tts-1.5-max",
-        "temperature": 0.01,
+        "modelId": "inworld-tts-2-flash",
+        "audioConfig": {"audioEncoding": "MP3"},
+        "temperature": 1.0,
     }
+    if req.include_word_timings:
+        payload["timestampType"] = "WORD"
 
     response = requests.post(url, headers=headers, json=payload)
     response.raise_for_status()
 
     data = response.json()
 
-    # Unwrap the provider's base64 payload so the browser can play the WAV directly.
+    if req.include_word_timings:
+        alignment = (data.get("timestampInfo") or {}).get("wordAlignment") or {}
+        return {
+            "audioContent": data["audioContent"],
+            "wordTimings": [
+                {"word": word, "start": start, "end": end}
+                for word, start, end in zip(
+                    alignment.get("words", []),
+                    alignment.get("wordStartTimeSeconds", []),
+                    alignment.get("wordEndTimeSeconds", []),
+                )
+            ],
+        }
+
+    # Card pronunciation uses the same recording without the timing envelope.
     audio_bytes = base64.b64decode(data["audioContent"])
 
-    return Response(content=audio_bytes, media_type="audio/wav")
+    return Response(content=audio_bytes, media_type="audio/mpeg")

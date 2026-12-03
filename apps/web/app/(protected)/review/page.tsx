@@ -71,7 +71,7 @@ export default function Review() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[125px] overflow-hidden bg-background sm:top-[65px]">
+    <div className="fixed inset-x-0 bottom-0 top-[65px] overflow-hidden bg-background">
       <div className="mx-auto flex h-full max-w-6xl flex-col px-4 py-5 sm:px-8 sm:py-10">
         {/* -------------------------
         //* Hero

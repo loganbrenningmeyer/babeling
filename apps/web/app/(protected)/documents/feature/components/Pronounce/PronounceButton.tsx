@@ -1,14 +1,17 @@
 "use client";
 
+import { useContext } from "react";
 import { cn } from "@/lib/utils";
 import { Volume, Volume1, Volume2 } from "lucide-react";
 
 import { usePronunciation } from "@/app/hooks/usePronunciation";
+import { DefinitionPlayback } from "./DefinitionPlayback";
 
 
 type PronounceProps = {
   text: string;
   label: string;
+  iconOnly?: boolean;
   tgtLang: string;
   className?: string;
   iconClassName?: string;
@@ -60,22 +63,43 @@ function HoverVolumeCycle({ className }: { className?: string }) {
 }
 
 
-export function PronounceButton({ 
+export function PronounceButton(props: PronounceProps) {
+  const shared = useContext(DefinitionPlayback);
+  return shared
+    ? <PronounceControl {...props} {...shared} fixedRate={1} />
+    : <StandalonePronounceButton {...props} />;
+}
+
+function StandalonePronounceButton(props: PronounceProps) {
+  const player = usePronunciation();
+  return <PronounceControl {...props} player={player} />;
+}
+
+function PronounceControl({
+  player,
+  wordIndex,
+  fixedRate,
   text,
   label,
+  iconOnly,
   tgtLang,
   className,
   iconClassName,
-}: PronounceProps) {
-  const { play, stop, loading, playing } = usePronunciation();
+}: PronounceProps & { player: ReturnType<typeof usePronunciation>; wordIndex?: number; fixedRate?: 1 }) {
+  const key = `${wordIndex}:word:${tgtLang}:${text}`;
+  const speed = fixedRate ?? player.speed;
+  const active = player.activeKey === key;
 
   return (
-    <div
-      role="button"
+    <button
+      type="button"
+      aria-label={speed === 1 ? label : `${label} · ${speed}×`}
+      aria-pressed={active}
       onClick={(e) => {
         // Keep this control from triggering the card's own click handler.
         e.stopPropagation();
-        playing || loading ? stop() : play(text, tgtLang);
+        if (active) player.stop();
+        else void player.play(text, tgtLang, undefined, key, fixedRate);
       }}
       className={cn(`
         group
@@ -88,11 +112,11 @@ export function PronounceButton({
       `, className)}
     >
       <span
-        className="
+        className={cn(iconOnly && "sr-only", `
           text-muted-foreground
           transition-colors
           group-hover:text-foreground
-        "
+        `)}
       >
         {label}
       </span>
@@ -106,12 +130,13 @@ export function PronounceButton({
           group-hover:text-foreground
         "
       >
-        {playing ? (
+        {active && player.playing ? (
           <HoverVolumeCycle className={iconClassName}/>
         ) : (
           <Volume2 className={iconClassName}/>
         )}
       </span>
-    </div>
+      {speed !== 1 && <span className="text-xs tabular-nums">{speed}×</span>}
+    </button>
   );
 }

@@ -1,0 +1,22 @@
+.ink {
+  text-decoration-line: underline;
+  text-decoration-color: var(--listen-underline, transparent);
+  text-underline-offset: 0.25rem;
+  transition: text-decoration-color 160ms ease-out;
+}
+
+@media (hover: hover) {
+  .passage:not([data-finished]):hover {
+    --listen-underline: currentColor;
+  }
+}
+
+.passage:not([data-finished]):focus-visible,
+.passage:active,
+.ink[data-speaking] {
+  --listen-underline: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink { transition: none; }
+}

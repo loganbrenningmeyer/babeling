@@ -22,7 +22,7 @@ dependencies = [
   "EbookLib",
   "beautifulsoup4",
   "python-multipart",
-  "pymupdf>=1.22",
+  "pymupdf>=1.24.3",
 ]
 
 [tool.setuptools]

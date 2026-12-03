@@ -4,6 +4,8 @@ from itertools import groupby
 from pathlib import Path
 from typing import Any
 
+import pymupdf
+
 from .document import PdfBlock, PdfDocument, PdfImage, PdfPage, PdfSection
 from .figures import render_labelled_figures
 from .paragraphs import paragraph_blocks
@@ -36,13 +38,11 @@ class PdfParser:
         2) Extract metadata / sections / pages / images
         3) Build PdfDocument dataclass
         """
-        fitz = self._load_fitz()
-
         if pdf_bytes is not None:
-            doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+            doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
             pdf_name = None
         elif pdf_path is not None:
-            doc = fitz.open(pdf_path)
+            doc = pymupdf.open(pdf_path)
             pdf_name = Path(pdf_path).name
         else:
             return None
@@ -55,7 +55,7 @@ class PdfParser:
             title = self.get_metadata(metadata, "title") or self._fallback_title(pdf_path)
             author = self.get_metadata(metadata, "author")
             language = self.get_metadata(metadata, "language")
-            cover_bytes, cover_media_type = self.render_cover_image(doc=doc, fitz=fitz)
+            cover_bytes, cover_media_type = self.render_cover_image(doc=doc)
 
             # -------------------------
             # Sections
@@ -335,7 +335,7 @@ class PdfParser:
             return None
 
         # Prefer the original image bytes when they fit the visible block.
-        rect = self._load_fitz().Rect(clipped_bbox)
+        rect = pymupdf.Rect(clipped_bbox)
         embedded_image = self._extract_embedded_image(
             doc=doc,
             page_number=page_number,
@@ -349,7 +349,7 @@ class PdfParser:
         # Render the clipped page region when embedded extraction cannot represent it.
         pix = page.get_pixmap(
             clip=rect * page.rotation_matrix,
-            matrix=self._load_fitz().Matrix(
+            matrix=pymupdf.Matrix(
                 FALLBACK_IMAGE_RENDER_SCALE,
                 FALLBACK_IMAGE_RENDER_SCALE,
             ),
@@ -459,7 +459,6 @@ class PdfParser:
         self,
         *,
         doc,
-        fitz,
     ) -> tuple[bytes | None, str | None]:
         """
         Renders a lightweight snapshot of the first PDF page for use as a cover
@@ -470,7 +469,7 @@ class PdfParser:
         try:
             first_page = doc.load_page(0)
             pix = first_page.get_pixmap(
-                matrix=fitz.Matrix(0.6, 0.6),
+                matrix=pymupdf.Matrix(0.6, 0.6),
                 alpha=False,
             )
             if pix.width <= 0 or pix.height <= 0:
@@ -510,13 +509,3 @@ class PdfParser:
         bbox: tuple[float, float, float, float] | list[float],
     ) -> tuple[float, float, float, float]:
         return tuple(round(float(value), 2) for value in bbox)
-
-    def _load_fitz(self):
-        try:
-            import fitz  # type: ignore
-        except ImportError as exc:
-            raise RuntimeError(
-                "PyMuPDF is required for PDF parsing. Install it with: pip install pymupdf"
-            ) from exc
-
-        return fitz

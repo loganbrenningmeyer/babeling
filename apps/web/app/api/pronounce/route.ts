@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
-  const { text, tgt_lang } = await req.json();
+  const { text, tgt_lang, include_word_timings } = await req.json();
 
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -11,6 +11,7 @@ export async function POST(req: Request) {
     body: JSON.stringify({
       text,
       tgt_lang,
+      include_word_timings: include_word_timings === true,
     }),
   });
 
@@ -19,12 +20,9 @@ export async function POST(req: Request) {
     return new NextResponse(msg || "Pronounce failed", { status: res.status });
   }
 
-  // Forward WAV bytes directly so the client can use them as an audio source.
-  const buf = await res.arrayBuffer();
-
-  return new NextResponse(buf, {
+  return new NextResponse(res.body, {
     headers: {
-      "Content-Type": "audio/wav",
+      "Content-Type": res.headers.get("Content-Type") ?? "application/octet-stream",
       "Cache-Control": "no-store",
     },
   });

@@ -1,0 +1,59 @@
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 4.5rem;
+  height: 1.25rem;
+}
+.notches {
+  position: absolute;
+  inset-inline: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  /* The mask spans the full ticks; only the painted rail is two pixels tall. */
+  height: 6px;
+  background: linear-gradient(var(--muted-foreground), var(--muted-foreground))
+    center / 100% 2px no-repeat;
+}
+.notches i {
+  width: 2px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--muted-foreground);
+}
+/* Fade the first stop and its rail together, up to the Word notch. */
+.notches:has(> .noneNotch:first-child) {
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 50%) 33.333%, black 33.333%);
+}
+.track input {
+  position: relative;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--foreground);
+  box-shadow: 0 0 0 1px var(--muted-foreground);
+}
+.track input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--foreground);
+  box-shadow: 0 0 0 1px var(--muted-foreground);
+}
+
+.labeled { width: 100%; gap: .25rem; }
+.labeled .track { width: 100%; height: 1.75rem; }

@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import Image from "next/image";
+import { Maximize, Minimize } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 
+import { Toaster } from "@/components/ui/sonner";
 import { ReaderShell } from "../feature/components/ReaderShell";
 import { TOCSheet } from "../feature/components/Navigation/TOCSheet";
 import { ReaderPracticeDialog } from "../feature/components/Practice/ReaderPracticeDialog";
@@ -26,6 +28,7 @@ import { usePagePracticeItems } from "../feature/hooks/usePagePracticeItems";
 
 // Search Params type
 type SP = Record<string, string | string[] | undefined>;
+type DirectionChoice = { override: boolean | null };
 
 export default function ReaderPageClient({
   documentId,
@@ -71,19 +74,14 @@ export default function ReaderPageClient({
   const pageIndex = Math.max(0, Math.min(requestedPage, pageCount) - 1);
   const currentPage = document?.pages.find(page => page.pageNumber === pageIndex + 1) ?? null;
 
-  const currentSection = useMemo(() => {
-    if (!document) return null;
-
-    return getCurrentDisplaySection(pageIndex + 1, document.sections);
-  }, [document, pageIndex]);
-
-  const currentSectionTitle = currentSection?.title ?? null;
-
-  const currentSectionParentTitle = useMemo(() => {
-    if (!document || !currentSection) return null;
-
-    return getSectionParent(currentSection, document.sections)?.title ?? null;
-  }, [document, currentSection]);
+  const chapterTitle = useMemo(() => {
+    if (!document) return m.reader.toc.contents;
+    const section = getCurrentDisplaySection(pageIndex + 1, document.sections);
+    if (!section) return m.reader.toc.contents;
+    return section.title?.trim()
+      || getSectionParent(section, document.sections)?.title?.trim()
+      || m.reader.toc.contents;
+  }, [document, pageIndex, m.reader.toc.contents]);
 
   // -------------------------
   // Get document cover image from database
@@ -120,8 +118,11 @@ export default function ReaderPageClient({
   const [directionOverride, setDirectionOverride] = useState<boolean | null | undefined>();
   const savedDirection = directionOverride === undefined ? document?.studyOriginal : directionOverride;
   const isSwapped = savedDirection ?? studyOriginalByDefault;
-  const [savingDirection, setSavingDirection] = useState(false);
+  const pendingDirection = useRef<DirectionChoice | null>(null);
   const [directionSaveFailed, setDirectionSaveFailed] = useState(false);
+  const [maximized, setMaximized] = useState(false);
+  const FocusIcon = maximized ? Minimize : Maximize;
+  const maximizeLabel = maximized ? m.reader.general.restoreReader : m.reader.general.maximizeReader;
   const [practiceOpen, setPracticeOpen] = useState(false);
 
   // -------------------------
@@ -159,22 +160,33 @@ export default function ReaderPageClient({
   });
 
   async function swapStudyLanguage() {
-    if (!document || prefsLoading || savingDirection) return;
-    const next = !isSwapped;
+    if (!document || prefsLoading) return;
+    const pending = pendingDirection.current;
+    const next = !(pending ? pending.override ?? studyOriginalByDefault : isSwapped);
     // Clear the saved override when the reader returns to the default direction.
     const override = next === studyOriginalByDefault ? null : next;
     interaction.onPopoverOpenChange(false);
-    setSavingDirection(true);
     setDirectionSaveFailed(false);
     setDirectionOverride(override);
-    try {
-      await saveStudyDirection(document.documentId, override);
-    } catch {
-      setDirectionOverride(directionOverride);
-      setDirectionSaveFailed(true);
-    } finally {
-      setSavingDirection(false);
+    pendingDirection.current = { override };
+    if (pending) return;
+
+    // Keep one save in flight. Clicks during that save replace the queued choice.
+    let confirmed = savedDirection ?? null;
+    while (pendingDirection.current) {
+      const choice: DirectionChoice = pendingDirection.current;
+      try {
+        await saveStudyDirection(document.documentId, choice.override);
+        confirmed = choice.override;
+        if (pendingDirection.current.override === confirmed) break;
+      } catch {
+        if (pendingDirection.current !== choice) continue;
+        setDirectionOverride(confirmed);
+        setDirectionSaveFailed(true);
+        break;
+      }
     }
+    pendingDirection.current = null;
   }
 
   // -------------------------
@@ -203,27 +215,7 @@ export default function ReaderPageClient({
   // -------------------------
 
   const blurSyncKeyRef = useRef<string | null>(null);
-  const headerMetaRef = useRef<HTMLDivElement | null>(null);
-  const [headerMetaWidth, setHeaderMetaWidth] = useState(0);
-
-  useEffect(() => {
-    const headerMeta = headerMetaRef.current;
-    if (!headerMeta) return;
-
-    const syncWidth = () => {
-      setHeaderMetaWidth(headerMeta.getBoundingClientRect().width);
-    };
-
-    syncWidth();
-
-    const observer = new ResizeObserver(syncWidth);
-    observer.observe(headerMeta);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
+  const titleBarRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!session || !currentPage?.id) {
       blurSyncKeyRef.current = null;
@@ -278,6 +270,7 @@ export default function ReaderPageClient({
     const onKeyDown = (e: KeyboardEvent) => {
       if (practiceOpen) return;
       if (interaction.popoverOpen) return;
+      if (e.target instanceof HTMLInputElement && e.target.type === "range") return;
 
       const isArrow = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key);
       if (!isArrow) return;
@@ -334,87 +327,38 @@ export default function ReaderPageClient({
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="relative h-20 shrink-0 px-4">
-        <div className="grid h-full grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-4">
-          {/* -------------------------
-          * Left: TOC + Cover Image + Title/Author
-          * ------------------------- */}
-          <div ref={headerMetaRef} className="flex shrink-0 items-center">
-            <TOCSheet 
-              sections={document?.sections ?? []}
-              documentTitle={document?.title ?? m.reader.toc.untitledDocument}
-              documentAuthor={document?.author}
-              srcLang={document?.srcLang ?? "en"}
-              tgtLang={tgtLang}
-              langLabels={m.langs}
-              msgs={m.reader}
-              currentPageNumber={pageIndex + 1}
-              pageCount={pageCount}
-              onSelectSection={(section) => setPage(section.firstPageNumber - 1)}
-              onGoToPage={(pageNumber) => setPage(pageNumber - 1)}
-            />
-            <div className="ml-4 flex min-w-0 items-center gap-3">
-              {/* -------------------------
-              * Cover Image
-              * ------------------------- */}
-              {coverImageSrc ? (
-                <Image
-                  src={coverImageSrc}
-                  alt={
-                    document?.title
-                      ? `${document.title} cover`
-                      : "Document cover"
-                  }
-                  width={36}
-                  height={48}
-                  unoptimized
-                  className="h-12 w-9 shrink-0 rounded-sm border border-border/60 object-cover shadow-sm"
-                />
-              ) : null}
-              {/* -------------------------
-              * Title / Author
-              * ------------------------- */}
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate font-reading text-md font-bold leading-tight">
-                  {document?.title ?? ""}
-                </span>
-
-                {document?.author && (
-                  <span className="truncate font-ui text-sm font-thin leading-tight text-muted-foreground">
-                    {document.author}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* -------------------------
-          * Center: Current Section
-          * ------------------------- */}
-          <div className="pointer-events-none min-w-0">
-            {(currentSectionParentTitle || currentSectionTitle) ? (
-              <div className="mx-auto flex max-w-[42rem] flex-col items-center justify-center">
-                {currentSectionParentTitle ? (
-                  <span className="block w-full truncate text-center font-ui text-xs tracking-[0.18em] text-muted-foreground uppercase">
-                    {currentSectionParentTitle}
-                  </span>
-                ) : null}
-                {currentSectionTitle ? (
-                  <span className="block w-full truncate text-center font-reading text-lg font-semibold text-foreground">
-                    {currentSectionTitle}
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="shrink-0"
-            style={{ width: `${headerMetaWidth}px` }}
-          />
-        </div>
+    <div data-reader-maximized={maximized || undefined} className="flex h-full min-h-0 flex-col overflow-hidden">
+      <div
+        ref={titleBarRef}
+        className="grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 md:px-4"
+      >
+        <TOCSheet
+          titleBarRef={titleBarRef}
+          chapterTitle={chapterTitle}
+          sections={document?.sections ?? []}
+          documentTitle={document?.title ?? m.reader.toc.untitledDocument}
+          documentAuthor={document?.author}
+          coverImageSrc={coverImageSrc}
+          srcLang={document?.srcLang ?? "en"}
+          tgtLang={tgtLang}
+          langLabels={m.langs}
+          msgs={m.reader}
+          currentPageNumber={pageIndex + 1}
+          pageCount={pageCount}
+          onSelectSection={(section) => setPage(section.firstPageNumber - 1)}
+          onGoToPage={(pageNumber) => setPage(pageNumber - 1)}
+        />
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="group size-11 cursor-pointer justify-self-end text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"
+          aria-label={maximizeLabel}
+          title={maximizeLabel}
+          onClick={() => setMaximized(value => !value)}
+        >
+          <FocusIcon aria-hidden="true" className="size-5 motion-safe:transition-transform motion-safe:group-hover:scale-110" />
+        </Button>
       </div>
 
       <div aria-hidden="true" className="shrink-0 border-b-2 border-border" />
@@ -442,7 +386,6 @@ export default function ReaderPageClient({
             langLabels={m.langs}
             isSwapped={isSwapped}
             onSwapSides={swapStudyLanguage}
-            savingDirection={savingDirection}
             documentId={document?.documentId ?? null}
             currentPage={currentPage}
             documentImages={document?.images ?? []}
@@ -474,6 +417,13 @@ export default function ReaderPageClient({
         </div>
       </div>
 
+      <Toaster
+        position="bottom-right"
+        duration={2500}
+        visibleToasts={1}
+        style={{ width: "min(22rem, calc(100vw - 2rem))", left: "auto", right: "1rem" }}
+        toastOptions={{ style: { width: "max-content", maxWidth: "100%", left: "auto", right: 0 } }}
+      />
       <ReaderPracticeDialog
         open={practiceOpen}
         onOpenChange={setPracticeOpen}

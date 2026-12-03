@@ -21,6 +21,9 @@ Translate idioms as whole expressions. Use natural target-language word
 order and punctuation. When two renderings are equally faithful and natural,
 prefer the one that keeps explicitly mentioned people and details recognizable.
 
+Write each target as plain text. Use the actual letters and punctuation of
+the target language (for example, « planète » in French). Avoid HTML entity encoding.
+
 Return only JSON matching the supplied response schema. Give every nonblank
 source sentence a nonblank target. Before returning, check the ordered IDs
 and that each translation belongs to its paired source.

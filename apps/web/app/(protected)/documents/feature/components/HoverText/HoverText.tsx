@@ -1,11 +1,15 @@
 import React from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { readerFonts } from "@/lib/reader-font";
 import { cn } from "@/lib/utils";
 
-import { BlurMode } from "@/app/(protected)/documents/feature/components/SourceBlur/BlurModeToggle";
+import type { BlurMode } from "../../types/blur";
 import { buildClusters } from "@/lib/textClusters";
+
+import { ListenText, type ListenSelection } from "./ListenText";
+import { useSpokenPassage, type ObserveDefinitionPassage } from "./useSpokenPassage";
+import listenStyles from "./ListenText.module.css";
 
 type IdToWords = Record<number, number[]>;
 
@@ -23,11 +27,14 @@ type HoverTextProps = {
   words: string[];
   spaces: string[];
   indexOffset?: number;
+  sentenceIds?: number[];
   highlightIndices?: number[];
+  revealHighlighted?: boolean;
   highlightClassName: string;
   onHover?: (index: number | null) => void;
-  onWordClick?: (index: number, el: HTMLElement) => void;
+  onWordClick?: (index: number, el: HTMLElement, detail: number, observe: ObserveDefinitionPassage) => void;
   blur?: BlurConfig;
+  listen?: ListenSelection;
   disabled?: boolean;
   indentFirstLine?: boolean;
   className?: string;
@@ -37,15 +44,19 @@ export function HoverText({
   words,
   spaces,
   indexOffset = 0,
+  sentenceIds,
   highlightIndices = [],
+  revealHighlighted = false,
   highlightClassName,
   onHover,
   onWordClick,
   blur,
+  listen,
   disabled,
   indentFirstLine,
   className,
 }: HoverTextProps) {
+  const { spoken, observePassage } = useSpokenPassage();
   const { readerFont } = useUserPreferences();
 
   // Toggle blur/unblur (initially all blurred source)
@@ -120,9 +131,17 @@ export function HoverText({
   // -------------------------
   const handleClick = (i: number, e: React.MouseEvent) => {
     // If blur is enabled, click toggles blur
-    if (blur) toggleBlur(i);
+    if (blur) {
+      if (window.matchMedia("(width < 48rem)").matches) onHover?.(i);
+      toggleBlur(i);
+    }
     // Otherwise, use click handler
-    onWordClick?.(i, e.currentTarget as HTMLElement);
+    onWordClick?.(i, e.currentTarget as HTMLElement, e.detail, scope => {
+      const group = scope === "paragraph" ? clusters : clusters.filter(cluster =>
+        sentenceIds?.[indexOffset + cluster.anchorLocalIndex] === sentenceIds?.[i]
+      );
+      return observePassage(group);
+    });
   };
 
   function renderSpace(space: string) {
@@ -143,7 +162,7 @@ export function HoverText({
     return out;
   }
 
-  const clusters = buildClusters(words, spaces);
+  const clusters = useMemo(() => buildClusters(words, spaces), [words, spaces]);
   const highlightSet = new Set(highlightIndices);
 
   return (
@@ -165,31 +184,43 @@ export function HoverText({
         />
       )}
 
-      {clusters.map((c) => {
+      {listen ? (
+        <ListenText clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen} highlightClassName={highlightClassName} />
+      ) : clusters.map((c) => {
         // Taps use the cluster anchor. A highlight on any member colors the whole cluster.
         const baseIndex = c.anchorLocalIndex + indexOffset;
-        const isHighlighted = Array.from(
-          { length: c.end - c.start + 1 },
-          (_, i) => c.start + i + indexOffset
-        ).some((idx) => highlightSet.has(idx));
-        const isBlurred = blur ? blurred.has(baseIndex) : false;
+        const speaking = !!spoken && c.start >= spoken.start && c.end <= spoken.end;
+        const isHighlighted = spoken
+          ? !!spoken.cue && c.start >= spoken.cue.first && c.start <= spoken.cue.last
+          : Array.from(
+              { length: c.end - c.start + 1 },
+              (_, i) => c.start + i + indexOffset
+            ).some(idx => highlightSet.has(idx));
+        const isBlurred = blur && blurred.has(baseIndex) && !(revealHighlighted && isHighlighted);
 
         return (
           <span key={baseIndex} className="inline">
             <span
-              onMouseEnter={() => onHover?.(baseIndex)}
-              onMouseLeave={() => onHover?.(null)}
+              data-study-sentence={sentenceIds?.[baseIndex]}
+              onPointerEnter={event => {
+                if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(baseIndex);
+              }}
+              onPointerLeave={event => {
+                if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(null);
+              }}
               onClick={(e) => handleClick(baseIndex, e)}
-              className={`inline-block rounded cursor-pointer transition-colors duration-75 ${
+              className={`inline-block rounded cursor-pointer touch-manipulation transition-colors duration-75 ${
                 isHighlighted ? highlightClassName : ""
               }`}
             >
-              <span className={`inline-block ${isBlurred ? "blur-sm" : "blur-none"}`}>
+              <span data-speaking={speaking || undefined}
+                className={cn("inline-block", sentenceIds && listenStyles.ink, isBlurred ? "blur-sm" : "blur-none")}>
                 {c.text}
               </span>
             </span>
 
-            <span aria-hidden className="select-none whitespace-pre-wrap">
+            <span aria-hidden data-speaking={(speaking && c.end < spoken.end) || undefined}
+              className={cn("select-none whitespace-pre-wrap", sentenceIds && listenStyles.ink)}>
               {renderSpace(c.afterSpace)}
             </span>
           </span>

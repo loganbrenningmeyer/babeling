@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { useMessages } from "@/app/hooks/useMessages";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import type { ReaderSession } from "../types/readerSession";
@@ -52,12 +54,6 @@ type UseAnnotatePopoverArgs = {
   srcLang: string;
   tgtLang: string;
   uiLang: string;
-
-  // Blur effects
-  sourceBlurEnabled: boolean;
-  setBlurredSource: (
-    updater: Set<number> | ((prev: Set<number>) => Set<number>)
-  ) => void;
 };
 
 // -------------------------
@@ -79,9 +75,8 @@ export function useAnnotatePopover({
   srcLang,
   tgtLang,
   uiLang,
-  sourceBlurEnabled,
-  setBlurredSource,
 }: UseAnnotatePopoverArgs): AnnotatePopoverController {
+  const savedMessage = useMessages().reader.annotationCard.savedToGlossary;
   const logicalSrcLang = isSwapped ? tgtLang : srcLang;
   const logicalTgtLang = isSwapped ? srcLang : tgtLang;
 
@@ -315,10 +310,13 @@ export function useAnnotatePopover({
           if (!payload) throw new Error("Missing glossary save data");
 
           // Store annotation in cache
-            const key = pageWordKey(lockedTargetIndex!);
+          const key = pageWordKey(lockedTargetIndex!);
 
           const res = await saveGlossaryItem(payload);
           setSavedGlossary(res.glossaryItemId);
+          if (pendingBookmarkIntentRef.current !== false) {
+            toast.success(savedMessage.replace("{word}", () => payload.definition.form), { id: key });
+          }
 
           // -------------------------
           // Persisted bookmark index
@@ -358,7 +356,8 @@ export function useAnnotatePopover({
           setSavedGlossary(null);
 
           if (documentId != null && pageId != null && lockedTargetIndex != null) {
-              const key = pageWordKey(lockedTargetIndex);
+            const key = pageWordKey(lockedTargetIndex);
+            toast.dismiss(key);
 
             savedGlossaryKeysRef.current.delete(key);
             savedGlossaryIndexRef.current.delete(key);
@@ -383,7 +382,7 @@ export function useAnnotatePopover({
 
     bookmarkSyncingRef.current = false;
     setBookmarkSyncing(false);
-  }, [buildCurrentGlossaryItemSaveRequest, setSavedGlossary, pageWordKey]);
+  }, [buildCurrentGlossaryItemSaveRequest, setSavedGlossary, pageWordKey, savedMessage]);
 
   /**************************
    * `onToggleBookmark()`
@@ -405,7 +404,7 @@ export function useAnnotatePopover({
 
   /**************************
    * `onTargetWordClick()`
-   * -- Unblur aligned source / get annotation information
+   * -- Lock the aligned selection and load the annotation
    **************************/
   const onTargetWordClick = useCallback(
     async (tgtIdx: number, el: HTMLElement) => {
@@ -420,15 +419,6 @@ export function useAnnotatePopover({
 
       setLockedTargetIndex(tgtIdx);
       setLockedSourceIndices(srcIdxs);
-
-      // Unblur aligned source
-      if (sourceBlurEnabled) {
-        setBlurredSource((prev) => {
-          const next = new Set(prev);
-          for (const idx of srcIdxs) next.delete(idx);
-          return next;
-        });
-      }
 
       setAnchorEl(el);
       setPopoverOpen(true);
@@ -508,8 +498,6 @@ export function useAnnotatePopover({
     [
       session,
       targetLocked,
-      sourceBlurEnabled,
-      setBlurredSource,
       srcLang,
       tgtLang,
       uiLang,

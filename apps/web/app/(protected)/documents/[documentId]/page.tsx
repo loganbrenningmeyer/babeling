@@ -12,7 +12,7 @@ export default async function ReaderPage({
   const sp = await searchParams;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[65px] overflow-hidden bg-background">
+    <div data-document-reader className="relative h-full overflow-hidden bg-background">
       <ReaderPageClient key={documentId} documentId={documentId} searchParams={sp} />
     </div>
   );

@@ -70,7 +70,10 @@
   contain: size;
 }
 
+.expandControls { z-index: 1; }
+
 .header {
+  z-index: 2;
   --tag-inset: calc(var(--split-padding) / 2 - var(--split-gap) / 4);
   --study-center: calc(25% + var(--tag-inset));
   --help-center: calc(75% - var(--tag-inset));
@@ -90,13 +93,13 @@
 .reader[data-expanded="study"] .header {
   --study-center: 50%;
   --help-center: 100%;
-  --flip-center: calc(50% + var(--study-tag-half) + 0.5rem + 1.125rem);
+  --flip-center: calc(50% + var(--study-tag-half) + 0.5rem + 1rem);
 }
 
 .reader[data-expanded="help"] .header {
   --study-center: 0%;
   --help-center: 50%;
-  --flip-center: calc(50% - var(--help-tag-half) - 0.5rem - 1.125rem);
+  --flip-center: calc(50% - var(--help-tag-half) - 0.5rem - 1rem);
 }
 
 .tagSlot {
@@ -111,7 +114,7 @@
   display: block;
   justify-self: start;
   pointer-events: auto;
-  max-width: calc(50% - 2 * (var(--eye-inset) + 1.625rem));
+  max-width: calc(50% - 2 * (var(--eye-inset) + 2rem));
   left: var(--study-center);
   translate: -50% 0;
   transition: left var(--slide);
@@ -119,13 +122,6 @@
 
 .tagSlot:last-child > span {
   left: var(--help-center);
-}
-
-/* Keep the visibility control outside the moving help tag on narrow readers. */
-.tagSlot > button {
-  right: min(var(--eye-inset), calc(100% - var(--help-center) - var(--help-tag-half) - 2rem));
-  pointer-events: auto;
-  transition: right var(--slide), opacity var(--slide);
 }
 
 .tagSlot[inert] {
@@ -152,8 +148,65 @@
   left: 0;
 }
 
+.disclosureChevron {
+  transform: rotate(0deg);
+}
+
+button[aria-expanded="true"] > .disclosureChevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosureChevron { transition: transform 220ms ease-in-out; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reader {
     --slide: 0s;
   }
+}
+
+@media (width < 48rem) {
+  .reader .row, .reader[data-expanded] .row {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 1rem;
+    row-gap: .5rem;
+  }
+  .cell > * { min-width: 0; overflow-wrap: anywhere; }
+  .cell:first-child {
+    border-inline-start-width: 3px;
+    margin-inline-start: -.625rem;
+    padding-inline-start: calc(.625rem - 2px);
+  }
+  .cell + .cell {
+    font-size: 95%;
+    margin-inline: clamp(1.5rem, 8%, 3rem) -.625rem;
+    padding-inline-end: calc(.625rem - 2px);
+    border-inline-end-width: 3px;
+  }
+  .cell[inert], .divider, .separator > :last-child { display: none; }
+
+  .reader .header {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: .375rem;
+    padding-inline: .5rem;
+  }
+  .header .tagSlot {
+    grid-area: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem;
+    min-width: 0;
+  }
+  .header .tagSlot:first-child { flex-direction: row-reverse; }
+  .header .tagSlot > span, .header > .flip {
+    position: static;
+    translate: none;
+    max-width: 100%;
+  }
+  .reader .expandControls,
+  .header .tagSlot > .referenceLabel,
+  .reader[data-reference-collapsed] .cell + .cell { display: none; }
+  .footer { padding-bottom: max(.25rem, env(safe-area-inset-bottom)); }
 }

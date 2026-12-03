@@ -4,6 +4,7 @@ import { formatAnnotationExample } from "@/lib/annotationExample";
 import ReactMarkdown from "react-markdown";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Tooltip,
   TooltipContent,
@@ -12,6 +13,8 @@ import {
 } from "@/components/ui/tooltip";
 
 import { PronounceButton } from "../Pronounce/PronounceButton";
+import { PassagePronunciation } from "../Pronounce/PassagePronunciation";
+import type { ObserveDefinitionPassage } from "../HoverText/useSpokenPassage";
 import { useMessages } from "@/app/hooks/useMessages";
 
 // Keep both the clicked form and the dictionary lemma for display and bookmark creation.
@@ -39,11 +42,33 @@ export type ExplainEntry = {
   examples: ExplainExample[];
 };
 
+const exampleUnderline = "underline decoration-dotted decoration-1 decoration-muted-foreground/55 underline-offset-4 hover:decoration-foreground/75 focus-visible:decoration-foreground/75 aria-expanded:decoration-foreground/75";
+
+export function WordMetadata({ entry, form, tgtLang, audioFallback }: {
+  entry: DefineEntry | null;
+  form: string;
+  tgtLang: string;
+  audioFallback?: string;
+}) {
+  const audioLabel = entry?.ipaForm || audioFallback;
+  return (
+    <div className="flex flex-wrap items-center gap-2 font-ui">
+      {entry?.posForm && <span className="text-warning-subtle-foreground">{entry.posForm}</span>}
+      {audioLabel && (
+        <PronounceButton text={form} tgtLang={tgtLang} label={audioLabel} iconOnly={!entry?.ipaForm}
+          className="h-6 text-sm" iconClassName="h-3.5 w-3.5" />
+      )}
+    </div>
+  );
+}
+
 export function AnnotateCard({
+  observePassage,
   defineData,
   explainData,
   tgtLang,
   isBookmarked = false,
+  mobileDetails = false,
   onToggleBookmark,
   className,
 }: {
@@ -51,6 +76,8 @@ export function AnnotateCard({
   explainData: ExplainEntry | null;
   tgtLang: string;
   isBookmarked?: boolean;
+  mobileDetails?: boolean;
+  observePassage?: ObserveDefinitionPassage;
   onToggleBookmark?: () => void;
   className?: string;
 }) {
@@ -60,7 +87,7 @@ export function AnnotateCard({
   const m = useMessages();
 
   return (
-    <div className={cn("relative p-4 space-y-4", className)}>
+    <div className={cn("relative p-4 space-y-4 [overflow-wrap:anywhere]", className)}>
       {/* -------------------------
       //* Save Glossary Item Bookmark
       //* ------------------------- */}
@@ -96,38 +123,12 @@ export function AnnotateCard({
       //* ------------------------- */}
       {defineData && (
         <div className="space-y-2">
-          <div className="flex flex-col gap-2">
+          {!mobileDetails && (
             <div className="space-y-1">
-              {/* Form */}
-              <div className="font-reading text-xl font-bold">
-                {defineData.form.toLowerCase()}
-              </div>
-              {/* POS + IPA */}
-              <div className="flex flex-wrap items-center gap-2">
-                {defineData.posForm && (
-                  <div
-                    className="
-                      h-6 inline-flex 
-                      text-md text-warning-subtle-foreground font-ui 
-                  ">
-                    {defineData.posForm}
-                  </div>
-                )}
-
-                {defineData.ipaForm && (
-                  <PronounceButton
-                    text={defineData.form}
-                    label={defineData.ipaForm}
-                    tgtLang={tgtLang}
-                    className="h-6 text-sm font-ui"
-                    iconClassName="h-3 w-3"
-                  />
-                )}
-              </div>
+              <div className="font-reading text-xl font-bold">{defineData.form.toLowerCase()}</div>
+              <WordMetadata entry={defineData} form={defineData.form} tgtLang={tgtLang} />
             </div>
-          </div>
-
-
+          )}
           <p className="text-md leading-6 font-ui">
             {defineData.gloss ? defineData.gloss : m.reader.annotationCard.defUnavailable}
           </p>
@@ -159,29 +160,43 @@ export function AnnotateCard({
             <ul>
               {explainData.examples.map((ex, i) => (
                 <li key={i}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="cursor-help text-foreground">
+                  {mobileDetails ? (
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button type="button" className={cn("cursor-pointer text-start", exampleUnderline)}>
+                          <ReactMarkdown components={{ p: "span" }}>{formatAnnotationExample(ex.target)}</ReactMarkdown>
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent aria-label={m.library.translation} collisionPadding={8} side="top"
+                        className="w-fit max-w-[min(20rem,calc(100vw-1rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto bg-foreground px-3 py-1.5 font-ui text-sm text-background">
+                        <ReactMarkdown>{formatAnnotationExample(ex.source)}</ReactMarkdown>
+                      </PopoverContent>
+                    </Popover>
+                  ) : (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span tabIndex={0} className={cn("cursor-help text-foreground", exampleUnderline)}>
+                          <ReactMarkdown
+                            components={{
+                              p: ({ children }) => <span>{children}</span>,
+                            }}
+                          >
+                            {formatAnnotationExample(ex.target)}
+                          </ReactMarkdown>
+                        </span>
+                      </TooltipTrigger>
+
+                      <TooltipContent className="text-sm font-ui text-background">
                         <ReactMarkdown
                           components={{
-                            p: ({ children }) => <span>{children}</span>,
+                            p: ({ children }) => <p className="m-0 text-background">{children}</p>,
                           }}
                         >
-                          {formatAnnotationExample(ex.target)}
+                          {formatAnnotationExample(ex.source)}
                         </ReactMarkdown>
-                      </span>
-                    </TooltipTrigger>
-
-                    <TooltipContent className="text-sm font-ui text-background">
-                      <ReactMarkdown
-                        components={{
-                          p: ({ children }) => <p className="m-0 text-background">{children}</p>,
-                        }}
-                      >
-                        {formatAnnotationExample(ex.source)}
-                      </ReactMarkdown>
-                    </TooltipContent>
-                  </Tooltip>
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
                 </li>
               ))}
             </ul>
@@ -196,7 +211,7 @@ export function AnnotateCard({
         <div className="space-y-3">
           <div className="h-px w-full bg-border" />
 
-          <div className="flex w-full items-center justify-between gap-3">
+          <div className="flex w-full flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col gap-2">
               <div className="inline-flex items-baseline gap-1.5">
                 <span className="text-sm text-muted-foreground">
@@ -218,20 +233,12 @@ export function AnnotateCard({
               )}
             </div>
 
-            <div className="flex items-center gap-2">
-              <PronounceButton
-                text={defineData.tgtSentence}
-                label={m.reader.annotationCard.sentence}
-                tgtLang={tgtLang}
-                iconClassName="h-4 w-4"
-              />
-              <PronounceButton
-                text={defineData.tgtParagraph}
-                label={m.reader.annotationCard.paragraph}
-                tgtLang={tgtLang}
-                iconClassName="h-4 w-4"
-              />
-            </div>
+            <PassagePronunciation
+              observePassage={observePassage}
+              sentence={defineData.tgtSentence}
+              paragraph={defineData.tgtParagraph}
+              tgtLang={tgtLang}
+            />
           </div>
         </div>
       )}

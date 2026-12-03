@@ -1,12 +1,14 @@
 import { cn } from "@/lib/utils";
 
+const pulse = "bg-muted-foreground/20 animate-pulse motion-reduce:animate-none";
+
 type ExplainSkeletonProps = {
   containerClassName?: string;
   animateClassName?: string;
 }
 
 function BulletSkeletonLine({
-  className = "bg-muted-foreground/20 animate-pulse",
+  className = pulse,
 }: {
   className?: string;
 }) {
@@ -20,10 +22,20 @@ function BulletSkeletonLine({
   );
 }
 
+export function GlossSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" className="mb-3 space-y-2 py-1">
+      <span className="sr-only">{label}</span>
+      <div aria-hidden className={cn("h-3 w-5/6 rounded", pulse)} />
+      <div aria-hidden className={cn("h-3 w-1/2 rounded", pulse)} />
+    </div>
+  );
+}
+
 // Reserve space for the definition / explanation / examples while the annotation loads.
 export function ExplainSkeleton({
   containerClassName = "min-h-[360px]",
-  animateClassName = "bg-muted-foreground/20 animate-pulse",
+  animateClassName = pulse,
 }: ExplainSkeletonProps) {
   return (
     <div className={cn("space-y-4 p-4", containerClassName)}>

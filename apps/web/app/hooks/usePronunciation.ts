@@ -1,117 +1,106 @@
 "use client";
 
-import { useRef, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { WordTiming } from "@/lib/speechTiming";
+
+import { getPlaybackSpeed, usePlaybackSpeed, type PlaybackSpeed } from "./usePlaybackSpeed";
+
+export type ObservePronunciation = (signal: AbortSignal) =>
+  (audio: HTMLAudioElement, timings: WordTiming[]) => void;
 
 export function usePronunciation() {
+  const requestRef = useRef<AbortController | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fixedRateRef = useRef<PlaybackSpeed | undefined>(undefined);
   const urlRef = useRef<string | null>(null);
-
   const [loading, setLoading] = useState(false);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
-  // -------------------------
-  // Stop audio playback
-  // -------------------------
+
+  const speed = usePlaybackSpeed();
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = fixedRateRef.current ?? speed;
+  }, [speed]);
+
   const cleanup = useCallback(() => {
+    requestRef.current?.abort();
+    requestRef.current = null;
     const audio = audioRef.current;
-    const url = urlRef.current;
-
-    // drop refs first so handlers can't re-enter and mess with state
-    audioRef.current = null;
-    urlRef.current = null;
-
     if (audio) {
-      // IMPORTANT: detach handlers BEFORE touching source
-      audio.onended = null;
-      audio.onerror = null;
-      audio.onplaying = null;
-
-      try {
-        audio.pause();
-      } catch {}
+      audio.onended = audio.onerror = audio.onplaying = null;
+      audio.pause();
+      audioRef.current = null;
     }
-
-    if (url) {
-      try {
-        URL.revokeObjectURL(url);
-      } catch {}
+    if (urlRef.current) {
+      URL.revokeObjectURL(urlRef.current);
+      urlRef.current = null;
     }
   }, []);
 
+  useEffect(() => cleanup, [cleanup]);
+
   const stop = useCallback(() => {
     cleanup();
+    setActiveKey(null);
     setLoading(false);
     setPlaying(false);
+    setError(null);
   }, [cleanup]);
 
-  // -------------------------
-  // Play audio
-  // -------------------------
-  const play = useCallback(
-    async (text: string, tgtLang?: string) => {
-      setError(null);
-      setLoading(true);
-      setPlaying(false);
+  const play = useCallback(async (text: string, tgtLang?: string, observe?: ObservePronunciation, key?: string, fixedRate?: PlaybackSpeed) => {
+    stop();
+    const request = new AbortController();
+    requestRef.current = request;
+    const onPlaying = observe?.(request.signal);
+    setActiveKey(key ?? null);
+    setLoading(true);
 
-      try {
-        cleanup();
-        
-        const res = await fetch("/api/pronounce", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, tgt_lang: tgtLang }),
-        });
+    const fail = (message: string) => {
+      if (request.signal.aborted) return;
+      stop();
+      setError(message);
+    };
 
-        if (!res.ok) {
-          const msg = await res.text().catch(() => "");
-          throw new Error(`Pronounce failed (${res.status}) ${msg}`);
-        }
-        
-        // Give the WAV a local playback URL / cleanup releases it when playback ends.
-        const buf = await res.arrayBuffer();
-        const blob = new Blob([buf], { type: "audio/wav" });
-        const url = URL.createObjectURL(blob);
-        urlRef.current = url;
-        
-        const audio = new Audio(url);
-        audioRef.current = audio;
+    try {
+      const res = await fetch("/api/pronounce", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, tgt_lang: tgtLang, include_word_timings: observe ? true : undefined }),
+        signal: request.signal,
+      });
+      if (!res.ok) throw new Error(`Pronunciation failed (${res.status})`);
 
-        // Track when audio is playing
-        audio.onplaying = () => {
-          setPlaying(true);
-          setLoading(false);
-        };
-
-        // Stop once ended, return errors
-        audio.onended = () => stop();
-        audio.onerror = (e) => {
-          console.error("Audio error event:", e);
-          console.error("MediaError:", audio.error)
-
-          if (audio.error) {
-            console.error("MediaError code:", audio.error.code);
-            console.error("MediaError message:", audio.error.message);
-          }
-        };
-
-        audio.load();
-
-        await audio.play();
-
-      } catch (e: any) {
-        setError(e?.message ?? "Pronounce failed");
-        stop();
-
-      } finally {
-        if (!audioRef.current) {
-          setLoading(false);
-          setPlaying(false);
-        }
+      let blob: Blob;
+      let timings: WordTiming[] = [];
+      if (res.headers.get("content-type")?.includes("application/json")) {
+        const data: { audioContent: string; wordTimings: WordTiming[] } = await res.json();
+        const bytes = Uint8Array.from(atob(data.audioContent), char => char.charCodeAt(0));
+        blob = new Blob([bytes], { type: "audio/mpeg" });
+        timings = data.wordTimings;
+      } else {
+        blob = await res.blob();
       }
-    },
-    [cleanup, stop]
-  );
+      if (request.signal.aborted) return;
+      const url = URL.createObjectURL(blob);
+      urlRef.current = url;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      fixedRateRef.current = fixedRate;
+      audio.playbackRate = fixedRate ?? getPlaybackSpeed();
+      audio.onplaying = () => {
+        audio.onplaying = null;
+        onPlaying?.(audio, timings);
+        setLoading(false);
+        setPlaying(true);
+      };
+      audio.onended = stop;
+      audio.onerror = () => fail("Audio playback failed");
+      await audio.play();
+    } catch (e) {
+      fail(e instanceof Error ? e.message : "Pronunciation failed");
+    }
+  }, [stop]);
 
-  return { play, stop, loading, playing, error };
+  return { speed, play, stop, activeKey, loading, playing, error };
 }

@@ -9,13 +9,11 @@ export function AnchoredPopover({
   onOpenChange,
   anchorEl,
   children,
-  className,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   anchorEl: HTMLElement | null;
   children: React.ReactNode;
-  className?: string;
 }) {
   const [anchorRect, setAnchorRect] = React.useState<DOMRect | null>(null);
 
@@ -62,10 +60,10 @@ export function AnchoredPopover({
           side="bottom"
           align="start"
           sideOffset={10}
+          collisionPadding={8}
           className={cn(
-            "z-50 w-[380px] rounded-xl border bg-background shadow-md overflow-hidden",
+            "z-50 w-[30rem] max-w-[calc(100vw-1rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto overscroll-contain rounded-xl border bg-background shadow-md",
             "outline-none focus:outline-none focus-visible:outline-none",
-            className
           )}
         >
           {children}

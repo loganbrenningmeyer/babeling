@@ -85,6 +85,12 @@ type MessagesSchema = {
   // Reader Page
   // -------------------------
   reader: {
+    listen: {
+      speed: string;
+      toggle: string;
+      prefix: string;
+      error: string;
+    },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
       header: highlightHeader;
@@ -131,19 +137,25 @@ type MessagesSchema = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      details: string;
+      pronounceWord: string;
       baseForm: string;
       sentence: string;
       paragraph: string;
       saveDefinition: string;
+      savedToGlossary: string;
       defUnavailable: string;
     },
 
     // ---- ( General UI )
     general: {
+      maximizeReader: string;
+      restoreReader: string;
       expandText: string;
-      showBothTexts: string;
-      showHelpText: string;
-      hideHelpText: string;
+      openPanel: string;
+      closePanel: string;
+      showReference: string;
+      hideReference: string;
       page: string;
     },
     toc: {
@@ -160,6 +172,7 @@ type MessagesSchema = {
     footer: {
       retranslatePage: string;
       blur: string;
+      blurSettings: { none: string; word: string; sentence: string; paragraph: string };
       swapSourceTarget: string;
       translating: string;
       aligning: string;
@@ -350,6 +363,12 @@ export const en = {
   // Reader Page
   // -------------------------
   reader: {
+    listen: {
+      speed: "Speed",
+      toggle: "Listen",
+      prefix: "Listen to",
+      error: "Audio unavailable. Select the text to try again.",
+    },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
       header: {
@@ -416,19 +435,25 @@ export const en = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      details: "Details",
+      pronounceWord: "Pronounce word",
       baseForm: "Base form",
       sentence: "Sentence",
       paragraph: "Paragraph",
       saveDefinition: "Save definition",
+      savedToGlossary: "Saved “{word}” to glossary",
       defUnavailable: "Definition unavailable",
     },
 
     // ---- ( General UI )
     general: {
+      maximizeReader: "Maximize reader",
+      restoreReader: "Restore reader size",
       expandText: "Expand text",
-      showBothTexts: "Show both texts",
-      showHelpText: "Show text",
-      hideHelpText: "Hide text",
+      openPanel: "Open panel",
+      closePanel: "Close panel",
+      showReference: "Show reference text",
+      hideReference: "Hide reference text",
       page: "Page",
     },
     toc: {
@@ -445,6 +470,7 @@ export const en = {
     footer: {
       retranslatePage: "Retranslate this page",
       blur: "Blur",
+      blurSettings: { none: "None", word: "By Word", sentence: "By Sentence", paragraph: "By Paragraph" },
       swapSourceTarget: "Reverse practice direction for this book",
       translating: "Translating…",
       aligning: "Aligning words…",
@@ -635,6 +661,12 @@ export const es = {
   // Reader Page
   // -------------------------
   reader: {
+    listen: {
+      speed: "Velocidad",
+      toggle: "Escuchar",
+      prefix: "Escuchar",
+      error: "Audio no disponible. Selecciona el texto para volver a intentarlo.",
+    },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
       header: {
@@ -701,19 +733,25 @@ export const es = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      details: "Detalles",
+      pronounceWord: "Pronunciar palabra",
       baseForm: "Forma base",
       sentence: "Oración",
       paragraph: "Párrafo",
       saveDefinition: "Guardar definición",
+      savedToGlossary: "«{word}» se ha guardado en el glosario",
       defUnavailable: "Definición no disponible",
     },
 
     // ---- ( General UI )
     general: {
+      maximizeReader: "Maximizar el lector",
+      restoreReader: "Restaurar el tamaño del lector",
       expandText: "Ampliar texto",
-      showBothTexts: "Mostrar ambos textos",
-      showHelpText: "Mostrar el texto de ayuda",
-      hideHelpText: "Ocultar el texto de ayuda",
+      openPanel: "Abrir panel",
+      closePanel: "Cerrar panel",
+      showReference: "Mostrar texto de referencia",
+      hideReference: "Ocultar texto de referencia",
       page: "Página",
     },
     toc: {
@@ -730,6 +768,7 @@ export const es = {
     footer: {
       retranslatePage: "Volver a traducir esta página",
       blur: "Desenfoque",
+      blurSettings: { none: "Ninguno", word: "Por palabra", sentence: "Por oración", paragraph: "Por párrafo" },
       swapSourceTarget: "Invertir el sentido de la práctica en este libro",
       translating: "Traduciendo…",
       aligning: "Alineando palabras…",
@@ -920,6 +959,12 @@ export const fr = {
   // Reader Page
   // -------------------------
   reader: {
+    listen: {
+      speed: "Vitesse",
+      toggle: "Écouter",
+      prefix: "Écouter",
+      error: "Audio indisponible. Sélectionnez le texte pour réessayer.",
+    },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
       header: {
@@ -986,19 +1031,25 @@ export const fr = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      details: "Détails",
+      pronounceWord: "Prononcer le mot",
       baseForm: "Forme de base",
       sentence: "Phrase",
       paragraph: "Paragraphe",
       saveDefinition: "Enregistrer la définition",
+      savedToGlossary: "« {word} » a été enregistré dans le glossaire",
       defUnavailable: "Définition non disponible",
     },
 
     // ---- ( General UI )
     general: {
+      maximizeReader: "Agrandir le lecteur",
+      restoreReader: "Rétablir la taille du lecteur",
       expandText: "Agrandir le texte",
-      showBothTexts: "Afficher les deux textes",
-      showHelpText: "Afficher le texte d’aide",
-      hideHelpText: "Masquer le texte d’aide",
+      openPanel: "Ouvrir le volet",
+      closePanel: "Fermer le volet",
+      showReference: "Afficher le texte de référence",
+      hideReference: "Masquer le texte de référence",
       page: "Page",
     },
     toc: {
@@ -1015,6 +1066,7 @@ export const fr = {
     footer: {
       retranslatePage: "Retraduire cette page",
       blur: "Flou",
+      blurSettings: { none: "Aucun", word: "Par mot", sentence: "Par phrase", paragraph: "Par paragraphe" },
       swapSourceTarget: "Inverser le sens de la pratique pour ce livre",
       translating: "Traduction en cours…",
       aligning: "Alignement des mots…",
@@ -1205,6 +1257,12 @@ export const de = {
   // Reader Page
   // -------------------------
   reader: {
+    listen: {
+      speed: "Tempo",
+      toggle: "Anhören",
+      prefix: "Anhören",
+      error: "Audio nicht verfügbar. Wähle den Text erneut aus.",
+    },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
       header: {
@@ -1271,19 +1329,25 @@ export const de = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      details: "Details",
+      pronounceWord: "Wort anhören",
       baseForm: "Grundform",
       sentence: "Satz",
       paragraph: "Absatz",
       saveDefinition: "Definition speichern",
+      savedToGlossary: "„{word}“ im Glossar gespeichert",
       defUnavailable: "Definition nicht verfügbar",
     },
 
     // ---- ( General UI )
     general: {
+      maximizeReader: "Leseansicht maximieren",
+      restoreReader: "Ursprüngliche Größe wiederherstellen",
       expandText: "Text vergrößern",
-      showBothTexts: "Beide Texte anzeigen",
-      showHelpText: "Hilfstext anzeigen",
-      hideHelpText: "Hilfstext ausblenden",
+      openPanel: "Bereich öffnen",
+      closePanel: "Bereich schließen",
+      showReference: "Referenztext anzeigen",
+      hideReference: "Referenztext ausblenden",
       page: "Seite",
     },
     toc: {
@@ -1300,6 +1364,7 @@ export const de = {
     footer: {
       retranslatePage: "Diese Seite neu übersetzen",
       blur: "Unschärfe",
+      blurSettings: { none: "Keine", word: "Nach Wort", sentence: "Nach Satz", paragraph: "Nach Absatz" },
       swapSourceTarget: "Lernrichtung für dieses Buch wechseln",
       translating: "Übersetzung läuft…",
       aligning: "Wörter werden zugeordnet…",
@@ -1490,6 +1555,12 @@ export const it = {
   // Reader Page
   // -------------------------
   reader: {
+    listen: {
+      speed: "Velocità",
+      toggle: "Ascolta",
+      prefix: "Ascolta",
+      error: "Audio non disponibile. Seleziona il testo per riprovare.",
+    },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
       header: {
@@ -1556,19 +1627,25 @@ export const it = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      details: "Dettagli",
+      pronounceWord: "Ascolta la parola",
       baseForm: "Forma base",
       sentence: "Frase",
       paragraph: "Paragrafo",
       saveDefinition: "Salva definizione",
+      savedToGlossary: "«{word}» salvato nel glossario",
       defUnavailable: "Definizione non disponibile",
     },
 
     // ---- ( General UI )
     general: {
+      maximizeReader: "Ingrandisci il lettore",
+      restoreReader: "Ripristina le dimensioni del lettore",
       expandText: "Espandi testo",
-      showBothTexts: "Mostra entrambi i testi",
-      showHelpText: "Mostra il testo di aiuto",
-      hideHelpText: "Nascondi il testo di aiuto",
+      openPanel: "Apri pannello",
+      closePanel: "Chiudi pannello",
+      showReference: "Mostra il testo di riferimento",
+      hideReference: "Nascondi il testo di riferimento",
       page: "Pagina",
     },
     toc: {
@@ -1585,6 +1662,7 @@ export const it = {
     footer: {
       retranslatePage: "Ritraduci questa pagina",
       blur: "Sfocatura",
+      blurSettings: { none: "Nessuna", word: "Per parola", sentence: "Per frase", paragraph: "Per paragrafo" },
       swapSourceTarget: "Inverti la direzione di studio per questo libro",
       translating: "Traduzione in corso…",
       aligning: "Allineamento delle parole…",
@@ -1717,13 +1795,6 @@ export type UiLang = keyof typeof messages;
 export type LangLabels = (typeof messages)[UiLang]["langs"];
 
 export const UI_LANGS = Object.keys(messages) as UiLang[]; // ["en", "es", "fr", ...]
-export const UI_LANGS_MAP = [
-  { code: "en", label: "English" },
-  { code: "es", label: "Español" },
-  { code: "fr", label: "Français" },
-  { code: "de", label: "Deutsch" },
-  { code: "it", label: "Italiano" },
-]
 
 /**************************
  * `getUiLangsMap()`

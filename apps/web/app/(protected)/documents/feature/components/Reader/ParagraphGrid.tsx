@@ -9,7 +9,9 @@ import type { TranslateResponse } from "../../types/translate";
 import { Separator } from "@/components/ui/separator";
 
 import { HoverText } from "@/app/(protected)/documents/feature/components/HoverText/HoverText";
-import type { BlurMode } from "@/app/(protected)/documents/feature/components/SourceBlur/BlurModeToggle";
+import type { ObserveDefinitionPassage } from "../HoverText/useSpokenPassage";
+import type { ListenSelection } from "../HoverText/ListenText";
+import type { BlurMode } from "../../types/blur";
 import type { LoadedDocumentImage, SavedPageBlock } from "../../types/document";
 import type { ReaderSession } from "../../types/readerSession";
 import layout from "./ReaderLayout.module.css";
@@ -33,6 +35,9 @@ type ParagraphGridProps = {
   blurredSource: Set<number>;
   setBlurredSource: React.Dispatch<React.SetStateAction<Set<number>>>;
 
+  studyBorderClassName: string;
+  helpBorderClassName: string;
+
   // Highlight + hover
   sourceHighlightIndices: number[];
   targetHighlightIndices: number[];
@@ -42,8 +47,10 @@ type ParagraphGridProps = {
   onTargetHover?: (idx: number | null) => void;
 
   // Target click
-  onTargetWordClick?: (idx: number, el: HTMLElement) => void;
-  targetDisabled?: boolean;
+  onTargetWordClick?: (idx: number, el: HTMLElement, observe: ObserveDefinitionPassage) => void;
+  lookupOpen: boolean;
+  listenScope: BlurMode | null;
+  onListen: ListenSelection["onPlay"];
 
   className?: string;
 };
@@ -68,6 +75,7 @@ type ReaderRow =
       alt: string | null;
     };
 
+const DOUBLE_TAP_MS = 350;
 const IMAGE_MAX_HEIGHT_PX = 400;
 const IMAGE_MAX_WIDTH_RATIO = 0.8;
 
@@ -226,12 +234,16 @@ export function ParagraphGrid({
   setBlurredSource,
   sourceHighlightIndices,
   targetHighlightIndices,
+  studyBorderClassName,
+  helpBorderClassName,
   sourceHighlightClassName,
   targetHighlightClassName,
   onSourceHover,
   onTargetHover,
   onTargetWordClick,
-  targetDisabled,
+  lookupOpen,
+  listenScope,
+  onListen,
   className,
 }: ParagraphGridProps) {
   // -------------------------
@@ -272,6 +284,45 @@ export function ParagraphGrid({
     [documentImages]
   );
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const lastTap = useRef<{ word: HTMLElement; time: number } | null>(null);
+  const [tap, setTap] = useState<{ index: number; word: HTMLElement } | null>(null);
+  const tapMapping = isSwapped ? alignment?.align.srcToTgt : alignment?.align.tgtToSrc;
+  const alignedTapIndices = tap ? tapMapping?.[tap.index] ?? [] : null;
+
+  useEffect(() => {
+    if (!tap) return;
+    const clearTap = () => {
+      lastTap.current = null;
+      setTap(null);
+    };
+    const dismissOutside = (event: MouseEvent) => {
+      if (event.target instanceof Node && !tap.word.contains(event.target)) clearTap();
+    };
+    const mobile = window.matchMedia("(width < 48rem)");
+    mobile.addEventListener("change", clearTap);
+    document.addEventListener("click", dismissOutside, true);
+    return () => {
+      mobile.removeEventListener("change", clearTap);
+      document.removeEventListener("click", dismissOutside, true);
+    };
+  }, [tap]);
+
+  function activateStudyWord(index: number, word: HTMLElement, detail: number, observe: ObserveDefinitionPassage) {
+    // Keyboard and assistive activations have no pointer click count.
+    if (detail > 0 && window.matchMedia("(width < 48rem)").matches) {
+      const time = performance.now();
+      const previous = lastTap.current;
+      if (previous?.word !== word || time - previous.time > DOUBLE_TAP_MS) {
+        lastTap.current = { word, time };
+        setTap({ index, word });
+        return;
+      }
+    }
+    lastTap.current = null;
+    setTap(null);
+    onTargetWordClick?.(index, word, observe);
+  }
+
   const [gridWidth, setGridWidth] = useState<number | null>(null);
   const [imageNaturalSizes, setImageNaturalSizes] = useState<
     Record<number, { width: number; height: number }>
@@ -305,7 +356,13 @@ export function ParagraphGrid({
 
   return (
     <div
+      data-reader-scroll
       ref={rootRef}
+      onPointerDownCapture={event => {
+        if (!lastTap.current?.word.contains(event.target as Node)) lastTap.current = null;
+      }}
+      onPointerCancel={() => { lastTap.current = null; }}
+      onScroll={() => { lastTap.current = null; }}
       className={cn(
         "relative h-full overflow-y-auto overscroll-y-contain no-scrollbar",
         className
@@ -334,7 +391,7 @@ export function ParagraphGrid({
 
             return (
               <React.Fragment key={row.key}>
-                <div className={layout.row}>
+                <div data-reading-row className={layout.row}>
                   <div className="col-span-full flex justify-center py-2">
                     <figure
                       className="
@@ -401,6 +458,7 @@ export function ParagraphGrid({
           // -- Render the next aligned source/target paragraph pair
           // -------------------------
           const blockStyle = getBlockStyle(row.tag);
+          const referenceTextClass = cn(blockStyle.textClassName, "text-foreground/80");
 
           let study: React.ReactNode;
           let help: React.ReactNode;
@@ -434,14 +492,20 @@ export function ParagraphGrid({
             const targetSlice = isSwapped ? srcSlice : tgtSlice;
             study = (
               <HoverText
+                sentenceIds={(isSwapped ? session.alignment.src : session.alignment.tgt).sentIds}
                 words={targetSlice.words}
                 spaces={targetSlice.spaces}
                 indexOffset={targetSlice.offset}
-                disabled={targetDisabled}
+                disabled={lookupOpen}
+                listen={listenScope ? {
+                  scope: listenScope,
+                  sentIds: (isSwapped ? session.alignment.src : session.alignment.tgt).sentIds,
+                  onPlay: onListen,
+                } : undefined}
                 onHover={onTargetHover}
                 highlightClassName={targetHighlightClassName}
-                highlightIndices={targetHighlightIndices}
-                onWordClick={onTargetWordClick}
+                highlightIndices={tap ? [tap.index] : targetHighlightIndices}
+                onWordClick={activateStudyWord}
                 indentFirstLine={blockStyle.indentFirstLine}
                 className={blockStyle.textClassName}
               />
@@ -453,7 +517,8 @@ export function ParagraphGrid({
                 indexOffset={sourceSlice.offset}
                 onHover={onSourceHover}
                 highlightClassName={sourceHighlightClassName}
-                highlightIndices={sourceHighlightIndices}
+                highlightIndices={alignedTapIndices ?? sourceHighlightIndices}
+                revealHighlighted={!!tap || lookupOpen}
                 blur={{
                   mode: blurMode,
                   sentIds: sourceBlock.sentIds,
@@ -464,7 +529,7 @@ export function ParagraphGrid({
                   setBlurred: setBlurredSource,
                 }}
                 indentFirstLine={blockStyle.indentFirstLine}
-                className={cn("text-muted-foreground", blockStyle.textClassName)}
+                className={referenceTextClass}
               />
             );
           } else {
@@ -472,8 +537,9 @@ export function ParagraphGrid({
             if (!paragraph) return null;
             const renderText = (value: string | null, isHelp: boolean) => (
               <p aria-hidden={value === null || undefined} className={cn(
-                readerFonts[readerFont].className, "whitespace-pre-wrap text-left", blockStyle.textClassName,
-                blockStyle.indentFirstLine && "indent-[1.5em]", isHelp && "text-muted-foreground",
+                readerFonts[readerFont].className, "whitespace-pre-wrap text-left",
+                isHelp ? referenceTextClass : blockStyle.textClassName,
+                blockStyle.indentFirstLine && "indent-[1.5em]",
                 value !== null && isHelp && hideHelp && "select-none blur-sm",
               )}>
                 {value ?? (
@@ -489,12 +555,12 @@ export function ParagraphGrid({
 
           return (
             <React.Fragment key={row.key}>
-              <div className={layout.row}>
-                <div className={layout.cell} inert={expandedPane === "help"}>
+              <div data-reading-row className={layout.row}>
+                <div className={cn(layout.cell, studyBorderClassName)} inert={expandedPane === "help"}>
                   <div className={blockStyle.wrapperClassName}>{study}</div>
                 </div>
 
-                <div className={layout.cell} inert={expandedPane === "study"}>
+                <div className={cn(layout.cell, helpBorderClassName)} inert={expandedPane === "study"}>
                   <div className={blockStyle.wrapperClassName}>{help}</div>
                 </div>
               </div>
@@ -503,7 +569,7 @@ export function ParagraphGrid({
                * Paragraph Separator Lines
                * ------------------------- */}
               {idx < rows.length - 1 && (
-                <div className={layout.row}>
+                <div className={cn(layout.row, layout.separator)}>
                   <div className="py-4">
                     <Separator />
                   </div>

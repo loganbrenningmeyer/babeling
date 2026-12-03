@@ -2,7 +2,7 @@
 
 import logging
 
-import fitz
+import pymupdf
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +20,7 @@ def _drawing_regions(page):
             clip = None
             paths = 0
             if item["type"] == "clip":
-                rect = fitz.Rect(item["scissor"]) & page_bounds
+                rect = pymupdf.Rect(item["scissor"]) & page_bounds
                 # Ignore rules, small icons and whole-page clipping wrappers.
                 if (
                     min(rect.width, rect.height) >= 30
@@ -88,9 +88,9 @@ def render_labelled_figures(page, blocks):
         if block["type"] == 0:
             for line in block["lines"]:
                 text = "".join(span["text"] for span in line["spans"])
-                elements.append((fitz.Rect(line["bbox"]), text))
+                elements.append((pymupdf.Rect(line["bbox"]), text))
         elif block["type"] == 1:
-            elements.append((fitz.Rect(block["bbox"]), None))
+            elements.append((pymupdf.Rect(block["bbox"]), None))
 
     regions = [rect for rect in candidates if _labelled_region(rect, elements)]
     rendered = []
@@ -103,7 +103,7 @@ def render_labelled_figures(page, blocks):
             zoom = min(3.0, 2400 / max(rect.width, rect.height))
             pix = page.get_pixmap(
                 clip=rect * page.rotation_matrix,
-                matrix=fitz.Matrix(zoom, zoom),
+                matrix=pymupdf.Matrix(zoom, zoom),
                 alpha=False,
             )
             data = pix.tobytes("png")
@@ -126,20 +126,20 @@ def render_labelled_figures(page, blocks):
     if not rendered:
         return blocks
     for block in blocks:
-        if any(fitz.Rect(block["bbox"]) in rect for rect in rendered):
+        if any(pymupdf.Rect(block["bbox"]) in rect for rect in rendered):
             continue
         if block["type"] == 0:
             lines = [
                 line
                 for line in block["lines"]
-                if not any(fitz.Rect(line["bbox"]) in rect for rect in rendered)
+                if not any(pymupdf.Rect(line["bbox"]) in rect for rect in rendered)
             ]
             if not lines:
                 continue
             if len(lines) != len(block["lines"]):
-                bbox = fitz.Rect(lines[0]["bbox"])
+                bbox = pymupdf.Rect(lines[0]["bbox"])
                 for line in lines[1:]:
-                    bbox |= fitz.Rect(line["bbox"])
+                    bbox |= pymupdf.Rect(line["bbox"])
                 block = dict(block, lines=lines, bbox=tuple(bbox))
         result.append(block)
     # Match the block order used by PyMuPDF's sorted dictionary extraction.
