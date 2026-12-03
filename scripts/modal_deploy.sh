@@ -1,9 +1,17 @@
 #!/usr/bin/env sh
 set -eu
 
-REPO_DIR="$HOME/projects/babeling"
-API_DIR="$REPO_DIR/services/api"
+cd "$(dirname "$0")/.."
+checkpoint=${BINARYALIGN_CKPT_PATH:-artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt}
+model_dir=$(mktemp -d)
+trap 'rm -rf "$model_dir"' EXIT
+# BinaryAlign restores only the model. Omit optimizer and scheduler state from the upload.
+python - "$checkpoint" "$model_dir/align.ckpt" <<'PY'
+import sys
+import torch
 
-# Deploy from the directory that contains the Modal alignment service.
-cd "$API_DIR/src/api"
-modal deploy modal_align.py
+checkpoint = torch.load(sys.argv[1], map_location="cpu", weights_only=True, mmap=True)
+torch.save({"model": checkpoint["model"]}, sys.argv[2])
+PY
+cd services/api/src
+BINARYALIGN_CKPT_PATH="$model_dir/align.ckpt" modal deploy -m api.modal_align

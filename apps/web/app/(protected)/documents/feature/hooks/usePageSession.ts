@@ -1,31 +1,53 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { initialPageState, PageSession } from "../lib/pageSession";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { initialPageState, PageSession, ReaderAlignmentQueue } from "../lib/pageSession";
 import type { SavedPage } from "../types/document";
 
 const emptySubscribe = () => () => {};
 const emptySnapshot = () => initialPageState;
 const ignoreUpdate = () => {};
 
-export function usePageSession(page: SavedPage | null, srcLang: string | undefined, tgtLang: string) {
+export function usePageSession(
+  page: SavedPage | null,
+  srcLang: string | undefined,
+  tgtLang: string,
+  loadNextPage: (signal: AbortSignal) => Promise<SavedPage | null>,
+) {
   const [cache] = useState(() => new Map<string, PageSession>());
-  const entry = useMemo(() => {
-    if (!page || !srcLang || !tgtLang) return null;
+  const [alignments] = useState(() => new ReaderAlignmentQueue());
+  const getEntry = useCallback((page: SavedPage) => {
+    if (!srcLang || !tgtLang) return null;
     const key = `${page.id}|${srcLang}|${tgtLang}`;
     let current = cache.get(key);
     if (!current) {
-      current = new PageSession({ documentPageId: page.id, srcLang, tgtLang }, page.srcText);
+      current = new PageSession({ documentPageId: page.id, srcLang, tgtLang }, page.srcText, alignments);
       cache.set(key, current);
     }
     return current;
-  }, [cache, page, srcLang, tgtLang]);
+  }, [cache, alignments, srcLang, tgtLang]);
+  const entry = useMemo(() => page && getEntry(page), [page, getEntry]);
   const state = useSyncExternalStore(
     entry?.subscribe ?? emptySubscribe, entry?.snapshot ?? emptySnapshot, emptySnapshot,
   );
   useEffect(() => {
-    if (entry?.snapshot().stage === "idle") void entry.load();
+    if (entry) void entry.load();
   }, [entry]);
+
+  // Keep the same lookahead alive as the visible page goes from aligning to saved.
+  const canPrepareNext = !state.failed && (
+    state.stage === "aligning" || state.stage === "saving" || state.stage === "ready"
+  );
+  useEffect(() => {
+    if (!entry || !canPrepareNext) return;
+    const controller = new AbortController();
+    void loadNextPage(controller.signal).then(next => {
+      if (next && !controller.signal.aborted) void getEntry(next)?.load(controller.signal);
+    }).catch(() => {
+      // A normal page turn retries a failed speculative document fetch.
+    });
+    return () => controller.abort();
+  }, [entry, canPrepareNext, getEntry, loadNextPage]);
 
   return { ...state, retranslate: () => void entry?.retranslate(), retry: () => void entry?.load(), updateCachedUi: entry?.updateUi ?? ignoreUpdate };
 }

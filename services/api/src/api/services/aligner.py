@@ -2,10 +2,8 @@
 
 import logging
 import sqlite3
-from pathlib import Path
 
-import requests
-from babeling_nlp.align import Aligner
+import modal
 from babeling_nlp.define import DB_PATH
 from babeling_nlp.phrase_alignment import (
     english_phrase_parser,
@@ -15,24 +13,9 @@ from babeling_nlp.phrase_alignment import (
 )
 from pydantic import ValidationError
 
-from api.config import CKPT_PATH, MODAL_ALIGN_URL
+from api.modal_worker import ALIGN_APP
 from api.schemas.align import AlignRequest, AlignResponse, ModelAlignment
 from api.services.segmenter import get_segmenter
-
-_aligner: Aligner | None = None
-
-
-# -------------------------
-# Local model / reader phrase links
-# -------------------------
-def get_aligner() -> Aligner:
-    """Load the local checkpoint on first use / reuse it for later requests."""
-    global _aligner
-    if _aligner is None:
-        _aligner = Aligner(
-            model_name="microsoft/mdeberta-v3-base", ckpt_path=Path(CKPT_PATH)
-        )
-    return _aligner
 
 
 def apply_reader_phrase_links(
@@ -128,24 +111,8 @@ def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
 
 def align_reader(req: AlignRequest) -> AlignResponse:
     """Score paired sentences / return links on the token indices used by the reader."""
-    # -------------------------
-    # Run BinaryAlign on Modal or against the local checkpoint
-    # -------------------------
-    if MODAL_ALIGN_URL:
-        response = requests.post(
-            MODAL_ALIGN_URL, json=req.model_dump(), timeout=(10, 180)
-        )
-        response.raise_for_status()
-        model = ModelAlignment.model_validate(response.json())
-    else:
-        raw = get_aligner().align(
-            req.paragraphs,
-            get_segmenter(req.src_lang),
-            get_segmenter(req.tgt_lang),
-            threshold=0.025,
-            selective_reverse=req.selective_reverse,
-        )
-        model = ModelAlignment.model_validate(raw, from_attributes=True)
+    worker = modal.Cls.from_name(ALIGN_APP, "AlignService")()
+    model = ModelAlignment.model_validate(worker.align.remote(req.model_dump()))
 
     # -------------------------
     # Fill reader highlights before returning the model's token indices
@@ -245,7 +212,7 @@ def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
         IndexError,
         OSError,
         RuntimeError,
-        requests.RequestException,
+        modal.exception.Error,
     ) as exc:
         # A failed refresh should still let the reader open the saved page.
         logging.getLogger(__name__).warning(

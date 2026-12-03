@@ -66,7 +66,7 @@ export default function ReaderPageClient({
   const requestedPage = Number.isFinite(requestedPageNumber)
     ? Math.max(1, Math.min(Math.floor(requestedPageNumber), Number.MAX_SAFE_INTEGER))
     : 1;
-  const { document, error: documentError, retry: retryDocument } = useDocumentLoader(docId, requestedPage);
+  const { document, loadNextPage, error: documentError, retry: retryDocument } = useDocumentLoader(docId, requestedPage);
   const pageCount = document?.totalPages ?? 0;
   const pageIndex = Math.max(0, Math.min(requestedPage, pageCount) - 1);
   const currentPage = document?.pages.find(page => page.pageNumber === pageIndex + 1) ?? null;
@@ -105,7 +105,7 @@ export default function ReaderPageClient({
     retry,
     retranslate,
     updateCachedUi,
-  } = usePageSession(currentPage, document?.srcLang, prefsLoading && !searchParams.tgt ? "" : tgtLang);
+  } = usePageSession(currentPage, document?.srcLang, prefsLoading && !searchParams.tgt ? "" : tgtLang, loadNextPage);
 
   // -------------------------
   // Reader UI toggles

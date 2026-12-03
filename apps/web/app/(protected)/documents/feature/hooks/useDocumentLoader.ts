@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@clerk/nextjs";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getDocumentById } from "../api/documents";
 import { takeUpload } from "../lib/uploadHandoff";
 import type { LoadedDocument } from "../types/document";
@@ -42,8 +42,20 @@ export function useDocumentLoader(documentId: number | null, pageNumber: number)
     return () => controller.abort();
   }, [userId, scope, documentId, pageNumber, key]);
 
+  const document = result && result.scope === scope ? result.document : null;
+  const totalPages = document?.totalPages ?? 0;
+  const loadNextPage = useCallback(async (signal: AbortSignal) => {
+    if (!scope || documentId == null || pageNumber >= totalPages) return null;
+    const next = pageNumber + 1;
+    const loaded = cache.current.get(next) ?? await getDocumentById(documentId, next, signal);
+    if (signal.aborted || cachedScope.current !== scope) return null;
+    cache.current.set(next, loaded);
+    return loaded.pages.find(page => page.pageNumber === next) ?? null;
+  }, [scope, documentId, pageNumber, totalPages]);
+
   return {
-    document: result && result.scope === scope ? result.document : null,
+    document,
+    loadNextPage,
     retry: () => setAttempt(n => n + 1),
     error: failure?.key === key ? failure.message : null,
   };

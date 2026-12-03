@@ -86,20 +86,20 @@ class SelectiveReverseTest(unittest.TestCase):
 
     def test_modal_contract_accepts_new_and_old_worker_outputs(self):
         req = AlignRequest(paragraphs=[], src_lang="en", tgt_lang="fr")
-        with (
-            patch("api.services.aligner.MODAL_ALIGN_URL", "https://example.invalid"),
-            patch("api.services.aligner.requests.post") as post,
-        ):
+        with patch("api.services.aligner.modal.Cls.from_name") as lookup:
+            remote = lookup.return_value.return_value.align.remote
             payload = page()
-            post.return_value.json.return_value = dict(
+            remote.return_value = dict(
                 payload, reverse_candidates={"0": {"1": True}}
             )
             result = align_reader(req)
+            lookup.assert_called_once_with("babeling-align-cpu-trial", "AlignService")
+            remote.assert_called_once_with(req.model_dump())
             self.assertEqual(result.align.tgt_to_src, {0: [1]})
             self.assertEqual(result.reader_alignment_version, 2)
             self.assertEqual(result.align.src_to_tgt, {1: [0]})
             self.assertNotIn("reverse_candidates", result.model_dump())
-            post.return_value.json.return_value = payload
+            remote.return_value = payload
             self.assertEqual(align_reader(req).reader_alignment_version, 0)
 
     def test_version_one_savais_links_work_both_ways_without_inference(self):

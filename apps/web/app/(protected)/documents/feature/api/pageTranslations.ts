@@ -39,7 +39,9 @@ export async function getPageTranslation(args: {
   refreshAlignment?: boolean;
   personal?: "force" | "pending";
   onTranslation?: (preview: TranslateResponse) => void;
-  onPending?: (previous: PageTranslation | null) => void;
+  onPending?: (
+    previous: PageTranslation | null, refresh: () => Promise<PageTranslation | null>,
+  ) => Promise<PageTranslation | null>;
 }): Promise<PageTranslation | null> {
   const params = new URLSearchParams({
     document_page_id: String(args.documentPageId),
@@ -76,8 +78,8 @@ export async function getPageTranslation(args: {
     alignmentData: page_translation.alignment_data,
   } : null;
   if (data.refresh_personal && !args.personal) {
-    args.onPending?.(result);
-    return getPageTranslation({ ...args, personal: "pending" });
+    const refresh = () => getPageTranslation({ ...args, personal: "pending" });
+    return args.onPending ? args.onPending(result, refresh) : refresh();
   }
   return result;
 }

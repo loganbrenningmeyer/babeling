@@ -14,3 +14,11 @@ For a new machine:
 - For Railway Postgres, run `railway login` and `railway link` from the repo root, select the intended project and environment, and configure Railway SSH access. Export the app's development settings in your shell, including `NEXT_PUBLIC_API_URL=http://localhost:8000` and a PostgreSQL `DATABASE_URL` with your credentials, database name and host `127.0.0.1:15432` or `localhost:15432`.
 
 When the database URL points at that local port, the API launcher opens the Postgres tunnel or reuses an existing one and waits for a successful database query before starting Uvicorn.
+
+### Reader alignment
+
+The Python API calls the private `babeling-align-cpu-trial` Modal app for BinaryAlign. Use a Modal profile with access to that deployment for local development. On a hosted API, provide the same workspace access through `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` and select the deployment’s environment with `MODAL_ENVIRONMENT`.
+
+Once the current page has a translation, the reader starts preparing the following page. It can translate that page while the current page aligns. Each reader sends one alignment at a time to the 8-core, 8 GiB worker. Turning the page reuses work in progress or the saved result.
+
+To update the worker, activate the Babeling Python environment and run `sh scripts/modal_deploy.sh`. Only deployment needs the checkpoint at `artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt` or the path supplied in `BINARYALIGN_CKPT_PATH`.

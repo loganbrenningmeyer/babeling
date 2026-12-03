@@ -19,6 +19,18 @@ export const initialPageState: PageState = {
 
 export type UiUpdate = ReaderSession["ui"] | ((prev: ReaderSession["ui"]) => ReaderSession["ui"]);
 
+// Share one alignment slot among pages in this reader. Translation and database
+// saves run outside the queue, and a failed request releases its slot.
+export class ReaderAlignmentQueue {
+  private tail: Promise<void> = Promise.resolve();
+
+  run<T>(request: () => Promise<T>): Promise<T> {
+    const result = this.tail.then(request);
+    this.tail = result.then(() => {}, () => {});
+    return result;
+  }
+}
+
 // One entry per saved page and language pair. An in-flight request can finish and save
 // after navigation, but only readers subscribed to this entry see its updates.
 export class PageSession {
@@ -27,6 +39,7 @@ export class PageSession {
   constructor(
     private page: { documentPageId: number; srcLang: string; tgtLang: string },
     private sourceText: string,
+    private alignments = new ReaderAlignmentQueue(),
   ) {}
 
   snapshot = () => this.state;
@@ -60,10 +73,10 @@ export class PageSession {
       translation: null, failed: false,
     });
     try {
-      const saved = await getPageTranslation({
+      const saved = await this.alignments.run(() => getPageTranslation({
         ...this.page, personal: mode,
         onTranslation: showProgress ? translation => this.publish({ stage: "aligning", translation }) : undefined,
-      });
+      }));
       if (!saved) throw new Error("Missing personal translation");
       const session = makeReaderSession({
         srcText: this.sourceText, tgtText: saved.translatedText, alignment: saved.alignmentData,
@@ -75,11 +88,38 @@ export class PageSession {
     }
   }
 
-  async load() {
+  private upgradeOnOpen = false;
+
+  private async upgradeVisibleAlignment() {
+    const session = this.state.session;
+    if (!this.upgradeOnOpen || !this.listeners.size || !session) return;
+    this.upgradeOnOpen = false;
+    const saved = await this.alignments.run(async () => {
+      if (!this.listeners.size || this.state.session?.alignment !== session.alignment) {
+        this.upgradeOnOpen = this.state.session?.alignment === session.alignment;
+        return null;
+      }
+      return getPageTranslation({ ...this.page, refreshAlignment: true });
+    }).catch(() => null);
+    if (saved?.alignmentData.readerAlignmentVersion && this.state.session?.alignment === session.alignment) {
+      this.publish({ session: { ...this.state.session, alignment: saved.alignmentData } });
+    }
+  }
+
+  private lookahead: AbortSignal | null = null;
+
+  private isWanted() {
+    return this.listeners.size > 0 || this.lookahead?.aborted === false;
+  }
+
+  async load(lookahead?: AbortSignal) {
+    // Revisiting the preceding page can renew interest in an already-running request.
+    if (lookahead) this.lookahead = lookahead;
     if (this.refreshMode) {
       if (this.state.failed) await this.retranslate(this.refreshMode);
       return;
     }
+    if (this.state.stage === "ready") return this.upgradeVisibleAlignment();
     if (this.state.stage !== "idle" && !this.state.failed) return;
     if (!this.sourceText.trim()) {
       this.publish({ stage: "ready", session: makeEmptyReaderSession() });
@@ -90,42 +130,51 @@ export class PageSession {
     const { srcLang, tgtLang } = this.page;
     try {
       if (!translation && !session) {
-        const saved = await getPageTranslation({ ...this.page, onPending: previous => {
+        const saved = await getPageTranslation({ ...this.page, onPending: (previous, refresh) => {
           this.refreshMode = "pending";
           this.publish({ stage: "refreshing", session: previous ? makeReaderSession({
             srcText: this.sourceText, tgtText: previous.translatedText, alignment: previous.alignmentData,
           }) : null });
+          return this.alignments.run(async () => {
+            if (this.lookahead && !this.isWanted()) return null;
+            return refresh();
+          });
         } });
         if (saved) {
           session = makeReaderSession({
             srcText: this.sourceText, tgtText: saved.translatedText, alignment: saved.alignmentData,
           });
           this.refreshMode = null;
+          this.upgradeOnOpen = !saved.alignmentData.readerAlignmentVersion && srcLang !== tgtLang &&
+            (srcLang === "en" || tgtLang === "en");
           this.publish({ stage: "ready", session });
-          if (!saved.alignmentData.readerAlignmentVersion && srcLang !== tgtLang &&
-              (srcLang === "en" || tgtLang === "en")) {
-            const refreshed = await getPageTranslation({ ...this.page, refreshAlignment: true }).catch(() => null);
-            if (refreshed?.alignmentData.readerAlignmentVersion && this.state.session?.alignment === session.alignment) {
-              this.publish({ session: { ...this.state.session, alignment: refreshed.alignmentData } });
-            }
-          }
+          await this.upgradeVisibleAlignment();
           return;
         }
         // A fast page turn may finish the cache lookup after the reader leaves.
-        if (!this.listeners.size) {
-          this.publish({ stage: "idle" });
+        if (!this.isWanted()) {
+          this.refreshMode = null;
+          this.publish({ stage: "idle", session: null });
           return;
         }
         this.publish({ stage: "translating" });
         translation = await translate({ sourceText: this.sourceText, srcLang, tgtLang });
-        if (!this.listeners.size) {
+        if (!this.isWanted()) {
           this.publish({ stage: "idle", translation });
           return;
         }
         this.publish({ stage: "aligning", translation });
       }
       if (!session && translation) {
-        const alignment = await align({ paragraphs: translation.paragraphs, srcLang, tgtLang });
+        const { paragraphs } = translation;
+        const alignment = await this.alignments.run(async () => {
+          if (!this.isWanted()) return null;
+          return align({ paragraphs, srcLang, tgtLang });
+        });
+        if (!alignment) {
+          this.publish({ stage: "idle", translation });
+          return;
+        }
         session = makeReaderSession({
           srcText: translation.sourceText, tgtText: translation.targetText, alignment,
         });

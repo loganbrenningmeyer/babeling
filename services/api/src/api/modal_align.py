@@ -1,88 +1,61 @@
-import modal
+"""Private Modal CPU worker for reader alignment."""
+import os
 from pathlib import Path
-from pydantic import BaseModel
-from babeling_nlp.align import Aligner
-from binaryalign.tokenization import Segmenter
-from api.schemas.align import AlignRequest, ModelAlignment
 
-app = modal.App("babeling-align")
+import modal
 
-REPO_ROOT = Path(__file__).resolve()
-while REPO_ROOT.name != "babeling" and REPO_ROOT.parent != REPO_ROOT:
-    REPO_ROOT = REPO_ROOT.parent
+from api.modal_worker import ALIGN_APP
 
-image = modal.Image.debian_slim().pip_install(
-    "torch",
-    "transformers==4.57.3",
-    "sentencepiece",
-    "numpy",
-    "protobuf",
-    "google-genai",
-    "spacy==3.8.0",
-    "fastapi[standard]",
-    "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
-    "https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.8.0/fr_core_news_sm-3.8.0-py3-none-any.whl",
-    "https://github.com/explosion/spacy-models/releases/download/it_core_news_sm-3.8.0/it_core_news_sm-3.8.0-py3-none-any.whl",
-    "https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl",
-    "https://github.com/explosion/spacy-models/releases/download/de_core_news_sm-3.8.0/de_core_news_sm-3.8.0-py3-none-any.whl",
-).run_commands(
-    # Cache the base model / tokenizer in the image before a worker starts.
-    "python -c \"from transformers import AutoModel, AutoTokenizer; "
-    "AutoTokenizer.from_pretrained('microsoft/mdeberta-v3-base'); "
-    "AutoModel.from_pretrained('microsoft/mdeberta-v3-base')\""
-).env({"PYTHONPATH": "/app/packages/babeling-nlp/src:/app/packages/binaryalign/src:/app/services/api/src"})
+app = modal.App(ALIGN_APP)
 
-if (REPO_ROOT / "packages/babeling-nlp/src").is_dir():
-    image = image.add_local_dir(
-        str(REPO_ROOT / "packages/babeling-nlp/src"),
-        remote_path="/app/packages/babeling-nlp/src",
-        copy=True,
+image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install("torch==2.8.0", index_url="https://download.pytorch.org/whl/cpu")
+    .pip_install(
+        "transformers==4.57.3", "sentencepiece", "protobuf", "numpy<2",
+        "spacy==3.8.0", "pydantic>=2", "click>=8,<9",
+        *(f"https://github.com/explosion/spacy-models/releases/download/{model}-3.8.0/{model}-3.8.0-py3-none-any.whl"
+          for model in ("en_core_web_sm", "fr_core_news_sm", "es_core_news_sm", "it_core_news_sm", "de_core_news_sm")),
     )
-if (REPO_ROOT / "packages/binaryalign/src").is_dir():
-    image = image.add_local_dir(
-        str(REPO_ROOT / "packages/binaryalign/src"),
-        remote_path="/app/packages/binaryalign/src",
-        copy=True,
+    .run_commands(
+        "python -c \"import spacy; from transformers import AutoModel, AutoTokenizer; "
+        "name='microsoft/mdeberta-v3-base'; "
+        "AutoTokenizer.from_pretrained(name).save_pretrained('/backbone'); "
+        "AutoModel.from_pretrained(name, use_safetensors=True).save_pretrained('/backbone')\""
     )
-if (REPO_ROOT / "services/api/src").is_dir():
-    image = image.add_local_dir(
-        str(REPO_ROOT / "services/api/src"),
-        remote_path="/app/services/api/src",
-        copy=True,
-    )
-if (REPO_ROOT / "artifacts/binaryalign/en-all").is_dir():
-    image = image.add_local_dir(
-        str(REPO_ROOT / "artifacts/binaryalign/en-all"),
-        remote_path="/model",
-        copy=True,
-    )
+    .env({"PYTHONPATH": "/app/packages/babeling-nlp/src:/app/packages/binaryalign/src:/app/services/api/src"})
+)
 
-CKPT_PATH = "/model/model-pretrain-step50000.ckpt"
+if modal.is_local():
+    root = Path(__file__).resolve().parents[4]
+    checkpoint = Path(os.environ.get(
+        "BINARYALIGN_CKPT_PATH",
+        root / "artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt",
+    ))
+    for directory in ("packages/babeling-nlp/src", "packages/binaryalign/src", "services/api/src"):
+        image = image.add_local_dir(root / directory, remote_path=f"/app/{directory}")
+    image = image.add_local_file(checkpoint, remote_path="/model/align.ckpt")
 
-@app.cls(gpu="A10G", image=image, scaledown_window=10)
+
+@app.cls(cpu=8, memory=8192, image=image, scaledown_window=10)
 class AlignService:
     @modal.enter()
     def load(self):
-        # Load checkpoint weights once per worker.
-        self.aligner = Aligner(model_name="microsoft/mdeberta-v3-base", ckpt_path=CKPT_PATH)
+        from babeling_nlp.align import Aligner
 
-    @modal.fastapi_endpoint(method="POST")
-    def align(self, req: AlignRequest) -> ModelAlignment:
-        # -------------------------
-        # Load Segmenter 
-        # -------------------------
-        src_segmenter = Segmenter(req.src_lang)
-        tgt_segmenter = Segmenter(req.tgt_lang)
+        self.aligner = Aligner(model_name="/backbone", ckpt_path="/model/align.ckpt")
 
-        # -------------------------
-        # Align all corresponding source / target sentences
-        # -------------------------
-        out = self.aligner.align(
+    @modal.method()
+    def align(self, payload: dict) -> dict:
+        from api.schemas.align import AlignRequest, ModelAlignment
+        from api.services.segmenter import get_segmenter
+
+        req = AlignRequest.model_validate(payload)
+        result = self.aligner.align(
             paragraphs=req.paragraphs,
-            src_segmenter=src_segmenter,
-            tgt_segmenter=tgt_segmenter,
+            src_segmenter=get_segmenter(req.src_lang),
+            tgt_segmenter=get_segmenter(req.tgt_lang),
             threshold=0.025,
             selective_reverse=req.selective_reverse,
         )
-
-        return ModelAlignment.model_validate(out, from_attributes=True)
+        return ModelAlignment.model_validate(result, from_attributes=True).model_dump()
