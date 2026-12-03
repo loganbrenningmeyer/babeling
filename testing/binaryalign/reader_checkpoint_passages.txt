@@ -1,0 +1,114 @@
+# Each block is one authored passage in five versions. Matching keys describe
+# the expected highlight for every marked token. A missing key means that
+# version omits the concept and a tap on it should produce no highlight.
+lights
+en [person:Mila] [off:turned] the [lamp:lamp] [off:off] before [dawn:dawn].
+fr [person:Mila] a [off:éteint] la [lamp:lampe] avant l’[dawn:aube].
+es [person:Mila] [off:apagó] la [lamp:lámpara] antes del [dawn:amanecer].
+it [person:Mila] ha [off:spento] la [lamp:lampada] prima dell’[dawn:alba].
+de [person:Mila] [off:schaltete] die [lamp:Lampe] vor [dawn:Tagesanbruch] [off:aus].
+
+at the counter
+en At the [counter:counter], [name:Leon] [shrug:shrugged].
+fr Au [counter:comptoir], [name:Leon] a [shrug:haussé les épaules].
+es En el [counter:mostrador], [name:Leon] [shrug:se encogió de hombros].
+it Al [counter:bancone], [name:Leon] ha [shrug:alzato le spalle].
+de Am [counter:Tresen] [shrug:zuckte] [name:Leon] [shrug:mit den Schultern].
+
+two letters
+en The [first:first] [letter1:letter] is for [a:Ada]; the [second:second] [letter2:letter] is for [b:Ben].
+fr La [first:première] [letter1:lettre] est pour [a:Ada] ; la [second:deuxième] [letter2:lettre] est pour [b:Ben].
+es La [first:primera] [letter1:carta] es para [a:Ada]; la [second:segunda] [letter2:carta] es para [b:Ben].
+it La [first:prima] [letter1:lettera] è per [a:Ada]; la [second:seconda] [letter2:lettera] è per [b:Ben].
+de Der [first:erste] [letter1:Brief] ist für [a:Ada]; der [second:zweite] [letter2:Brief] ist für [b:Ben].
+
+window
+en [name:Ines] [opened:opened] the [window:window] [quietly:quietly].
+fr [name:Ines] a [opened:ouvert] la [window:fenêtre].
+es [name:Ines] [opened:abrió] la [window:ventana] [quietly:sin hacer ruido].
+it [name:Ines] ha [opened:aperto] la [window:finestra].
+de [name:Ines] [opened:öffnete] [quietly:leise] das [window:Fenster].
+
+no hurry
+en [time:Take your time], said [name:Nora].
+fr [time:Prends ton temps], a dit [name:Nora].
+es [time:Tómate tu tiempo], dijo [name:Nora].
+it [time:Prenditi il tuo tempo], disse [name:Nora].
+de [time:Lass dir Zeit], sagte [name:Nora].
+
+return trip
+en [name:Anna] [returned:returned] to the [village:village].
+fr [name:Anna] est [returned:revenue] au [village:village] [yesterday:hier].
+es [name:Anna] [returned:volvió] al [village:pueblo].
+it [yesterday:Ieri] [name:Anna] è [returned:tornata] al [village:paese].
+de [name:Anna] [returned:kehrte] [yesterday:gestern] ins [village:Dorf] [returned:zurück].
+
+book on the table
+en [name:Paul] [put:put] the [book:book] on the [table:table].
+fr [name:Paul] a [put:posé] le [book:livre] sur la [table:table].
+es [name:Paul] [put:puso] el [book:libro] sobre la [table:mesa] [again:otra vez].
+it [name:Paul] ha [put:messo] [again:di nuovo] il [book:libro] sul [table:tavolo].
+de [name:Paul] [put:legte] das [book:Buch] [again:erneut] auf den [table:Tisch].
+
+last train
+en We [missed:missed] the [last:last] [train:train] [tonight:tonight].
+fr Nous avons [missed:raté] le [last:dernier] [train:train] [tonight:ce soir].
+es [missed:Perdimos] el [last:último] [train:tren].
+it Abbiamo [missed:perso] l’[last:ultimo] [train:treno] [tonight:stasera].
+de Wir haben den [last:letzten] [train:Zug] [missed:verpasst].
+
+receipt
+en She [kept:kept] the [receipt:receipt] [safe:in a safe place].
+fr Elle a [kept:gardé] le [receipt:reçu] [safe:en lieu sûr].
+es Ella [kept:guardó] el [receipt:recibo] [safe:en un lugar seguro].
+it Ha [kept:conservato] la [receipt:ricevuta] [safe:in un posto sicuro].
+de Sie [kept:bewahrte] die [receipt:Quittung] [safe:an einem sicheren Ort] [kept:auf].
+
+on foot
+en [name:Luca] went to the [station:station] [walk:on foot] [alone:alone].
+fr [name:Luca] est allé à la [station:gare] [walk:à pied].
+es [name:Luca] fue [walk:a pie] a la [station:estación] [alone:solo].
+it [name:Luca] è andato [walk:a piedi] alla [station:stazione] [alone:da solo].
+de [name:Luca] ging [walk:zu Fuß] zum [station:Bahnhof].
+
+literal turn
+en [name:Alice] [turned:turned] the [key:key] [twice:twice].
+fr [name:Alice] a [turned:tourné] la [key:clé] [twice:deux fois].
+es [name:Alice] [turned:giró] la [key:llave].
+it [name:Alice] ha [turned:girato] la [key:chiave] [twice:due volte].
+de [name:Alice] [turned:drehte] den [key:Schlüssel] [twice:zweimal].
+
+the delayed boat
+en The [boat:boat] [arrived:arrived] [late:late] [fog:because of the fog].
+fr Le [boat:bateau] est [arrived:arrivé] [late:en retard] [fog:à cause du brouillard].
+es El [boat:barco] [arrived:llegó] [late:tarde] [fog:por la niebla].
+it La [boat:barca] è [arrived:arrivata] [late:in ritardo].
+de Das [boat:Boot] [arrived:kam] [late:zu spät] [arrived:an].
+
+her old garden
+en [name:Sara] [misses:misses] her [old:old] [garden:garden].
+fr Son [old:ancien] [garden:jardin] [misses:manque] à [name:Sara].
+es [name:Sara] [misses:echa de menos] su [old:antiguo] [garden:jardín].
+it A [name:Sara] [misses:manca] il suo [old:vecchio] [garden:giardino].
+de [name:Sara] [misses:vermisst] ihren [old:alten] [garden:Garten].
+
+teasing
+en [name:Bruno] [teases:teases] his [brother:brother] [sometimes:sometimes].
+fr [name:Bruno] [teases:taquine] son [brother:frère].
+es [name:Bruno] [teases:se burla] de su [brother:hermano] [sometimes:a veces].
+it [name:Bruno] [teases:prende in giro] suo [brother:fratello].
+de [name:Bruno] [teases:neckt] [sometimes:manchmal] seinen [brother:Bruder].
+
+the report
+en On [day:Monday], [name:Mira] [submitted:handed] the [report:report] [submitted:in].
+fr [day:Lundi], [name:Mira] a [submitted:remis] le [report:rapport].
+es El [day:lunes], [name:Mira] [submitted:entregó] el [report:informe].
+it [day:Lunedì] [name:Mira] ha [submitted:consegnato] la [report:relazione].
+de Am [day:Montag] [submitted:reichte] [name:Mira] den [report:Bericht] [submitted:ein].
+
+a second route
+en We [considered:considered] a [second:second] [route:route].
+fr Nous avons [considered:pris en compte] un [second:deuxième] [route:itinéraire].
+es [considered:Consideramos] una [second:segunda] [route:ruta].
+it Abbiamo [considered:preso in considerazione] un [second:secondo] [route:percorso].
+de Wir [considered:zogen] eine [second:zweite] [route:Strecke] [considered:in Betracht].
