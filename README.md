@@ -24,3 +24,26 @@ The hosted API image sets `BABELING_ALIGN_BACKEND=modal` and calls the private `
 Once the current page has a translation, the reader starts preparing the following page. It can translate that page while the current page aligns. Each reader schedules one alignment at a time. Hosted alignment uses an 8-core, 8 GiB CPU worker. Turning the page reuses work in progress or the saved result.
 
 To update the Modal worker, activate the Babeling Python environment and run `sh scripts/modal_deploy.sh` from a checkout with the checkpoint.
+
+### Build an offline catalog book
+
+From the repository root, activate the Babeling Python environment and export
+`GEMINI_API_KEY`. Run the following with a UTF-8 plain-text book and its original language:
+
+```sh
+python scripts/build_catalog.py book.txt --source en --output catalog/my-book
+```
+
+The script submits the four other languages to Gemini Batch, polls for completion,
+then runs BinaryAlign once for each of the ten language pairs on each page.
+Supported originals are `en`, `fr`, `es`, `it`, and `de`. Local alignment uses the
+same checkpoint and spaCy models as the development reader. Set
+`BABELING_ALIGN_BACKEND=modal` to use the configured private worker instead.
+
+Keep the output directory to resume a stopped build with the same command.
+Batch jobs can take hours. Each numbered directory under `pages/` holds five
+language files with corresponding paragraph and sentence IDs, plus ten
+`source-target.json` alignment files in the reader's saved format. Each pair
+file includes both word-link maps. `manifest.json` records pair orientations;
+`complete.json` marks a finished build. The bundle is written to disk for later
+catalog import.
