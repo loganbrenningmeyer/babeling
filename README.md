@@ -27,8 +27,8 @@ To update the Modal worker, activate the Babeling Python environment and run `sh
 
 ### Build an offline catalog book
 
-From the repository root, activate the Babeling Python environment and export
-`GEMINI_API_KEY`. Supply a UTF-8 text file, EPUB, or PDF and the language of the
+From the repository root, activate the Babeling Python environment and set
+`GEMINI_API_KEY` and the reader database's `DATABASE_URL`. Supply a UTF-8 text file, EPUB, or PDF and the language of the
 text in that particular edition:
 
 ```sh
@@ -50,6 +50,14 @@ Keep the output directory to resume a stopped build with the same command.
 Batch jobs can take hours. Each numbered directory under `pages/` holds five
 language files with corresponding paragraph and sentence IDs, plus ten
 `source-target.json` alignment files in the reader's saved format. Each pair
-file includes both word-link maps. `manifest.json` records pair orientations;
-`complete.json` marks a finished build. The bundle is written to disk for later
-catalog import.
+file includes both word-link maps. `manifest.json` records pair orientations.
+`complete.json` marks a finished disk bundle. The script then imports five
+source-language editions and their four target languages into the reader's PostgreSQL
+tables in one transaction and prints the document IDs after commit. Existing shared
+translations and personal retranslations are preserved. A matching source upload can
+reuse the original library entry. New editions can be added to a particular library
+with `--user-id N`, where N is that account's numeric `app_users.id`.
+
+Use `--files-only` to build without a database connection. To import a completed
+bundle, repeat its command with `--import-only`. This also retries a failed database
+import without calling translation or alignment providers.

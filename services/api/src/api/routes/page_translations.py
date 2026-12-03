@@ -48,12 +48,14 @@ def _assert_page_access(
     db: Session,
     user: AppUser,
     document_page_id: int,
+    *,
+    for_save: bool = False,
 ) -> None:
     # -------------------------
     # Validate page access via user_documents ownership
     # -- DocumentPage -> Document -> UserDocuments
     # -------------------------
-    page_id = db.execute(
+    query = (
         select(DocumentPage.id)
         .join(Document, Document.id == DocumentPage.document_id)
         .join(UserDocuments, UserDocuments.document_id == Document.id)
@@ -61,9 +63,11 @@ def _assert_page_access(
             DocumentPage.id == document_page_id,
             UserDocuments.user_id == user.id,
         )
-    ).scalar_one_or_none()
-
-    if page_id is None:
+    )
+    if for_save:
+        # Shared page saves and catalog imports serialize on the same parent row.
+        query = query.with_for_update(of=DocumentPage)
+    if db.scalar(query) is None:
         raise HTTPException(status_code=404, detail="Document page not found")
 
 
@@ -190,7 +194,7 @@ def save_page_translation(
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
 ) -> PageTranslationResponse:
-    _assert_page_access(db, user, req.document_page_id)
+    _assert_page_access(db, user, req.document_page_id, for_save=True)
 
     # -------------------------
     # Check if page translation exists

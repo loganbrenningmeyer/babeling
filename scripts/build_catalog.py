@@ -118,9 +118,11 @@ def edition_path(out, page, lang):
     return out / "pages" / f"{page + 1:05}" / f"{lang}.json"
 
 
-def translate(out, source, requests, prompts):
+def translate(out, source, requests, prompts, retry=0):
     # Keep the positional mapping for inline results alongside each remote job ID.
     pending = out / "pending.json"
+    repairs_path = out / "translation-repairs.json"
+    repairs = read(repairs_path) if repairs_path.exists() else {}
     jobs = read(pending) if pending.exists() else []
     submitted = {tuple(key) for job in jobs for key in job["keys"]}
     missing = [(i, lang) for i in range(len(requests)) for lang in prompts
@@ -133,7 +135,8 @@ def translate(out, source, requests, prompts):
         inputs = [types.InlinedRequest(
             contents=[types.Content(role="user", parts=[types.Part(text=requests[i].model_dump_json())])],
             config=types.GenerateContentConfig(
-                system_instruction=prompts[lang], response_mime_type="application/json",
+                system_instruction=prompts[lang] + repairs.get(f"{i}:{lang}", ""),
+                response_mime_type="application/json",
                 response_schema=TranslationResponsePayload,
                 thinking_config=types.ThinkingConfig(thinking_level="minimal"),
             ),
@@ -143,6 +146,7 @@ def translate(out, source, requests, prompts):
         save(pending, jobs)
         print(f"Submitted {job.name} ({len(keys)} translations)", flush=True)
 
+    validation_failed = False
     while jobs:
         for record in list(jobs):
             job = client.batches.get(name=record["name"])
@@ -167,6 +171,10 @@ def translate(out, source, requests, prompts):
                             raise ValueError(issue)
                     except ValueError as error:
                         failed.append(f"page {i+1} {source}→{lang}: {error}")
+                        repairs[f"{i}:{lang}"] = (
+                            "\nA previous result failed validation. Return every input paragraph and sentence "
+                            "in the original order with the exact IDs, including headings and fragments."
+                        )
                         continue
                     save(edition_path(out, i, lang), result.model_dump())
             else:
@@ -174,9 +182,15 @@ def translate(out, source, requests, prompts):
             jobs.remove(record)
             save(pending, jobs)
             if failed:
-                raise SystemExit(f"{job.name}: {failed[0]}. Rerun to retry missing translations.")
+                save(repairs_path, repairs)
+                validation_failed = True
+                print(f"{job.name}: {len(failed)} rejected result(s); first: {failed[0]}", flush=True)
         if jobs:
             time.sleep(30)
+    if validation_failed:
+        if retry >= 2:
+            raise SystemExit("Some translations still failed validation. Correct or retry the missing pages.")
+        translate(out, source, requests, prompts, retry + 1)
 
 
 def align_pages(out, requests, pairs):
@@ -247,15 +261,32 @@ def main():
     parser.add_argument("text", type=Path)
     parser.add_argument("--source", required=True, choices=LANGS)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--prepare-only", action="store_true", help="Extract the book without calling providers.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prepare-only", action="store_true", help="Extract the book without calling providers.")
+    mode.add_argument("--files-only", action="store_true", help="Build the bundle without importing into PostgreSQL.")
+    mode.add_argument("--import-only", action="store_true", help="Import the completed bundle, waiting for an active build.")
+    parser.add_argument("--user-id", type=int, help="Also add the five editions to this app user's library.")
     args = parser.parse_args()
+    write_db = not (args.prepare_only or args.files_only)
+    if write_db and not os.environ.get("DATABASE_URL"):
+        parser.error("Set DATABASE_URL for catalog import, or use --files-only.")
+    if args.user_id is not None and not write_db:
+        parser.error("--user-id requires database import.")
     args.output.mkdir(parents=True, exist_ok=True)
     with (args.output / ".lock").open("a") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(lock, fcntl.LOCK_EX if args.import_only else fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             parser.exit(1, "Another build is using this output directory.\n")
-        build(args)
+        if not args.import_only:
+            build(args)
+        if write_db:
+            if not (args.output / "complete.json").exists():
+                parser.exit(1, "No completed bundle yet. Resume the build first.\n")
+            from catalog_database import import_catalog
+
+            documents = import_catalog(args.output, args.text, args.user_id)
+            print("Imported reader document IDs:", json.dumps(documents), flush=True)
 
 
 if __name__ == "__main__":
