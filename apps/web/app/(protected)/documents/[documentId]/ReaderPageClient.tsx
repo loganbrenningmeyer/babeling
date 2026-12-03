@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { Toaster } from "@/components/ui/sonner";
 import { ReaderShell } from "../feature/components/ReaderShell";
+import type { ReaderPane } from "../feature/components/Reader/ParagraphGrid";
 import { TOCSheet } from "../feature/components/Navigation/TOCSheet";
 import { ReaderPracticeDialog } from "../feature/components/Practice/ReaderPracticeDialog";
 
@@ -110,6 +111,7 @@ export default function ReaderPageClient({
   // -------------------------
   const [blurMode, setBlurMode] = useState<BlurMode>("sentence");
   const [sourceBlurEnabled, setSourceBlurEnabled] = useState(true);
+  const [expandedPane, setExpandedPane] = useState<ReaderPane | null>(null);
   const uiLang = toUiLang(prefUiLang);
   // isSwapped tells alignment, annotations and practice to use the original as study text.
   // If neither language matches the interface, study the requested translation.
@@ -275,6 +277,7 @@ export default function ReaderPageClient({
       const isArrow = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key);
       if (!isArrow) return;
 
+      if (expandedPane && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
 
       if (e.ctrlKey || e.metaKey) {
@@ -291,7 +294,7 @@ export default function ReaderPageClient({
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [practiceOpen, interaction, onPrevPage, onNextPage]);
+  }, [practiceOpen, expandedPane, interaction, onPrevPage, onNextPage]);
 
   // -------------------------
   // Save read progress for user/document/tgtLang
@@ -385,6 +388,8 @@ export default function ReaderPageClient({
             tgtLang={tgtLang}
             langLabels={m.langs}
             isSwapped={isSwapped}
+            expandedPane={expandedPane}
+            setExpandedPane={setExpandedPane}
             onSwapSides={swapStudyLanguage}
             documentId={document?.documentId ?? null}
             currentPage={currentPage}

@@ -8,6 +8,9 @@
   display: flex;
   align-items: center;
 }
+@media (width >= 48rem) {
+  [data-expanded] .control { left: var(--eye-inset); }
+}
 .flyout {
   position: absolute;
   left: 0;

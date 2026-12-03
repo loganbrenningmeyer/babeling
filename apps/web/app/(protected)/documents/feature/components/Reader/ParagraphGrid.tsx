@@ -497,7 +497,7 @@ export function ParagraphGrid({
                 spaces={targetSlice.spaces}
                 indexOffset={targetSlice.offset}
                 disabled={lookupOpen}
-                listen={listenScope ? {
+                listen={listenScope && expandedPane !== "help" ? {
                   scope: listenScope,
                   sentIds: (isSwapped ? session.alignment.src : session.alignment.tgt).sentIds,
                   onPlay: onListen,
@@ -515,11 +515,16 @@ export function ParagraphGrid({
                 words={sourceSlice.words}
                 spaces={sourceSlice.spaces}
                 indexOffset={sourceSlice.offset}
+                listen={listenScope && expandedPane === "help" ? {
+                  scope: listenScope,
+                  sentIds: sourceBlock.sentIds,
+                  onPlay: onListen,
+                } : undefined}
                 onHover={onSourceHover}
                 highlightClassName={sourceHighlightClassName}
                 highlightIndices={alignedTapIndices ?? sourceHighlightIndices}
                 revealHighlighted={!!tap || lookupOpen}
-                blur={{
+                blur={hideHelp ? {
                   mode: blurMode,
                   sentIds: sourceBlock.sentIds,
                   parIds: sourceBlock.parIds,
@@ -527,7 +532,7 @@ export function ParagraphGrid({
                   parToWordIds: sourceBlock.parToWordIds,
                   blurred: blurredSource,
                   setBlurred: setBlurredSource,
-                }}
+                } : undefined}
                 indentFirstLine={blockStyle.indentFirstLine}
                 className={referenceTextClass}
               />

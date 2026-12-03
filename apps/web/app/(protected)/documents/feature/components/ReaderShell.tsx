@@ -54,6 +54,8 @@ type ReaderShellProps = {
   tgtLang: string;
   langLabels: LangLabels;
   isSwapped: boolean;
+  expandedPane: ReaderPane | null;
+  setExpandedPane: (pane: ReaderPane | null) => void;
   onSwapSides: () => void;
 
   documentId: number | null;
@@ -120,6 +122,8 @@ export function ReaderShell({
   tgtLang,
   langLabels,
   isSwapped,
+  expandedPane,
+  setExpandedPane,
   onSwapSides,
   documentId,
   currentPage,
@@ -144,13 +148,15 @@ export function ReaderShell({
   const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(srcLang)];
   const tgtLangColors = LANG_COLOR_BY_CODE[toUiLang(tgtLang)];
   // Original / translated describe the stored text. Study / help follow the reader's direction.
-  const originalPane = { label: langLabels[toUiLang(srcLang)], colors: srcLangColors };
-  const translatedPane = { label: langLabels[toUiLang(tgtLang)], colors: tgtLangColors };
+  const originalPane = { lang: srcLang, label: langLabels[toUiLang(srcLang)], colors: srcLangColors };
+  const translatedPane = { lang: tgtLang, label: langLabels[toUiLang(tgtLang)], colors: tgtLangColors };
   const studyPane = isSwapped ? originalPane : translatedPane;
   const helpPane = isSwapped ? translatedPane : originalPane;
-  const annotateTgtLang = isSwapped ? srcLang : tgtLang;
+  const annotateTgtLang = studyPane.lang;
+  const listenPane = expandedPane ?? "study";
+  const listenLang = listenPane === "help" ? helpPane.lang : studyPane.lang;
+  const blurHelp = sourceBlurEnabled && expandedPane !== "help";
 
-  const [expandedPane, setExpandedPane] = useState<ReaderPane | null>(null);
   const subscribeToViewport = useCallback((notify: () => void) => {
     const mobile = window.matchMedia(mobileReaderQuery);
     const restorePairedView = () => {
@@ -159,7 +165,7 @@ export function ReaderShell({
     };
     mobile.addEventListener("change", restorePairedView);
     return () => mobile.removeEventListener("change", restorePairedView);
-  }, []);
+  }, [setExpandedPane]);
   const mobileReader = useSyncExternalStore(subscribeToViewport, isMobileReader, () => false);
 
   const [referenceCollapsed, setReferenceCollapsed] = useState(false);
@@ -294,11 +300,11 @@ export function ReaderShell({
             <ChevronDown aria-hidden="true" className={`${layout.disclosureChevron} size-3.5 shrink-0`} />
           </button>
         )}
-        {side === "study" && (
+        {side === listenPane && (
           <ListenControl
             enabled={listenEnabled} disabled={!session || loading}
             scope={listenScope} msgs={msgs.listen} labels={msgs.blurModeToggle} loading={audioLoading}
-            badgeClassName={`${studyPane.colors.bg} ${studyPane.colors.text} ${studyPane.colors.border}`}
+            badgeClassName={`${pane.colors.bg} ${pane.colors.text} ${pane.colors.border}`}
             onToggle={() => enableListen(!listenEnabled)}
             onScopeChange={scope => {
               setListenScope(scope);
@@ -384,7 +390,7 @@ export function ReaderShell({
                 <TextSkeleton
                   studyBorder={studyPane.colors.border}
                   helpBorder={helpPane.colors.border}
-                  blurHelp={sourceBlurEnabled}
+                  blurHelp={blurHelp}
                   expandedPane={expandedPane}
                 />
               ) : (
@@ -393,18 +399,14 @@ export function ReaderShell({
                   key={`${currentPage?.id}|${tgtLang}`}
                   session={session}
                   sourceText={currentPage?.srcText ?? ""}
-                  hideHelp={sourceBlurEnabled}
+                  hideHelp={blurHelp}
                   translation={translation}
                   documentId={documentId ?? 0}
                   pageBlocks={currentPage?.blocks ?? []}
                   documentImages={documentImages}
                   blurMode={blurMode}
-                  blurredSource={
-                    sourceBlurEnabled ? interaction.blurredSource : new Set()
-                  }
-                  setBlurredSource={
-                    sourceBlurEnabled ? interaction.setBlurredSource : () => {}
-                  }
+                  blurredSource={interaction.blurredSource}
+                  setBlurredSource={interaction.setBlurredSource}
                   sourceHighlightIndices={interaction.sourceHighlightIndices}
                   targetHighlightIndices={interaction.targetHighlightIndices}
                   studyBorderClassName={studyPane.colors.border}
@@ -420,7 +422,7 @@ export function ReaderShell({
                   }}
                   lookupOpen={interaction.popoverOpen}
                   listenScope={listenEnabled ? listenScope : null}
-                  onListen={(text, observe) => { void play(text, annotateTgtLang, observe); }}
+                  onListen={(text, observe) => { void play(text, listenLang, observe); }}
                   expandedPane={expandedPane}
                 />
               )}

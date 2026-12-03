@@ -131,10 +131,8 @@ export function HoverText({
   // -------------------------
   const handleClick = (i: number, e: React.MouseEvent) => {
     // If blur is enabled, click toggles blur
-    if (blur) {
-      if (window.matchMedia("(width < 48rem)").matches) onHover?.(i);
-      toggleBlur(i);
-    }
+    if (!onWordClick && window.matchMedia("(width < 48rem)").matches) onHover?.(i);
+    if (blur) toggleBlur(i);
     // Otherwise, use click handler
     onWordClick?.(i, e.currentTarget as HTMLElement, e.detail, scope => {
       const group = scope === "paragraph" ? clusters : clusters.filter(cluster =>
