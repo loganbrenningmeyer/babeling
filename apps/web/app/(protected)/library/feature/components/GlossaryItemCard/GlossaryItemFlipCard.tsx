@@ -52,24 +52,6 @@ export function GlossaryItemFlipCard({
     }
   }, [open, closeCard]);
 
-  {/* -------------------------
-    * Base CardBody layout for front / back
-    * ------------------------- */}
-    const CardBody = ({ side }: { side: "front" | "back" }) => (
-      <div className="
-      relative min-h-40 w-full cursor-pointer
-      sm:aspect-[3/2] sm:min-h-0
-      ">
-      <div className="absolute inset-0">
-        { side === "front" ? (
-          <GlossaryItemFront glossaryItem={glossaryItem} />
-        ) : (
-          <GlossaryItemBack glossaryItem={glossaryItem} langLabels={langLabels} onClose={closeCard}/>
-        )}
-      </div>
-    </div>
-  );
-
   {/* Unique layoutId for each GlossaryItem card */}
   // Share a layout ID between the tile and its expanded overlay.
   const layoutId = `glossary-${glossaryItem.glossaryItemId}`;
@@ -99,9 +81,9 @@ export function GlossaryItemFlipCard({
         <button
           type="button"
           onClick={openCard}
-          className="group/gloss-front block w-full text-left"
+          className="group/gloss-front relative block min-h-40 w-full text-left sm:aspect-[3/2] sm:min-h-0"
         >
-          {CardBody({ side: "front" })}
+          <GlossaryItemFront glossaryItem={glossaryItem} />
         </button>
       </motion.div>
 
@@ -135,14 +117,15 @@ export function GlossaryItemFlipCard({
                       opacity: { duration: 0 },
                     }}
                     className="
-                      group/gloss-back
-                      w-full max-w-3xl
+                      group/gloss-back relative
+                      h-[min(32rem,calc(100dvh-2rem))] w-full max-w-3xl
+                      sm:aspect-[3/2] sm:h-auto sm:max-h-[calc(100dvh-2rem)]
                       drop-shadow-2xl
                       cursor-default pointer-events-auto
                       [perspective:800px]
                     "
                   >
-                    {CardBody({ side: "back" })}
+                    <GlossaryItemBack glossaryItem={glossaryItem} langLabels={langLabels} onClose={closeCard} />
                   </motion.div>
                 </div>
               )}

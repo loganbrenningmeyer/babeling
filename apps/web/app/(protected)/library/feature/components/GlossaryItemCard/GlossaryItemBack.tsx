@@ -4,7 +4,6 @@ import { X } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { HighlightedTokenSlice } from "./HighlightedTokenSlice";
 import { LangBadge } from "@/app/components/LangBadge";
@@ -49,28 +48,27 @@ export function GlossaryItemBack({
           rounded-xl border bg-card shadow-sm
         "
       >
-        <CardContent className="relative flex h-full flex-col space-y-4 p-0">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onClose();
-            }}
-            className="
-              absolute right-0 top-0 z-10
-              inline-flex h-7 w-7 items-center justify-center
-              rounded-full border border-border/70 bg-background/80
-              text-muted-foreground
-              transition-colors duration-150
-              hover:bg-background hover:text-foreground
-            "
-            aria-label={m.library.close}
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose();
+          }}
+          className="
+            absolute right-5 top-5 z-10
+            inline-flex h-7 w-7 items-center justify-center
+            rounded-full border border-border/70 bg-background/80
+            text-muted-foreground
+            transition-colors duration-150
+            hover:bg-background hover:text-foreground
+          "
+          aria-label={m.library.close}
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+        <CardContent className="h-full min-h-0 space-y-4 overflow-y-auto overscroll-contain p-0 sm:flex sm:flex-col">
           {/* -------------------------
-          //* ( Top: Non-scrollable ): Form + POS + IPA + Definition
+          //* ( Top ): Form + POS + IPA + Definition
           //* ------------------------- */}
           <div className="flex items-start justify-between pr-10">
             <div className="space-y-2">
@@ -112,68 +110,64 @@ export function GlossaryItemBack({
           </p>
 
           {/* -------------------------
-          //* ( Bottom: Scrollable ): Context Alignment + Explanation + Examples
+          //* ( Bottom ): Context Alignment + Explanation + Examples
           //* ------------------------- */}
           <Separator />
 
-          <div className="flex-1 min-h-0">
-            <ScrollArea className="h-full pr-3">
-              <div className="space-y-3">
-                <p className="font-ui text-sm text-muted-foreground italic">
-                  {glossaryItem.documentTitle}
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {/* -------------------------
-                  //* Source Sentence
-                  //* ------------------------- */}
-                  <div className="border border-border bg-subtle p-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <LangBadge 
-                          lang={glossaryItem.srcLang} 
-                          labels={langLabels}
-                          useLabel={true}
-                        />
-                      </div>
-                    </div>
-                    <HighlightedTokenSlice
-                      slice={glossaryItem.definition.contextAlignment.sentence.src}
-                      className="font-ui text-sm leading-6 text-foreground/80"
-                      highlightClassName={srcHighlightClass}
-                    />
-                  </div>
-
-                  {/* -------------------------
-                  //* Target Sentence
-                  //* ------------------------- */}
-                  <div className="border border-border bg-subtle p-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <LangBadge 
-                          lang={glossaryItem.tgtLang} 
-                          labels={langLabels}
-                          useLabel={true}
-                        />
-                      </div>
-                    </div>
-                    <HighlightedTokenSlice
-                      slice={glossaryItem.definition.contextAlignment.sentence.tgt}
-                      className="font-ui text-sm leading-6 text-foreground/80"
-                      highlightClassName={tgtHighlightClass}
+          <div className="space-y-3 sm:min-h-24 sm:flex-1 sm:overflow-y-auto sm:overscroll-contain sm:pr-3">
+            <p className="font-ui text-sm text-muted-foreground italic">
+              {glossaryItem.documentTitle}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {/* -------------------------
+              //* Source Sentence
+              //* ------------------------- */}
+              <div className="border border-border bg-subtle p-3">
+                <div className="mb-2 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <LangBadge
+                      lang={glossaryItem.srcLang}
+                      labels={langLabels}
+                      useLabel={true}
                     />
                   </div>
                 </div>
-                {/* -------------------------
-                //* Explanation / Examples
-                //* ------------------------- */}
-                <Separator />
-
-                <UsageInfo
-                  explanation={glossaryItem.usage.explanation}
-                  examples={glossaryItem.usage.examples}
+                <HighlightedTokenSlice
+                  slice={glossaryItem.definition.contextAlignment.sentence.src}
+                  className="font-ui text-sm leading-6 text-foreground/80"
+                  highlightClassName={srcHighlightClass}
                 />
               </div>
-            </ScrollArea>
+
+              {/* -------------------------
+              //* Target Sentence
+              //* ------------------------- */}
+              <div className="border border-border bg-subtle p-3">
+                <div className="mb-2 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <LangBadge
+                      lang={glossaryItem.tgtLang}
+                      labels={langLabels}
+                      useLabel={true}
+                    />
+                  </div>
+                </div>
+                <HighlightedTokenSlice
+                  slice={glossaryItem.definition.contextAlignment.sentence.tgt}
+                  className="font-ui text-sm leading-6 text-foreground/80"
+                  highlightClassName={tgtHighlightClass}
+                />
+              </div>
+            </div>
+            {/* -------------------------
+            //* Explanation / Examples
+            //* ------------------------- */}
+            <Separator />
+
+            <UsageInfo
+              explanation={glossaryItem.usage.explanation}
+              examples={glossaryItem.usage.examples}
+            />
           </div>
         </CardContent>
       </Card>
