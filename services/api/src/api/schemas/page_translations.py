@@ -23,3 +23,4 @@ class PageTranslationOut(BaseModel):
 # A null result tells the reader to translate and align the page.
 class PageTranslationResponse(BaseModel):
     page_translation: PageTranslationOut | None
+    refresh_personal: bool = False

@@ -11,6 +11,7 @@ import { makeAnnotateArgs } from "../types/annotate";
 import {
   buildPracticeItemFromAnnotateResponse,
   makeAnnotationKey,
+  wordContext,
 } from "../lib/practiceItemBuilders";
 
 
@@ -174,11 +175,16 @@ export function usePagePracticeItems(args: {
         const { glossaryItems } = await loadGlossaryItems();
         if (requestIdRef.current !== reqId) return;
 
+        const matchesCurrentSentence = (definition: { wordId: number; srcSentence: string; tgtSentence: string }) => {
+          const current = wordContext(session, isSwapped, definition.wordId);
+          return current.srcSentence === definition.srcSentence && current.tgtSentence === definition.tgtSentence;
+        };
         const savedGlossaryItemsForPage = glossaryItems.filter(
           (item) =>
             item.definition.documentId === documentId &&
             item.definition.pageId === pageId &&
-            item.tgtLang === logicalTgtLang
+            item.tgtLang === logicalTgtLang &&
+            matchesCurrentSentence(item.definition)
         );
 
         // -------------------------
@@ -245,6 +251,8 @@ export function usePagePracticeItems(args: {
                 pageId: item.definition.pageId,
                 tgtLang: item.tgtLang,
                 wordId: item.definition.wordId,
+                srcSentence: item.definition.srcSentence,
+                tgtSentence: item.definition.tgtSentence,
               }),
               item,
             ])

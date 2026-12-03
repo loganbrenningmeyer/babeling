@@ -36,6 +36,9 @@ async function loadPage(req: Request) {
   // -------------------------
   const backendUrl = new URL(`${API_BASE_URL}/page_translations`);
   backendUrl.searchParams.set("document_page_id", documentPageId);
+  if (req.method === "PUT" && url.searchParams.get("force") === "true") {
+    backendUrl.searchParams.set("force", "true");
+  }
   backendUrl.searchParams.set("src_lang", srcLang);
   backendUrl.searchParams.set("tgt_lang", tgtLang);
 
@@ -55,7 +58,7 @@ async function loadPage(req: Request) {
   return NextResponse.json(data, { status: res.status });
 }
 
-export { loadPage as GET, loadPage as PATCH };
+export { loadPage as GET, loadPage as PATCH, loadPage as PUT };
 
 // -------------------------
 // POST: /api/page_translations

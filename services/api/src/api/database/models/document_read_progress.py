@@ -1,3 +1,4 @@
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy import Integer, BigInteger, DateTime, Float, ForeignKey, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
@@ -68,3 +69,17 @@ class DocumentReadProgress(Base):
         DateTime(timezone=True),
         nullable=True,
     )
+
+    translation_edition: Mapped[str | None] = mapped_column(Text)
+
+
+class ReaderPage(Base):
+    """A visited page and its optional personal replacement, scoped to one library language."""
+
+    __tablename__ = "reader_pages"
+
+    progress_id: Mapped[int] = mapped_column(ForeignKey("document_read_progress.id", ondelete="CASCADE"), primary_key=True)
+    page_id: Mapped[int] = mapped_column(ForeignKey("document_pages.id", ondelete="CASCADE"), primary_key=True)
+    edition: Mapped[str | None] = mapped_column(Text)
+    translated_text: Mapped[str | None] = mapped_column(Text)
+    alignment_data: Mapped[dict | None] = mapped_column(JSONB)

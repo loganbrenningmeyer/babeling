@@ -10,17 +10,17 @@ class AlignDomainDataPayload(_AlignmentFields):
     # These arrays share a pane-local word index / spaces hold each word's trailing separator.
     words: list[str]
     spaces: list[str]
-    sent_ids: list[int] = Field(validation_alias="sentIds")
-    par_ids: list[int] = Field(validation_alias="parIds")
-    sent_to_par_ids: dict[int, int] = Field(validation_alias="sentToParIds")
-    sent_to_word_ids: dict[int, list[int]] = Field(validation_alias="sentToWordIds")
-    par_to_sent_ids: dict[int, list[int]] = Field(validation_alias="parToSentIds")
-    par_to_word_ids: dict[int, list[int]] = Field(validation_alias="parToWordIds")
+    sent_ids: list[int] = Field(validation_alias="sentIds", serialization_alias="sentIds")
+    par_ids: list[int] = Field(validation_alias="parIds", serialization_alias="parIds")
+    sent_to_par_ids: dict[int, int] = Field(validation_alias="sentToParIds", serialization_alias="sentToParIds")
+    sent_to_word_ids: dict[int, list[int]] = Field(validation_alias="sentToWordIds", serialization_alias="sentToWordIds")
+    par_to_sent_ids: dict[int, list[int]] = Field(validation_alias="parToSentIds", serialization_alias="parToSentIds")
+    par_to_word_ids: dict[int, list[int]] = Field(validation_alias="parToWordIds", serialization_alias="parToWordIds")
 
 
 class AlignMapsPayload(_AlignmentFields):
-    src_to_tgt: dict[int, list[int]] = Field(validation_alias="srcToTgt")
-    tgt_to_src: dict[int, list[int]] = Field(validation_alias="tgtToSrc")
+    src_to_tgt: dict[int, list[int]] = Field(validation_alias="srcToTgt", serialization_alias="srcToTgt")
+    tgt_to_src: dict[int, list[int]] = Field(validation_alias="tgtToSrc", serialization_alias="tgtToSrc")
 
 
 class AlignRequestSentence(BaseModel):
@@ -49,7 +49,7 @@ class AlignResponse(BaseModel):
     tgt: AlignDomainDataPayload
     align: AlignMapsPayload
     reader_alignment_version: int = Field(
-        default=0, validation_alias="readerAlignmentVersion"
+        default=0, validation_alias="readerAlignmentVersion", serialization_alias="readerAlignmentVersion"
     )
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)

@@ -10,6 +10,8 @@ export async function getPageTranslation(args: {
   srcLang: string;
   tgtLang: string;
   refreshAlignment?: boolean;
+  personal?: "force" | "pending";
+  onPending?: (previous: PageTranslation | null) => void;
 }): Promise<PageTranslation | null> {
   const params = new URLSearchParams({
     document_page_id: String(args.documentPageId),
@@ -17,13 +19,14 @@ export async function getPageTranslation(args: {
     tgt_lang: args.tgtLang,
   });
 
+  if (args.personal === "force") params.set("force", "true");
   // GET loads the cached page. PATCH also persists any alignment upgrade the server can make.
   const res = await fetch(`/api/page_translations?${params.toString()}`, {
-    method: args.refreshAlignment ? "PATCH" : "GET",
+    method: args.personal ? "PUT" : args.refreshAlignment ? "PATCH" : "GET",
     cache: "no-store",
   });
 
-  if (res.status === 404) return null;
+  if (res.status === 404 && !args.personal) return null;
 
   if (!res.ok) {
     throw new Error("Failed to load page translation");
@@ -33,16 +36,19 @@ export async function getPageTranslation(args: {
   const page_translation = data.page_translation;
 
   // A missing row leaves translation / alignment to the page loader.
-  if (!page_translation) return null;
-
-  return {
+  const result = page_translation ? {
     id: page_translation.id,
     documentPageId: page_translation.document_page_id,
     srcLang: page_translation.src_lang,
     tgtLang: page_translation.tgt_lang,
     translatedText: page_translation.translated_text,
     alignmentData: page_translation.alignment_data,
-  };
+  } : null;
+  if (data.refresh_personal && !args.personal) {
+    args.onPending?.(result);
+    return getPageTranslation({ ...args, personal: "pending" });
+  }
+  return result;
 }
 
 

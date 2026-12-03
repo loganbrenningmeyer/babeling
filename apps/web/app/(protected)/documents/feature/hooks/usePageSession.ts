@@ -27,5 +27,5 @@ export function usePageSession(page: SavedPage | null, srcLang: string | undefin
     if (entry?.snapshot().stage === "idle") void entry.load();
   }, [entry]);
 
-  return { ...state, retry: () => void entry?.load(), updateCachedUi: entry?.updateUi ?? ignoreUpdate };
+  return { ...state, retranslate: () => void entry?.retranslate(), retry: () => void entry?.load(), updateCachedUi: entry?.updateUi ?? ignoreUpdate };
 }

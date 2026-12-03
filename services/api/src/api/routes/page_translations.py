@@ -17,6 +17,10 @@ from api.schemas.page_translations import (
     PageTranslationOut,
     PageTranslationResponse,
 )
+from api.database.models.document_read_progress import ReaderPage
+from api.routes.read_progress import save_read_progress
+from api.schemas.read_progress import SaveReadProgressRequest
+from api.services.personal_translations import progress_for_page, generate_page
 from api.services.aligner import saved_reader_alignment, upgrade_saved_alignment
 
 router = APIRouter(prefix="/page_translations", tags=["page_translations"])
@@ -57,6 +61,37 @@ def _assert_page_access(
         raise HTTPException(status_code=404, detail="Document page not found")
 
 
+def _personal_response(entry, src_lang, tgt_lang):
+    return PageTranslationOut(
+        id=-entry.page_id, document_page_id=entry.page_id, src_lang=src_lang, tgt_lang=tgt_lang,
+        translated_text=entry.translated_text, alignment_data=entry.alignment_data, created_at=None,
+    )
+
+
+@router.put("")
+def refresh_page_translation(
+    document_page_id: int, src_lang: str, tgt_lang: str, force: bool = False,
+    db: Session = Depends(get_db), user: AppUser = Depends(get_current_app_user),
+) -> PageTranslationResponse:
+    _assert_page_access(db, user, document_page_id)
+    progress = progress_for_page(db, user.id, document_page_id, src_lang, tgt_lang)
+    if force and progress is None:
+        # A cached page can be ready before the reader's debounced progress save.
+        page = db.get(DocumentPage, document_page_id)
+        if db.get(Document, page.document_id).src_lang != src_lang:
+            raise HTTPException(400, "Source language does not match the document")
+        save_read_progress(SaveReadProgressRequest(
+            document_id=page.document_id, tgt_lang=tgt_lang, current_page_number=page.page_number,
+        ), db, user)
+        progress = progress_for_page(db, user.id, document_page_id, src_lang, tgt_lang)
+    if progress is None or (not force and progress.translation_edition is None):
+        raise HTTPException(409, "Reading progress changed. Open the page again.")
+    entry = generate_page(db, progress.id, document_page_id, progress.translation_edition, force)
+    if entry is None:
+        raise HTTPException(409, "Page or translation edition changed")
+    return PageTranslationResponse(page_translation=_personal_response(entry, src_lang, tgt_lang))
+
+
 # -------------------------
 # GET: /api/page_translations
 # -- Load saved page translation
@@ -72,6 +107,14 @@ def load_page_translation(
     user: AppUser = Depends(get_current_app_user),
 ) -> PageTranslationResponse:
     _assert_page_access(db, user, document_page_id)
+
+    progress = progress_for_page(db, user.id, document_page_id, src_lang, tgt_lang)
+    entry = db.get(ReaderPage, (progress.id, document_page_id)) if progress else None
+    refresh_personal = bool(progress and progress.translation_edition and
+                            (entry is None or entry.edition != progress.translation_edition))
+    if entry is not None and entry.translated_text is not None:
+        return PageTranslationResponse(page_translation=_personal_response(entry, src_lang, tgt_lang),
+                                       refresh_personal=refresh_personal)
 
     # -------------------------
     # Fetch page translation from database
@@ -100,7 +143,7 @@ def load_page_translation(
             db.commit()
             db.refresh(row)
     return PageTranslationResponse(
-        page_translation=_serialize_page_translation(row) if row else None
+        page_translation=_serialize_page_translation(row) if row else None, refresh_personal=refresh_personal
     )
 
 # -------------------------

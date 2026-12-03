@@ -43,9 +43,9 @@ export function DocumentBack({
     });
   }, [translations]);
 
-  // Use preview IDs as tab values so manual selections survive reordering.
+  // Use language codes as tab values so manual selections survive reordering.
   const firstSortedValue = sortedTranslations.length
-    ? String(sortedTranslations[0].pageTranslationId)
+    ? sortedTranslations[0].tgtLang
     : "";
 
   const [activeTab, setActiveTab] = useState<string>(firstSortedValue);
@@ -60,7 +60,7 @@ export function DocumentBack({
 
     // If currently selected tab no longer exists, reset to first sorted.
     const hasActiveTab = sortedTranslations.some(
-      (t) => String(t.pageTranslationId) === activeTab
+      (t) => t.tgtLang === activeTab
     );
     if (!hasActiveTab) {
       setActiveTab(firstSortedValue);
@@ -146,8 +146,8 @@ export function DocumentBack({
             >
               {sortedTranslations.map((t) => (
                 <TabsTrigger
-                  key={t.pageTranslationId}
-                  value={String(t.pageTranslationId)}
+                  key={t.tgtLang}
+                  value={t.tgtLang}
                   className="
                     group/tab relative
                     w-14 shrink-0
@@ -186,8 +186,8 @@ export function DocumentBack({
 
           {sortedTranslations.map((t) => (
             <TabsContent 
-              key={t.pageTranslationId} 
-              value={String(t.pageTranslationId)} 
+              key={t.tgtLang}
+              value={t.tgtLang}
               className="flex flex-1 flex-col gap-2"
             >
               {/* -------------------------

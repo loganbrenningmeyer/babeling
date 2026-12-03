@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type ComponentProps } from "react";
-import { Ellipsis, Pencil, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { RefreshCw, Ellipsis, Pencil, Trash2 } from "lucide-react";
+import { getLangLabel } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,26 @@ type Props = Omit<ComponentProps<typeof DeleteLibraryItemDialog>, "onClose"> & {
 };
 
 export function DocumentActions({ onRenamed, ...props }: Props) {
-  const m = useMessages().library;
+  const messages = useMessages();
+  const m = messages.library;
+  const [refreshStatus, setRefreshStatus] = useState<"sending" | "started" | "failed" | null>(null);
+  useEffect(() => {
+    if (refreshStatus !== "started" && refreshStatus !== "failed") return;
+    const timer = window.setTimeout(() => setRefreshStatus(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [refreshStatus]);
+
+  async function refresh(tgtLang: string) {
+    setRefreshStatus("sending");
+    try {
+      const query = new URLSearchParams({ tgt_lang: tgtLang });
+      const res = await fetch(`/api/library/documents/${props.document.id}/translations?${query}`, { method: "POST" });
+      if (!res.ok) throw new Error("Retranslation failed");
+      setRefreshStatus("started");
+    } catch {
+      setRefreshStatus("failed");
+    }
+  }
   const trigger = useRef<HTMLButtonElement>(null);
   const [action, setAction] = useState<"rename" | "delete" | null>(null);
   const [title, setTitle] = useState("");
@@ -68,11 +88,20 @@ export function DocumentActions({ onRenamed, ...props }: Props) {
           }}>
             <Pencil />{m.rename}
           </DropdownMenuItem>
+          {props.translations.map(({ tgtLang }) => (
+            <DropdownMenuItem key={tgtLang} disabled={refreshStatus === "sending"}
+              onSelect={() => void refresh(tgtLang)}>
+              <RefreshCw />{m.retranslate} · {getLangLabel(tgtLang, messages.langs)}
+            </DropdownMenuItem>
+          ))}
           <DropdownMenuItem variant="destructive" onSelect={() => setAction("delete")}>
             <Trash2 />{m.delete}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {refreshStatus && <p role="status" className="absolute right-0 w-max max-w-48 rounded border bg-card p-2 text-xs">
+        {refreshStatus === "failed" ? m.retranslateFailed : m.refreshing}
+      </p>}
       {action === "delete" && <DeleteLibraryItemDialog {...props} onClose={close} />}
       {action === "rename" && (
         <Dialog open onOpenChange={(open) => { if (!open && !pending) close(); }}>

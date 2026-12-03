@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Book, Brain, Repeat, Maximize, Minimize } from "lucide-react";
+import { RefreshCw, ChevronLeft, ChevronRight, Book, Brain, Repeat, Maximize, Minimize } from "lucide-react";
 
 import type { LoadedDocumentImage, SavedPage } from "../types/document";
 import type { TranslateResponse } from "../types/translate";
@@ -51,6 +51,9 @@ type ReaderShellProps = {
 
   pageIndex: number;
   pageCount: number;
+  onRetranslate: () => void;
+  refreshing: boolean;
+  canRetranslate: boolean;
   onPrevPage: () => void;
   onNextPage: () => void;
   onOpenPractice: () => void;
@@ -112,6 +115,7 @@ export function ReaderShell({
   loading,
   pageIndex,
   pageCount,
+  onRetranslate, refreshing, canRetranslate,
   onPrevPage,
   onNextPage,
   onOpenPractice,
@@ -355,6 +359,10 @@ export function ReaderShell({
             //* Page counter / Help popover
             //* ------------------------- */}
             <div className="inline-flex items-center justify-center gap-1 text-sm text-muted-foreground">
+              <Button type="button" size="icon-sm" variant="ghost" onClick={onRetranslate}
+                disabled={!canRetranslate} aria-label={msgs.footer.retranslatePage} title={msgs.footer.retranslatePage}>
+                <RefreshCw size={16} className={refreshing ? "animate-spin" : undefined} />
+              </Button>
               <Book size={14} />
               {msgs.toc.pageSingleAbbrev} {pageCount > 0 ? pageIndex + 1 : 0} /{" "}
               {pageCount}

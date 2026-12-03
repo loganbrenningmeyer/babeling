@@ -1,4 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from uuid import uuid4
+
+from api.services.personal_translations import refresh_visited_pages
+from api.database.models.document_read_progress import ReaderPage
+from fastapi import BackgroundTasks, APIRouter, Depends, HTTPException, Response
 from sqlalchemy import delete, select, func, and_, update
 from sqlalchemy.orm import Session
 
@@ -136,91 +140,45 @@ def get_library_document_translations(
     if not progress_rows:
         return LibraryTranslationResponse(translations=[])
 
-    visible_tgt_langs = [row.tgt_lang for row in progress_rows]
-
-    # -------------------------
-    # 3) Latest preview per target language
-    # -- Shared cached translations are still reusable across users
-    # -- Restrict to target languages this user has actually opened/read
-    # -------------------------
-    latest_ranked_sq = (
+    # Preview the current page first. On an image-only or untranslated page, fall
+    # back to another personal page, then the most recent shared translation.
+    preview_text = func.coalesce(ReaderPage.translated_text, PageTranslation.translated_text)
+    ranked = (
         select(
-            PageTranslation.id.label("page_translation_id"),
-            PageTranslation.tgt_lang.label("tgt_lang"),
-            PageTranslation.translated_text.label("tgt_text"),
-            func.row_number()
-            .over(
-                partition_by=PageTranslation.tgt_lang,
-                order_by=(PageTranslation.created_at.desc(), PageTranslation.id.desc()),
-            )
-            .label("rn"),
+            DocumentReadProgress.tgt_lang,
+            func.coalesce(PageTranslation.id, -ReaderPage.page_id).label("page_translation_id"),
+            preview_text.label("tgt_text"),
+            func.row_number().over(
+                partition_by=DocumentReadProgress.id,
+                order_by=(
+                    (DocumentPage.page_number == DocumentReadProgress.current_page_number).desc(),
+                    ReaderPage.translated_text.is_not(None).desc(),
+                    PageTranslation.created_at.desc().nulls_last(),
+                    DocumentPage.id.desc(), PageTranslation.id.desc(),
+                ),
+            ).label("rank"),
         )
-        .join(DocumentPage, DocumentPage.id == PageTranslation.document_page_id)
-        .where(
-            DocumentPage.document_id == doc.id,
-            PageTranslation.src_lang == doc.src_lang,
-            PageTranslation.tgt_lang.in_(visible_tgt_langs),
-        )
+        .select_from(DocumentReadProgress)
+        .join(DocumentPage, DocumentPage.document_id == DocumentReadProgress.document_id)
+        .outerjoin(ReaderPage, and_(
+            ReaderPage.progress_id == DocumentReadProgress.id, ReaderPage.page_id == DocumentPage.id,
+        ))
+        .outerjoin(PageTranslation, and_(
+            PageTranslation.document_page_id == DocumentPage.id, PageTranslation.src_lang == doc.src_lang,
+            PageTranslation.tgt_lang == DocumentReadProgress.tgt_lang,
+        ))
+        .where(DocumentReadProgress.user_id == user.id, DocumentReadProgress.document_id == doc.id,
+               preview_text.is_not(None))
         .subquery()
     )
+    previews = {row.tgt_lang: row for row in db.execute(select(ranked).where(ranked.c.rank == 1))}
 
-    latest_preview_rows = db.execute(
-        select(
-            latest_ranked_sq.c.tgt_lang,
-            latest_ranked_sq.c.page_translation_id,
-            latest_ranked_sq.c.tgt_text,
-        ).where(latest_ranked_sq.c.rn == 1)
-    ).all()
-
-    latest_preview_by_lang = {row.tgt_lang: row for row in latest_preview_rows}
-
-    # -------------------------
-    # 4) Current-page preview per language 
-    # -- Join progress -> document_pages[current_page_number] -> page_translations for same tgt_lang
-    # -------------------------
-    current_preview_rows = db.execute(
-        select(
-            DocumentReadProgress.tgt_lang.label("tgt_lang"),
-            PageTranslation.id.label("page_translation_id"),
-            PageTranslation.translated_text.label("tgt_text"),
-        )
-        .join(
-            DocumentPage,
-            and_(
-                DocumentPage.document_id == DocumentReadProgress.document_id,
-                DocumentPage.page_number == DocumentReadProgress.current_page_number,
-            ),
-        )
-        .outerjoin(
-            PageTranslation,
-            and_(
-                PageTranslation.document_page_id == DocumentPage.id,
-                PageTranslation.src_lang == doc.src_lang,
-                PageTranslation.tgt_lang == DocumentReadProgress.tgt_lang,
-            ),
-        )
-        .where(
-            DocumentReadProgress.user_id == user.id,
-            DocumentReadProgress.document_id == doc.id,
-        )
-    ).all()
-
-    current_preview_by_lang = {
-        row.tgt_lang: row
-        for row in current_preview_rows
-        if row.page_translation_id is not None
-    }
-
-    # -------------------------
-    # 5) Assemble library response rows
-    # -- Use read-progress ordering so the most recently opened languages appear first
-    # -------------------------
     translations: list[LibraryTranslationOut] = []
 
     for progress in progress_rows:
         tgt_lang = progress.tgt_lang
 
-        preview_row = current_preview_by_lang.get(tgt_lang) or latest_preview_by_lang.get(tgt_lang)
+        preview_row = previews.get(tgt_lang)
         if preview_row is None:
             continue
 
@@ -239,6 +197,28 @@ def get_library_document_translations(
         )
     
     return LibraryTranslationResponse(translations=translations)
+
+
+@router.post("/documents/{document_id}/translations", status_code=202)
+def retranslate_document(
+    document_id: int, tgt_lang: str, background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db), user: AppUser = Depends(get_current_app_user),
+):
+    if _get_accessible_document(db, user.id, document_id) is None:
+        raise HTTPException(404, "Document not found")
+    progress = db.scalar(select(DocumentReadProgress).where(
+        DocumentReadProgress.user_id == user.id, DocumentReadProgress.document_id == document_id,
+        DocumentReadProgress.tgt_lang == tgt_lang,
+    ).with_for_update())
+    if progress is None:
+        raise HTTPException(404, "Translation not found")
+    edition = str(uuid4())
+    progress.translation_edition = edition
+    page_ids = list(db.scalars(select(ReaderPage.page_id).where(ReaderPage.progress_id == progress.id)))
+    progress_id = progress.id
+    db.commit()
+    background_tasks.add_task(refresh_visited_pages, progress_id, edition, page_ids)
+    return {"pages": len(page_ids)}
 
 
 @router.patch("/documents/{document_id}", status_code=204)

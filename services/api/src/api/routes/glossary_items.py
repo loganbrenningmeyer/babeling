@@ -86,6 +86,8 @@ def save_glossary(
             GlossaryItem.page_id == req.definition.page_id,
             GlossaryItem.tgt_lang == req.tgt_lang,
             GlossaryItem.word_id == req.definition.word_id,
+            GlossaryItem.src_sentence == req.definition.src_sentence,
+            GlossaryItem.tgt_sentence == req.definition.tgt_sentence,
         )
     ).scalar_one_or_none()
 

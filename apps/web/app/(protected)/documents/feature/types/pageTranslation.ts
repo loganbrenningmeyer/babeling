@@ -48,4 +48,5 @@ export type PageTranslationDTO = {
 
 export type PageTranslationResponseDTO = {
   page_translation: PageTranslationDTO | null;
+  refresh_personal?: boolean;
 }

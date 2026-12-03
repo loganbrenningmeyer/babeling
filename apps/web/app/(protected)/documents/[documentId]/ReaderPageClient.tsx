@@ -103,6 +103,7 @@ export default function ReaderPageClient({
     stage,
     failed,
     retry,
+    retranslate,
     updateCachedUi,
   } = usePageSession(currentPage, document?.srcLang, prefsLoading && !searchParams.tgt ? "" : tgtLang);
 
@@ -448,6 +449,9 @@ export default function ReaderPageClient({
             aligning={stage === "aligning" && !failed}
             pageIndex={pageIndex}
             pageCount={pageCount}
+            onRetranslate={retranslate}
+            canRetranslate={stage === "ready" && Boolean(currentPage?.srcText.trim())}
+            refreshing={stage === "refreshing" && !failed}
             onPrevPage={onPrevPage}
             onNextPage={onNextPage}
             onOpenPractice={() => setPracticeOpen(true)}

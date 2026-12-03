@@ -36,7 +36,7 @@ export async function GET(
   return NextResponse.json(data, { status: res.status });
 }
 
-export async function DELETE(
+async function changeTranslation(
   request: Request,
   { params }: { params: Promise<{ document_id: string }> },
 ) {
@@ -53,7 +53,9 @@ export async function DELETE(
   // Target the reading position for one translation language.
   const query = new URLSearchParams({ tgt_lang: tgtLang });
   return fetch(`${api.API_BASE_URL}/library/documents/${document_id}/translations?${query}`, {
-    method: "DELETE",
+    method: request.method,
     headers: { Authorization: `Bearer ${auth.token}` },
   });
 }
+
+export { changeTranslation as DELETE, changeTranslation as POST };

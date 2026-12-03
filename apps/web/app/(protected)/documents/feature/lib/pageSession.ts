@@ -5,7 +5,7 @@ import type { ReaderSession } from "../types/readerSession";
 import type { TranslateResponse } from "../types/translate";
 import { makeEmptyReaderSession, makeReaderSession } from "./session";
 
-type Stage = "idle" | "loading" | "aligning" | "saving" | "ready";
+type Stage = "idle" | "loading" | "aligning" | "saving" | "refreshing" | "ready";
 type PageState = {
   stage: Stage;
   translation: TranslateResponse | null;
@@ -47,7 +47,29 @@ export class PageSession {
     this.publish({ session: { ...session, ui } });
   };
 
+  private refreshMode: "force" | "pending" = "pending";
+
+  async retranslate(mode: "force" | "pending" = "force") {
+    if (this.state.stage !== "ready" && !(this.state.stage === "refreshing" && this.state.failed)) return;
+    this.refreshMode = mode;
+    this.publish({ stage: "refreshing", failed: false });
+    try {
+      const saved = await getPageTranslation({ ...this.page, personal: mode });
+      if (!saved) throw new Error("Missing personal translation");
+      const session = makeReaderSession({
+        srcText: this.sourceText, tgtText: saved.translatedText, alignment: saved.alignmentData,
+      });
+      this.publish({ stage: "ready", session });
+    } catch {
+      this.publish({ failed: true });
+    }
+  }
+
   async load() {
+    if (this.state.stage === "refreshing") {
+      if (this.state.failed) await this.retranslate(this.refreshMode);
+      return;
+    }
     if (this.state.stage !== "idle" && !this.state.failed) return;
     if (!this.sourceText.trim()) {
       this.publish({ stage: "ready", session: makeEmptyReaderSession() });
@@ -58,7 +80,12 @@ export class PageSession {
     const { srcLang, tgtLang } = this.page;
     try {
       if (!translation && !session) {
-        const saved = await getPageTranslation(this.page);
+        const saved = await getPageTranslation({ ...this.page, onPending: previous => {
+          this.refreshMode = "pending";
+          this.publish({ stage: "refreshing", session: previous ? makeReaderSession({
+            srcText: this.sourceText, tgtText: previous.translatedText, alignment: previous.alignmentData,
+          }) : null });
+        } });
         if (saved) {
           session = makeReaderSession({
             srcText: this.sourceText, tgtText: saved.translatedText, alignment: saved.alignmentData,
@@ -67,7 +94,7 @@ export class PageSession {
           if (!saved.alignmentData.readerAlignmentVersion && srcLang !== tgtLang &&
               (srcLang === "en" || tgtLang === "en")) {
             const refreshed = await getPageTranslation({ ...this.page, refreshAlignment: true }).catch(() => null);
-            if (refreshed?.alignmentData.readerAlignmentVersion && this.state.session) {
+            if (refreshed?.alignmentData.readerAlignmentVersion && this.state.session?.alignment === session.alignment) {
               this.publish({ session: { ...this.state.session, alignment: refreshed.alignmentData } });
             }
           }

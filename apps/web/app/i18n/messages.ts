@@ -149,6 +149,7 @@ type MessagesSchema = {
       untitledDocument: string;
     },
     footer: {
+      retranslatePage: string;
       blur: string;
       swapSourceTarget: string;
       aligning: string;
@@ -228,6 +229,9 @@ type MessagesSchema = {
     documentTitleAZ: string;
     noDocuments: string;
     openText: string;
+    retranslate: string;
+    refreshing: string;
+    retranslateFailed: string;
     moreOptions: string;
     rename: string;
     documentTitle: string;
@@ -419,6 +423,7 @@ export const en = {
       untitledDocument: "Untitled document",
     },
     footer: {
+      retranslatePage: "Retranslate this page",
       blur: "Blur",
       swapSourceTarget: "Reverse practice direction for this book",
       aligning: "Aligning words…",
@@ -498,6 +503,9 @@ export const en = {
     documentTitleAZ: "Document title (A-Z)",
     noDocuments: "No documents yet. Start a reading session to save your first document.",
     openText: "Open text",
+    retranslate: "Retranslate",
+    refreshing: "Refreshing your translation…",
+    retranslateFailed: "Could not start retranslation.",
     moreOptions: "More options",
     rename: "Rename",
     documentTitle: "Document title",
@@ -689,6 +697,7 @@ export const es = {
       untitledDocument: "Documento sin título",
     },
     footer: {
+      retranslatePage: "Volver a traducir esta página",
       blur: "Desenfoque",
       swapSourceTarget: "Invertir el sentido de la práctica en este libro",
       aligning: "Alineando palabras…",
@@ -768,6 +777,9 @@ export const es = {
     documentTitleAZ: "Título del texto (A-Z)",
     noDocuments: "Aún no hay documentos. Inicia una sesión de lectura para guardar tu primer documento.",
     openText: "Abrir texto",
+    retranslate: "Volver a traducir",
+    refreshing: "Actualizando tu traducción…",
+    retranslateFailed: "No se pudo iniciar la traducción.",
     moreOptions: "Más opciones",
     rename: "Cambiar nombre",
     documentTitle: "Título del documento",
@@ -959,6 +971,7 @@ export const fr = {
       untitledDocument: "Document sans titre",
     },
     footer: {
+      retranslatePage: "Retraduire cette page",
       blur: "Flou",
       swapSourceTarget: "Inverser le sens de la pratique pour ce livre",
       aligning: "Alignement des mots…",
@@ -1038,6 +1051,9 @@ export const fr = {
     documentTitleAZ: "Titre du texte (A-Z)",
     noDocuments: "Aucun document pour l'instant. Commencez une session de lecture pour enregistrer votre premier document.",
     openText: "Ouvrir le texte",
+    retranslate: "Retraduire",
+    refreshing: "Mise à jour de votre traduction…",
+    retranslateFailed: "Impossible de lancer la retraduction.",
     moreOptions: "Plus d’options",
     rename: "Renommer",
     documentTitle: "Titre du document",
@@ -1229,6 +1245,7 @@ export const de = {
       untitledDocument: "Unbenanntes Dokument",
     },
     footer: {
+      retranslatePage: "Diese Seite neu übersetzen",
       blur: "Unschärfe",
       swapSourceTarget: "Lernrichtung für dieses Buch wechseln",
       aligning: "Wörter werden zugeordnet…",
@@ -1308,6 +1325,9 @@ export const de = {
     documentTitleAZ: "Dokumenttitel (A-Z)",
     noDocuments: "Noch keine Dokumente. Starte eine Lesesitzung, um dein erstes Dokument zu speichern.",
     openText: "Text öffnen",
+    retranslate: "Neu übersetzen",
+    refreshing: "Deine Übersetzung wird aktualisiert…",
+    retranslateFailed: "Neuübersetzung konnte nicht gestartet werden.",
     moreOptions: "Weitere Optionen",
     rename: "Umbenennen",
     documentTitle: "Dokumenttitel",
@@ -1499,6 +1519,7 @@ export const it = {
       untitledDocument: "Documento senza titolo",
     },
     footer: {
+      retranslatePage: "Ritraduci questa pagina",
       blur: "Sfocatura",
       swapSourceTarget: "Inverti la direzione di studio per questo libro",
       aligning: "Allineamento delle parole…",
@@ -1578,6 +1599,9 @@ export const it = {
     documentTitleAZ: "Titolo del testo (A-Z)",
     noDocuments: "Nessun documento ancora. Avvia una sessione di lettura per salvare il tuo primo documento.",
     openText: "Apri testo",
+    retranslate: "Ritraduci",
+    refreshing: "Aggiornamento della traduzione…",
+    retranslateFailed: "Impossibile avviare la ritraduzione.",
     moreOptions: "Altre opzioni",
     rename: "Rinomina",
     documentTitle: "Titolo del documento",

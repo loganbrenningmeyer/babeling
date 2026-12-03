@@ -15,6 +15,7 @@ import { makeAnnotateArgs, toAnnotateEntries } from "../types/annotate";
 import {
   buildGlossaryItemSaveRequest,
   makeAnnotationKey,
+  wordContext,
 } from "../lib/practiceItemBuilders";
 
 export type AnnotatePopoverController = {
@@ -83,6 +84,11 @@ export function useAnnotatePopover({
 }: UseAnnotatePopoverArgs): AnnotatePopoverController {
   const logicalSrcLang = isSwapped ? tgtLang : srcLang;
   const logicalTgtLang = isSwapped ? srcLang : tgtLang;
+
+  const pageWordKey = useCallback((wordId: number) => makeAnnotationKey({
+    documentId, pageId, tgtLang: logicalTgtLang, wordId,
+    ...(session ? wordContext(session, isSwapped, wordId) : { srcSentence: "", tgtSentence: "" }),
+  }), [documentId, pageId, logicalTgtLang, session, isSwapped]);
 
   // -------------------------
   // Annotation Popover State
@@ -158,6 +164,8 @@ export function useAnnotatePopover({
           pageId: item.definition.pageId,
           tgtLang: item.tgtLang,
           wordId: item.definition.wordId,
+          srcSentence: item.definition.srcSentence,
+          tgtSentence: item.definition.tgtSentence,
         });
         
         nextKeys.add(key);
@@ -183,12 +191,7 @@ export function useAnnotatePopover({
     (next: { isBookmarked: boolean; glossaryItemId: number | null }) => {
       if (documentId == null || pageId == null || lockedTargetIndex == null) return;
 
-      const key = makeAnnotationKey({
-        documentId,
-        pageId,
-        tgtLang: logicalTgtLang,
-        wordId: lockedTargetIndex,
-      });
+      const key = pageWordKey(lockedTargetIndex);
 
       const cached = annotationCacheRef.current.get(key);
       if (!cached) return;
@@ -205,7 +208,7 @@ export function useAnnotatePopover({
         savedGlossaryIndexRef.current.delete(key);
       }
     },
-    [documentId, pageId, lockedTargetIndex, logicalTgtLang]
+    [documentId, pageId, lockedTargetIndex, pageWordKey]
   );
 
   /**************************
@@ -252,7 +255,7 @@ export function useAnnotatePopover({
   // A selection and its pending lookup belong to one page and reading direction.
   useLayoutEffect(() => {
     return () => onPopoverOpenChange(false);
-  }, [documentId, pageId, logicalTgtLang, uiLang, onPopoverOpenChange]);
+  }, [documentId, pageId, logicalTgtLang, uiLang, session?.tgtText, onPopoverOpenChange]);
 
   /**************************
    * `buildCurrentGlossaryItemSaveRequest()`
@@ -312,12 +315,7 @@ export function useAnnotatePopover({
           if (!payload) throw new Error("Missing glossary save data");
 
           // Store annotation in cache
-            const key = makeAnnotationKey({
-              documentId,
-              pageId,
-              tgtLang: logicalTgtLang,
-              wordId: lockedTargetIndex!,
-            });
+            const key = pageWordKey(lockedTargetIndex!);
 
           const res = await saveGlossaryItem(payload);
           setSavedGlossary(res.glossaryItemId);
@@ -360,12 +358,7 @@ export function useAnnotatePopover({
           setSavedGlossary(null);
 
           if (documentId != null && pageId != null && lockedTargetIndex != null) {
-              const key = makeAnnotationKey({
-                documentId,
-                pageId,
-                tgtLang: logicalTgtLang,
-                wordId: lockedTargetIndex,
-              });
+              const key = pageWordKey(lockedTargetIndex);
 
             savedGlossaryKeysRef.current.delete(key);
             savedGlossaryIndexRef.current.delete(key);
@@ -390,7 +383,7 @@ export function useAnnotatePopover({
 
     bookmarkSyncingRef.current = false;
     setBookmarkSyncing(false);
-  }, [buildCurrentGlossaryItemSaveRequest, setSavedGlossary]);
+  }, [buildCurrentGlossaryItemSaveRequest, setSavedGlossary, pageWordKey]);
 
   /**************************
    * `onToggleBookmark()`
@@ -446,12 +439,7 @@ export function useAnnotatePopover({
       // -------------------------
       // 1) Check annotation cache
       // -------------------------
-      const key = makeAnnotationKey({
-        documentId,
-        pageId,
-        tgtLang: logicalTgtLang,
-        wordId: tgtIdx,
-      });
+      const key = pageWordKey(tgtIdx);
 
       // -------------------------
       // Hydrate bookmarks from DB
@@ -526,6 +514,7 @@ export function useAnnotatePopover({
       tgtLang,
       uiLang,
       isSwapped,
+      pageWordKey,
       logicalTargetToSource,
       logicalTgtLang,
     ]

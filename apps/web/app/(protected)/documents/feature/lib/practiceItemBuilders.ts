@@ -25,11 +25,22 @@ export function makeAnnotationKey(args: {
   pageId: number | null;
   tgtLang: string;
   wordId: number;
+  srcSentence: string;
+  tgtSentence: string;
 }) {
-  const { documentId, pageId, tgtLang, wordId } = args;
-  return `${documentId ?? "x"}|${pageId ?? "x"}|${tgtLang}|${wordId}`;
+  return JSON.stringify([args.documentId, args.pageId, args.tgtLang, args.wordId,
+    args.srcSentence, args.tgtSentence]);
 }
 
+
+export function wordContext(session: ReaderSession, isSwapped: boolean, wordId: number) {
+  const src = isSwapped ? session.alignment.tgt : session.alignment.src;
+  const tgt = isSwapped ? session.alignment.src : session.alignment.tgt;
+  const sentId = tgt.sentIds[wordId];
+  const sentence = (block: TokenBlock) => (block.sentToWordIds[sentId] ?? [])
+    .map(index => block.words[index] + block.spaces[index]).join("");
+  return { srcSentence: sentence(src), tgtSentence: sentence(tgt) };
+}
 
 /**************************
  * `buildContextTokenSlice()`
@@ -225,6 +236,8 @@ export function buildPracticeItemFromAnnotateResponse(args: {
       pageId,
       tgtLang: logicalTgtLang,
       wordId: tgtIdx,
+      srcSentence: annotateResponse.definition.srcSentence,
+      tgtSentence: annotateResponse.definition.tgtSentence,
     }),
     source: "page",
     savedGlossaryItemId: null,

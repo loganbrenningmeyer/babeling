@@ -1,5 +1,8 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.dialects.postgresql import insert
+from api.database.models.document_read_progress import ReaderPage
+from api.database.models import DocumentPage
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
@@ -111,6 +114,13 @@ def save_read_progress(
         # -------------------------
         # 4) Keep library recency in sync
         # -------------------------
+        db.flush()
+        page_id = db.scalar(select(DocumentPage.id).where(
+            DocumentPage.document_id == req.document_id,
+            DocumentPage.page_number == req.current_page_number,
+        ))
+        if page_id is not None:
+            db.execute(insert(ReaderPage).values(progress_id=row.id, page_id=page_id).on_conflict_do_nothing())
         membership.last_opened_at = now
 
         db.commit()
