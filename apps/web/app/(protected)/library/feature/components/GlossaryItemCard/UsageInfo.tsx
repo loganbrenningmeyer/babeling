@@ -1,14 +1,19 @@
-import { formatAnnotationExample } from "@/lib/annotationExample";
+import { useSyncExternalStore } from "react";
+import { ExampleTranslations } from "@/app/components/ExampleTranslations";
 import ReactMarkdown from "react-markdown";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 import type { LibraryGlossaryItem } from "../../types/glossaryItem";
 
+
+const tapExamplesQuery = "(width < 48rem), (hover: none), (pointer: coarse)";
+
+function subscribeToInputChanges(onChange: () => void) {
+  const query = window.matchMedia(tapExamplesQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+const prefersTap = () => window.matchMedia(tapExamplesQuery).matches;
 
 // Render bilingual examples in the saved source / study order.
 export function UsageInfo({
@@ -18,6 +23,8 @@ export function UsageInfo({
   explanation: LibraryGlossaryItem["usage"]["explanation"],
   examples: LibraryGlossaryItem["usage"]["examples"],
 }) {
+  const tapToTranslate = useSyncExternalStore(subscribeToInputChanges, prefersTap, () => false);
+
   return (
     <div
       className="
@@ -40,38 +47,7 @@ export function UsageInfo({
       {/* -------------------------
       //* Examples
       //* ------------------------- */}
-      <TooltipProvider delayDuration={200}>
-        <ul>
-          {examples.map((ex, i) => (
-            <li key={i}>
-              <Tooltip>
-                {/* ( Example ): Target Language */}
-                <TooltipTrigger asChild>
-                  <span className="cursor-help text-foreground">
-                    <ReactMarkdown
-                      components={{
-                        p: ({ children }) => <span>{children}</span>
-                      }}
-                      >
-                      {formatAnnotationExample(ex.target)}
-                    </ReactMarkdown>
-                  </span>
-                </TooltipTrigger>
-                {/* ( Hover Tooltip ): Source Language */}
-                <TooltipContent className="text-sm font-ui text-background">
-                  <ReactMarkdown
-                    components={{
-                      p: ({ children }) => <p className="m-0 text-background">{children}</p>
-                    }}
-                    >
-                    {formatAnnotationExample(ex.source)}
-                  </ReactMarkdown>
-                </TooltipContent>
-              </Tooltip>
-            </li>
-          ))}
-        </ul>
-      </TooltipProvider>
+      <ExampleTranslations examples={examples} tapToTranslate={tapToTranslate} />
     </div>
   )
 }

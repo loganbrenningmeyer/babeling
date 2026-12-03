@@ -1,17 +1,9 @@
 "use client";
 
-import { formatAnnotationExample } from "@/lib/annotationExample";
+import { ExampleTranslations } from "@/app/components/ExampleTranslations";
 import ReactMarkdown from "react-markdown";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-
 import { PronounceButton } from "../Pronounce/PronounceButton";
 import { PassagePronunciation } from "../Pronounce/PassagePronunciation";
 import type { ObserveDefinitionPassage } from "../HoverText/useSpokenPassage";
@@ -41,8 +33,6 @@ export type ExplainEntry = {
   explanation: string;
   examples: ExplainExample[];
 };
-
-const exampleUnderline = "underline decoration-dotted decoration-1 decoration-muted-foreground/55 underline-offset-4 hover:decoration-foreground/75 focus-visible:decoration-foreground/75 aria-expanded:decoration-foreground/75";
 
 export function WordMetadata({ entry, form, tgtLang, audioFallback }: {
   entry: DefineEntry | null;
@@ -156,51 +146,7 @@ export function AnnotateCard({
         >
           <ReactMarkdown>{explainData.explanation}</ReactMarkdown>
 
-          <TooltipProvider delayDuration={200}>
-            <ul>
-              {explainData.examples.map((ex, i) => (
-                <li key={i}>
-                  {mobileDetails ? (
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <button type="button" className={cn("cursor-pointer text-start", exampleUnderline)}>
-                          <ReactMarkdown components={{ p: "span" }}>{formatAnnotationExample(ex.target)}</ReactMarkdown>
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent aria-label={m.library.translation} collisionPadding={8} side="top"
-                        className="w-fit max-w-[min(20rem,calc(100vw-1rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto bg-foreground px-3 py-1.5 font-ui text-sm text-background">
-                        <ReactMarkdown>{formatAnnotationExample(ex.source)}</ReactMarkdown>
-                      </PopoverContent>
-                    </Popover>
-                  ) : (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span tabIndex={0} className={cn("cursor-help text-foreground", exampleUnderline)}>
-                          <ReactMarkdown
-                            components={{
-                              p: ({ children }) => <span>{children}</span>,
-                            }}
-                          >
-                            {formatAnnotationExample(ex.target)}
-                          </ReactMarkdown>
-                        </span>
-                      </TooltipTrigger>
-
-                      <TooltipContent className="text-sm font-ui text-background">
-                        <ReactMarkdown
-                          components={{
-                            p: ({ children }) => <p className="m-0 text-background">{children}</p>,
-                          }}
-                        >
-                          {formatAnnotationExample(ex.source)}
-                        </ReactMarkdown>
-                      </TooltipContent>
-                    </Tooltip>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </TooltipProvider>
+          <ExampleTranslations examples={explainData.examples} tapToTranslate={mobileDetails} />
         </div>
       )}
 
