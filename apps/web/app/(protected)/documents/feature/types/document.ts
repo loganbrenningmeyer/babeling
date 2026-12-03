@@ -46,6 +46,7 @@ export type LoadedDocument = {
   coverImageId: number | null;
   srcLang: string;
   tgtLang: string | null;
+  totalPages: number;
   pages: SavedPage[];
   sections: LoadedSection[];
   images: LoadedDocumentImage[];
@@ -99,6 +100,7 @@ export type LoadedDocumentDTO = {
   cover_image_id: number | null;
   src_lang: string;
   tgt_lang: string | null;
+  total_pages?: number;
   pages: SavedPageDTO[];
   sections: LoadedSectionDTO[];
   images: LoadedDocumentImageDTO[];

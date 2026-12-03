@@ -63,35 +63,13 @@ export default function ReaderPageClient({
   const requestedPageNumber =
     typeof searchParams.page === "string" ? Number(searchParams.page) : 1;
   
-  // -------------------------
-  // Load document by ID
-  // -------------------------
-  const { 
-    document, 
-    loading: documentLoading, 
-    error: documentError 
-  } = useDocumentLoader(docId);
-
-  // -------------------------
-  // Clamp / default page index if out of bounds
-  // -------------------------
-  const pageIndex = useMemo(() => {
-    if (!document || document.pages.length === 0) return 0;
-
-    // Clamp 1-indexed page number / convert to 0-indexed
-    const pageNumber = Number.isFinite(requestedPageNumber) ? Math.floor(requestedPageNumber) : 1;
-    const zeroBased = Math.max(1, pageNumber) - 1;
-
-    return Math.max(0, Math.min(zeroBased, document.pages.length - 1));
-  }, [document, requestedPageNumber]);
-
-  // -------------------------
-  // Get current page / section title from loaded document data
-  // -------------------------
-  const currentPage = useMemo(() => {
-    if (!document) return null;
-    return document.pages[pageIndex] ?? null;
-  }, [document, pageIndex]);
+  const requestedPage = Number.isFinite(requestedPageNumber)
+    ? Math.max(1, Math.min(Math.floor(requestedPageNumber), Number.MAX_SAFE_INTEGER))
+    : 1;
+  const { document, error: documentError, retry: retryDocument } = useDocumentLoader(docId, requestedPage);
+  const pageCount = document?.totalPages ?? 0;
+  const pageIndex = Math.max(0, Math.min(requestedPage, pageCount) - 1);
+  const currentPage = document?.pages.find(page => page.pageNumber === pageIndex + 1) ?? null;
 
   const currentSection = useMemo(() => {
     if (!document) return null;
@@ -121,10 +99,12 @@ export default function ReaderPageClient({
   // -------------------------
   const {
     session,
-    loading: sessLoading,
-    error: sessError,
+    translation,
+    stage,
+    failed,
+    retry,
     updateCachedUi,
-  } = usePageSession({ document, pageIndex, tgtLang });
+  } = usePageSession(currentPage, document?.srcLang, prefsLoading && !searchParams.tgt ? "" : tgtLang);
 
   // -------------------------
   // Reader UI toggles
@@ -167,7 +147,7 @@ export default function ReaderPageClient({
     session,
     isSwapped,
     documentId: document?.documentId ?? null,
-    pageId: document?.pages?.[pageIndex]?.id ?? null,
+    pageId: currentPage?.id ?? null,
     srcLang: document?.srcLang ?? "en",
     tgtLang,
     uiLang,
@@ -220,7 +200,6 @@ export default function ReaderPageClient({
   // -------------------------
   // Page navigation => update URL
   // -------------------------
-  const pageCount = document?.pages.length ?? 0;
 
   const blurSyncKeyRef = useRef<string | null>(null);
   const headerMetaRef = useRef<HTMLDivElement | null>(null);
@@ -323,7 +302,7 @@ export default function ReaderPageClient({
   useEffect(() => {
     if (!document?.documentId) return;
     if (!tgtLang) return;
-    if (pageCount <= 0) return;
+    if (!currentPage || pageCount <= 0) return;
 
     const currentPageNumber = pageIndex + 1;  // DB pages are 1-indexed
 
@@ -338,13 +317,17 @@ export default function ReaderPageClient({
     }, 500);
 
     return () => window.clearTimeout(timer);
-  }, [document?.documentId, pageIndex, pageCount, tgtLang])
+  }, [document?.documentId, pageIndex, pageCount, tgtLang, currentPage])
 
   // -------------------------
   // basic error handling for now
   // -------------------------
-  if (documentError) return <div className="p-4 text-sm text-red-600">{documentError}</div>;
-  if (sessError) return <div className="p-4 text-sm text-red-600">{sessError}</div>;
+  if (documentError) return (
+    <div role="alert" className="flex items-center gap-3 p-4 text-sm">
+      {documentError}
+      <button type="button" onClick={retryDocument} className="underline">{m.reader.footer.retry}</button>
+    </div>
+  );
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
@@ -438,6 +421,14 @@ export default function ReaderPageClient({
         </p>
       )}
 
+      {failed && (
+        <div role="alert" className="flex items-center justify-center gap-3 px-4 py-1 text-sm">
+          {stage === "saving" ? m.reader.footer.saveFailed : stage === "aligning"
+            ? m.reader.footer.alignFailed : m.reader.footer.translationFailed}
+          <button type="button" onClick={retry} className="underline">{m.reader.footer.retry}</button>
+        </div>
+      )}
+
       <div className="min-h-0 flex-1 overflow-hidden">
         <div className="mx-auto h-full w-full max-w-[90rem] overflow-hidden">
           <ReaderShell
@@ -452,7 +443,9 @@ export default function ReaderPageClient({
             currentPage={currentPage}
             documentImages={document?.images ?? []}
             session={session}
-            loading={prefsLoading || documentLoading || sessLoading}
+            translation={translation}
+            loading={prefsLoading || !currentPage}
+            aligning={stage === "aligning" && !failed}
             pageIndex={pageIndex}
             pageCount={pageCount}
             onPrevPage={onPrevPage}

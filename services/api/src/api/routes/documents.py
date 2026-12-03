@@ -12,7 +12,8 @@ from fastapi import (
     UploadFile, 
 )
 from sqlalchemy import update, select, func, and_, or_
-from sqlalchemy.orm import Session
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session, defer
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from api.database.db import get_db
@@ -70,7 +71,7 @@ def _get_existing_uploaded_document(
     bytes or the normalized extracted source text.
     """
     return db.execute(
-        select(Document).where(
+        select(Document).options(defer(Document.src_text)).where(
             Document.source_kind == source_kind,
             or_(
                 Document.source_file_hash == source_file_hash,
@@ -87,30 +88,21 @@ def _update_document_membership(
     doc: Document,
     db: Session,
     user_id: int,
-):
+) -> int:
     """
     Checks / updates user's membership of the given document
     """
-    membership = db.execute(
-        select(UserDocuments).where(
-            UserDocuments.user_id == user_id,
-            UserDocuments.document_id == doc.id,
+    document_id = doc.id
+    db.execute(
+        insert(UserDocuments)
+        .values(user_id=user_id, document_id=document_id)
+        .on_conflict_do_update(
+            index_elements=[UserDocuments.user_id, UserDocuments.document_id],
+            set_={"last_opened_at": func.now()},
         )
-    ).scalar_one_or_none()
-
-    # -- Add document to user_documents
-    if membership is None:
-        membership = UserDocuments(
-            user_id=user_id,
-            document_id=doc.id,
-        )
-        db.add(membership)
-    # -- If membership exists, update last_opened_at
-    else:
-        membership.last_opened_at = func.now()
-
-    db.flush()
+    )
     db.commit()
+    return document_id
 
 
 def _derive_ordered_sections(
@@ -178,37 +170,30 @@ def _save_text_document(
     the Document to the database
     """
     # -------------------------
-    # Load Segmenter / split pages
-    # -------------------------
-    segmenter = get_segmenter(src_lang)
-    pages = segmenter.split_pages(text, max_chars=1800)
-
-    # -------------------------
     # Normalize text / dedupe text by hash
     # -------------------------
     normalized_text = _normalize_text_for_hash(text)
     text_hash = _text_sha256(normalized_text)
 
-    existing_doc = db.execute(
-        select(Document).where(
-            Document.source_kind == "txt",
-            Document.src_lang == src_lang,
-            Document.src_text_hash == text_hash,
-        )
-    ).scalar_one_or_none()
+    find_existing = select(Document).options(defer(Document.src_text)).where(
+        Document.source_kind == "txt",
+        Document.src_lang == src_lang,
+        Document.src_text_hash == text_hash,
+    )
+    existing_doc = db.scalar(find_existing)
 
     try:
         # -------------------------
         # If doc exists, ensure user membership / return ID
         # -------------------------
         if existing_doc is not None:
-            _update_document_membership(existing_doc, db, user.id)
-
-            return DocumentSaveResponse(document_id=existing_doc.id)
+            document_id = _update_document_membership(existing_doc, db, user.id)
+            return _reader_start(db, user, document_id)
         
         # -------------------------
         # Otherwise, create Document + pages + membership
         # -------------------------
+        pages = get_segmenter(src_lang).split_pages(text, max_chars=1800)
         doc = Document(
             title=title,
             source_kind="txt",
@@ -224,7 +209,16 @@ def _save_text_document(
             cover_image_id=None,
         )
         db.add(doc)
-        db.flush()
+        try:
+            db.flush()
+        except IntegrityError:
+            # Another upload may have committed the same normalized text since the lookup.
+            db.rollback()
+            existing_doc = db.scalar(find_existing)
+            if existing_doc is None:
+                raise
+            document_id = _update_document_membership(existing_doc, db, user.id)
+            return _reader_start(db, user, document_id)
 
         # -------------------------
         # Create synthetic DocumentSection (all text)
@@ -283,11 +277,12 @@ def _save_text_document(
         # -------------------------
         # Create membership in UserDocuments / flush DB
         # -------------------------
-        db.add(UserDocuments(user_id=user.id, document_id=doc.id))
+        document_id = doc.id
+        db.add(UserDocuments(user_id=user.id, document_id=document_id))
         db.flush()
         db.commit()
 
-        return DocumentSaveResponse(document_id=doc.id)
+        return _reader_start(db, user, document_id)
     
     except SQLAlchemyError as e:
         db.rollback()
@@ -304,6 +299,7 @@ def _save_epub_document(
     *,
     epub_doc: EpubDocument,
     file_bytes: bytes,
+    source_file_hash: str | None = None,
     source_filename: str | None,
     title: str,
     src_lang: str,
@@ -326,11 +322,12 @@ def _save_epub_document(
     # Compute text / file hashes
     # -------------------------
     src_text_hash = _text_sha256(_normalize_text_for_hash(full_src_text))
-    source_file_hash = hashlib.sha256(file_bytes).hexdigest()
 
     # -------------------------
     # Dedupe by source_file_hash
     # -------------------------
+    if source_file_hash is None:
+        source_file_hash = hashlib.sha256(file_bytes).hexdigest()
     existing_doc = _get_existing_uploaded_document(
         db=db,
         source_kind="epub",
@@ -344,9 +341,8 @@ def _save_epub_document(
         # If doc exists, ensure user membership / return ID
         # -------------------------
         if existing_doc is not None:
-            _update_document_membership(existing_doc, db, user.id)
-
-            return DocumentSaveResponse(document_id=existing_doc.id)
+            document_id = _update_document_membership(existing_doc, db, user.id)
+            return _reader_start(db, user, document_id)
         
         # -------------------------
         # Otherwise, create Document
@@ -495,6 +491,7 @@ def _save_epub_document(
         # -------------------------
         block_rows: list[DocumentPageBlock] = []
 
+        doc.epub_images_complete = True
         for page_i, page in enumerate(epub_pages):
             page_row = page_rows[page_i]
             
@@ -518,6 +515,7 @@ def _save_epub_document(
                 else:
                     img_fk = image_key_to_image_id.get(block.image_key)
                     if img_fk is None:
+                        doc.epub_images_complete = False
                         continue
                     block_rows.append(
                         DocumentPageBlock(
@@ -539,9 +537,8 @@ def _save_epub_document(
         # -------------------------
         # Create user_documents membership
         # -------------------------
-        _update_document_membership(doc, db, user.id)
-
-        return DocumentSaveResponse(document_id=doc.id)
+        document_id = _update_document_membership(doc, db, user.id)
+        return _reader_start(db, user, document_id)
     
     except IntegrityError as e:
         db.rollback()
@@ -554,8 +551,8 @@ def _save_epub_document(
             src_text_hash=src_text_hash,
         )
         if existing_doc is not None:
-            _update_document_membership(existing_doc, db, user.id)
-            return DocumentSaveResponse(document_id=existing_doc.id)
+            document_id = _update_document_membership(existing_doc, db, user.id)
+            return _reader_start(db, user, document_id)
 
         logger.exception(
             "Integrity error while saving EPUB document title=%r src_lang=%s source_filename=%r user_id=%s",
@@ -582,6 +579,7 @@ def _save_pdf_document(
     *,
     pdf_doc: PdfDocument,
     file_bytes: bytes,
+    source_file_hash: str | None = None,
     source_filename: str | None,
     title: str,
     src_lang: str,
@@ -608,11 +606,12 @@ def _save_pdf_document(
     # Compute text / file hashes
     # -------------------------
     src_text_hash = _text_sha256(_normalize_text_for_hash(full_src_text))
-    source_file_hash = hashlib.sha256(file_bytes).hexdigest()
 
     # -------------------------
     # Dedupe by source_file_hash
     # -------------------------
+    if source_file_hash is None:
+        source_file_hash = hashlib.sha256(file_bytes).hexdigest()
     existing_doc = _get_existing_uploaded_document(
         db=db,
         source_kind="pdf",
@@ -626,9 +625,8 @@ def _save_pdf_document(
         # If doc exists, ensure user membership / return ID
         # -------------------------
         if existing_doc is not None:
-            _update_document_membership(existing_doc, db, user.id)
-
-            return DocumentSaveResponse(document_id=existing_doc.id)
+            document_id = _update_document_membership(existing_doc, db, user.id)
+            return _reader_start(db, user, document_id)
         
         # -------------------------
         # Otherwise, create Document
@@ -822,9 +820,8 @@ def _save_pdf_document(
         # -------------------------
         # Create user_documents membership
         # -------------------------
-        _update_document_membership(doc, db, user.id)
-
-        return DocumentSaveResponse(document_id=doc.id)
+        document_id = _update_document_membership(doc, db, user.id)
+        return _reader_start(db, user, document_id)
 
     except IntegrityError as e:
         db.rollback()
@@ -837,8 +834,8 @@ def _save_pdf_document(
             src_text_hash=src_text_hash,
         )
         if existing_doc is not None:
-            _update_document_membership(existing_doc, db, user.id)
-            return DocumentSaveResponse(document_id=existing_doc.id)
+            document_id = _update_document_membership(existing_doc, db, user.id)
+            return _reader_start(db, user, document_id)
 
         logger.exception(
             "Integrity error while saving PDF document title=%r src_lang=%s source_filename=%r user_id=%s",
@@ -886,7 +883,7 @@ def split_and_save(
 # -- Parse file and create new document
 # -------------------------
 @router.post("/upload")
-async def create_document_with_file(
+def create_document_with_file(
     title: str = Form(...),
     src_lang: str = Form(...),
     file: UploadFile = File(...),
@@ -897,7 +894,7 @@ async def create_document_with_file(
     suffix = Path(filename).suffix.lower()
 
     # -- Read file as bytes
-    contents = await file.read()
+    contents = file.file.read()
 
     try:
         # =========================
@@ -914,6 +911,18 @@ async def create_document_with_file(
                 user=user,
             )
 
+        if suffix in {".epub", ".pdf"}:
+            file_hash = hashlib.sha256(contents).hexdigest()
+            known_file = select(Document).options(defer(Document.src_text)).where(
+                Document.source_kind == suffix[1:], Document.source_file_hash == file_hash
+            )
+            if suffix == ".epub":
+                known_file = known_file.where(Document.epub_images_complete.is_(True))
+            existing = db.scalar(known_file)
+            if existing is not None:
+                document_id = _update_document_membership(existing, db, user.id)
+                return _reader_start(db, user, document_id)
+
         # =========================
         # ( .epub ): Parse with EpubParser and return EpubDocument information
         # =========================
@@ -923,6 +932,7 @@ async def create_document_with_file(
             return _save_epub_document(
                 epub_doc=epub_doc,
                 file_bytes=contents,
+                source_file_hash=file_hash,
                 source_filename=filename,
                 title=title,
                 src_lang=src_lang,
@@ -938,6 +948,7 @@ async def create_document_with_file(
             return _save_pdf_document(
                 pdf_doc=pdf_doc,
                 file_bytes=contents,
+                source_file_hash=file_hash,
                 source_filename=filename,
                 title=title,
                 src_lang=src_lang,
@@ -968,17 +979,24 @@ async def create_document_with_file(
 # GET: /api/documents/[documentId]
 # -- Load a document and its translations
 # -------------------------
+def _reader_start(db: Session, user: AppUser, document_id: int) -> DocumentSaveResponse:
+    reader = load_document(document_id, db=db, user=user, page_number=1)
+    return DocumentSaveResponse(document_id=document_id, reader=reader)
+
+
 @router.get("/{document_id}")
 def load_document(
     document_id: int,
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
+    page_number: int | None = None,
 ) -> DocumentLoadResponse:
     # -------------------------
     # Authorize via user_documents ownership
     # -------------------------
     entry = db.execute(
         select(Document, UserDocuments.study_original, UserDocuments.custom_title)
+        .options(defer(Document.src_text))
         .join(UserDocuments, UserDocuments.document_id == Document.id)
         .where(Document.id == document_id, UserDocuments.user_id == user.id)
     ).one_or_none()
@@ -998,11 +1016,11 @@ def load_document(
     # -------------------------
     # Get DocumentPages by page_number
     # -------------------------
-    pages = db.execute(
-        select(DocumentPage)
-        .where(DocumentPage.document_id == doc.id)
-        .order_by(DocumentPage.page_number.asc())
-    ).scalars().all()
+    page_query = select(DocumentPage).where(DocumentPage.document_id == doc.id)
+    if page_number is not None:
+        number = max(1, min(page_number, doc.total_pages))
+        page_query = page_query.where(DocumentPage.page_number == number)
+    pages = db.scalars(page_query.order_by(DocumentPage.page_number)).all()
 
     # -------------------------
     # Get DocumentPageBlocks by page_number -> block_index
@@ -1026,31 +1044,35 @@ def load_document(
     # -------------------------
     # Get DocumentImages by ID
     # -------------------------
-    images = db.execute(
-        select(DocumentImage)
-        .where(DocumentImage.document_id == doc.id)
-        .order_by(DocumentImage.id.asc())
-    ).scalars().all()
+    image_query = select(
+        DocumentImage.id, DocumentImage.media_type, DocumentImage.byte_length
+    ).where(DocumentImage.document_id == doc.id)
+    if page_number is not None:
+        image_ids = {b.document_image_id for b in blocks if b.document_image_id is not None}
+        image_query = image_query.where(DocumentImage.id.in_(image_ids))
+    images = db.execute(image_query.order_by(DocumentImage.id)).all()
 
     # -------------------------
     # Determine most recent target language
     # -- Most recent PageTranslation whose document_page_id -> document_id / src_lang
     # -------------------------
-    latest_tgt_lang = db.execute(
-        select(PageTranslation.tgt_lang)
-        .join(DocumentPage, DocumentPage.id == PageTranslation.document_page_id)
-        .where(
-            DocumentPage.document_id == doc.id,
-            PageTranslation.src_lang == doc.src_lang,
-            PageTranslation.tgt_lang != doc.src_lang,
-        )
-        .group_by(PageTranslation.tgt_lang)
-        .order_by(
-            func.count(PageTranslation.id).desc(),
-            func.max(PageTranslation.created_at).desc(),
-        )
-        .limit(1)
-    ).scalar_one_or_none()
+    latest_tgt_lang = None
+    if page_number is None:
+        latest_tgt_lang = db.execute(
+            select(PageTranslation.tgt_lang)
+            .join(DocumentPage, DocumentPage.id == PageTranslation.document_page_id)
+            .where(
+                DocumentPage.document_id == doc.id,
+                PageTranslation.src_lang == doc.src_lang,
+                PageTranslation.tgt_lang != doc.src_lang,
+            )
+            .group_by(PageTranslation.tgt_lang)
+            .order_by(
+                func.count(PageTranslation.id).desc(),
+                func.max(PageTranslation.created_at).desc(),
+            )
+            .limit(1)
+        ).scalar_one_or_none()
 
     return DocumentLoadResponse(
         study_original=study_original,
@@ -1061,6 +1083,7 @@ def load_document(
         cover_image_id=doc.cover_image_id,
         src_lang=doc.src_lang,
         tgt_lang=latest_tgt_lang,
+        total_pages=doc.total_pages,
         pages=[
             DocumentPageOut(
                 id=p.id,

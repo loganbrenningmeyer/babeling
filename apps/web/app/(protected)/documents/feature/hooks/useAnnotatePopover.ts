@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import type { ReaderSession } from "../types/readerSession";
 import type {
@@ -248,6 +248,11 @@ export function useAnnotatePopover({
     },
     [reset]
   );
+
+  // A selection and its pending lookup belong to one page and reading direction.
+  useLayoutEffect(() => {
+    return () => onPopoverOpenChange(false);
+  }, [documentId, pageId, logicalTgtLang, uiLang, onPopoverOpenChange]);
 
   /**************************
    * `buildCurrentGlossaryItemSaveRequest()`

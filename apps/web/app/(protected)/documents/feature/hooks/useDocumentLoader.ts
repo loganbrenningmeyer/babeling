@@ -1,65 +1,50 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "@clerk/nextjs";
+import { useEffect, useRef, useState } from "react";
 import { getDocumentById } from "../api/documents";
+import { takeUpload } from "../lib/uploadHandoff";
 import type { LoadedDocument } from "../types/document";
 
+export function useDocumentLoader(documentId: number | null, pageNumber: number) {
+  const { userId } = useAuth();
+  const scope = userId && documentId != null ? `${userId}/${documentId}` : null;
+  const cache = useRef(new Map<number, LoadedDocument>());
+  const [result, setResult] = useState<{
+    scope: string;
+    document: LoadedDocument;
+  } | null>(null);
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const key = `${scope}/${pageNumber}/${attempt}`;
 
-/**************************
- * `useDocumentLoader()`
- * -- Fetches document data by documentId and returns the LoadedDocument
- * 
- * @param documentId - ID of document to load
- **************************/
-export function useDocumentLoader(documentId: number | null) {
-  const [document, setDocument] = useState<LoadedDocument | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const cachedScope = useRef<string | null>(null);
 
-  // Prevent older requests from winning the race
-  const requestIdRef = useRef(0);
-
-  const load = useCallback(async () => {
-    if (documentId == null) return;
-
-    // Bind the response to this load so a previous document cannot replace it.
-    const reqId = ++requestIdRef.current;
-    setLoading(true);
-    setError(null);
-
-    // -------------------------
-    // Get LoadedDocument by documentId
-    // -------------------------
-    try {
-      const data = await getDocumentById(documentId);
-      if (requestIdRef.current !== reqId) return;
-
-      setDocument(data);
-
-    } catch (e: any) {
-      if (requestIdRef.current !== reqId) return;
-
-      setDocument(null);
-      setError(e?.message ?? "Failed to load document");
-
-    } finally {
-      if (requestIdRef.current === reqId) {
-        setLoading(false);
-      }
-    }
-  }, [documentId]);
-
-  // -------------------------
-  // Run automatically when documentId changes
-  // -------------------------
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!userId || !scope || documentId == null) return;
+    if (cachedScope.current !== scope) {
+      cache.current.clear();
+      cachedScope.current = scope;
+    }
+    const controller = new AbortController();
+    const cached = cache.current.get(pageNumber)
+      ?? (pageNumber === 1 ? takeUpload(userId, documentId) : null);
+    if (cached) cache.current.set(pageNumber, cached);
+    const request = cached ? Promise.resolve(cached) : getDocumentById(documentId, pageNumber, controller.signal);
+    request.then(document => {
+      if (controller.signal.aborted) return;
+      cache.current.set(pageNumber, document);
+      setFailure(null);
+      setResult({ scope, document });
+    }).catch((error: Error) => {
+      if (!controller.signal.aborted) setFailure({ key, message: error.message });
+    });
+    return () => controller.abort();
+  }, [userId, scope, documentId, pageNumber, key]);
 
   return {
-    document,
-    loading,
-    error,
-    reload: load,
+    document: result && result.scope === scope ? result.document : null,
+    retry: () => setAttempt(n => n + 1),
+    error: failure?.key === key ? failure.message : null,
   };
 }

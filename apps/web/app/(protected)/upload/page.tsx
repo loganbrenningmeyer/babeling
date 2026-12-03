@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useAuth } from "@clerk/nextjs";
+import { rememberUpload } from "../documents/feature/lib/uploadHandoff";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -35,6 +37,7 @@ const LANGS: LangCode[] = ["en", "fr", "es", "de", "it"];
 
 export default function UploadPage() {
   const router = useRouter();
+  const { userId } = useAuth();
 
   const {
     srcLang: prefSrcLang,
@@ -220,9 +223,11 @@ export default function UploadPage() {
 
       if (!result) return;
 
+      if (userId && result.reader) rememberUpload(userId, result.reader);
+
       // Begin document reading session with tgtLang on the first page
       router.push(
-        `/documents/${result.documentId}?tgt=${encodeURIComponent(tgtLang)}&page=0`
+        `/documents/${result.documentId}?tgt=${encodeURIComponent(tgtLang)}&page=1`
       );
     } catch (e) {
       console.error("Failed to start reading session", e);

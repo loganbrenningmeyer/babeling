@@ -25,7 +25,11 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const documentId = url.searchParams.get("document_id");
 
-  const res = await fetch(`${API_BASE_URL}/documents/${documentId}`, {
+  const endpoint = new URL(`${API_BASE_URL}/documents/${documentId}`);
+  const number = url.searchParams.get("page_number");
+  if (number !== null) endpoint.searchParams.set("page_number", number);
+
+  const res = await fetch(endpoint, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
