@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const { token } = authResult;
   const { API_BASE_URL } = baseUrlResult;
 
-  const { document_id, tgt_lang, current_page_number } = await req.json();
+  const { document_id, tgt_lang, current_page_number, create_only } = await req.json();
 
   // Check the request fields here / the API checks the page against the document length.
   if (
@@ -44,6 +44,7 @@ export async function POST(req: Request) {
       document_id,
       tgt_lang,
       current_page_number,
+      create_only,
     }),
     cache: "no-store",
   });

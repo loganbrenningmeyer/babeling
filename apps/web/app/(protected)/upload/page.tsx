@@ -30,11 +30,7 @@ import { StageProgress } from "@/app/components/StageProgress";
 import { LangBadge } from "@/app/components/LangBadge";
 import { TabbedInputCard } from "./feature/components/TabbedInputCard";
 import { Separator } from "@/components/ui/separator";
-import { getLangSelectColors } from "@/types/langs";
-
-type LangCode = "en" | "fr" | "es" | "de" | "it";
-
-const LANGS: LangCode[] = ["en", "fr", "es", "de", "it"];
+import { getLangSelectColors, TRANSLATION_LANGS } from "@/types/langs";
 
 const fileSteps = ["preparingUpload", "uploadingDocument", "preparingPages", "openingReader"] as const;
 const uploadSteps = {
@@ -110,14 +106,14 @@ export default function UploadPage() {
   }
 
   const syncLanguagesForImportedBook = useCallback((bookLanguages: string[]) => {
-    const importedSrcLang = LANGS.find((lang) => bookLanguages.includes(lang));
+    const importedSrcLang = TRANSLATION_LANGS.find((lang) => bookLanguages.includes(lang));
     if (!importedSrcLang) return;
 
     setLocalSrcLang(importedSrcLang);
 
     if (tgtLang === importedSrcLang) {
       const nextTgtLang =
-        LANGS.find((lang) => lang !== importedSrcLang) ?? importedSrcLang;
+        TRANSLATION_LANGS.find((lang) => lang !== importedSrcLang) ?? importedSrcLang;
       setLocalTgtLang(nextTgtLang);
     }
   }, [tgtLang]);
@@ -342,7 +338,7 @@ export default function UploadPage() {
                 </div>
               </SelectTrigger>
               <SelectContent position="popper" align="start">
-                {LANGS.map((l) => (
+                {TRANSLATION_LANGS.map((l) => (
                   <SelectItem
                     key={l}
                     value={l}
@@ -416,7 +412,7 @@ export default function UploadPage() {
                 </div>
               </SelectTrigger>
               <SelectContent position="popper" align="start">
-                {LANGS.map((l) => (
+                {TRANSLATION_LANGS.map((l) => (
                   <SelectItem
                     key={l}
                     value={l}

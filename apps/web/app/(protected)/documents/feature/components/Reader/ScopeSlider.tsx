@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import styles from "./ScopeSlider.module.css";
 
-export function ScopeSlider<T extends string>({ scopes, value, onChange, labels, name, prefix, badgeClassName, onSelect }: {
+export function ScopeSlider<T extends string>({ scopes, value, onChange, labels, name, prefix, badgeClassName }: {
   scopes: readonly T[];
   value: T;
   onChange: (value: T) => void;
@@ -9,7 +9,6 @@ export function ScopeSlider<T extends string>({ scopes, value, onChange, labels,
   name: string;
   prefix?: string;
   badgeClassName?: string;
-  onSelect?: () => void;
 }) {
   return (
     <label className={`inline-flex shrink-0 flex-col items-center text-xs leading-none ${styles.labeled}`}>
@@ -35,7 +34,6 @@ export function ScopeSlider<T extends string>({ scopes, value, onChange, labels,
           value={scopes.indexOf(value)}
           aria-label={name}
           aria-valuetext={labels[value]}
-          onPointerDown={onSelect}
           onChange={event => onChange(scopes[event.currentTarget.valueAsNumber])}
         />
       </span>

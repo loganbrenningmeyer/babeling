@@ -2,6 +2,7 @@ import torch
 
 from binaryalign.tokenization import BinaryAlignTokenizer, Segmenter
 from binaryalign.models import BinaryAlignModel, BinaryAlignClassifier, load_backbone
+from binaryalign.models.student import WordPairStudent, checkpoint_backbone
 from binaryalign.inference import BinaryAlign, AlignmentData
 from babeling_nlp.schemas.align import AlignedParagraph
 
@@ -13,12 +14,17 @@ class Aligner:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
         tokenizer = BinaryAlignTokenizer(model_name)
-        backbone = load_backbone(model_name, tokenizer.vocab_size)
-        classifier = BinaryAlignClassifier(backbone.config.hidden_size)
-        model = BinaryAlignModel(backbone, classifier)
-
         # Restore on CPU first so a GPU-trained checkpoint also loads on a CPU host.
-        ckpt = torch.load(ckpt_path, map_location="cpu")
+        ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True, mmap=True)
+        if ckpt.get("architecture") == "word_pair_student":
+            backbone = checkpoint_backbone(model_name, tokenizer.vocab_size)
+            model = WordPairStudent(backbone, ckpt["projection_dim"])
+            self.reader_threshold = float(ckpt["threshold"])
+        else:
+            backbone = load_backbone(model_name, tokenizer.vocab_size)
+            classifier = BinaryAlignClassifier(backbone.config.hidden_size)
+            model = BinaryAlignModel(backbone, classifier)
+            self.reader_threshold = 0.025
 
         model.load_state_dict(ckpt["model"])
         model.to(device)

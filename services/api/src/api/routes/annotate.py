@@ -8,7 +8,7 @@ from api.schemas.annotate import (
 )
 from babeling_nlp.define import get_definition_candidates
 from babeling_nlp.utils import mark_words, extract_text_group
-from api.services.gemini import get_gemini
+from api.services.annotation import generate_card
 
 
 router = APIRouter(prefix="/annotate", tags=["annotate"])
@@ -57,9 +57,9 @@ def annotate(req: AnnotateRequest):
     tgt_word = req.tgt.words[req.tgt_idx]
     candidates = get_definition_candidates(tgt_word, req.tgt_lang)
 
-    gemini_api = get_gemini(req.src_lang, req.tgt_lang, req.ui_lang)
-
-    res = gemini_api.annotate(
+    res = generate_card(
+        src_lang=req.src_lang,
+        ui_lang=req.ui_lang,
         candidates=candidates,
         tgt_word=tgt_word,
         tgt_lang=req.tgt_lang,

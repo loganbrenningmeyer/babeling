@@ -86,10 +86,12 @@ type MessagesSchema = {
   // -------------------------
   reader: {
     listen: {
+      settings: string;
       speed: string;
       toggle: string;
       prefix: string;
       error: string;
+      busy: string;
     },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
@@ -268,6 +270,9 @@ type MessagesSchema = {
     deleteFailed: string;
     cancel: string;
     delete: string;
+    addTranslation: string;
+    addTranslationFailed: string;
+    translateInto: string;
     noTranslationsYet: string;
     progress: string;
     back: string;
@@ -364,10 +369,12 @@ export const en = {
   // -------------------------
   reader: {
     listen: {
+      settings: "Listen settings",
       speed: "Speed",
       toggle: "Listen",
       prefix: "Listen to",
       error: "Audio unavailable. Select the text to try again.",
+      busy: "Pronunciation is busy. Try again in a moment.",
     },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
@@ -566,6 +573,9 @@ export const en = {
     deleteFailed: "Couldn’t delete this item. Try again.",
     cancel: "Cancel",
     delete: "Delete",
+    addTranslation: "Add translation",
+    addTranslationFailed: "Couldn’t add the translation. Try again.",
+    translateInto: "Translate into…",
     noTranslationsYet: "No translations yet",
     progress: "Progress",
     back: "Back",
@@ -662,10 +672,12 @@ export const es = {
   // -------------------------
   reader: {
     listen: {
+      settings: "Ajustes de escucha",
       speed: "Velocidad",
       toggle: "Escuchar",
       prefix: "Escuchar",
       error: "Audio no disponible. Selecciona el texto para volver a intentarlo.",
+      busy: "El servicio de pronunciación está ocupado. Inténtalo de nuevo en un momento.",
     },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
@@ -864,6 +876,9 @@ export const es = {
     deleteFailed: "No se pudo eliminar el elemento. Inténtalo de nuevo.",
     cancel: "Cancelar",
     delete: "Eliminar",
+    addTranslation: "Añadir traducción",
+    addTranslationFailed: "No se pudo añadir la traducción. Vuelve a intentarlo.",
+    translateInto: "Traducir al…",
     noTranslationsYet: "Aún no hay traducciones",
     progress: "Progreso",
     back: "Volver",
@@ -960,10 +975,12 @@ export const fr = {
   // -------------------------
   reader: {
     listen: {
+      settings: "Réglages d’écoute",
       speed: "Vitesse",
       toggle: "Écouter",
       prefix: "Écouter",
       error: "Audio indisponible. Sélectionnez le texte pour réessayer.",
+      busy: "Le service de prononciation est occupé. Réessayez dans un instant.",
     },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
@@ -1162,6 +1179,9 @@ export const fr = {
     deleteFailed: "La suppression a échoué. Veuillez réessayer.",
     cancel: "Annuler",
     delete: "Supprimer",
+    addTranslation: "Ajouter une traduction",
+    addTranslationFailed: "Impossible d’ajouter la traduction. Réessayez.",
+    translateInto: "Traduire en…",
     noTranslationsYet: "Aucune traduction pour le moment",
     progress: "Progression",
     back: "Retour",
@@ -1258,10 +1278,12 @@ export const de = {
   // -------------------------
   reader: {
     listen: {
+      settings: "Höreinstellungen",
       speed: "Tempo",
       toggle: "Anhören",
       prefix: "Anhören",
       error: "Audio nicht verfügbar. Wähle den Text erneut aus.",
+      busy: "Die Sprachausgabe ist ausgelastet. Versuche es gleich noch einmal.",
     },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
@@ -1460,6 +1482,9 @@ export const de = {
     deleteFailed: "Löschen fehlgeschlagen. Bitte versuche es erneut.",
     cancel: "Abbrechen",
     delete: "Löschen",
+    addTranslation: "Übersetzung hinzufügen",
+    addTranslationFailed: "Die Übersetzung konnte nicht hinzugefügt werden. Versuche es erneut.",
+    translateInto: "Übersetzen ins…",
     noTranslationsYet: "Noch keine Übersetzungen",
     progress: "Fortschritt",
     back: "Zurück",
@@ -1556,10 +1581,12 @@ export const it = {
   // -------------------------
   reader: {
     listen: {
+      settings: "Impostazioni di ascolto",
       speed: "Velocità",
       toggle: "Ascolta",
       prefix: "Ascolta",
       error: "Audio non disponibile. Seleziona il testo per riprovare.",
+      busy: "Il servizio di pronuncia è occupato. Riprova tra poco.",
     },
     // ---- ( Blur-mode Toggle )
     blurModeToggle: {
@@ -1758,6 +1785,9 @@ export const it = {
     deleteFailed: "Eliminazione non riuscita. Riprova.",
     cancel: "Annulla",
     delete: "Elimina",
+    addTranslation: "Aggiungi traduzione",
+    addTranslationFailed: "Impossibile aggiungere la traduzione. Riprova.",
+    translateInto: "Traduci in…",
     noTranslationsYet: "Nessuna traduzione ancora",
     progress: "Avanzamento",
     back: "Indietro",

@@ -2,8 +2,9 @@
   position: absolute;
   z-index: 20;
   top: 50%;
-  left: min(var(--eye-inset), calc(var(--study-center) - var(--study-tag-half, 0px) - 2.375rem));
+  left: min(var(--eye-inset), calc(var(--study-center) - var(--study-tag-half, 0px) - 4.25rem));
   translate: 0 -50%;
+  flex-shrink: 0;
   pointer-events: auto;
   display: flex;
   align-items: center;
@@ -11,42 +12,10 @@
 @media (width >= 48rem) {
   [data-expanded] .control { left: var(--eye-inset); }
 }
-.flyout {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  padding-top: .25rem;
-  --motion-duration: 150ms;
-  visibility: hidden;
-  transition: visibility 0s linear var(--motion-duration);
-}
-.flyout[data-open="true"] {
-  visibility: visible;
-  transition-delay: 0s;
-}
 .panel {
-  opacity: 0;
-  transform: translateY(-.5rem) scale(.95);
-  transform-origin: top left;
-  transition: opacity var(--motion-duration) ease, transform var(--motion-duration) ease;
   display: flex;
   align-items: center;
   gap: .875rem;
-  width: max-content;
-  max-width: calc(100vw - 1rem);
-  padding: .75rem 1rem .25rem;
-  border: 1px solid var(--border);
-  border-radius: .75rem;
-  background: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow: 0 2px 6px rgb(0 0 0 / .08);
-}
-.flyout[data-open="true"] .panel {
-  opacity: 1;
-  transform: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .flyout { --motion-duration: 0s; }
 }
 @media (width < 48rem) {
   .control { position: relative; inset: auto; translate: none; }

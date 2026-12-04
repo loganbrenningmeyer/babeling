@@ -9,6 +9,7 @@ artifacts/*
 Icon?
 .vscode/
 *.sqlite*
+api_costs.sh
 delete_tables.sh
 init_db.sh
 reset_db.sh
@@ -17,3 +18,9 @@ reset_db.sh
 *.epub
 *.Identifier
 testing/
+work/
+/apps/web/public/local-pronunciation.html
+.env
+.env.*
+!.env.example
+!.env.sample

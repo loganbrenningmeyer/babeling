@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ChevronDown, Opacity, RefreshCw, ChevronLeft, ChevronRight, Book, Brain, Repeat, SquareChevronRight, SquareChevronLeft } from "lucide-react";
@@ -8,7 +9,7 @@ import { ChevronDown, Opacity, RefreshCw, ChevronLeft, ChevronRight, Book, Brain
 import type { LoadedDocumentImage, SavedPage } from "../types/document";
 import type { TranslateResponse } from "../types/translate";
 import type { ReaderSession } from "../types/readerSession";
-import { blurSettings, type BlurMode } from "../types/blur";
+import { blurScopes, blurSettings, type BlurMode } from "../types/blur";
 import {
   LangLabels,
   toUiLang,
@@ -31,11 +32,12 @@ import {
 } from "@/app/(protected)/documents/feature/components/Annotate/AnnotateCard";
 import { ScopeSlider } from "./Reader/ScopeSlider";
 import type { ObserveDefinitionPassage } from "./HoverText/useSpokenPassage";
-import { ListenControl } from "./Pronounce/ListenControl";
+import { ListenControl, ListenSettings } from "./Pronounce/ListenControl";
 import { DefinitionPlayback } from "./Pronounce/DefinitionPlayback";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
 import { LANG_COLOR_BY_CODE } from "@/types/langs";
 
+const listenScopeKey = "babeling.listenScope";
 const mobileReaderQuery = "(width < 48rem)";
 const isMobileReader = () => window.matchMedia(mobileReaderQuery).matches;
 
@@ -155,7 +157,7 @@ export function ReaderShell({
   const helpPane = isSwapped ? translatedPane : originalPane;
   const annotateTgtLang = studyPane.lang;
   const listenPane = expandedPane ?? "study";
-  const listenLang = listenPane === "help" ? helpPane.lang : studyPane.lang;
+  const spokenPane = listenPane === "help" ? helpPane : studyPane;
   const blurHelp = sourceBlurEnabled && expandedPane !== "help";
 
   const subscribeToViewport = useCallback((notify: () => void) => {
@@ -201,12 +203,29 @@ export function ReaderShell({
 
   const [definitionWord, setDefinitionWord] = useState<{ index: number; observe: ObserveDefinitionPassage }>();
   const [listenEnabled, setListenEnabled] = useState(false);
-  const [listenScope, setListenScope] = useState<BlurMode>("sentence");
+  const [listenScope, setListenScope] = useState<BlurMode>(() => {
+    try {
+      const saved = window.localStorage.getItem(listenScopeKey);
+      return blurScopes.find(scope => scope === saved) ?? "sentence";
+    } catch {
+      return "sentence";
+    }
+  });
   const player = usePronunciation();
   const { play, stop, loading: audioLoading, error: audioError } = player;
   useEffect(() => {
     stop();
   }, [documentId, currentPage?.id, annotateTgtLang, expandedPane, loading, stop]);
+
+  function changeListenScope(scope: BlurMode) {
+    if (listenEnabled) stop();
+    setListenScope(scope);
+    try {
+      window.localStorage.setItem(listenScopeKey, scope);
+    } catch {
+      // The selection still applies for this reader session.
+    }
+  }
 
   function enableListen(enabled: boolean) {
     setListenEnabled(enabled);
@@ -302,16 +321,20 @@ export function ReaderShell({
           </button>
         )}
         {side === listenPane && (
-          <ListenControl
-            enabled={listenEnabled} disabled={!session || loading}
-            scope={listenScope} msgs={msgs.listen} labels={msgs.blurModeToggle} loading={audioLoading}
-            badgeClassName={`${pane.colors.bg} ${pane.colors.text} ${pane.colors.border}`}
-            onToggle={() => enableListen(!listenEnabled)}
-            onScopeChange={scope => {
-              setListenScope(scope);
-              enableListen(true);
-            }}
-          />
+          <Popover>
+            <ListenControl
+              enabled={listenEnabled} disabled={!session || loading}
+              msgs={msgs.listen} loading={audioLoading}
+              onToggle={() => enableListen(!listenEnabled)}
+            />
+            {session && !loading && (
+              <ListenSettings
+                scope={listenScope} msgs={msgs.listen} labels={msgs.blurModeToggle}
+                badgeClassName={`${pane.colors.bg} ${pane.colors.text} ${pane.colors.border}`}
+                onScopeChange={changeListenScope}
+              />
+            )}
+          </Popover>
         )}
       </div>
     );
@@ -424,28 +447,30 @@ export function ReaderShell({
                   }}
                   lookupOpen={interaction.popoverOpen}
                   listenScope={listenEnabled ? listenScope : null}
-                  onListen={(text, observe) => { void play(text, listenLang, observe); }}
+                  onListen={(text, observe) => { void play(text, spokenPane.lang, observe); }}
                   expandedPane={expandedPane}
                 />
               )}
             </div>
-            {mobileReader && interaction.popoverOpen && interaction.anchorEl && (
-              <MobileLookup
-                observePassage={definitionWord?.observe}
-                anchor={interaction.anchorEl}
-                loading={interaction.explanationLoading || !session}
-                defineData={interaction.defineData}
-                explainData={interaction.explainData}
-                tgtLang={annotateTgtLang}
-                isBookmarked={interaction.isBookmarked}
-                onToggleBookmark={interaction.onToggleBookmark}
-                onOpenChange={interaction.onPopoverOpenChange}
-              />
-            )}
+            <AnimatePresence>
+              {mobileReader && interaction.popoverOpen && interaction.anchorEl && (
+                <MobileLookup
+                  observePassage={definitionWord?.observe}
+                  anchor={interaction.anchorEl}
+                  loading={interaction.explanationLoading || !session}
+                  defineData={interaction.defineData}
+                  explainData={interaction.explainData}
+                  tgtLang={annotateTgtLang}
+                  isBookmarked={interaction.isBookmarked}
+                  onToggleBookmark={interaction.onToggleBookmark}
+                  onOpenChange={interaction.onPopoverOpenChange}
+                />
+              )}
+            </AnimatePresence>
           </div>
           <div role="status" aria-atomic="true" className="pointer-events-none absolute bottom-3 right-3 z-20">
             {audioError && listenEnabled && (
-              <p className="rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-sm">{msgs.listen.error}</p>
+              <p className="rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-sm">{audioError === "busy" ? msgs.listen.busy : msgs.listen.error}</p>
             )}
             {activeStep && (
               <StageProgress
@@ -596,5 +621,9 @@ export function ReaderShell({
     </div>
   );
 
-  return <DefinitionPlayback.Provider value={{ player, wordIndex: definitionWord?.index }}>{reader}</DefinitionPlayback.Provider>;
+  return (
+    <DefinitionPlayback.Provider value={{ player, wordIndex: definitionWord?.index }}>
+      {reader}
+    </DefinitionPlayback.Provider>
+  );
 }

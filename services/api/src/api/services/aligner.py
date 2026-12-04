@@ -120,6 +120,10 @@ def align_reader(req: AlignRequest) -> AlignResponse:
 
         model = align_locally(req)
 
+    return reader_alignment(req, model)
+
+
+def reader_alignment(req: AlignRequest, model: ModelAlignment) -> AlignResponse:
     # -------------------------
     # Fill reader highlights before returning the model's token indices
     # -------------------------

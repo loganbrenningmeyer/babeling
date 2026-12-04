@@ -2,8 +2,10 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 import numpy as np
+import torch
 
 from binaryalign.models import BinaryAlignModel
+from binaryalign.models.student import WordPairStudent, encode_pairs
 from binaryalign.tokenization import BinaryAlignTokenizer, Segmenter
 from babeling_nlp.schemas.align import AlignedParagraph
 
@@ -54,7 +56,7 @@ class ReaderAlignmentData(AlignmentData):
 class BinaryAlign:
     def __init__(
         self,
-        model: BinaryAlignModel,
+        model: BinaryAlignModel | WordPairStudent,
         tokenizer: BinaryAlignTokenizer,
     ):
         self.model = model
@@ -74,10 +76,21 @@ class BinaryAlign:
             inverse[int(j)].append(int(i))
         return dict(forward), dict(inverse)
 
+    @torch.inference_mode()
     def word_scores(self, source, target, source_indices=None):
-        """Maximum probability per target word, retaining scores below the cutoff."""
+        """Score requested source rows while retaining sentence-local word indices."""
         if source_indices is None:
             source_indices = list(range(len(source)))
+        if isinstance(self.model, WordPairStudent):
+            # Keep truncated words in the reader grid, with no predicted links.
+            grid = np.full((len(source), len(target)), -np.inf, dtype=np.float32)
+            if source and target:
+                inputs = encode_pairs(self.tokenizer, [source], [target], self.model.device)
+                logits, valid = self.model(*inputs)
+                visible = logits[0].sigmoid().masked_fill(~valid[0], -torch.inf).cpu().numpy()
+                grid[:visible.shape[0], :visible.shape[1]] = visible
+            return grid[source_indices]
+
         encoding, ids, attention, target_mask = self.create_batch(source, target, source_indices)
         _, scores, mask = self.model.predict(ids, attention, target_mask)
         scores, mask = scores.cpu().numpy(), mask.cpu().numpy()

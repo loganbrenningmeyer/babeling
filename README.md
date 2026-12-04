@@ -13,30 +13,34 @@ For a new machine:
 - Install the API and NLP packages in your Babeling Python environment with `python -m pip install -e ./packages/babeling-nlp -e ./services/api`. The launcher uses an active virtualenv or non-base Conda environment. With Conda available and neither active, it selects the environment named `babeling`. Otherwise it uses `python3`.
 - For Railway Postgres, run `railway login` and `railway link` from the repo root, select the intended project and environment, and configure Railway SSH access. Export the app's development settings in your shell, including `NEXT_PUBLIC_API_URL=http://localhost:8000` and a PostgreSQL `DATABASE_URL` with your credentials, database name and host `127.0.0.1:15432` or `localhost:15432`.
 
-When the database URL points at that local port, the API launcher opens the Postgres tunnel or reuses an existing one and waits for a successful database query before starting Uvicorn.
+When the database URL points at that local port, the API launcher opens the Postgres tunnel or reuses an existing one and waits for a successful database query before starting Uvicorn. If another process holds that port and the database check fails, the launcher opens a fresh tunnel on an available port and passes its URL to the API.
 
 ### Speechify pronunciation trial
 
-Export `SPEECHIFY_API_KEY` in the shell that starts the Python API. Run `npm run dev:speechify` and open <http://localhost:3100/library>. The preview API runs on port 8101 and accepts browser requests from port 3100. In the reader, use Listen on a sentence to hear Simba 3.5 with word highlighting, or play a word from the definition card. Voice IDs and locales are in `services/api/src/api/config.py`.
+Install `ffmpeg` for local dictionary-word playback. The API uses a localized “The word:” lead-in and extracts the selected word using Speechify’s timestamps. Export `SPEECHIFY_API_KEY` in the shell that starts the Python API. Run `npm run dev:speechify` and open <http://localhost:3100/library>. The preview API runs on port 8101 and accepts browser requests from port 3100. In the reader, use Listen on a sentence to hear Simba 3.5 with word highlighting, or play a word from the definition card. Voice IDs and locales are in `services/api/src/api/config.py`.
+
+### Reader translation
+
+Set `OPENAI_API_KEY` on the Python API for new page translations. Babeling uses `gpt-6-luna` with low reasoning and one required output field per source sentence. Definition cards also use Luna Low with two language-keyed examples. Set `GEMINI_API_KEY` for the fallback when Luna returns an incomplete or malformed card.
 
 ### Reader alignment
 
-With `npm run dev`, the Python API loads BinaryAlign on your machine the first time a page needs alignment. The default checkpoint is `artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt`. Set `BINARYALIGN_CKPT_PATH` if you keep it elsewhere.
+Local development and the hosted API use the private Modal T4 worker by default. Run `npm run dev` for Modal or `BABELING_ALIGN_BACKEND=local npm run dev` to test inference on your machine. Restart the dev command when changing the setting. For local inference, the default checkpoint is `artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt`; override its path with `BINARYALIGN_CKPT_PATH`.
 
-The hosted API image sets `BABELING_ALIGN_BACKEND=modal` and calls the private `babeling-align-cpu-trial` app. For other hosted launchers, set the same variable. Provide workspace access through `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, and select the deployment’s environment with `MODAL_ENVIRONMENT`.
+The Python API accepts `BABELING_ALIGN_BACKEND=modal` or `local`. For Modal, use an authenticated workspace profile or provide `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`. Select the deployment environment with `MODAL_ENVIRONMENT` if needed. The T4 worker retains the deployment name `babeling-align-cpu-trial` for compatibility with existing API instances.
 
-Once the current page has a translation, the reader starts preparing the following page. It can translate that page while the current page aligns. Each reader schedules one alignment at a time. Hosted alignment uses an 8-core, 8 GiB CPU worker. Turning the page reuses work in progress or the saved result.
+Once the current page has a translation, the reader starts preparing the following page. It can translate that page while the current page aligns. Each reader schedules one alignment at a time. Turning the page reuses work in progress or the saved result.
 
 To update the Modal worker, activate the Babeling Python environment and run `sh scripts/modal_deploy.sh` from a checkout with the checkpoint.
 
 ### Build an offline catalog book
 
 From the repository root, activate the Babeling Python environment and set
-`GEMINI_API_KEY` and the reader database's `DATABASE_URL`. Supply a UTF-8 text file, EPUB, or PDF and the language of the
+`OPENAI_API_KEY` and the reader database's `DATABASE_URL`. Supply a UTF-8 text file, EPUB, or PDF and the language of the
 text in that particular edition:
 
 ```sh
-python scripts/build_catalog.py testing/epub/the-little-prince.epub --source en --output work/catalog/the-little-prince
+python scripts/build_catalog.py /path/to/your-book.epub --source en --output work/catalog/your-book
 ```
 
 Add `--prepare-only` to inspect the extracted book before submitting translations.
@@ -44,13 +48,12 @@ EPUB and PDF use the app's importers. Their `layout.json` maps source pages to
 catalog pages and preserves the ordered text and illustration blocks. Image-only
 pages remain in the layout. Scanned PDFs need an OCR text layer for translation.
 
-The script submits the four other languages to Gemini Batch, polls for completion,
+The script submits the four other languages to OpenAI Batch, polls for completion,
 then runs BinaryAlign once for each of the ten language pairs on each page.
-Supported originals are `en`, `fr`, `es`, `it`, and `de`. Local alignment uses the
-same checkpoint and spaCy models as the development reader. Set
-`BABELING_ALIGN_BACKEND=modal` to use the configured private worker instead.
+Supported originals are `en`, `fr`, `es`, `it`, and `de`. Catalog alignment uses the same backend selection as the reader. Set
+`BABELING_ALIGN_BACKEND=local` to run the checkpoint on your machine.
 
-Keep the output directory to resume a stopped build with the same command.
+Keep the output directory to resume a stopped build with the same command. A preexisting Gemini manifest resumes with its original model and requires `GEMINI_API_KEY` for unfinished translations.
 Batch jobs can take hours. Each numbered directory under `pages/` holds five
 language files with corresponding paragraph and sentence IDs, plus ten
 `source-target.json` alignment files in the reader's saved format. Each pair
@@ -65,3 +68,37 @@ with `--user-id N`, where N is that account's numeric `app_users.id`.
 Use `--files-only` to build without a database connection. To import a completed
 bundle, repeat its command with `--import-only`. This also retries a failed database
 import without calling translation or alignment providers.
+
+### Parallel launch catalog
+
+The launch selection in [scripts/launch_catalog.json](scripts/launch_catalog.json) lists the source edition and requested target languages for each of the 20 books. Each original–target pair produces links for reading in either direction. The coordinator writes reader bundles locally; importing them into the database is a separate step.
+
+From the repository root, place the named source files under `work/launch-inputs/` or supply `--inputs DIR`. The staged Perrault text contains the eight French prose tales from Gutenberg 33931, and the Grimm text uses the selected German collection in Gutenberg 77905. Use this offline command to paginate, validate the selection, prepare the source editions and see the remaining workload:
+
+```sh
+python scripts/parallel_catalog.py
+```
+
+For a paid run after selecting the student, deploy it on T4 under a **distinct versioned app name** exposing `AlignService.align(payload)` with the reader's existing `ModelAlignment` response (including selective reverse candidates). Keep that deployment fixed for the build. Set `STUDENT_MODAL_APP` to its deployed name and use:
+
+```sh
+python scripts/parallel_catalog.py --run --modal-app "$STUDENT_MODAL_APP" --workers 4
+```
+
+The run needs an OpenAI API key and an authenticated Modal profile. Use `--modal-environment` to select a different environment. Translation batches contain at most 100 page translations. The coordinator submits chunks across books, polls completion, and sends each translated book's missing page-pairs to the shared worker pool. Modal decides how many containers serve those calls. The default queue budget of 18 million uses the serialized request size in UTF-8 bytes as a conservative input-token estimate; lower it when other jobs share the organization's quota. Files under `--output` (default `work/launch-catalog`) preserve active Batch IDs, completed editions and pair results. Rerun the same command after interruption. Use a fresh output directory for another alignment deployment.
+
+The terminal shows elapsed time for the current invocation, completed books, and translated and aligned page-pairs for each title. Counts include files saved by previous runs. The active batch column shows how many submitted requests OpenAI reports completed at the last poll. Translations count toward the saved total after the runner downloads and validates them. The display refreshes every second in a full-height terminal. Short terminals and redirected logs receive snapshots every 30 seconds and at exit.
+
+A finished book has a `complete.json` marker. To import that book, use the single-book builder's `--import-only` option with its original file, language, and bundle directory.
+
+### Deploy the distilled BinaryAlign student
+
+Place the multilingual-expanded, teacher-weight-0.25 epoch-3 checkpoint at
+`artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt` in the checkout
+used for deployment. From a Modal-authenticated environment with PyTorch installed, run
+`sh scripts/modal_deploy.sh`. The launcher packages the model weights, architecture,
+projection width and saved cutoff. For this checkpoint the packaging message should
+show 0.725. Check a newly aligned reader page after deployment.
+
+To restore the previous teacher, run
+`BINARYALIGN_CKPT_PATH=artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt sh scripts/modal_deploy.sh`.

@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { ChevronDown, Star, X } from "lucide-react";
 
 import type { ObserveDefinitionPassage } from "../HoverText/useSpokenPassage";
@@ -20,6 +21,8 @@ export function MobileLookup({ observePassage, anchor, loading, defineData, expl
   onOpenChange: (open: boolean) => void;
 }) {
   const m = useMessages();
+  const isPresent = useIsPresent();
+  const reduceMotion = useReducedMotion();
   const labels = m.reader.annotationCard;
   const [expanded, setExpanded] = useState(false);
   const titleId = useId();
@@ -81,15 +84,22 @@ export function MobileLookup({ observePassage, anchor, loading, defineData, expl
   }, [anchor, expanded]);
 
   useEffect(() => {
+    if (!isPresent) return;
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) onOpenChange(false);
     };
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
-  }, [onOpenChange]);
+  }, [isPresent, onOpenChange]);
 
   return (
-    <section ref={panel} role="dialog" aria-labelledby={titleId} tabIndex={-1}
+    <motion.section ref={panel}
+      initial={false}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.95 }}
+      transition={{ duration: reduceMotion ? 0 : 0.15, ease: "easeOut" }}
+      style={{ transformOrigin: aboveSelection ? "center top" : "center bottom" }}
+      inert={!isPresent} role="dialog" aria-labelledby={titleId} tabIndex={-1}
       className={`absolute inset-x-2 z-30 flex min-h-0 flex-col rounded-xl bg-popover px-4 text-popover-foreground shadow-lg outline-none ${aboveSelection ? "top-2" : "bottom-2"} ${expanded ? "max-h-[70%]" : "max-h-[50%]"}`}>
       <div className="flex shrink-0 items-center gap-1 pt-2 pb-1">
         <h2 id={titleId} className="min-w-0 flex-1 truncate font-reading text-xl font-bold" title={form}>{form}</h2>
@@ -123,6 +133,6 @@ export function MobileLookup({ observePassage, anchor, loading, defineData, expl
           </p>
         )}
       </div>
-    </section>
+    </motion.section>
   );
 }

@@ -16,6 +16,7 @@ export async function saveReadProgress(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      create_only: args.createOnly,
       document_id: args.documentId,
       tgt_lang: args.tgtLang,
       current_page_number: args.currentPageNumber, // 1-indexed

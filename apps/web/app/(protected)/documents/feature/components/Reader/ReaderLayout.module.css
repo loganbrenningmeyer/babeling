@@ -68,11 +68,19 @@
   background-repeat: no-repeat;
 }
 
-.cell + .cell [data-preview-underline] {
-  --dot-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
-  background-image: radial-gradient(circle, var(--dot-color) .7px, transparent 1px);
-  background-size: 4px 2px;
-  background-repeat: repeat-x;
+/* Soften the line under concealed reference words and their trailing spaces. */
+.cell + .cell [data-preview-underline]:has(> .blurredText),
+.cell + .cell :has(> .blurredText) + [data-preview-underline] {
+  --line-color: color-mix(in srgb, var(--muted-foreground) 8%, transparent);
+  --line-thickness: 0.5px;
+  --line-fade: 2px;
+  background-image: linear-gradient(
+    transparent,
+    var(--line-color) var(--line-fade),
+    var(--line-color) calc(var(--line-fade) + var(--line-thickness)),
+    transparent
+  );
+  background-size: 100% calc(var(--line-thickness) + 2 * var(--line-fade));
 }
 
 .row[data-preview-paragraph] .cell > div {

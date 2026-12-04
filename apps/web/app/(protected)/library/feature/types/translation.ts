@@ -1,7 +1,7 @@
 export type LibraryTranslation = {
   // The preview is one saved page. The progress fields apply to the full document.
-  pageTranslationId: number;
-  tgtText: string;
+  pageTranslationId: number | null;
+  tgtText: string | null;
   tgtLang: string;
   lastOpenedAt: string | null;
   completionPercent: number;
@@ -14,8 +14,8 @@ export type LibraryTranslationResponse = {
 };
 
 export type LibraryTranslationDTO = {
-  page_translation_id: number;
-  tgt_text: string;
+  page_translation_id: number | null;
+  tgt_text: string | null;
   tgt_lang: string;
   last_opened_at: string | null;
   completion_percent: number;

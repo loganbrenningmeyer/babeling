@@ -1,115 +1,74 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { LoaderCircle, Volume2 } from "lucide-react";
+import { useId } from "react";
+import { ChevronDown, LoaderCircle, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { blurScopes, type BlurMode } from "../../types/blur";
 import type { ReaderMsgs } from "../ReaderShell";
 import { ScopeSlider } from "../Reader/ScopeSlider";
 import { playbackSpeeds, setPlaybackSpeed, usePlaybackSpeed } from "@/app/hooks/usePlaybackSpeed";
 import styles from "./ListenControl.module.css";
 
-const hoverCloseDelayMs = 450;
-
-export function ListenControl({ enabled, disabled, loading, scope, msgs, labels, badgeClassName, onToggle, onScopeChange }: {
+export function ListenControl({ enabled, disabled, loading, msgs, onToggle }: {
   enabled: boolean;
   disabled: boolean;
   loading: boolean;
+  msgs: ReaderMsgs["listen"];
+  onToggle: () => void;
+}) {
+  return (
+    <PopoverAnchor className={`${styles.control} rounded-full border bg-background text-foreground/70`}>
+      <Button
+        type="button" variant="ghost" size="icon-sm" disabled={disabled}
+        aria-label={msgs.toggle} aria-pressed={enabled} title={msgs.toggle}
+        className="rounded-l-full rounded-r-none aria-pressed:bg-foreground aria-pressed:text-background dark:aria-pressed:hover:bg-foreground/95 dark:aria-pressed:hover:text-background"
+        onClick={onToggle}
+      >
+        {loading ? <LoaderCircle className="size-4 motion-safe:animate-spin" /> : <Volume2 className="size-4" />}
+      </Button>
+      <PopoverTrigger asChild>
+        <Button
+          type="button" variant="ghost" size="icon-sm" disabled={disabled}
+          aria-label={msgs.settings} title={msgs.settings}
+          className="w-7 rounded-l-none rounded-r-full border-l data-[state=open]:bg-muted"
+        >
+          <ChevronDown aria-hidden="true" className="size-3.5" />
+        </Button>
+      </PopoverTrigger>
+    </PopoverAnchor>
+  );
+}
+
+export function ListenSettings({ scope, msgs, labels, badgeClassName, onScopeChange }: {
   scope: BlurMode;
   msgs: ReaderMsgs["listen"];
   labels: Record<BlurMode, string>;
   badgeClassName: string;
-  onToggle: () => void;
   onScopeChange: (scope: BlurMode) => void;
 }) {
-  const [picker, setPicker] = useState<"hover" | "open" | null>(null);
-  const hoverCloseTimer = useRef<number | undefined>(undefined);
-  const controlRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const pickerId = useId();
   const speed = usePlaybackSpeed();
-  const open = picker !== null && !disabled;
-
-  useEffect(() => {
-    if (!open) return;
-    function dismissOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !controlRef.current?.contains(event.target)) {
-        setPicker(null);
-      }
-    }
-    function onEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      if (controlRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
-      setPicker(null);
-    }
-    document.addEventListener("pointerdown", dismissOutside, true);
-    document.addEventListener("keydown", onEscape);
-    return () => {
-      window.clearTimeout(hoverCloseTimer.current);
-      document.removeEventListener("pointerdown", dismissOutside, true);
-      document.removeEventListener("keydown", onEscape);
-    };
-  }, [open]);
+  const speedGroup = useId();
 
   return (
-    <div
-      ref={controlRef}
-      className={styles.control}
-      onPointerEnter={event => {
-        if (disabled || event.pointerType !== "mouse") return;
-        window.clearTimeout(hoverCloseTimer.current);
-        setPicker(current => current ?? "hover");
-      }}
-      onPointerLeave={event => {
-        if (event.pointerType !== "mouse" || picker !== "hover") return;
-        window.clearTimeout(hoverCloseTimer.current);
-        hoverCloseTimer.current = window.setTimeout(() => {
-          setPicker(current => current === "hover" ? null : current);
-        }, hoverCloseDelayMs);
-      }}
-      onFocus={event => {
-        if (event.target.matches(":focus-visible")) setPicker("open");
-      }}
-      onBlur={event => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setPicker(null);
-      }}
+    <PopoverContent
+      aria-label={msgs.settings} side="bottom" align="start" sideOffset={6} collisionPadding={8}
+      className={`${styles.panel} w-max max-w-[calc(100vw-1rem)] rounded-xl px-4 pb-1 pt-3`}
     >
-      <Button
-        type="button" variant="ghost" size="icon-sm" disabled={disabled}
-        ref={triggerRef} aria-expanded={open} aria-controls={open ? pickerId : undefined}
-        aria-label={msgs.toggle} aria-pressed={enabled} title={msgs.toggle}
-        className="relative z-10 rounded-full border bg-background text-foreground/60 hover:bg-muted aria-pressed:bg-foreground aria-pressed:text-background"
-        onClick={event => {
-          event.currentTarget.focus();
-          if (enabled && !open) {
-            setPicker("open");
-            return;
-          }
-          setPicker(enabled ? null : "open");
-          onToggle();
-        }}
-      >
-        {loading ? <LoaderCircle className="size-4 motion-safe:animate-spin" /> : <Volume2 className="size-4" />}
-      </Button>
-      <div id={pickerId} className={styles.flyout} data-open={open} inert={!open} onPointerDown={() => setPicker("open")}>
-        <div className={styles.panel}>
-          <div className={styles.scope}>
-            <ScopeSlider scopes={blurScopes} value={scope} name={msgs.toggle} prefix={msgs.prefix} labels={labels} badgeClassName={badgeClassName}
-              onSelect={() => { if (!enabled) onScopeChange(scope); }}
-              onChange={onScopeChange} />
-          </div>
-          <fieldset className={styles.speed}>
-            <legend>{msgs.speed}</legend>
-            <div className={styles.stops}>
-              {playbackSpeeds.map(rate => (
-                <label key={rate}>
-                  <input type="radio" name={pickerId} value={rate} checked={speed === rate}
-                    onChange={() => setPlaybackSpeed(rate)} />
-                  <span>{rate}×</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </div>
+      <div className={styles.scope}>
+        <ScopeSlider scopes={blurScopes} value={scope} name={msgs.prefix} prefix={msgs.prefix}
+          labels={labels} badgeClassName={badgeClassName} onChange={onScopeChange} />
       </div>
-    </div>
+      <fieldset className={styles.speed}>
+        <legend>{msgs.speed}</legend>
+        <div className={styles.stops}>
+          {playbackSpeeds.map(rate => (
+            <label key={rate}>
+              <input type="radio" name={speedGroup} value={rate} checked={speed === rate}
+                onChange={() => setPlaybackSpeed(rate)} />
+              <span>{rate}×</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </PopoverContent>
   );
 }

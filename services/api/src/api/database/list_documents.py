@@ -1,11 +1,14 @@
-from sqlalchemy import select
+import sys
 
-from api.database.db import SessionLocal
+from sqlalchemy import create_engine, select
+from sqlalchemy.engine import Engine
+
+from api.database.db import SessionLocal, engine as default_engine
 from api.database.models import Document, DocumentPage, PageTranslation
 
 
-def list_documents() -> list[dict[str, str | int]]:
-    with SessionLocal() as db:
+def list_documents(bind: Engine = default_engine) -> list[dict[str, str | int]]:
+    with SessionLocal(bind=bind) as db:
         documents = db.execute(select(Document).order_by(Document.id.asc())).scalars().all()
 
         if not documents:
@@ -81,4 +84,14 @@ def _print_documents(rows: list[dict[str, str | int]]) -> None:
 
 
 if __name__ == "__main__":
-    _print_documents(list_documents())
+    from api.database.dev_tunnel import database_connection
+
+    try:
+        with database_connection() as (url, _):
+            engine = create_engine(url)
+            try:
+                _print_documents(list_documents(bind=engine))
+            finally:
+                engine.dispose()
+    except RuntimeError as error:
+        sys.exit(str(error))

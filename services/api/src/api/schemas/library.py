@@ -29,8 +29,8 @@ class LibraryDocumentResponse(BaseModel):
 # -------------------------
 class LibraryTranslationOut(BaseModel):
     # Preview text comes from a saved page. Progress describes the whole document in this language.
-    page_translation_id: int
-    tgt_text: str
+    page_translation_id: int | None
+    tgt_text: str | None
     tgt_lang: str
     last_opened_at: str | None
     completion_percent: int

@@ -16,7 +16,7 @@ def score_page(aligner: Aligner, req: AlignRequest) -> ModelAlignment:
         paragraphs=req.paragraphs,
         src_segmenter=get_segmenter(req.src_lang),
         tgt_segmenter=get_segmenter(req.tgt_lang),
-        threshold=0.025,
+        threshold=aligner.reader_threshold,
         selective_reverse=req.selective_reverse,
     )
     return ModelAlignment.model_validate(result, from_attributes=True)

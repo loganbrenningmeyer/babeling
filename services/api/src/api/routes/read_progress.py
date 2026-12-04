@@ -103,7 +103,7 @@ def save_read_progress(
                 completed_at=now if req.current_page_number == total_pages else None,
             )
             db.add(row)
-        else:
+        elif not req.create_only:
             row.current_page_number = req.current_page_number
             row.completion_percent = completion_percent
             row.last_read_at = now
@@ -117,7 +117,7 @@ def save_read_progress(
         db.flush()
         page_id = db.scalar(select(DocumentPage.id).where(
             DocumentPage.document_id == req.document_id,
-            DocumentPage.page_number == req.current_page_number,
+            DocumentPage.page_number == row.current_page_number,
         ))
         if page_id is not None:
             db.execute(insert(ReaderPage).values(progress_id=row.id, page_id=page_id).on_conflict_do_nothing())

@@ -8,6 +8,25 @@ import { getPlaybackSpeed, usePlaybackSpeed, type PlaybackSpeed } from "./usePla
 export type ObservePronunciation = (signal: AbortSignal) =>
   (audio: HTMLAudioElement, timings: WordTiming[]) => void;
 
+function waitForRetry(header: string | null, signal: AbortSignal) {
+  const value = header?.trim() ?? "";
+  const delay = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
+  return new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted();
+    function cancel() {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", cancel);
+      resolve();
+    }, Number.isFinite(delay) ? Math.max(0, delay) : 1000);
+    signal.addEventListener("abort", cancel, { once: true });
+  });
+}
+
+type PronunciationError = "busy" | "unavailable";
+
 export function usePronunciation() {
   const requestRef = useRef<AbortController | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -16,7 +35,7 @@ export function usePronunciation() {
   const [loading, setLoading] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<PronunciationError | null>(null);
 
   const speed = usePlaybackSpeed();
   useEffect(() => {
@@ -56,20 +75,29 @@ export function usePronunciation() {
     setActiveKey(key ?? null);
     setLoading(true);
 
-    const fail = (message: string) => {
+    const fail = (message: PronunciationError) => {
       if (request.signal.aborted) return;
       stop();
       setError(message);
     };
 
     try {
-      const res = await fetch("/api/pronounce", {
+      const fetchAudio = () => fetch("/api/pronounce", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, tgt_lang: tgtLang, include_word_timings: observe ? true : undefined }),
         signal: request.signal,
       });
-      if (!res.ok) throw new Error(`Pronunciation failed (${res.status})`);
+      let res = await fetchAudio();
+      if (res.status === 429) {
+        await waitForRetry(res.headers.get("Retry-After"), request.signal);
+        request.signal.throwIfAborted();
+        res = await fetchAudio();
+      }
+      if (!res.ok) {
+        fail(res.status === 429 ? "busy" : "unavailable");
+        return;
+      }
 
       let blob: Blob;
       let timings: WordTiming[] = [];
@@ -95,10 +123,10 @@ export function usePronunciation() {
         setPlaying(true);
       };
       audio.onended = stop;
-      audio.onerror = () => fail("Audio playback failed");
+      audio.onerror = () => fail("unavailable");
       await audio.play();
-    } catch (e) {
-      fail(e instanceof Error ? e.message : "Pronunciation failed");
+    } catch {
+      fail("unavailable");
     }
   }, [stop]);
 

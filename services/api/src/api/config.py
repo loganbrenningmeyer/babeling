@@ -21,8 +21,8 @@ DEFAULT_TGT_LANG = "fr"
 # -- Gemini translate / annotate prompts
 PROMPTS_DIR = Path(os.environ.get("BABELING_PROMPTS_DIR"))
 
-# Source checkouts run BinaryAlign locally. The hosted API image selects Modal.
-ALIGN_BACKEND = os.environ.get("BABELING_ALIGN_BACKEND", "local")
+# Use the deployed worker by default. Local inference is opt-in for testing.
+ALIGN_BACKEND = os.environ.get("BABELING_ALIGN_BACKEND", "modal")
 if ALIGN_BACKEND not in ("local", "modal"):
     raise ValueError("BABELING_ALIGN_BACKEND must be 'local' or 'modal'")
 

@@ -1,0 +1,22 @@
+[
+  {"id": "sherlock-holmes", "file": "sherlock-holmes.txt", "source": "en", "targets": ["es", "fr", "de", "it"], "edition": "https://www.gutenberg.org/ebooks/1661"},
+  {"id": "alice-in-wonderland", "file": "alice-in-wonderland.txt", "source": "en", "targets": ["es", "fr", "de", "it"], "edition": "https://www.gutenberg.org/ebooks/11"},
+  {"id": "frankenstein", "file": "frankenstein.txt", "source": "en", "targets": ["es", "fr", "de", "it"], "edition": "https://www.gutenberg.org/ebooks/84"},
+  {"id": "pride-and-prejudice", "file": "pride-and-prejudice.txt", "source": "en", "targets": ["es", "fr", "de", "it"], "edition": "https://www.gutenberg.org/ebooks/1342"},
+  {"id": "dorian-gray", "file": "dorian-gray.txt", "source": "en", "targets": ["es", "fr"], "edition": "https://www.gutenberg.org/ebooks/174"},
+  {"id": "treasure-island", "file": "treasure-island.txt", "source": "en", "targets": ["es", "fr"], "edition": "https://www.gutenberg.org/ebooks/120"},
+  {"id": "christmas-carol", "file": "christmas-carol.txt", "source": "en", "targets": ["es", "fr"], "edition": "https://www.gutenberg.org/ebooks/46"},
+  {"id": "jekyll-and-hyde", "file": "jekyll-and-hyde.txt", "source": "en", "targets": ["es", "fr"], "edition": "https://www.gutenberg.org/ebooks/43"},
+  {"id": "cuentos-de-la-selva", "file": "cuentos-de-la-selva.epub", "source": "es", "targets": ["en"], "edition": "https://www.mestremateo.org/es/biblioteca/obras/cuentos-de-la-selva.html"},
+  {"id": "don-quijote", "file": "don-quijote.txt", "source": "es", "targets": ["en"], "edition": "https://www.gutenberg.org/ebooks/2000"},
+  {"id": "lazarillo", "file": "lazarillo.txt", "source": "es", "targets": ["en"], "edition": "https://www.gutenberg.org/ebooks/320"},
+  {"id": "leyendas", "file": "leyendas.epub", "source": "es", "targets": ["en"], "edition": "https://www.mestremateo.org/es/biblioteca/obras/leyendas-becquer.html"},
+  {"id": "le-petit-prince", "file": "le-petit-prince.epub", "source": "fr", "targets": ["en"], "edition": "testing/epub/the-little-prince (fr).epub"},
+  {"id": "tour-du-monde", "file": "tour-du-monde.txt", "source": "fr", "targets": ["en"], "edition": "https://www.gutenberg.org/ebooks/800"},
+  {"id": "candide", "file": "candide.txt", "source": "fr", "targets": ["en"], "edition": "https://www.gutenberg.org/ebooks/4650"},
+  {"id": "contes-de-perrault", "file": "contes-de-perrault.txt", "source": "fr", "targets": ["en"], "edition": "https://www.gutenberg.org/ebooks/33931"},
+  {"id": "die-verwandlung", "file": "die-verwandlung.txt", "source": "de", "targets": ["en"], "edition": "https://www.gutenberg.org/ebooks/22367"},
+  {"id": "grimms-maerchen", "file": "grimms-maerchen.txt", "source": "de", "targets": ["en"], "edition": "https://www.gutenberg.org/ebooks/77905"},
+  {"id": "pinocchio", "file": "pinocchio.txt", "source": "it", "targets": ["en"], "edition": "https://www.gutenberg.org/ebooks/52484"},
+  {"id": "i-promessi-sposi", "file": "i-promessi-sposi.txt", "source": "it", "targets": ["en"], "edition": "https://www.gutenberg.org/ebooks/45334"}
+]

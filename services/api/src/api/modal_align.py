@@ -1,4 +1,4 @@
-"""Private Modal CPU worker for reader alignment."""
+"""Private Modal T4 worker for reader alignment."""
 import os
 from pathlib import Path
 
@@ -9,8 +9,7 @@ from api.modal_worker import ALIGN_APP
 app = modal.App(ALIGN_APP)
 
 image = (
-    modal.Image.debian_slim(python_version="3.11")
-    .pip_install("torch==2.8.0", index_url="https://download.pytorch.org/whl/cpu")
+    modal.Image.from_registry("pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime")
     .pip_install(
         "transformers==4.57.3", "sentencepiece", "protobuf", "numpy<2",
         "spacy==3.8.0", "pydantic>=2", "click>=8,<9",
@@ -30,19 +29,23 @@ if modal.is_local():
     root = Path(__file__).resolve().parents[4]
     checkpoint = Path(os.environ.get(
         "BINARYALIGN_CKPT_PATH",
-        root / "artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt",
+        root / "artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt",
     ))
     for directory in ("packages/babeling-nlp/src", "packages/binaryalign/src", "services/api/src"):
         image = image.add_local_dir(root / directory, remote_path=f"/app/{directory}")
     image = image.add_local_file(checkpoint, remote_path="/model/align.ckpt")
 
 
-@app.cls(cpu=8, memory=8192, image=image, scaledown_window=10)
+@app.cls(gpu="T4", cpu=1, memory=8192, image=image, scaledown_window=10)
 class AlignService:
     @modal.enter()
     def load(self):
         from babeling_nlp.align import Aligner
 
+        import torch
+
+        if not torch.cuda.is_available():
+            raise RuntimeError("The Modal alignment worker requires CUDA")
         self.aligner = Aligner(model_name="/backbone", ckpt_path="/model/align.ckpt")
 
     @modal.method()

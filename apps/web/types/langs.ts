@@ -1,5 +1,7 @@
 import { toUiLang } from "@/app/i18n/messages";
 
+export const TRANSLATION_LANGS = ["en", "fr", "es", "de", "it"] as const;
+
 // Keep badge, reader highlight, and library colors together for each language.
 export const LANG_COLOR_BY_CODE = {
   en: {

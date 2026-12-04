@@ -1,0 +1,65 @@
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { LoaderCircle, Plus } from "lucide-react";
+import type { TRANSLATION_LANGS } from "@/types/langs";
+import { useMessages } from "@/app/hooks/useMessages";
+import { saveReadProgress } from "@/app/(protected)/documents/feature/api/readProgress";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+
+export function AddTranslationMenu({ documentId, languages, triggerClassName }: {
+  documentId: number;
+  triggerClassName: string;
+  languages: (typeof TRANSLATION_LANGS)[number][];
+}) {
+  const m = useMessages();
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function openLanguage(lang: string) {
+    setPending(true);
+    setFailed(false);
+    try {
+      const progress = await saveReadProgress({
+        documentId, tgtLang: lang, currentPageNumber: 1, createOnly: true,
+      });
+      router.push(`/documents/${documentId}?page=${progress.current_page_number}&tgt=${lang}`);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            disabled={pending}
+            aria-busy={pending}
+            title={m.library.addTranslation}
+            aria-label={m.library.addTranslation}
+            onClick={(event) => event.stopPropagation()}
+            className={`${triggerClassName} cursor-pointer text-muted-foreground hover:bg-accent focus-visible:ring-2`}
+          >
+            {pending ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <Plus aria-hidden="true" className="size-4" />}
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" onClick={(event) => event.stopPropagation()}>
+          <DropdownMenuLabel>{m.library.translateInto}</DropdownMenuLabel>
+          {languages.map((lang) => (
+            <DropdownMenuItem
+              key={lang}
+              onSelect={() => void openLanguage(lang)}
+            >
+              {m.langs[lang]}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {failed && <p role="alert" className="text-sm text-destructive">{m.library.addTranslationFailed}</p>}
+    </>
+  );
+}

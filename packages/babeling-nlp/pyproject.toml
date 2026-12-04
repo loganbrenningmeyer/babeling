@@ -15,6 +15,7 @@ dependencies = [
   "sentencepiece",
   "numpy",
   "google-genai",
+  "openai>=2,<3",
   "spacy==3.8.0",
 ]
 

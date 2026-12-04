@@ -17,7 +17,11 @@ export async function POST(req: Request) {
 
   if (!res.ok) {
     const msg = await res.text().catch(() => "");
-    return new NextResponse(msg || "Pronounce failed", { status: res.status });
+    const retryAfter = res.headers.get("Retry-After");
+    return new NextResponse(msg || "Pronounce failed", {
+      status: res.status,
+      headers: res.status === 429 && retryAfter ? { "Retry-After": retryAfter } : undefined,
+    });
   }
 
   return new NextResponse(res.body, {

@@ -29,7 +29,9 @@ from api.services.translation_pipeline import alignment_issue, build_translation
 from api.utils import strip_control_chars
 from babeling_nlp.schemas.translate import TranslationResponsePayload
 
-MODEL = "gemini-3.5-flash-lite"
+from babeling_nlp import luna_translation
+
+LEGACY_MODEL = "gemini-3.5-flash-lite"
 PAGE_CHARS = 1800
 
 
@@ -118,7 +120,7 @@ def edition_path(out, page, lang):
     return out / "pages" / f"{page + 1:05}" / f"{lang}.json"
 
 
-def translate(out, source, requests, prompts, retry=0):
+def translate_legacy(out, source, requests, prompts, retry=0):
     # Keep the positional mapping for inline results alongside each remote job ID.
     pending = out / "pending.json"
     repairs_path = out / "translation-repairs.json"
@@ -141,7 +143,7 @@ def translate(out, source, requests, prompts, retry=0):
                 thinking_config=types.ThinkingConfig(thinking_level="minimal"),
             ),
         ) for i, lang in keys]
-        job = client.batches.create(model=MODEL, src=inputs)
+        job = client.batches.create(model=LEGACY_MODEL, src=inputs)
         jobs.append({"name": job.name, "keys": keys})
         save(pending, jobs)
         print(f"Submitted {job.name} ({len(keys)} translations)", flush=True)
@@ -190,41 +192,121 @@ def translate(out, source, requests, prompts, retry=0):
     if validation_failed:
         if retry >= 2:
             raise SystemExit("Some translations still failed validation. Correct or retry the missing pages.")
+        translate_legacy(out, source, requests, prompts, retry + 1)
+
+
+def translation_batch(requests, prompts, keys, retry):
+    lines = []
+    for i, lang in keys:
+        prompt = prompts[lang]
+        if retry:
+            prompt += "\nReturn the complete translation with every required key and a nonblank target."
+        lines.append(json.dumps({
+            "custom_id": f"{i}:{lang}", "method": "POST", "url": "/v1/responses",
+            "body": luna_translation.request_body(requests[i], prompt),
+        }, ensure_ascii=False))
+    return ("\n".join(lines) + "\n").encode()
+
+
+def upload_batch(api, data):
+    return api.files.create(file=("translations.jsonl", data, "application/jsonl"), purpose="batch").id
+
+
+def submit_batch(api, file_id):
+    return api.batches.create(input_file_id=file_id, endpoint="/v1/responses", completion_window="24h")
+
+
+def collect_batch(api, job, keys, requests, out):
+    expected = {f"{i}:{lang}": (i, lang) for i, lang in keys}
+    if job.output_file_id:
+        output = api.files.content(job.output_file_id)
+        for line in output.text.splitlines():
+            item = json.loads(line)
+            i, lang = expected.pop(item["custom_id"])
+            response = item.get("response") or {}
+            if response.get("status_code") != 200:
+                continue
+            try:
+                result = luna_translation.decode(requests[i], response["body"])
+            except luna_translation.InvalidTranslationPayload as exc:
+                print(f"Rejected page {i+1} ({lang}): {exc}", flush=True)
+                continue
+            save(edition_path(out, i, lang), result.model_dump())
+
+
+def translate(out, source, requests, prompts, retry=0):
+    """Resume OpenAI Batch jobs by custom ID; files may arrive in any order."""
+    pending = out / "pending.json"
+    jobs = read(pending) if pending.exists() else []
+    submitted = {tuple(key) for job in jobs for key in job["keys"]}
+    missing = [(i, lang) for i in range(len(requests)) for lang in prompts
+               if (i, lang) not in submitted and not edition_path(out, i, lang).exists()]
+    if not jobs and not missing:
+        return
+    api = luna_translation.client()
+    for start in range(0, len(missing), 100):
+        keys = missing[start:start + 100]
+        data = translation_batch(requests, prompts, keys, retry)
+        job = submit_batch(api, upload_batch(api, data))
+        jobs.append({"name": job.id, "keys": keys})
+        save(pending, jobs)
+        print(f"Submitted {job.id} ({len(keys)} translations)", flush=True)
+    while jobs:
+        for record in list(jobs):
+            job = api.batches.retrieve(record["name"])
+            if job.status not in ("completed", "expired", "cancelled", "failed"):
+                continue
+            collect_batch(api, job, record["keys"], requests, out)
+            jobs.remove(record)
+            save(pending, jobs)
+            if job.status != "completed":
+                raise SystemExit(f"{job.id}: {job.status}. Resume to translate missing pages.")
+        if jobs:
+            time.sleep(30)
+    if any(not edition_path(out, i, lang).exists() for i in range(len(requests)) for lang in prompts):
+        if retry >= 2:
+            raise SystemExit("Some translations failed. Inspect the batch results and resume missing pages.")
         translate(out, source, requests, prompts, retry + 1)
+
+
+def align_pair(out, i, src, tgt, score=align_reader):
+    path = edition_path(out, i, f"{src}-{tgt}")
+    if path.exists():
+        return
+    editions = {lang: read(edition_path(out, i, lang))["paragraphs"] for lang in (src, tgt)}
+    paragraphs = [
+        {"par_id": left["par_id"], "sentences": [
+            {"sent_id": a["sent_id"], "source": a["target"], "target": b["target"]}
+            for a, b in zip(left["sentences"], right["sentences"], strict=True)
+        ]} for left, right in zip(editions[src], editions[tgt], strict=True)
+    ]
+    result = score(AlignRequest(paragraphs=paragraphs, src_lang=src, tgt_lang=tgt))
+    save(path, result.model_dump(by_alias=True))
 
 
 def align_pages(out, requests, pairs):
     for i in range(len(requests)):
-        editions = {lang: read(edition_path(out, i, lang))["paragraphs"] for lang in LANGS}
         for src, tgt in pairs:
-            path = edition_path(out, i, f"{src}-{tgt}")
-            if path.exists():
-                continue
-            paragraphs = [
-                {"par_id": left["par_id"], "sentences": [
-                    {"sent_id": a["sent_id"], "source": a["target"], "target": b["target"]}
-                    for a, b in zip(left["sentences"], right["sentences"], strict=True)
-                ]} for left, right in zip(editions[src], editions[tgt], strict=True)
-            ]
-            result = align_reader(AlignRequest(paragraphs=paragraphs, src_lang=src, tgt_lang=tgt))
-            save(path, result.model_dump(by_alias=True))
+            align_pair(out, i, src, tgt)
         print(f"Aligned page {i+1}/{len(requests)}", flush=True)
 
 
-def build(args):
-    out = args.output
-    source = args.source
-    pages, layout, assets = load_input(args.text, source)
-    prompts = {lang: load_prompt("translate_segmented.txt", source, lang) for lang in LANGS if lang != source}
+def prepare_book(out, text, source, targets=None):
+    pages, layout, assets = load_input(text, source)
+    state = out / "manifest.json"
+    model = read(state)["model"] if state.exists() else luna_translation.MODEL
+    if model not in (LEGACY_MODEL, luna_translation.MODEL):
+        raise SystemExit(f"Unknown catalog translation model: {model}")
+    prompt_file = "translate_segmented.txt" if model == LEGACY_MODEL else "translate_keyed.txt"
+    prompts = {lang: load_prompt(prompt_file, source, lang) for lang in (targets or LANGS) if lang != source}
     requests = [build_translation_request(page, source) for page in pages]
     if not requests or any(not req.paragraphs for req in requests):
         raise SystemExit("No extractable text. Image-only scans require OCR before translation.")
-    pairs = list(combinations([source, *prompts], 2))
-    signature = hashlib.sha256(json.dumps([source, MODEL, prompts, [r.model_dump() for r in requests]],
+    pairs = [(source, t) for t in targets] if targets else list(combinations([source, *prompts], 2))
+    signature = hashlib.sha256(json.dumps([source, model, prompts, [r.model_dump() for r in requests]],
                                           ensure_ascii=False).encode()).hexdigest()
-    manifest = {"format_version": 1, "signature": signature, "source": source, "model": MODEL,
-                "pages": len(pages), "languages": list(LANGS), "pairs": [list(p) for p in pairs]}
-    state = out / "manifest.json"
+    manifest = {"format_version": 1, "signature": signature, "source": source, "model": model,
+                "pages": len(pages), "languages": [source, *targets] if targets else list(LANGS), "pairs": [list(p) for p in pairs]}
     if layout is not None:
         manifest["source_layout"] = "layout.json"
         manifest["source_file_sha256"] = layout["sha256"]
@@ -248,11 +330,19 @@ def build(args):
             {"par_id": par.par_id, "sentences": [{"sent_id": s.sent_id, "target": s.source}
                                                  for s in par.sentences]} for par in request.paragraphs]}
         save(edition_path(out, i, source), original)
+    return requests, prompts, manifest
+
+
+def build(args):
+    out, source = args.output, args.source
+    requests, prompts, manifest = prepare_book(out, args.text, source)
+    model = manifest["model"]
     if args.prepare_only:
-        print(f"Prepared {len(pages)} text pages in {out}.")
+        print(f"Prepared {len(requests)} text pages in {out}.")
         return
-    translate(out, source, requests, prompts)
-    align_pages(out, requests, pairs)
+    translator = translate_legacy if model == LEGACY_MODEL else translate
+    translator(out, source, requests, prompts)
+    align_pages(out, requests, manifest["pairs"])
     save(out / "complete.json", manifest)
 
 

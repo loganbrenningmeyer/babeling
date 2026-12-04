@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 class SaveReadProgressRequest(BaseModel):
+    create_only: bool = False
     document_id: int
     tgt_lang: str
     # The reader sends a one-based document page number.

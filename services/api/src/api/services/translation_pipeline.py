@@ -1,8 +1,8 @@
 import logging
 
-from babeling_nlp.gemini_api import InvalidTranslationPayload
+from babeling_nlp.luna_translation import InvalidTranslationPayload, translate_segmented
 from api.services.segmenter import get_segmenter
-from api.services.gemini import get_gemini
+from api.services.gemini import load_prompt
 from babeling_nlp.schemas.translate import (
     InputSentence,
     InputParagraph,
@@ -128,22 +128,23 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
     request = build_translation_request(sanitized_source_text, src_lang)
 
     # -------------------------
-    # Load Gemini model / translate
+    # Translate with keyed Luna output
     # -------------------------
-    gemini = get_gemini(src_lang, tgt_lang)
+    prompt = load_prompt("translate_keyed.txt", src_lang, tgt_lang)
     issue = None
     for attempt in (1, 2):
         try:
-            response = gemini.translate_segmented(request, feedback=issue)
+            instructions = prompt if issue is None else f"{prompt}\nReturn the complete corrected translation. {issue}"
+            response = translate_segmented(request, instructions)
             issue = alignment_issue(request, response)
         except InvalidTranslationPayload as exc:
             issue = str(exc)
         if issue is None:
             break
-        logger.warning("Invalid Gemini translation on attempt %d: %s", attempt, issue)
+        logger.warning("Invalid Luna translation on attempt %d: %s", attempt, issue)
     else:
         raise TranslationFailedError(
-            "Gemini could not return a complete translation for this page. Please retry."
+            "Luna could not return a complete translation for this page. Please retry."
         )
 
     # -------------------------

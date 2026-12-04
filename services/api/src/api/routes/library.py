@@ -179,13 +179,11 @@ def get_library_document_translations(
         tgt_lang = progress.tgt_lang
 
         preview_row = previews.get(tgt_lang)
-        if preview_row is None:
-            continue
 
         translations.append(
             LibraryTranslationOut(
-                page_translation_id=int(preview_row.page_translation_id),
-                tgt_text=preview_row.tgt_text,
+                page_translation_id=int(preview_row.page_translation_id) if preview_row else None,
+                tgt_text=preview_row.tgt_text if preview_row else None,
                 tgt_lang=tgt_lang,
                 last_opened_at=(
                     progress.last_read_at.isoformat() if progress.last_read_at else None

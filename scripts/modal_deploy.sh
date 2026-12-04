@@ -2,7 +2,7 @@
 set -eu
 
 cd "$(dirname "$0")/.."
-checkpoint=${BINARYALIGN_CKPT_PATH:-artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt}
+checkpoint=${BINARYALIGN_CKPT_PATH:-artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt}
 model_dir=$(mktemp -d)
 trap 'rm -rf "$model_dir"' EXIT
 # BinaryAlign restores only the model. Omit optimizer and scheduler state from the upload.
@@ -11,7 +11,12 @@ import sys
 import torch
 
 checkpoint = torch.load(sys.argv[1], map_location="cpu", weights_only=True, mmap=True)
-torch.save({"model": checkpoint["model"]}, sys.argv[2])
+payload = {"model": checkpoint["model"]}
+if checkpoint.get("architecture") == "word_pair_student":
+    for key in ("architecture", "projection_dim", "threshold"):
+        payload[key] = checkpoint[key]
+    print(f"Packaging word-pair student at cutoff {payload['threshold']}")
+torch.save(payload, sys.argv[2])
 PY
 cd services/api/src
 BINARYALIGN_CKPT_PATH="$model_dir/align.ckpt" modal deploy -m api.modal_align

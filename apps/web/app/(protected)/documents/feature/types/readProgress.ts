@@ -1,5 +1,6 @@
 export type SaveReadProgressRequest = {
   documentId: number;
+  createOnly?: boolean;
   tgtLang: string;
   currentPageNumber: number; // 1-indexed for backend
 };

@@ -1,3 +1,3 @@
-"""Name of the private CPU deployment shared by the reader and deploy script."""
+"""Keep the deployed app name stable for existing hosted API clients."""
 
 ALIGN_APP = "babeling-align-cpu-trial"

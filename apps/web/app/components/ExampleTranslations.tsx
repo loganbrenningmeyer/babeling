@@ -1,7 +1,6 @@
 "use client";
 
-import ReactMarkdown from "react-markdown";
-import { formatAnnotationExample } from "@/lib/annotationExample";
+import { splitAnnotationExample } from "@/lib/annotationExample";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/app/hooks/useMessages";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -13,6 +12,12 @@ import {
 } from "@/components/ui/tooltip";
 
 const exampleUnderline = "underline decoration-dotted decoration-1 decoration-muted-foreground/55 underline-offset-4 hover:decoration-foreground/75 focus-visible:decoration-foreground/75 aria-expanded:decoration-foreground/75";
+
+function ExampleText({ text }: { text: string }) {
+  return splitAnnotationExample(text).map((part, index) =>
+    index % 2 === 1 ? <strong key={index}>{part}</strong> : part
+  );
+}
 
 export function ExampleTranslations({ examples, tapToTranslate }: {
   examples: { source: string; target: string }[];
@@ -29,36 +34,24 @@ export function ExampleTranslations({ examples, tapToTranslate }: {
               <Popover>
                 <PopoverTrigger asChild>
                   <button type="button" className={cn("cursor-pointer text-start", exampleUnderline)}>
-                    <ReactMarkdown components={{ p: "span" }}>{formatAnnotationExample(ex.target)}</ReactMarkdown>
+                    <ExampleText text={ex.target} />
                   </button>
                 </PopoverTrigger>
                 <PopoverContent aria-label={m.library.translation} collisionPadding={8} side="top"
                   className="w-fit max-w-[min(20rem,calc(100vw-1rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto bg-foreground px-3 py-1.5 font-ui text-sm text-background">
-                  <ReactMarkdown>{formatAnnotationExample(ex.source)}</ReactMarkdown>
+                  <p><ExampleText text={ex.source} /></p>
                 </PopoverContent>
               </Popover>
             ) : (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span tabIndex={0} className={cn("cursor-help text-foreground", exampleUnderline)}>
-                    <ReactMarkdown
-                      components={{
-                        p: ({ children }) => <span>{children}</span>,
-                      }}
-                    >
-                      {formatAnnotationExample(ex.target)}
-                    </ReactMarkdown>
+                    <ExampleText text={ex.target} />
                   </span>
                 </TooltipTrigger>
 
                 <TooltipContent className="text-sm font-ui text-background">
-                  <ReactMarkdown
-                    components={{
-                      p: ({ children }) => <p className="m-0 text-background">{children}</p>,
-                    }}
-                  >
-                    {formatAnnotationExample(ex.source)}
-                  </ReactMarkdown>
+                  <p className="m-0 text-background"><ExampleText text={ex.source} /></p>
                 </TooltipContent>
               </Tooltip>
             )}

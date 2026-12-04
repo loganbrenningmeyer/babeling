@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Clock, RotateCw } from "lucide-react";
 
@@ -10,6 +10,8 @@ import { RadialProgress } from "@/app/components/RadialProgress";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { AddTranslationMenu } from "./AddTranslationMenu";
+import { TRANSLATION_LANGS } from "@/types/langs";
 import { ContinueInButton } from "./ContinueInButton";
 
 import { LibraryDocument } from "../../types/document";
@@ -19,6 +21,7 @@ import { formatRelativeTime } from "@/lib/string";
 import { getLangColors } from "@/lib/langs";
 import { useMessages } from "@/app/hooks/useMessages";
 
+const tabShape = "inline-flex h-8 w-14 flex-none items-center justify-center rounded-t-md rounded-b-none border-x border-t border-b-0 border-border/50";
 
 export function DocumentBack({
   document,
@@ -32,6 +35,9 @@ export function DocumentBack({
   error: string | null,
 }) {
   const m = useMessages();
+  const availableLanguages = TRANSLATION_LANGS.filter((lang) =>
+    lang !== document.srcLang && !translations.some((translation) => translation.tgtLang === lang)
+  );
   // -------------------------
   // Sort translations by lastOpenedAt / Set default active tab
   // -------------------------
@@ -43,50 +49,9 @@ export function DocumentBack({
     });
   }, [translations]);
 
-  // Use language codes as tab values so manual selections survive reordering.
-  const firstSortedValue = sortedTranslations.length
-    ? sortedTranslations[0].tgtLang
-    : "";
-
-  const [activeTab, setActiveTab] = useState<string>(firstSortedValue);
-  const userChangedTabRef = useRef(false);
-
-  useEffect(() => {
-    if (!firstSortedValue) {
-      setActiveTab("");
-      userChangedTabRef.current = false;
-      return;
-    }
-
-    // If currently selected tab no longer exists, reset to first sorted.
-    const hasActiveTab = sortedTranslations.some(
-      (t) => t.tgtLang === activeTab
-    );
-    if (!hasActiveTab) {
-      setActiveTab(firstSortedValue);
-      userChangedTabRef.current = false;
-      return;
-    }
-
-    // Keep active tab synced to "most recent" until user explicitly changes tab.
-    if (!userChangedTabRef.current && activeTab !== firstSortedValue) {
-      setActiveTab(firstSortedValue);
-    }
-  }, [sortedTranslations, activeTab, firstSortedValue]);
-
-  // -------------------------
-  // No translations for this document
-  // -------------------------
-  if (sortedTranslations.length === 0) {
-    return (
-      <Card className="min-w-0 w-full rounded-xl border bg-card p-5 shadow-sm">
-        <CardContent className="p-0">
-          {m.library.noTranslationsYet}
-        </CardContent>
-      </Card>
-    );
-  }
-
+  const [selectedLanguage, setSelectedLanguage] = useState<string | null>(null);
+  const activeTab = sortedTranslations.find((t) => t.tgtLang === selectedLanguage)?.tgtLang
+    ?? sortedTranslations[0]?.tgtLang ?? "";
 
   return (
     <Card className="min-w-0 w-full rounded-xl border bg-card p-5 shadow-sm">
@@ -129,42 +94,25 @@ export function DocumentBack({
         //* ------------------------- */}
         <Tabs 
           value={activeTab} 
-          onValueChange={(value) => {
-            userChangedTabRef.current = true;
-            setActiveTab(value);
-          }}
+          onValueChange={setSelectedLanguage}
           className="w-full flex-1 flex flex-col"
         >
-          <div className="w-full border-b border-border">
-            <TabsList
+          <div className="flex w-full flex-wrap items-end gap-0.5 border-b border-border">
+            {sortedTranslations.length > 0 && <TabsList
               className="
                 !inline-flex !w-fit max-w-full flex-wrap
                 !justify-start !items-end
                 !bg-transparent !p-0 !rounded-none !h-auto
-                gap-2
+                gap-0.5
               "
             >
               {sortedTranslations.map((t) => (
                 <TabsTrigger
                   key={t.tgtLang}
                   value={t.tgtLang}
-                  className="
-                    group/tab relative
-                    w-14 shrink-0
-                    rounded-t-md rounded-b-none
-                    px-2 py-1
-                    cursor-pointer
-                    bg-transparent
-
-                    border-x border-t border-b-0
-                    border-border/50
-
-                    data-[state=active]:-mb-px
-                    data-[state=active]:!bg-card
-                    data-[state=active]:!border-border
-                    data-[state=active]:!border-b-transparent
-                    data-[state=active]:shadow-none
-                  "
+                  className={`${tabShape} group/tab relative cursor-pointer bg-transparent
+                    data-[state=active]:!bg-card data-[state=active]:!border-border
+                    data-[state=active]:shadow-none`}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div
@@ -180,9 +128,15 @@ export function DocumentBack({
                   </div>
                 </TabsTrigger>
               ))}
-            </TabsList>
+            </TabsList>}
+            {!loading && !error && availableLanguages.length > 0 && (
+              <AddTranslationMenu documentId={document.id} languages={availableLanguages} triggerClassName={tabShape} />
+            )}
           </div>
 
+          {error ? <p role="alert">{m.library.translationsLoadFailed}</p> : sortedTranslations.length === 0 && (
+            <p>{loading ? m.library.loading : m.library.noTranslationsYet}</p>
+          )}
 
           {sortedTranslations.map((t) => (
             <TabsContent 
