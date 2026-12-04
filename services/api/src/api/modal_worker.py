@@ -1,3 +1,3 @@
-"""Keep the deployed app name stable for existing hosted API clients."""
+"""Shared deployment name for the BinaryAlign student and its API client."""
 
-ALIGN_APP = "babeling-align-cpu-trial"
+ALIGN_APP = "babeling-align-student-t4"

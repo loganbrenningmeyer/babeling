@@ -27,7 +27,7 @@ Set `OPENAI_API_KEY` on the Python API for new page translations. Babeling uses 
 
 Local development and the hosted API use the private Modal T4 worker by default. Run `npm run dev` for Modal or `BABELING_ALIGN_BACKEND=local npm run dev` to test inference on your machine. Restart the dev command when changing the setting. For local inference, the default checkpoint is `artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt`; override its path with `BINARYALIGN_CKPT_PATH`.
 
-The Python API accepts `BABELING_ALIGN_BACKEND=modal` or `local`. For Modal, use an authenticated workspace profile or provide `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`. Select the deployment environment with `MODAL_ENVIRONMENT` if needed. The T4 worker retains the deployment name `babeling-align-cpu-trial` for compatibility with existing API instances.
+The Python API accepts `BABELING_ALIGN_BACKEND=modal` or `local`. For Modal, use an authenticated workspace profile or provide `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`. Select the deployment environment with `MODAL_ENVIRONMENT` if needed. The T4 worker runs the distilled BinaryAlign student in `babeling-align-student-t4`.
 
 Once the current page has a translation, the reader starts preparing the following page. It can translate that page while the current page aligns. Each reader schedules one alignment at a time. Turning the page reuses work in progress or the saved result.
 
@@ -100,5 +100,4 @@ used for deployment. From a Modal-authenticated environment with PyTorch install
 projection width and saved cutoff. For this checkpoint the packaging message should
 show 0.725. Check a newly aligned reader page after deployment.
 
-To restore the previous teacher, run
-`BINARYALIGN_CKPT_PATH=artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt sh scripts/modal_deploy.sh`.
+The previous teacher deployment is `babeling-align-cpu-trial`. To roll back to it, point `ALIGN_APP` in `services/api/src/api/modal_worker.py` to that app and redeploy the API.
