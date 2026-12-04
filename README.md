@@ -15,6 +15,10 @@ For a new machine:
 
 When the database URL points at that local port, the API launcher opens the Postgres tunnel or reuses an existing one and waits for a successful database query before starting Uvicorn.
 
+### Speechify pronunciation trial
+
+Export `SPEECHIFY_API_KEY` in the shell that starts the Python API. In the reader, use Listen on a sentence to hear Simba 3.5 with word highlighting, or play a word from the definition card. Voice IDs and locales are in `services/api/src/api/config.py`.
+
 ### Reader alignment
 
 With `npm run dev`, the Python API loads BinaryAlign on your machine the first time a page needs alignment. The default checkpoint is `artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt`. Set `BINARYALIGN_CKPT_PATH` if you keep it elsewhere.

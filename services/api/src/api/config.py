@@ -29,11 +29,11 @@ if ALIGN_BACKEND not in ("local", "modal"):
 # -------------------------
 # Pronounce
 # -------------------------
-INWORLD_API_KEY = os.environ.get("INWORLD_RUNTIME_BASE64_CREDENTIAL")
-VOICES = {
-    "en": "Dennis",
-    "fr": "Hélène",
-    "es": "Miguel",
-    "it": "Orietta",
-    "de": "Josef",
+SPEECHIFY_API_KEY = os.environ.get("SPEECHIFY_API_KEY")
+SPEECHIFY_VOICES = {
+    "en": ("en-US", "geffen_32"),
+    "fr": ("fr-FR", "isabelle-agent"),
+    "es": ("es-ES", "vega"),
+    "it": ("it-IT", "benedetta-agent"),
+    "de": ("de-DE", "henrik-agent"),
 }
