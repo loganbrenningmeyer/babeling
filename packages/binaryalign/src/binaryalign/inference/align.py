@@ -53,6 +53,9 @@ class ReaderAlignmentData(AlignmentData):
     reverse_candidates: dict[int, dict[int, bool]] = field(default_factory=dict)
 
 
+STUDENT_BATCH_SIZE = 8
+
+
 class BinaryAlign:
     def __init__(
         self,
@@ -77,18 +80,35 @@ class BinaryAlign:
         return dict(forward), dict(inverse)
 
     @torch.inference_mode()
+    def _student_grids(self, pairs):
+        """Score similar-length pairs together and return matrices in reader order."""
+        order = sorted(range(len(pairs)), key=lambda i: len(pairs[i][0]) + len(pairs[i][1]))
+        grids = [None] * len(pairs)
+        for start in range(0, len(order), STUDENT_BATCH_SIZE):
+            group = order[start:start + STUDENT_BATCH_SIZE]
+            sources, targets = zip(*(pairs[i] for i in group))
+            inputs = encode_pairs(self.tokenizer, list(sources), list(targets), self.model.device)
+            logits, valid = self.model(*inputs)
+            scores = logits.sigmoid().masked_fill(~valid, -torch.inf).cpu().numpy()
+            for row, index in enumerate(group):
+                # Crop batch padding, and preserve truncated words as unlinked.
+                shape = (len(sources[row]), len(targets[row]))
+                grid = np.full(shape, -np.inf, dtype=np.float32)
+                visible = scores[row, :shape[0], :shape[1]]
+                grid[:visible.shape[0], :visible.shape[1]] = visible
+                grids[index] = grid
+        return grids
+
+    @torch.inference_mode()
     def word_scores(self, source, target, source_indices=None):
         """Score requested source rows while retaining sentence-local word indices."""
         if source_indices is None:
             source_indices = list(range(len(source)))
         if isinstance(self.model, WordPairStudent):
-            # Keep truncated words in the reader grid, with no predicted links.
-            grid = np.full((len(source), len(target)), -np.inf, dtype=np.float32)
             if source and target:
-                inputs = encode_pairs(self.tokenizer, [source], [target], self.model.device)
-                logits, valid = self.model(*inputs)
-                visible = logits[0].sigmoid().masked_fill(~valid[0], -torch.inf).cpu().numpy()
-                grid[:visible.shape[0], :visible.shape[1]] = visible
+                grid, = self._student_grids([(source, target)])
+            else:
+                grid = np.full((len(source), len(target)), -np.inf, dtype=np.float32)
             return grid[source_indices]
 
         encoding, ids, attention, target_mask = self.create_batch(source, target, source_indices)
@@ -110,17 +130,49 @@ class BinaryAlign:
         blanks = [j for j in range(len(target)) if j not in inverse]
         candidates = {}
         if blanks:
-            # Score the reverse direction only for blank taps / retain the forward rank.
             reverse_scores = self.word_scores(target, source, blanks)
-            best = forward_scores.max(axis=1)
-            for row, j in enumerate(blanks):
-                matches = {}
-                for i in np.flatnonzero(reverse_scores[row] >= threshold):
-                    score = forward_scores[i, j]
-                    matches[int(i)] = bool(np.isfinite(score) and score == best[i])
-                if matches:
-                    candidates[j] = matches
+            candidates = self._reverse_candidates(forward_scores, reverse_scores, blanks, threshold)
         return forward, inverse, candidates
+
+    @staticmethod
+    def _reverse_candidates(forward_scores, reverse_rows, blanks, threshold):
+        best = forward_scores.max(axis=1)
+        candidates = {}
+        for j, row in zip(blanks, reverse_rows, strict=True):
+            matches = {}
+            for i in np.flatnonzero(row >= threshold):
+                score = forward_scores[i, j]
+                matches[int(i)] = bool(np.isfinite(score) and score == best[i])
+            if matches:
+                candidates[j] = matches
+        return candidates
+
+    def _page_links(self, pairs, threshold, selective_reverse):
+        if not isinstance(self.model, WordPairStudent):
+            for source, target in pairs:
+                if selective_reverse:
+                    yield self.reader_sentence_links(source, target, threshold)
+                else:
+                    forward, inverse = self.align_sentence_pair(source, target, threshold)
+                    yield forward, inverse, {}
+            return
+
+        grids = self._student_grids(pairs)
+        links = []
+        reverse_pairs = []
+        reverse_jobs = []
+        for i, ((source, target), grid) in enumerate(zip(pairs, grids, strict=True)):
+            forward, inverse = self._word_links(grid, threshold)
+            links.append((forward, inverse, {}))
+            if selective_reverse:
+                blanks = [j for j in range(len(target)) if j not in inverse]
+                if blanks:
+                    reverse_pairs.append((target, source))
+                    reverse_jobs.append((i, blanks))
+
+        for (i, blanks), reverse in zip(reverse_jobs, self._student_grids(reverse_pairs), strict=True):
+            links[i][2].update(self._reverse_candidates(grids[i], reverse[blanks], blanks, threshold))
+        yield from links
 
     def align_text_pair(
         self,
@@ -269,6 +321,8 @@ class BinaryAlign:
         """Align existing sentence pairs using a shared sentence counter across paragraphs."""
         out = ReaderAlignmentData() if selective_reverse else AlignmentData()
         global_sent_id = 0
+        pairs = []
+        offsets = []
 
         for par_idx, par in enumerate(paragraphs):
             par_id = par.par_id
@@ -324,28 +378,22 @@ class BinaryAlign:
                     out.tgt.par_to_word_ids[par_id].append(idx)
 
                 if src_words and tgt_words:
-                    if isinstance(out, ReaderAlignmentData):
-                        src_map, tgt_map, candidates = self.reader_sentence_links(
-                            src_words, tgt_words, threshold
-                        )
-                        for j, matches in candidates.items():
-                            out.reverse_candidates[tgt_start + j] = {
-                                src_start + i: ranked for i, ranked in matches.items()
-                            }
-                    else:
-                        src_map, tgt_map = self.align_sentence_pair(src_words, tgt_words, threshold)
-
-                    for src_idx, tgt_idxs in src_map.items():
-                        out.align.src_to_tgt[src_start + src_idx] = [
-                            tgt_start + tgt_idx for tgt_idx in tgt_idxs
-                        ]
-
-                    for tgt_idx, src_idxs in tgt_map.items():
-                        out.align.tgt_to_src[tgt_start + tgt_idx] = [
-                            src_start + src_idx for src_idx in src_idxs
-                        ]
+                    pairs.append((src_words, tgt_words))
+                    offsets.append((src_start, tgt_start))
 
                 global_sent_id += 1
+
+        page_links = self._page_links(pairs, threshold, selective_reverse)
+        for (src_start, tgt_start), (forward, inverse, candidates) in zip(offsets, page_links, strict=True):
+            if isinstance(out, ReaderAlignmentData):
+                for j, matches in candidates.items():
+                    out.reverse_candidates[tgt_start + j] = {
+                        src_start + i: ranked for i, ranked in matches.items()
+                    }
+            for i, targets in forward.items():
+                out.align.src_to_tgt[src_start + i] = [tgt_start + j for j in targets]
+            for j, sources in inverse.items():
+                out.align.tgt_to_src[tgt_start + j] = [src_start + i for i in sources]
 
         out.src.sent_to_word_ids = dict(out.src.sent_to_word_ids)
         out.tgt.sent_to_word_ids = dict(out.tgt.sent_to_word_ids)

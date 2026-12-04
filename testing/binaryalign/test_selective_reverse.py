@@ -2,9 +2,10 @@
 
 import unittest
 from copy import deepcopy
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
+import torch
 from api.schemas.align import AlignRequest, AlignResponse
 from api.services.aligner import (
     align_reader,
@@ -13,6 +14,7 @@ from api.services.aligner import (
     upgrade_saved_alignment,
 )
 from binaryalign.inference import BinaryAlign
+from binaryalign.models.student import WordPairStudent
 
 
 def page():
@@ -38,6 +40,42 @@ def page():
 
 
 class SelectiveReverseTest(unittest.TestCase):
+    def test_batched_student_preserves_order_padding_truncation_and_reverse_links(self):
+        model = Mock(spec=WordPairStudent)
+        aligner = BinaryAlign(model, None)
+        pairs = [([i, i + 1, i + 2, i + 3][:1 + i % 4], [i, i + 1, i + 2])
+                 for i in reversed(range(11))]
+
+        def score_batch(sources, targets):
+            # Simulate a tokenizer limit of three visible words on each side.
+            h = min(3, max(map(len, sources)))
+            w = min(3, max(map(len, targets)))
+            scores = torch.zeros(len(sources), h, w)
+            valid = torch.zeros_like(scores, dtype=torch.bool)
+            for b, (source, target) in enumerate(zip(sources, targets)):
+                for i, left in enumerate(source[:h]):
+                    for j, right in enumerate(target[:w]):
+                        scores[b, i, j] = 3 if left == right + 1 else -3
+                        valid[b, i, j] = True
+            return scores, valid
+
+        model.side_effect = score_batch
+        with patch("binaryalign.inference.align.encode_pairs",
+                   side_effect=lambda tokenizer, src, tgt, device: (src, tgt)):
+            for reverse in (False, True):
+                expected = []
+                for src, tgt in pairs:
+                    if reverse:
+                        expected.append(aligner.reader_sentence_links(src, tgt, 0.7))
+                    else:
+                        expected.append((*aligner.align_sentence_pair(src, tgt, 0.7), {}))
+                model.reset_mock()
+                self.assertEqual(list(aligner._page_links(pairs, 0.7, reverse)), expected)
+                sizes = [len(call.args[0]) for call in model.call_args_list]
+                self.assertEqual(sizes[:2], [8, 3])
+                self.assertEqual(len(sizes), 4 if reverse else 2)
+                self.assertLessEqual(max(sizes), 8)
+
     def test_reverse_queries_only_blanks_and_retains_below_cutoff_ranks(self):
         aligner = BinaryAlign(None, None)
         forward = np.array(
@@ -110,7 +148,7 @@ class SelectiveReverseTest(unittest.TestCase):
                 payload, reverse_candidates={"0": {"1": True}}
             )
             result = align_reader(req)
-            lookup.assert_called_once_with("babeling-align-cpu-trial", "AlignService")
+            lookup.assert_called_once_with("babeling-align-student-t4", "AlignService")
             remote.assert_called_once_with(req.model_dump())
             self.assertEqual(result.align.tgt_to_src, {0: [1]})
             self.assertEqual(result.reader_alignment_version, 2)
