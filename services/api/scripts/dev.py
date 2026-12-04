@@ -87,7 +87,7 @@ def exit_on_termination(signum, _frame):
 def main():
     api_command = [
         sys.executable, "-m", "uvicorn", "api.main:app",
-        "--reload", "--port", "8000", "--app-dir", "src", *sys.argv[1:],
+        "--reload", "--port", os.environ.get("BABELING_API_PORT", "8000"), "--app-dir", "src", *sys.argv[1:],
     ]
     database_url = os.environ.get("DATABASE_URL")
     if not database_url:

@@ -2,6 +2,7 @@
   "name": "babeling",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix apps/web run dev"
+    "dev": "npm --prefix apps/web run dev",
+    "dev:speechify": "PORT=3100 CORS_ORIGINS=http://localhost:3100 NEXT_PUBLIC_API_URL=http://127.0.0.1:8101 BABELING_API_PORT=8101 npm run dev"
   }
 }

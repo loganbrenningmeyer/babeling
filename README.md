@@ -17,7 +17,7 @@ When the database URL points at that local port, the API launcher opens the Post
 
 ### Speechify pronunciation trial
 
-Export `SPEECHIFY_API_KEY` in the shell that starts the Python API. In the reader, use Listen on a sentence to hear Simba 3.5 with word highlighting, or play a word from the definition card. Voice IDs and locales are in `services/api/src/api/config.py`.
+Export `SPEECHIFY_API_KEY` in the shell that starts the Python API. Run `npm run dev:speechify` and open <http://localhost:3100/library>. The preview API runs on port 8101 and accepts browser requests from port 3100. In the reader, use Listen on a sentence to hear Simba 3.5 with word highlighting, or play a word from the definition card. Voice IDs and locales are in `services/api/src/api/config.py`.
 
 ### Reader alignment
 
