@@ -69,7 +69,7 @@ export default async function Home({
 
       <main className="relative mx-auto flex min-h-screen max-w-6xl items-center justify-center px-6 py-12 sm:px-8">
         <section className="animate-in fade-in slide-in-from-bottom-8 flex w-full max-w-4xl flex-col items-center text-center duration-700">
-          <h1 className="font-reading text-[clamp(5.5rem,17vw,11rem)] font-semibold leading-[0.88] tracking-[-0.06em] text-slate-950 dark:text-stone-100">
+          <h1 className="font-ui text-[clamp(5.5rem,17vw,11rem)] font-[650] leading-[0.88] tracking-[-0.065em] text-slate-950 dark:text-stone-100">
             Babeling
           </h1>
 

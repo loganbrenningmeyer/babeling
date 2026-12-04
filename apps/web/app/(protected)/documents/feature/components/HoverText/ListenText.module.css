@@ -1,6 +1,7 @@
 .ink {
   text-decoration-line: underline;
   text-decoration-color: var(--listen-underline, transparent);
+  text-decoration-skip-ink: none;
   text-underline-offset: 0.25rem;
   transition: text-decoration-color 160ms ease-out;
 }

@@ -10,15 +10,15 @@ import { useSourceRevealNav } from "./useSourceRevealNav";
 
 export type ReaderInteraction = {
   // Source / target highlighting
-  hoveredReferenceIndex: number | null;
   sourceHighlightIndices: number[];
   targetHighlightIndices: number[];
+  selectedIndex: number | null;
+  selectedSourceIndices: number[];
   onSourceHover: (idx: number | null) => void;
   onTargetHover: (idx: number | null) => void;
 
   // Annotation Popover
   onTargetWordClick: (i: number, el: HTMLElement) => void;
-  targetDisabled: boolean;
 
   popoverOpen: boolean;
   anchorEl: HTMLElement | null;
@@ -81,7 +81,7 @@ export function useReaderInteraction({
   updateCachedUi,
 }: UseReaderInteractionArgs): ReaderInteraction {
   // -------------------------
-  // Hover state (ignored when popover is open)
+  // Hover state
   // -------------------------
   const [hoveredSourceIndex, setHoveredSourceIndex] = useState<number | null>(
     null
@@ -139,76 +139,47 @@ export function useReaderInteraction({
   // -------------------------
   // Derived active indices for highlighting
   // -------------------------
-  const activeSourceIndex = pop.popoverOpen ? null : hoveredSourceIndex;
-  const activeTargetIndex = pop.popoverOpen
-    ? pop.lockedTargetIndex
-    : hoveredTargetIndex;
-
-  const activeAlignedSource = useMemo(() => {
-    if (!session) return [];
-    if (pop.popoverOpen) return pop.lockedSourceIndices;
-    if (hoveredTargetIndex == null) return [];
-    return isSwapped
-      ? session.alignment.align.srcToTgt[hoveredTargetIndex] ?? []
-      : session.alignment.align.tgtToSrc[hoveredTargetIndex] ?? [];
-  }, [session, pop.popoverOpen, pop.lockedSourceIndices, hoveredTargetIndex, isSwapped]);
-
-  const activeAlignedTarget = useMemo(() => {
-    if (!session) return [];
-    if (activeSourceIndex == null) return [];
-    return isSwapped
-      ? session.alignment.align.tgtToSrc[activeSourceIndex] ?? []
-      : session.alignment.align.srcToTgt[activeSourceIndex] ?? [];
-  }, [session, activeSourceIndex, isSwapped]);
-
   const sourceHighlightIndices = useMemo(() => {
-    const out: number[] = [];
-    if (activeSourceIndex != null) out.push(activeSourceIndex);
-    out.push(...activeAlignedSource);
-    return out;
-  }, [activeSourceIndex, activeAlignedSource]);
+    if (hoveredSourceIndex !== null) return [hoveredSourceIndex];
+    if (!session || hoveredTargetIndex === null) return [];
+    const links = isSwapped ? session.alignment.align.srcToTgt : session.alignment.align.tgtToSrc;
+    return links[hoveredTargetIndex] ?? [];
+  }, [session, isSwapped, hoveredTargetIndex, hoveredSourceIndex]);
 
   const targetHighlightIndices = useMemo(() => {
-    const out: number[] = [];
-    if (activeTargetIndex != null) out.push(activeTargetIndex);
-    out.push(...activeAlignedTarget);
-    return out;
-  }, [activeTargetIndex, activeAlignedTarget]);
+    if (hoveredTargetIndex !== null) return [hoveredTargetIndex];
+    if (!session || hoveredSourceIndex === null) return [];
+    const links = isSwapped ? session.alignment.align.tgtToSrc : session.alignment.align.srcToTgt;
+    return links[hoveredSourceIndex] ?? [];
+  }, [session, isSwapped, hoveredTargetIndex, hoveredSourceIndex]);
 
-
-  /**************************
-   * `onSourceHover()` / `onTargetHover()`
-   * -- Update hover highlights while no annotation is locked open
-   **************************/
   const onSourceHover = useCallback(
     (idx: number | null) => {
-      if (pop.popoverOpen) return;
       if (idx !== null) setHoveredTargetIndex(null);
       setHoveredSourceIndex(idx);
     },
-    [pop.popoverOpen]
+    []
   );
 
   const onTargetHover = useCallback(
     (idx: number | null) => {
-      if (pop.popoverOpen) return;
       if (idx !== null) setHoveredSourceIndex(null);
       setHoveredTargetIndex(idx);
     },
-    [pop.popoverOpen]
+    []
   );
 
   return {
     // Source / target highlighting
-    hoveredReferenceIndex: activeSourceIndex,
     sourceHighlightIndices,
     targetHighlightIndices,
+    selectedIndex: pop.lockedTargetIndex,
+    selectedSourceIndices: pop.lockedSourceIndices,
     onSourceHover,
     onTargetHover,
     
     // Annotation Popover
     onTargetWordClick: pop.onTargetWordClick,
-    targetDisabled: pop.targetDisabled,
 
     popoverOpen: pop.popoverOpen,
     anchorEl: pop.anchorEl,

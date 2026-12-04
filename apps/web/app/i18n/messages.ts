@@ -89,7 +89,8 @@ type MessagesSchema = {
       settings: string;
       speed: string;
       toggle: string;
-      prefix: string;
+      heading: { click: string; tap: string };
+      instruction: string;
       error: string;
       busy: string;
     },
@@ -105,6 +106,8 @@ type MessagesSchema = {
     helpPopover: {
       header: string;
       helpLabel: string;
+      shortcutsLabel: string;
+      shortcutsBlur: string;
       // -- Page navigation
       pageNav: {
         header: string;
@@ -140,11 +143,17 @@ type MessagesSchema = {
     // ---- ( Annotation Card )
     annotationCard: {
       details: string;
+      lookingUp: string;
       pronounceWord: string;
+      stopPronunciation: string;
+      playExample: string;
+      stopExample: string;
+      examples: string;
       baseForm: string;
       sentence: string;
       paragraph: string;
-      saveDefinition: string;
+      saveToGlossary: string;
+      removeFromGlossary: string;
       savedToGlossary: string;
       defUnavailable: string;
     },
@@ -156,6 +165,8 @@ type MessagesSchema = {
       expandText: string;
       openPanel: string;
       closePanel: string;
+      showStudy: string;
+      hideStudy: string;
       showReference: string;
       hideReference: string;
       page: string;
@@ -174,7 +185,9 @@ type MessagesSchema = {
     footer: {
       retranslatePage: string;
       blur: string;
-      blurSettings: { none: string; word: string; sentence: string; paragraph: string };
+      blurSettingsLabel: string;
+      blurHeading: { click: string; tap: string };
+      blurInstruction: string;
       swapSourceTarget: string;
       translating: string;
       aligning: string;
@@ -211,6 +224,15 @@ type MessagesSchema = {
     interfaceLanguageDescription: string;
     appearanceTitle: string;
     appearanceInfo: string;
+    readingSettings: string;
+    readerSizeLabel: string;
+    fontLabel: string;
+    pageStyleLabel: string;
+    readerThemeAuto: string;
+    followAppTheme: string;
+    pageStyles: { softWhite: string; paper: string; dark: string };
+    serif: string;
+    sansSerif: string;
     readerFontLabel: string;
     readerFontDescription: string;
     readerFontError: string;
@@ -370,9 +392,10 @@ export const en = {
   reader: {
     listen: {
       settings: "Listen settings",
-      speed: "Speed",
+      speed: "Playback speed",
       toggle: "Listen",
-      prefix: "Listen to",
+      heading: { click: "Click to hear", tap: "Tap to hear" },
+      instruction: "Select text to hear it",
       error: "Audio unavailable. Select the text to try again.",
       busy: "Pronunciation is busy. Try again in a moment.",
     },
@@ -392,6 +415,8 @@ export const en = {
     helpPopover: {
       header: "Navigation and Interactions",
       helpLabel: "Help",
+      shortcutsLabel: "Keyboard shortcuts",
+      shortcutsBlur: "Blur controls",
       // -- Page navigation
       pageNav: {
         header: "Page navigation",
@@ -443,11 +468,17 @@ export const en = {
     // ---- ( Annotation Card )
     annotationCard: {
       details: "Details",
+      lookingUp: "Looking up definition",
       pronounceWord: "Pronounce word",
-      baseForm: "Base form",
+      stopPronunciation: "Stop pronunciation",
+      playExample: "Play example",
+      stopExample: "Stop example",
+      examples: "Examples",
+      baseForm: "From",
       sentence: "Sentence",
       paragraph: "Paragraph",
-      saveDefinition: "Save definition",
+      saveToGlossary: "Save to glossary",
+      removeFromGlossary: "Remove from glossary",
       savedToGlossary: "Saved “{word}” to glossary",
       defUnavailable: "Definition unavailable",
     },
@@ -459,6 +490,8 @@ export const en = {
       expandText: "Expand text",
       openPanel: "Open panel",
       closePanel: "Close panel",
+      showStudy: "Show study text",
+      hideStudy: "Hide study text",
       showReference: "Show reference text",
       hideReference: "Hide reference text",
       page: "Page",
@@ -477,7 +510,9 @@ export const en = {
     footer: {
       retranslatePage: "Retranslate this page",
       blur: "Blur",
-      blurSettings: { none: "None", word: "By Word", sentence: "By Sentence", paragraph: "By Paragraph" },
+      blurSettingsLabel: "Blur settings",
+      blurHeading: { click: "Click to reveal", tap: "Tap to reveal" },
+      blurInstruction: "Select text to reveal or hide it",
       swapSourceTarget: "Reverse practice direction for this book",
       translating: "Translating…",
       aligning: "Aligning words…",
@@ -514,6 +549,15 @@ export const en = {
     interfaceLanguageDescription: "This changes menus, controls, and labels throughout the app.",
     appearanceTitle: "Appearance",
     appearanceInfo: "Keep the interface synced to your device or pin it to a specific theme.",
+    readingSettings: "Reading settings",
+    readerSizeLabel: "Font size",
+    fontLabel: "Font",
+    pageStyleLabel: "Page style",
+    readerThemeAuto: "Auto",
+    followAppTheme: "Follow App Theme",
+    pageStyles: { softWhite: "Light", paper: "Paper", dark: "Dark" },
+    serif: "Serif",
+    sansSerif: "Sans serif",
     readerFontLabel: "Reader font",
     readerFontDescription: "Choose the font for both reading panes.",
     readerFontError: "Couldn’t save the font. Try again.",
@@ -673,9 +717,10 @@ export const es = {
   reader: {
     listen: {
       settings: "Ajustes de escucha",
-      speed: "Velocidad",
+      speed: "Velocidad de reproducción",
       toggle: "Escuchar",
-      prefix: "Escuchar",
+      heading: { click: "Haz clic para escuchar", tap: "Toca para escuchar" },
+      instruction: "Selecciona el texto para escucharlo",
       error: "Audio no disponible. Selecciona el texto para volver a intentarlo.",
       busy: "El servicio de pronunciación está ocupado. Inténtalo de nuevo en un momento.",
     },
@@ -695,6 +740,8 @@ export const es = {
     helpPopover: {
       header: "Navegación e Interacciones",
       helpLabel: "Ayuda",
+      shortcutsLabel: "Atajos de teclado",
+      shortcutsBlur: "Controles de desenfoque",
       // -- Page navigation
       pageNav: {
         header: "Navegación de páginas",
@@ -746,11 +793,17 @@ export const es = {
     // ---- ( Annotation Card )
     annotationCard: {
       details: "Detalles",
+      lookingUp: "Buscando la definición",
       pronounceWord: "Pronunciar palabra",
-      baseForm: "Forma base",
+      stopPronunciation: "Detener pronunciación",
+      playExample: "Escuchar ejemplo",
+      stopExample: "Detener ejemplo",
+      examples: "Ejemplos",
+      baseForm: "De",
       sentence: "Oración",
       paragraph: "Párrafo",
-      saveDefinition: "Guardar definición",
+      saveToGlossary: "Guardar en el glosario",
+      removeFromGlossary: "Quitar del glosario",
       savedToGlossary: "«{word}» se ha guardado en el glosario",
       defUnavailable: "Definición no disponible",
     },
@@ -762,6 +815,8 @@ export const es = {
       expandText: "Ampliar texto",
       openPanel: "Abrir panel",
       closePanel: "Cerrar panel",
+      showStudy: "Mostrar texto de estudio",
+      hideStudy: "Ocultar texto de estudio",
       showReference: "Mostrar texto de referencia",
       hideReference: "Ocultar texto de referencia",
       page: "Página",
@@ -780,7 +835,9 @@ export const es = {
     footer: {
       retranslatePage: "Volver a traducir esta página",
       blur: "Desenfoque",
-      blurSettings: { none: "Ninguno", word: "Por palabra", sentence: "Por oración", paragraph: "Por párrafo" },
+      blurSettingsLabel: "Ajustes de desenfoque",
+      blurHeading: { click: "Haz clic para revelar", tap: "Toca para revelar" },
+      blurInstruction: "Selecciona el texto para mostrarlo u ocultarlo",
       swapSourceTarget: "Invertir el sentido de la práctica en este libro",
       translating: "Traduciendo…",
       aligning: "Alineando palabras…",
@@ -817,6 +874,15 @@ export const es = {
     interfaceLanguageDescription: "Esto cambia menús, controles y etiquetas en toda la app.",
     appearanceTitle: "Apariencia",
     appearanceInfo: "Mantén la interfaz sincronizada con tu dispositivo o fíjala en un tema específico.",
+    readingSettings: "Ajustes de lectura",
+    readerSizeLabel: "Tamaño de fuente",
+    fontLabel: "Fuente",
+    pageStyleLabel: "Estilo de página",
+    readerThemeAuto: "Auto",
+    followAppTheme: "Seguir el tema de la aplicación",
+    pageStyles: { softWhite: "Claro", paper: "Papel", dark: "Oscuro" },
+    serif: "Con serifa",
+    sansSerif: "Sin serifa",
     readerFontLabel: "Fuente de lectura",
     readerFontDescription: "Elige la fuente para ambos paneles de lectura.",
     readerFontError: "No se pudo guardar la fuente. Inténtalo de nuevo.",
@@ -976,9 +1042,10 @@ export const fr = {
   reader: {
     listen: {
       settings: "Réglages d’écoute",
-      speed: "Vitesse",
+      speed: "Vitesse de lecture",
       toggle: "Écouter",
-      prefix: "Écouter",
+      heading: { click: "Cliquez pour écouter", tap: "Touchez pour écouter" },
+      instruction: "Sélectionnez le texte pour l’écouter",
       error: "Audio indisponible. Sélectionnez le texte pour réessayer.",
       busy: "Le service de prononciation est occupé. Réessayez dans un instant.",
     },
@@ -998,6 +1065,8 @@ export const fr = {
     helpPopover: {
       header: "Navigation et Interactions",
       helpLabel: "Aide",
+      shortcutsLabel: "Raccourcis clavier",
+      shortcutsBlur: "Commandes de flou",
       // -- Page navigation
       pageNav: {
         header: "Navigation des pages",
@@ -1049,11 +1118,17 @@ export const fr = {
     // ---- ( Annotation Card )
     annotationCard: {
       details: "Détails",
+      lookingUp: "Recherche de la définition",
       pronounceWord: "Prononcer le mot",
-      baseForm: "Forme de base",
+      stopPronunciation: "Arrêter la prononciation",
+      playExample: "Écouter l’exemple",
+      stopExample: "Arrêter la lecture",
+      examples: "Exemples",
+      baseForm: "Forme de",
       sentence: "Phrase",
       paragraph: "Paragraphe",
-      saveDefinition: "Enregistrer la définition",
+      saveToGlossary: "Ajouter au glossaire",
+      removeFromGlossary: "Retirer du glossaire",
       savedToGlossary: "« {word} » a été enregistré dans le glossaire",
       defUnavailable: "Définition non disponible",
     },
@@ -1065,6 +1140,8 @@ export const fr = {
       expandText: "Agrandir le texte",
       openPanel: "Ouvrir le volet",
       closePanel: "Fermer le volet",
+      showStudy: "Afficher le texte étudié",
+      hideStudy: "Masquer le texte étudié",
       showReference: "Afficher le texte de référence",
       hideReference: "Masquer le texte de référence",
       page: "Page",
@@ -1083,7 +1160,9 @@ export const fr = {
     footer: {
       retranslatePage: "Retraduire cette page",
       blur: "Flou",
-      blurSettings: { none: "Aucun", word: "Par mot", sentence: "Par phrase", paragraph: "Par paragraphe" },
+      blurSettingsLabel: "Réglages du flou",
+      blurHeading: { click: "Cliquez pour révéler", tap: "Touchez pour révéler" },
+      blurInstruction: "Sélectionnez le texte pour le révéler ou le masquer",
       swapSourceTarget: "Inverser le sens de la pratique pour ce livre",
       translating: "Traduction en cours…",
       aligning: "Alignement des mots…",
@@ -1120,6 +1199,15 @@ export const fr = {
     interfaceLanguageDescription: "Cela modifie les menus, contrôles et libellés dans toute l'application.",
     appearanceTitle: "Apparence",
     appearanceInfo: "Gardez l'interface synchronisée avec votre appareil ou fixez-la sur un thème spécifique.",
+    readingSettings: "Réglages de lecture",
+    readerSizeLabel: "Taille de police",
+    fontLabel: "Police",
+    pageStyleLabel: "Style de page",
+    readerThemeAuto: "Auto",
+    followAppTheme: "Suivre le thème de l’application",
+    pageStyles: { softWhite: "Clair", paper: "Papier", dark: "Sombre" },
+    serif: "Avec empattement",
+    sansSerif: "Sans empattement",
     readerFontLabel: "Police de lecture",
     readerFontDescription: "Choisissez la police des deux volets de lecture.",
     readerFontError: "Impossible d’enregistrer la police. Réessayez.",
@@ -1279,9 +1367,10 @@ export const de = {
   reader: {
     listen: {
       settings: "Höreinstellungen",
-      speed: "Tempo",
+      speed: "Wiedergabegeschwindigkeit",
       toggle: "Anhören",
-      prefix: "Anhören",
+      heading: { click: "Zum Anhören klicken", tap: "Zum Anhören tippen" },
+      instruction: "Text auswählen, um ihn anzuhören",
       error: "Audio nicht verfügbar. Wähle den Text erneut aus.",
       busy: "Die Sprachausgabe ist ausgelastet. Versuche es gleich noch einmal.",
     },
@@ -1301,6 +1390,8 @@ export const de = {
     helpPopover: {
       header: "Navigation und Interaktionen",
       helpLabel: "Hilfe",
+      shortcutsLabel: "Tastenkürzel",
+      shortcutsBlur: "Unschärfesteuerung",
       // -- Page navigation
       pageNav: {
         header: "Seitennavigation",
@@ -1352,11 +1443,17 @@ export const de = {
     // ---- ( Annotation Card )
     annotationCard: {
       details: "Details",
+      lookingUp: "Definition wird gesucht",
       pronounceWord: "Wort anhören",
-      baseForm: "Grundform",
+      stopPronunciation: "Aussprache stoppen",
+      playExample: "Beispiel anhören",
+      stopExample: "Wiedergabe stoppen",
+      examples: "Beispiele",
+      baseForm: "Grundform:",
       sentence: "Satz",
       paragraph: "Absatz",
-      saveDefinition: "Definition speichern",
+      saveToGlossary: "Im Glossar speichern",
+      removeFromGlossary: "Aus dem Glossar entfernen",
       savedToGlossary: "„{word}“ im Glossar gespeichert",
       defUnavailable: "Definition nicht verfügbar",
     },
@@ -1368,6 +1465,8 @@ export const de = {
       expandText: "Text vergrößern",
       openPanel: "Bereich öffnen",
       closePanel: "Bereich schließen",
+      showStudy: "Lerntext anzeigen",
+      hideStudy: "Lerntext ausblenden",
       showReference: "Referenztext anzeigen",
       hideReference: "Referenztext ausblenden",
       page: "Seite",
@@ -1386,7 +1485,9 @@ export const de = {
     footer: {
       retranslatePage: "Diese Seite neu übersetzen",
       blur: "Unschärfe",
-      blurSettings: { none: "Keine", word: "Nach Wort", sentence: "Nach Satz", paragraph: "Nach Absatz" },
+      blurSettingsLabel: "Unschärfeeinstellungen",
+      blurHeading: { click: "Zum Aufdecken klicken", tap: "Zum Aufdecken tippen" },
+      blurInstruction: "Text auswählen, um ihn ein- oder auszublenden",
       swapSourceTarget: "Lernrichtung für dieses Buch wechseln",
       translating: "Übersetzung läuft…",
       aligning: "Wörter werden zugeordnet…",
@@ -1423,6 +1524,15 @@ export const de = {
     interfaceLanguageDescription: "Dadurch ändern sich Menüs, Bedienelemente und Beschriftungen in der gesamten App.",
     appearanceTitle: "Erscheinungsbild",
     appearanceInfo: "Halte die Oberfläche mit deinem Gerät synchron oder setze sie auf ein festes Design.",
+    readingSettings: "Leseeinstellungen",
+    readerSizeLabel: "Schriftgröße",
+    fontLabel: "Schriftart",
+    pageStyleLabel: "Seitenstil",
+    readerThemeAuto: "Auto",
+    followAppTheme: "App-Design übernehmen",
+    pageStyles: { softWhite: "Hell", paper: "Papier", dark: "Dunkel" },
+    serif: "Serifen",
+    sansSerif: "Serifenlos",
     readerFontLabel: "Leseschrift",
     readerFontDescription: "Wähle die Schrift für beide Lesebereiche.",
     readerFontError: "Die Schrift konnte nicht gespeichert werden. Versuche es erneut.",
@@ -1582,9 +1692,10 @@ export const it = {
   reader: {
     listen: {
       settings: "Impostazioni di ascolto",
-      speed: "Velocità",
+      speed: "Velocità di riproduzione",
       toggle: "Ascolta",
-      prefix: "Ascolta",
+      heading: { click: "Fai clic per ascoltare", tap: "Tocca per ascoltare" },
+      instruction: "Seleziona il testo per ascoltarlo",
       error: "Audio non disponibile. Seleziona il testo per riprovare.",
       busy: "Il servizio di pronuncia è occupato. Riprova tra poco.",
     },
@@ -1604,6 +1715,8 @@ export const it = {
     helpPopover: {
       header: "Navigazione e Interazioni",
       helpLabel: "Aiuto",
+      shortcutsLabel: "Scorciatoie da tastiera",
+      shortcutsBlur: "Controlli di sfocatura",
       // -- Page navigation
       pageNav: {
         header: "Navigazione delle pagine",
@@ -1655,11 +1768,17 @@ export const it = {
     // ---- ( Annotation Card )
     annotationCard: {
       details: "Dettagli",
+      lookingUp: "Ricerca della definizione",
       pronounceWord: "Ascolta la parola",
-      baseForm: "Forma base",
+      stopPronunciation: "Interrompi la pronuncia",
+      playExample: "Ascolta l’esempio",
+      stopExample: "Interrompi la lettura",
+      examples: "Esempi",
+      baseForm: "Da",
       sentence: "Frase",
       paragraph: "Paragrafo",
-      saveDefinition: "Salva definizione",
+      saveToGlossary: "Salva nel glossario",
+      removeFromGlossary: "Rimuovi dal glossario",
       savedToGlossary: "«{word}» salvato nel glossario",
       defUnavailable: "Definizione non disponibile",
     },
@@ -1671,6 +1790,8 @@ export const it = {
       expandText: "Espandi testo",
       openPanel: "Apri pannello",
       closePanel: "Chiudi pannello",
+      showStudy: "Mostra il testo di studio",
+      hideStudy: "Nascondi il testo di studio",
       showReference: "Mostra il testo di riferimento",
       hideReference: "Nascondi il testo di riferimento",
       page: "Pagina",
@@ -1689,7 +1810,9 @@ export const it = {
     footer: {
       retranslatePage: "Ritraduci questa pagina",
       blur: "Sfocatura",
-      blurSettings: { none: "Nessuna", word: "Per parola", sentence: "Per frase", paragraph: "Per paragrafo" },
+      blurSettingsLabel: "Impostazioni di sfocatura",
+      blurHeading: { click: "Fai clic per mostrare", tap: "Tocca per mostrare" },
+      blurInstruction: "Seleziona il testo per mostrarlo o nasconderlo",
       swapSourceTarget: "Inverti la direzione di studio per questo libro",
       translating: "Traduzione in corso…",
       aligning: "Allineamento delle parole…",
@@ -1726,6 +1849,15 @@ export const it = {
     interfaceLanguageDescription: "Questo cambia menu, controlli ed etichette in tutta l'app.",
     appearanceTitle: "Aspetto",
     appearanceInfo: "Mantieni l'interfaccia sincronizzata con il tuo dispositivo oppure fissala su un tema specifico.",
+    readingSettings: "Impostazioni di lettura",
+    readerSizeLabel: "Dimensione carattere",
+    fontLabel: "Carattere",
+    pageStyleLabel: "Stile pagina",
+    readerThemeAuto: "Auto",
+    followAppTheme: "Segui il tema dell’app",
+    pageStyles: { softWhite: "Chiaro", paper: "Carta", dark: "Scuro" },
+    serif: "Con grazie",
+    sansSerif: "Senza grazie",
     readerFontLabel: "Carattere di lettura",
     readerFontDescription: "Scegli il carattere per entrambi i riquadri di lettura.",
     readerFontError: "Impossibile salvare il carattere. Riprova.",

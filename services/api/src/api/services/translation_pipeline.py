@@ -1,6 +1,9 @@
 import logging
+from itertools import pairwise
+from unicodedata import normalize
 
 from babeling_nlp.luna_translation import InvalidTranslationPayload, translate_segmented
+from binaryalign.tokenization import Segmenter
 from api.services.segmenter import get_segmenter
 from api.services.gemini import load_prompt
 from babeling_nlp.schemas.translate import (
@@ -18,6 +21,9 @@ from api.utils import strip_control_chars
 
 
 logger = logging.getLogger(__name__)
+_QUOTE_MARKS = "\"'’‘“”„«»‹›—–"
+_SENTENCE_END = ".!?…"
+_TERMINAL_PUNCTUATION = tuple(_SENTENCE_END)
 
 
 class TranslationFailedError(Exception):
@@ -88,6 +94,45 @@ def alignment_issue(
     return None
 
 
+def _normalize_sentence(text: str) -> str:
+    text = normalize("NFC", text).replace("’", "'")
+    return " ".join(text.split()).strip(f" {_QUOTE_MARKS}{_SENTENCE_END}¿¡").lower()
+
+
+def _adjacent_duplicate_issue(
+    request: TranslationRequestPayload, response: TranslationResponsePayload
+) -> str | None:
+    for src_par, tgt_par in zip(request.paragraphs, response.paragraphs):
+        for i, (previous, current) in enumerate(pairwise(tgt_par.sentences)):
+            current_text = _normalize_sentence(current.target)
+            # Distinct source interjections can have the same one-word translation.
+            if len(current_text.split()) < 2:
+                continue
+            parts = Segmenter.split_sents_punct(previous.target)
+            if len(parts) < 2 or not any(_normalize_sentence(part) for part in parts[:-1]):
+                continue
+            trailing = parts[-1]
+            if not trailing.rstrip(f" {_QUOTE_MARKS}").endswith(_TERMINAL_PUNCTUATION):
+                continue
+            if _normalize_sentence(trailing) != current_text:
+                continue
+
+            previous_source = src_par.sentences[i].source
+            current_source = _normalize_sentence(src_par.sentences[i + 1].source)
+            # Preserve deliberate repetition, including an earlier quoted occurrence.
+            if current_source == _normalize_sentence(previous_source) or any(
+                current_source == _normalize_sentence(part)
+                for part in Segmenter.split_sents_punct(previous_source)
+            ):
+                continue
+            return (
+                f"In paragraph {src_par.par_id + 1}, translation {previous.sent_id + 1} ends with "
+                f"the full text of translation {current.sent_id + 1}. Translate each source sentence "
+                "only in its own entry and review the dialogue punctuation across both entries."
+            )
+    return None
+
+
 def build_translation_request(source_text: str, src_lang: str) -> TranslationRequestPayload:
     # -------------------------
     # Load Segmenter / split into paragraphs & sentences
@@ -136,7 +181,7 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
         try:
             instructions = prompt if issue is None else f"{prompt}\nReturn the complete corrected translation. {issue}"
             response = translate_segmented(request, instructions)
-            issue = alignment_issue(request, response)
+            issue = alignment_issue(request, response) or _adjacent_duplicate_issue(request, response)
         except InvalidTranslationPayload as exc:
             issue = str(exc)
         if issue is None:

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Babeling Library · Reading Desk</title>
+  <link rel="stylesheet" href="library.css">
+  <style>
+    body { background: var(--paper); color: var(--ink); }
+    .reading-desk { width: min(1120px, calc(100% - clamp(28px, 8.5vw, 120px))); margin-inline: auto; padding-block: 24px 48px; }
+    .reading-desk h1, .reading-desk h2, .reading-desk h3, .reading-desk p { margin: 0; }
+    .reading-desk h1, .reading-desk h2, .reading-desk h3 { overflow-wrap: anywhere; }
+    .reading-desk button { touch-action: manipulation; }
+    .desk-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 8px; }
+    .desk-topline h1 { font: 510 clamp(32px, 4vw, 46px)/1 var(--serif); letter-spacing: -.04em; }
+    .desk-topline .desk-search { width: min(100%, 285px); min-width: 0; }
+    .desk-search { position: relative; display: flex; align-items: center; }
+    .desk-search > svg { width: 16px; height: 16px; position: absolute; left: 11px; color: var(--muted); pointer-events: none; }
+    .desk-search > input { min-height: 41px; background: #fdfbf7; color: var(--ink); width: 100%; min-width: 0; border: 1px solid var(--strong-line); padding: 6px 9px 6px 35px; border-radius: 0; }
+    .desk-nav { display: flex; align-items: center; gap: 24px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+    .desk-tab { min-height: 42px; padding: 0 2px; color: var(--muted); border: 0; border-bottom: 2px solid transparent; background: none; }
+    .desk-tab:hover { color: var(--blue); }
+    .desk-tab[aria-pressed="true"] { color: var(--blue); border-bottom-color: var(--blue); font-weight: 650; }
+    .desk-tab span, .desk-mono { font: 550 11px/1.45 var(--mono); font-variant-numeric: tabular-nums; }
+    .desk-tab span { margin-left: 6px; }
+    .desk-tab:not([aria-pressed="true"]) span { opacity: .9; }
+
+    .desk-current {
+      border: 1px solid var(--line);
+      border-inline-start: 3px solid var(--blue);
+      background: #fdfbf7;
+      display: grid;
+      align-items: center;
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+      gap: 8px 18px;
+      padding: 15px 18px 15px 15px;
+      margin-bottom: 26px;
+    }
+    .desk-current .desk-cover { align-self: center; }
+    .desk-cover { display: block; width: 100%; aspect-ratio: 2 / 3; align-content: center; min-width: 0; }
+    .desk-cover img, .desk-cover svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .desk-current h2 { font: 500 clamp(23px, 3vw, 35px)/1.02 var(--serif); letter-spacing: -.03em; margin-top: 3px; }
+    .desk-kicker { color: var(--blue); }
+    .desk-current p.desk-author { margin: 3px 0 6px; }
+    .desk-author { color: var(--muted); font-size: 12px; line-height: 1.3; }
+    .desk-pair { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 12px; }
+    .desk-pair span { font: 600 11px/1.6 var(--sans); }
+    .desk-pair em { font: 500 11px/1.6 var(--sans); color: var(--muted); margin-right: 4px; }
+    .desk-session { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; color: var(--muted); }
+    .desk-session progress { appearance: none; width: 66px; height: 2px; border: 0; background: var(--line); accent-color: var(--blue); }
+    .desk-session progress::-webkit-progress-bar { background: var(--line); }
+    .desk-session progress::-webkit-progress-value { background: var(--blue); }
+    .desk-session progress::-moz-progress-bar { background: var(--blue); }
+    .desk-current-actions { display: flex; align-items: center; justify-content: flex-end; gap: 3px; flex-wrap: wrap; }
+    .desk-main-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      background: var(--blue);
+      color: white;
+      border: 1px solid var(--blue);
+      min-height: 44px;
+      padding: 0 14px;
+      white-space: nowrap;
+      font-weight: 650;
+    }
+    .desk-main-action:hover { background: #173787; }
+    .desk-tertiary { background: none; border: 0; min-height: 40px; padding: 0 5px; white-space: nowrap; color: var(--blue); font-size: 12px; }
+    .desk-tertiary:hover, .desk-title:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .desk-more { border: 0; background: none; color: var(--muted); justify-self: end; width: 36px; min-height: 40px; padding: 0; font-size: 19px; }
+    .desk-more:hover { background: #ece8df; color: var(--ink); }
+    .desk-collection-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; padding-bottom: 7px; border-bottom: 1px solid var(--ink); }
+    .desk-collection-head h2 { font: 500 clamp(21px, 2.5vw, 27px)/1.1 var(--serif); letter-spacing: -.025em; }
+    .desk-collection-head .desk-sort { min-width: 0; }
+    .desk-lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .desk-lanes[data-single="true"] { grid-template-columns: minmax(0, 1fr); }
+    .desk-lane { min-width: 0; }
+    .desk-lane + .desk-lane { border-inline-start: 1px solid var(--line); }
+    .desk-lane-head { display: flex; gap: 10px; justify-content: space-between; align-items: center; min-height: 35px; padding-inline: 12px; color: var(--muted); background: #f0ede6; border-bottom: 1px solid var(--line); }
+    .desk-lane-head h3 { font: 600 11px/1.4 var(--mono); }
+    .desk-work { min-width: 0; min-height: 94px; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 0 11px; align-items: start; padding: 10px 8px 6px 12px; border-bottom: 1px solid var(--line); }
+    .desk-work .desk-cover { margin-top: 3px; }
+    .desk-work h3 { font: 500 clamp(18px, 2vw, 22px)/1.11 var(--serif); margin-bottom: 2px; }
+    .desk-title { display: block; text-align: left; width: fit-content; padding: 0; border: 0; color: var(--ink); background: transparent; font: 500 clamp(16px, 1.9vw, 21px)/1.15 var(--serif); overflow-wrap: anywhere; }
+    .desk-work-meta { min-width: 0; display: flex; gap: 0 10px; flex-wrap: wrap; align-items: baseline; }
+    .desk-work :is(.desk-author, .desk-pair) { margin-top: 3px; }
+    .desk-row-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; margin-block: 0 -3px; }
+    .desk-row-actions .desk-tertiary { margin-left: -5px; min-height: 35px; }
+    .desk-reading-position { color: var(--muted); font-size: 10px; }
+    .desk-empty { padding-block: 20px; color: var(--muted); }
+    .desk-brand-bar { border-bottom: 1px solid var(--line); }
+    .desk-brand-inner { width: min(1120px, calc(100% - clamp(28px, 8.5vw, 120px))); min-height: 49px; display: flex; align-items: center; gap: 12px; margin-inline: auto; }
+    .desk-brand { font: 650 19px/1 var(--sans); letter-spacing: -.065em; }
+    .desk-brand-context { color: var(--muted); font: 13px/1.2 "Helvetica Neue", Arial, sans-serif; }
+
+    @media (max-width: 730px) {
+      .desk-current-actions { grid-column: 2; justify-content: flex-start; margin-left: -1px; }
+      .desk-current .desk-cover { grid-row: span 2; align-self: start; }
+      .desk-current { grid-template-columns: 54px minmax(0, 1fr); }
+      .desk-lanes { grid-template-columns: minmax(0, 1fr); }
+      .desk-lane + .desk-lane { border-inline-start: 0; }
+    }
+
+    @media (max-width: 540px) {
+      .reading-desk { padding-block: 17px 35px; }
+      .desk-topline h1 { font-size: 30px; }
+      .desk-topline .desk-search { width: 59%; }
+      .desk-nav { margin-bottom: 13px; }
+      .desk-current { padding: 11px 8px 8px 10px; gap: 6px 11px; grid-template-columns: 42px minmax(0, 1fr); margin-bottom: 17px; }
+      .desk-current-actions { gap: 1px; }
+      .desk-main-action { min-height: 42px; padding-inline: 10px; gap: 7px; }
+      .desk-work { padding-inline: 4px; }
+      .desk-lane-head { padding-inline: 4px; }
+      .desk-brand-inner { min-height: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="desk-brand-bar">
+    <div class="desk-brand-inner">
+      <span class="desk-brand">Babeling</span>
+      <span class="desk-brand-context" aria-hidden="true">/</span>
+      <span class="desk-brand-context">Library</span>
+    </div>
+  </header>
+  <main id="library" class="reading-desk"></main>
+  <script src="library-data.js"></script>
+  <script src="library-runtime.js"></script>
+  <script>
+    function deskPair(ctx, edition) {
+      return `<div class="desk-pair">
+        <span><em>Study</em>${ctx.esc(edition.study)}</span>
+        <span><em>Reference</em>${ctx.esc(edition.reference)}</span>
+      </div>`;
+    }
+
+    function deskEditionButton(ctx, book) {
+      const title = ctx.esc(book.title);
+      const count = book.editions.length;
+      const label = count < 2 ? 'Edition' : `${count} editions`;
+      return count ? `<button type="button" class="desk-tertiary" data-editions="${book.id}" aria-expanded="false" aria-label="Choose an edition of ${title} (${count})">${label} <span aria-hidden="true">⌄</span></button>` : '';
+    }
+
+    function deskActionButton(ctx, book) {
+      return `<button type="button" class="desk-more" data-actions="${book.id}" aria-label="Book actions for ${ctx.esc(book.title)}" aria-expanded="false">⋯</button>`;
+    }
+
+    function deskCurrent(ctx, book) {
+      const edition = book.edition;
+      if (!edition) return '';
+      return `<section class="desk-current" aria-labelledby="desk-current-title" data-book="${book.id}">
+        <div class="desk-cover">${ctx.cover(book)}</div>
+        <div>
+          <p class="desk-kicker desk-mono">Continue reading</p>
+          <h2 id="desk-current-title">${ctx.esc(book.title)}</h2>
+          <p class="desk-author">${ctx.esc(book.author)}</p>
+          ${deskPair(ctx, edition)}
+          <div class="desk-session desk-mono">
+            <span>${ctx.esc(edition.chapter || book.chapter || '')}</span>
+            <span>${ctx.position(edition)}</span>
+            ${edition.page ? `<progress max="${edition.total}" value="${edition.page}" aria-label="Reading progress"></progress>` : ''}
+          </div>
+        </div>
+        <div class="desk-current-actions">
+          <button type="button" class="desk-main-action" data-open="${book.id}:${edition.id}">${edition.page ? 'Resume' : 'Read'} <span aria-hidden="true">→</span></button>
+          ${deskEditionButton(ctx, book)}
+          ${deskActionButton(ctx, book)}
+        </div>
+      </section>`;
+    }
+
+    function deskWorks(ctx, books) {
+      return books.map(book => {
+        const edition = book.edition;
+        const title = ctx.esc(book.title);
+        const titleButton = edition ? `<button type="button" class="desk-title" data-open="${book.id}:${edition.id}">${title}</button>` : title;
+        return `<article class="desk-work" data-book="${book.id}">
+          <div class="desk-cover">${ctx.cover(book)}</div>
+          <div>
+            <h3>${titleButton}</h3>
+            <p class="desk-author">${ctx.esc(book.author)}</p>
+            ${edition ? deskPair(ctx, edition) : ''}
+            <div class="desk-row-actions">
+              ${deskEditionButton(ctx, book)}
+              ${edition ? `<span class="desk-reading-position desk-mono">${ctx.position(edition)}</span>` : ''}
+            </div>
+          </div>
+          ${deskActionButton(ctx, book)}
+        </article>`;
+      }).join('');
+    }
+
+    function deskLane(ctx, books, heading) {
+      return `<section class="desk-lane" aria-label="${heading}">
+        <div class="desk-lane-head"><h3>${heading}</h3><span class="desk-mono">${books.length}</span></div>
+        ${deskWorks(ctx, books)}
+      </section>`;
+    }
+
+    Library.mount({
+      render(ctx) {
+        const searching = Boolean(ctx.query.trim());
+        const current = ctx.current ? deskCurrent(ctx, ctx.current) : '';
+        const otherBooks = ctx.books.filter(book => searching || !current || book.id !== ctx.current.id);
+        const inProgress = otherBooks.filter(book => book.edition && book.edition.page > 0 && book.edition.page < book.edition.total);
+        const shelved = otherBooks.filter(book => !inProgress.includes(book));
+        let collection = ctx.empty();
+        if (otherBooks.length && searching) {
+          collection = `<div class="desk-lanes" data-single="true">${deskWorks(ctx, otherBooks)}</div>`;
+        } else if (otherBooks.length) {
+          const lanes = [];
+          if (inProgress.length) lanes.push(deskLane(ctx, inProgress, 'In progress'));
+          if (shelved.length) {
+            const unreadBooks = shelved.filter(book => !book.edition?.page).length;
+            const heading = unreadBooks === shelved.length ? 'Unread' : unreadBooks ? 'Unread &amp; finished' : 'Finished';
+            lanes.push(deskLane(ctx, shelved, heading));
+          }
+          collection = `<div class="desk-lanes" data-single="${lanes.length === 1}">${lanes.join('')}</div>`;
+        } else if (!searching && current) {
+          collection = '<p class="desk-empty">The rest of your books will appear here.</p>';
+        }
+
+        return `<div class="desk-topline">
+            <h1>Library</h1>
+            <label class="desk-search">
+              <span class="sr-only">${ctx.view === 'books' ? 'Search books' : 'Search vocabulary'}</span>
+              ${ctx.icon('search')}
+              <input type="search" data-search placeholder="${ctx.view === 'books' ? 'Find a title' : 'Find a saved word'}" value="${ctx.esc(ctx.query)}" autocomplete="off">
+            </label>
+          </div>
+          <nav class="desk-nav" aria-label="Library views">
+            <button type="button" class="desk-tab" data-view="books" aria-pressed="${ctx.view === 'books'}">Books <span>${ctx.allBooks.length}</span></button>
+            <button type="button" class="desk-tab" data-view="vocabulary" aria-pressed="${ctx.view === 'vocabulary'}">Vocabulary <span>${ctx.wordCount}</span></button>
+          </nav>
+          ${ctx.view === 'vocabulary' ? ctx.vocab() : `
+            ${searching ? '' : current}
+            <section aria-labelledby="desk-collection-title">
+              <div class="desk-collection-head">
+                <h2 id="desk-collection-title">${searching ? 'Search results' : current ? 'Other books' : 'Your books'}</h2>
+                <div class="desk-sort">${ctx.sorter()}</div>
+              </div>
+              ${collection}
+            </section>`}`;
+      }
+    });
+  </script>
+</body>
+</html>

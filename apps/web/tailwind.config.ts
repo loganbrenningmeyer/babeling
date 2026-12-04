@@ -9,10 +9,11 @@ export default {
   ],
   theme: {
     extend: {
-      // Reading and UI classes use the font variables installed by RootLayout.
       fontFamily: {
-        reading: ["var(--font-lora)", "Georgia", "ui-serif"],
-        ui: ["var(--font-dm_sans)", "ui-sans-serif", "system-ui"],
+        navigation: ['"Helvetica Neue"', "Arial", "sans-serif"],
+        folio: ["ui-monospace", '"SFMono-Regular"', "Consolas", "monospace"],
+        reading: ['"Iowan Old Style"', "Palatino", '"Palatino Linotype"', "Georgia", "serif"],
+        ui: ["system-ui", "-apple-system", "sans-serif"],
       },
     },
   },

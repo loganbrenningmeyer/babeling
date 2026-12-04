@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book and Editions | Babeling Library</title>
+<link rel="stylesheet" href="library.css">
+<style>
+  body { margin: 0; }
+  .be-masthead { border-bottom: 1px solid var(--line); }
+  .be-frame { width: min(1220px, 100% - 2 * clamp(18px, 4.2vw, 64px)); margin-inline: auto; }
+  .be-brand {
+    display: inline-flex; align-items: center; min-height: 50px; gap: 11px;
+    font: 650 20px/1 var(--sans); letter-spacing: -.065em;
+  }
+  .be-brand::before {
+    content: ""; width: 13px; height: 12px; border: 1px solid var(--blue);
+    background: linear-gradient(to right, transparent calc(50% - .5px), var(--blue) calc(50% - .5px), var(--blue) calc(50% + .5px), transparent calc(50% + .5px));
+  }
+  #library { padding-block: clamp(25px, 3.3vw, 50px) 68px; }
+  .be-heading { margin: 0 0 20px; font: 400 clamp(3rem, 5vw, 4.6rem)/.97 var(--serif); letter-spacing: -.055em; }
+  .be-toolbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
+    gap: 12px 16px; padding-bottom: 13px; border-bottom: 1px solid var(--ink);
+  }
+  .be-tabs { display: flex; align-items: stretch; gap: 22px; align-self: stretch; }
+  .be-tab {
+    padding: 0; min-height: 42px; border: 0; border-bottom: 2px solid transparent; background: transparent;
+    color: var(--muted); font: 550 14px/1 var(--sans);
+  }
+  .be-tab[aria-pressed="true"] { color: var(--blue); border-bottom-color: var(--blue); }
+  .be-tab:hover { color: var(--blue); }
+  .be-search {
+    display: flex; align-items: center; gap: 9px; height: 42px; width: min(30vw, 280px);
+    padding-inline: 11px; border: 1px solid var(--line);
+  }
+  .be-search:focus-within { border-color: var(--blue); }
+  .be-search input {
+    width: 100%; min-width: 0; background: transparent; border: 0; color: var(--ink);
+    font: 400 14px/1.2 var(--sans); padding: 6px 0;
+  }
+  .be-search svg, .be-action svg { width: 16px; height: 16px; flex: none; }
+  .be-search svg { color: var(--muted); }
+  .be-sort select {
+    max-width: 100%; height: 42px; padding: 0 25px 0 10px; border: 1px solid var(--line);
+    border-radius: 0; background: var(--paper); color: var(--ink); font: 500 13px/1 var(--sans);
+  }
+  .be-spread {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 34%);
+    align-items: start; gap: clamp(26px, 4vw, 62px); padding-top: clamp(21px, 3vw, 39px);
+  }
+  .be-work { min-width: 0; scroll-margin-top: 18px; }
+  .be-workhead {
+    display: grid; grid-template-columns: clamp(96px, 12vw, 154px) minmax(0, 1fr);
+    gap: clamp(17px, 3.1vw, 42px); align-items: end; padding-block: 0 clamp(24px, 3vw, 40px);
+  }
+  .be-cover {
+    aspect-ratio: 12 / 17; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line);
+    background: var(--tint); color: var(--muted);
+  }
+  .be-cover img, .be-cover > span, .be-cover > div { width: 100%; height: 100%; object-fit: cover; }
+  .be-cover img { display: block; }
+  .be-cover > :not(img) { display: grid; place-items: center; }
+  .be-cover svg { width: 32px; height: 32px; }
+  .be-label {
+    color: var(--muted); font: 600 11px/1.35 var(--mono); letter-spacing: .055em; text-transform: uppercase;
+  }
+  .be-overline { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; }
+  .be-overline[data-current] { color: var(--blue); }
+  .be-overline[data-current]::before { content: ""; width: 6px; height: 6px; background: currentColor; }
+  .be-worktitle {
+    margin: 0; font: 400 clamp(2.3rem, 4.5vw, 4.5rem)/.97 var(--serif); letter-spacing: -.045em;
+    overflow-wrap: anywhere; scroll-margin-top: 20px;
+  }
+  .be-author { margin: 10px 0 14px; color: var(--muted); font: 400 18px/1.25 var(--serif); }
+  .be-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px;
+    white-space: nowrap; padding: 0 12px; border: 1px solid var(--line); color: var(--blue);
+    background: transparent; font: 600 13px/1.2 var(--sans);
+  }
+  .be-action:hover { border-color: var(--blue); background: var(--tint); }
+  .be-action[data-main] { background: var(--blue); color: white; border-color: var(--blue); }
+  .be-action[data-main]:hover { filter: brightness(.9); }
+  .be-management { padding-inline: 0; border-color: transparent; justify-content: start; }
+  .be-management:hover { background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+  .be-editions { border-top: 1px solid var(--ink); }
+  .be-sectionhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .be-sectionhead h2 { margin: 0; font: 400 25px/1.1 var(--serif); letter-spacing: -.025em; }
+  .be-editions .be-sectionhead { padding: 14px 0; }
+  .be-edition {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, .69fr) auto;
+    gap: 12px; align-items: center; min-height: 88px; padding: 11px 0; border-top: 1px solid var(--line);
+  }
+  .be-edition:last-child { border-bottom: 1px solid var(--line); }
+  .be-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 9px; margin: 0; }
+  .be-pair div { min-width: 0; }
+  .be-pair dd { margin: 3px 0 0; font: 400 clamp(17px, 1.6vw, 23px)/1.1 var(--serif); overflow-wrap: anywhere; }
+  .be-position { margin: 0; color: var(--ink); font: 500 12px/1.35 var(--mono); }
+  .be-chapter { display: block; margin-top: 3px; color: var(--muted); font: 400 12px/1.3 var(--sans); }
+  .be-register { min-width: 0; border-left: 1px solid var(--line); padding-left: clamp(18px, 2.6vw, 37px); }
+  .be-register .be-sectionhead { padding: 0 0 13px; border-bottom: 1px solid var(--ink); }
+  .be-list { list-style: none; margin: 0; padding: 0; }
+  .be-list li { border-bottom: 1px solid var(--line); }
+  .be-workbutton {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%; min-height: 52px; gap: 7px 10px; align-items: center;
+    padding: 8px 7px 8px 10px; border: 0; background: transparent; color: var(--ink); text-align: left;
+  }
+  .be-workbutton:hover, .be-workbutton[aria-pressed="true"] { background: var(--tint); }
+  .be-workbutton[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--blue); }
+  .be-listtitle { display: block; font: 400 18px/1.12 var(--serif); overflow-wrap: anywhere; }
+  .be-workbutton[aria-pressed="true"] .be-listtitle, .be-workbutton[aria-pressed="true"] .be-listarrow { color: var(--blue); }
+  .be-listauthor { display: block; margin-top: 4px; color: var(--muted); font: 400 12px/1.2 var(--sans); }
+  .be-listarrow { color: var(--muted); font: 400 17px/1 var(--sans); }
+  .be-listcurrent { color: var(--blue); }
+  .be-vocabulary { margin-top: 24px; max-width: 780px; }
+  @media (max-width: 950px) and (min-width: 761px) {
+    .be-edition { grid-template-columns: minmax(0, 1fr) auto; }
+    .be-position { grid-row: 2; }
+    .be-edition .be-action { grid-area: 1 / 2 / 3; }
+  }
+  @media (max-width: 760px) {
+    .be-spread { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .be-register { border-left: 0; padding-left: 0; }
+    .be-toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .be-tabs { grid-column: 1 / -1; }
+    .be-search { width: 100%; }
+    .be-sort { max-width: 132px; }
+    .be-sort select { padding-right: 4px; }
+    .be-workhead { align-items: center; }
+    .be-worktitle { font-size: clamp(2rem, 6.8vw, 3.2rem); }
+  }
+  @media (max-width: 450px) {
+    .be-edition { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding-block: 12px; }
+    .be-position { grid-row: 2; }
+    .be-edition .be-action { grid-area: 1 / 2 / 3; }
+    .be-pair { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 14px; }
+    .be-overline { margin-bottom: 6px; }
+    .be-author { margin-top: 6px; margin-bottom: 3px; }
+  }
+</style>
+</head>
+<body>
+<header class="be-masthead"><div class="be-frame"><span class="be-brand">Babeling</span></div></header>
+<main id="library" class="be-frame"></main>
+<script src="library-data.js"></script>
+<script src="library-runtime.js"></script>
+<script>
+  const library = document.querySelector('#library');
+  let selectedId = null;
+  let lastCurrentId = null;
+  let lastQuery = '';
+  let refresh;
+
+  function renderEdition(ctx, book, edition, primary) {
+    const label = edition.page ? (primary ? 'Continue reading' : 'Continue') : 'Start reading';
+    const chapter = edition.chapter || (primary ? book.chapter : '');
+    return `<li class="be-edition">
+      <dl class="be-pair"><div><dt class="be-label">Study</dt><dd>${ctx.esc(edition.study)}</dd></div>
+        <div><dt class="be-label">Reference</dt><dd>${ctx.esc(edition.reference)}</dd></div></dl>
+      <p class="be-position">${ctx.esc(ctx.position(edition))}${edition.page && chapter ? `<span class="be-chapter">${ctx.esc(chapter)}</span>` : ''}</p>
+      <button type="button" class="be-action" ${primary ? 'data-main' : ''} data-open="${ctx.esc(book.id)}:${ctx.esc(edition.id)}"
+        aria-label="${label}, ${ctx.esc(edition.study)} study with ${ctx.esc(edition.reference)} reference">${label}<span aria-hidden="true">→</span></button>
+    </li>`;
+  }
+
+  function renderWork(ctx, book, currentId) {
+    const isCurrent = book.id === currentId;
+    const editions = book.editions.slice();
+    const activeIndex = editions.findIndex(edition => edition.id === book.edition?.id);
+    if (activeIndex > 0) editions.unshift(editions.splice(activeIndex, 1)[0]);
+
+    return `<section class="be-work" id="be-work" aria-labelledby="be-worktitle">
+      <header class="be-workhead">
+        <div class="be-cover" aria-hidden="true">${ctx.cover(book)}</div>
+        <div>
+          ${isCurrent ? '<p class="be-label be-overline" data-current>Last read</p>' : ''}
+          <h2 id="be-worktitle" class="be-worktitle" tabindex="-1">${ctx.esc(book.title)}</h2>
+          ${book.author ? `<p class="be-author">${ctx.esc(book.author)}</p>` : ''}
+          <button type="button" class="be-action be-management" data-actions="${ctx.esc(book.id)}">Book actions ${ctx.icon('more')}</button>
+        </div>
+      </header>
+      <section class="be-editions" aria-labelledby="be-editiontitle">
+        <div class="be-sectionhead"><h2 id="be-editiontitle">Language editions</h2></div>
+        ${editions.length ? `<ul class="be-list">${editions.map((edition, index) => renderEdition(ctx, book, edition, index === 0)).join('')}</ul>` : '<p>No language editions yet.</p>'}
+      </section>
+    </section>`;
+  }
+
+  function renderRegister(ctx, selected) {
+    return `<section class="be-register" aria-labelledby="be-registertitle">
+      <header class="be-sectionhead"><h2 id="be-registertitle">Works</h2><span class="be-label">${ctx.books.length} ${ctx.query.trim() ? (ctx.books.length === 1 ? 'match' : 'matches') : (ctx.books.length === 1 ? 'work' : 'works')}</span></header>
+      <ul class="be-list">${ctx.books.map(book => `<li data-book="${ctx.esc(book.id)}">
+        <button type="button" class="be-workbutton" data-select-work="${ctx.esc(book.id)}" aria-controls="be-work" aria-pressed="${book.id === selected.id}">
+          <span><span class="be-listtitle">${ctx.esc(book.title)}</span>${book.author ? `<span class="be-listauthor">${ctx.esc(book.author)}</span>` : ''}</span>
+          ${book.id === ctx.current?.id && book.id !== selected.id
+            ? '<span class="be-label be-listcurrent">Last read</span>'
+            : '<span class="be-listarrow" aria-hidden="true">›</span>'}
+        </button>
+      </li>`).join('')}</ul>
+    </section>`;
+  }
+
+  Library.mount({
+    render(ctx) {
+      refresh = ctx.refresh;
+      const currentId = ctx.current?.id;
+      if (lastQuery !== ctx.query || lastCurrentId !== currentId) selectedId = null;
+      lastQuery = ctx.query;
+      lastCurrentId = currentId;
+
+      const showingBooks = ctx.view === 'books';
+      const selected = ctx.books.find(book => String(book.id) === selectedId)
+        || ctx.books.find(book => book.id === currentId)
+        || ctx.books[0];
+      const searchLabel = showingBooks ? 'Search books' : 'Search vocabulary';
+      const sortOptions = [['recent', 'Recently read'], ['title', 'Title A–Z'], ['study', 'Study language'], ['reference', 'Reference language']];
+      return `<h1 class="be-heading">Library</h1>
+        <div class="be-toolbar">
+          <nav class="be-tabs" aria-label="Library views">
+            <button type="button" class="be-tab" data-view="books" aria-pressed="${showingBooks}">Books</button>
+            <button type="button" class="be-tab" data-view="vocabulary" aria-pressed="${!showingBooks}">Vocabulary</button>
+          </nav>
+          <label class="be-search">${ctx.icon('search')}<span class="sr-only">${searchLabel}</span>
+            <input type="search" data-search value="${ctx.esc(ctx.query)}" placeholder="${searchLabel}">
+          </label>
+          ${showingBooks ? `<label class="be-sort"><span class="sr-only">Sort works</span><select data-sort>${sortOptions.map(([value, label]) => `<option value="${value}" ${ctx.sort === value ? 'selected' : ''}>${label}</option>`).join('')}</select></label>` : ''}
+        </div>
+        ${showingBooks ? (selected ? `<div class="be-spread">${renderWork(ctx, selected, currentId)}${renderRegister(ctx, selected)}</div>` : `<div class="be-vocabulary">${ctx.empty()}</div>`) : `<section class="be-vocabulary" aria-label="Saved vocabulary">${ctx.vocab()}</section>`}`;
+    }
+  });
+
+  library.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-select-work]');
+    if (!trigger || trigger.getAttribute('aria-pressed') === 'true') return;
+    selectedId = trigger.dataset.selectWork;
+    refresh();
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      library.querySelector('#be-worktitle').focus({ preventScroll: true });
+      library.querySelector('#be-work').scrollIntoView({ block: 'start' });
+    } else {
+      library.querySelector('.be-workbutton[aria-pressed="true"]').focus({ preventScroll: true });
+    }
+  });
+</script>
+</body>
+</html>

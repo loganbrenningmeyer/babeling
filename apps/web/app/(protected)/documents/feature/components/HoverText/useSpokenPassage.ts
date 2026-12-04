@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { ObservePronunciation } from "@/app/hooks/usePronunciation";
-import { mapSpeechCues, type SpeechCue } from "@/lib/speechTiming";
-import type { Cluster } from "@/lib/textClusters";
+import { mapSpeechCues, type SpeechCue, type SpeechToken } from "@/lib/speechTiming";
 
 export type ObserveDefinitionPassage = (scope: "sentence" | "paragraph") => ObservePronunciation;
 
@@ -10,7 +9,7 @@ type SpokenPassage = { start: number; end: number; cue: SpeechCue | null };
 export function useSpokenPassage() {
   const [spoken, setSpoken] = useState<SpokenPassage | null>(null);
 
-  function observePassage(group: Cluster[], onFinish?: () => void): ObservePronunciation {
+  function observePassage(group: SpeechToken[], onFinish?: () => void): ObservePronunciation {
     return signal => {
       const start = group[0].start;
       const end = group[group.length - 1].end;

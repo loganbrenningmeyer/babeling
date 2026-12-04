@@ -33,6 +33,7 @@ from babeling_nlp import luna_translation
 
 LEGACY_MODEL = "gemini-3.5-flash-lite"
 PAGE_CHARS = 1800
+PENDING_REPAIR = ".catalog-repair-pending.json"
 
 
 def catalog_pages(text, segmenter):
@@ -292,6 +293,8 @@ def align_pages(out, requests, pairs):
 
 
 def prepare_book(out, text, source, targets=None):
+    if (out / PENDING_REPAIR).exists():
+        raise ValueError(f"{out}: finish the interrupted repair with repair_catalog.py --apply")
     pages, layout, assets = load_input(text, source)
     state = out / "manifest.json"
     model = read(state)["model"] if state.exists() else luna_translation.MODEL

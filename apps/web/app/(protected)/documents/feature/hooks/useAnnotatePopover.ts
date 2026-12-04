@@ -2,7 +2,9 @@
 
 import { toast } from "sonner";
 import { useMessages } from "@/app/hooks/useMessages";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { readerFonts } from "@/lib/reader-font";
+import { createElement, useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import type { ReaderSession } from "../types/readerSession";
 import type {
@@ -40,7 +42,6 @@ export type AnnotatePopoverController = {
   onToggleBookmark: () => void;
 
   // interaction
-  targetDisabled: boolean;
   onTargetWordClick: (tgtIdx: number, el: HTMLElement) => void;
 };
 
@@ -62,8 +63,6 @@ type UseAnnotatePopoverArgs = {
 type CachedAnnotation = {
   defineData: DefineEntry;
   explainData: ExplainEntry;
-  isBookmarked: boolean;
-  glossaryItemId: number | null;
 }
 
 
@@ -77,6 +76,7 @@ export function useAnnotatePopover({
   uiLang,
 }: UseAnnotatePopoverArgs): AnnotatePopoverController {
   const savedMessage = useMessages().reader.annotationCard.savedToGlossary;
+  const { readerFont } = useUserPreferences();
   const logicalSrcLang = isSwapped ? tgtLang : srcLang;
   const logicalTgtLang = isSwapped ? srcLang : tgtLang;
 
@@ -94,7 +94,6 @@ export function useAnnotatePopover({
   // -------------------------
   // Word-selection Locking
   // -------------------------
-  const [targetLocked, setTargetLocked] = useState(false);
   const [lockedTargetIndex, setLockedTargetIndex] = useState<number | null>(null);
   const [lockedSourceIndices, setLockedSourceIndices] = useState<number[]>([]);
 
@@ -110,16 +109,9 @@ export function useAnnotatePopover({
   // Glossary Items
   // -------------------------
   const [isBookmarked, setIsBookmarked] = useState(false);
-  const [bookmarkError, setBookmarkError] = useState<string | null>(null);
-
-  // Bookmark syncing for fast UI
-  const [bookmarkSyncing, setBookmarkSyncing] = useState(false);
-  const pendingBookmarkIntentRef = useRef<boolean | null>(null);
-  const bookmarkSyncingRef = useRef(false);
-
-  // Saved glossary item
-  const [savedGlossaryId, setSavedGlossaryId] = useState<number | null>(null);
-  const savedGlossaryIdRef = useRef<number | null>(null);   // DB glossary_item_id for current saved item
+  // Keep successive saves/removals ordered per word while other notes remain usable.
+  const pendingBookmarks = useRef(new Map<string, { desired: boolean; task: Promise<void> }>());
+  const activeKey = useRef<string | null>(null);
   const savedGlossaryIndexRef = useRef<Map<string, number>>(new Map());   // Maps annotation cache key -> DB glossary_item_id
 
   // Persisted glossary bookmark keys
@@ -130,7 +122,6 @@ export function useAnnotatePopover({
   // Stale request guard
   const annotateReqIdRef = useRef(0);
 
-  const targetDisabled = popoverOpen;
 
   const logicalTargetToSource = isSwapped
     ? session?.alignment.align.srcToTgt
@@ -178,45 +169,7 @@ export function useAnnotatePopover({
   }, []);
 
 
-  /**************************
-   * `updateAnnotationCacheBookmark()`
-   * -- 
-   **************************/
-  const updateAnnotationCacheBookmark = useCallback(
-    (next: { isBookmarked: boolean; glossaryItemId: number | null }) => {
-      if (documentId == null || pageId == null || lockedTargetIndex == null) return;
-
-      const key = pageWordKey(lockedTargetIndex);
-
-      const cached = annotationCacheRef.current.get(key);
-      if (!cached) return;
-
-      annotationCacheRef.current.set(key, {
-        ...cached,
-        isBookmarked: next.isBookmarked,
-        glossaryItemId: next.glossaryItemId,
-      });
-
-      if (next.glossaryItemId != null) {
-        savedGlossaryIndexRef.current.set(key, next.glossaryItemId);
-      } else {
-        savedGlossaryIndexRef.current.delete(key);
-      }
-    },
-    [documentId, pageId, lockedTargetIndex, pageWordKey]
-  );
-
-  /**************************
-   * `setSavedGlossary()`
-   * -- Keep saved glossary item / ref in sync
-   **************************/
-  const setSavedGlossary = useCallback((id: number | null) => {
-    savedGlossaryIdRef.current = id;
-    setSavedGlossaryId(id);
-  }, []);
-
   const reset = useCallback(() => {
-    setTargetLocked(false);
     setLockedTargetIndex(null);
     setLockedSourceIndices([]);
     setAnchorEl(null);
@@ -225,11 +178,7 @@ export function useAnnotatePopover({
     setDefineData(null);
     // Bookmarked Glossary Item State
     setIsBookmarked(false);
-    setSavedGlossary(null);
-    setBookmarkSyncing(false);
-    setBookmarkError(null);
-    pendingBookmarkIntentRef.current = null;
-    bookmarkSyncingRef.current = false;
+    activeKey.current = null;
 
     annotateReqIdRef.current++;
     setExplanationLoading(false);
@@ -282,125 +231,42 @@ export function useAnnotatePopover({
     ]
   );
 
-  /**************************
-   * `syncBookmarkIntent()`
-   * -- 
-   **************************/
-  const syncBookmarkIntent = useCallback(async (desired: boolean) => {
-    if (bookmarkSyncingRef.current) {
-      pendingBookmarkIntentRef.current = desired;
-      return;
-    }
-
-    bookmarkSyncingRef.current = true;
-    setBookmarkSyncing(true);
-    setBookmarkError(null);
-
-    let currentDesired: boolean | null = desired;
-
-    while (currentDesired != null) {
-      pendingBookmarkIntentRef.current = null;
-
-      // -------------------------
-      // Save glossary item
-      // -------------------------
-      try {
-        if (currentDesired) {
-          const payload = buildCurrentGlossaryItemSaveRequest();
-          if (!payload) throw new Error("Missing glossary save data");
-
-          // Store annotation in cache
-          const key = pageWordKey(lockedTargetIndex!);
-
-          const res = await saveGlossaryItem(payload);
-          setSavedGlossary(res.glossaryItemId);
-          if (pendingBookmarkIntentRef.current !== false) {
-            toast.success(savedMessage.replace("{word}", () => payload.definition.form), { id: key });
-          }
-
-          // -------------------------
-          // Persisted bookmark index
-          // -- for future clicks/reloads in this hook instance
-          // -------------------------
-          savedGlossaryKeysRef.current.add(key);
-          savedGlossaryIndexRef.current.set(key, res.glossaryItemId);
-
-          // Add cached bookmark
-          updateAnnotationCacheBookmark({
-            isBookmarked: true,
-            glossaryItemId: res.glossaryItemId,
-          });
-
-          // Annotation cache (if current annotation is loaded)
-          if (defineData && explainData) {
-            annotationCacheRef.current.set(key, {
-              defineData,
-              explainData,
-              isBookmarked: true,
-              glossaryItemId: res.glossaryItemId,
-            });
-          }
-        // -------------------------
-        // Delete glossary item
-        // -------------------------
-        } else {
-          // -------------------------
-          // If we don't have an ID, clear local state
-          // -- e.g., if user toggles off before save finishes
-          // -------------------------
-          const id = savedGlossaryIdRef.current;
-          
-          if (id != null) {
-            await deleteGlossaryItem(id);
-          }
-          setSavedGlossary(null);
-
-          if (documentId != null && pageId != null && lockedTargetIndex != null) {
-            const key = pageWordKey(lockedTargetIndex);
-            toast.dismiss(key);
-
-            savedGlossaryKeysRef.current.delete(key);
-            savedGlossaryIndexRef.current.delete(key);
-          }
-
-          // Remove cached bookmark
-          updateAnnotationCacheBookmark({
-            isBookmarked: false,
-            glossaryItemId: null,
-          });
-        }
-      } catch (e: unknown) {
-        setBookmarkError(e instanceof Error ? e.message : "Failed to sync bookmark");
-        setIsBookmarked(!currentDesired);
-        break;
-      }
-
-      const nextIntent = pendingBookmarkIntentRef.current;
-      currentDesired =
-        nextIntent == null || nextIntent === currentDesired ? null : nextIntent;
-    }
-
-    bookmarkSyncingRef.current = false;
-    setBookmarkSyncing(false);
-  }, [buildCurrentGlossaryItemSaveRequest, setSavedGlossary, pageWordKey, savedMessage]);
-
-  /**************************
-   * `onToggleBookmark()`
-   * -- Save / unsave glossary item to database
-   **************************/
   const onToggleBookmark = useCallback(() => {
-    const next = !isBookmarked;
+    const key = activeKey.current;
+    const payload = buildCurrentGlossaryItemSaveRequest();
+    if (!key || !payload) return;
+    const pending = pendingBookmarks.current;
+    const desired = !(pending.get(key)?.desired ?? savedGlossaryKeysRef.current.has(key));
+    setIsBookmarked(desired);
 
-    // Don't toggle before annotation data exists
-    if (next && !buildCurrentGlossaryItemSaveRequest()) {
-      return;
-    }
-
-    // Instant UI update
-    setIsBookmarked(next);
-    // Background sync
-    void syncBookmarkIntent(next);
-  }, [isBookmarked, buildCurrentGlossaryItemSaveRequest, syncBookmarkIntent]);
+    const task = (pending.get(key)?.task ?? Promise.resolve()).then(async () => {
+      const index = savedGlossaryIndexRef.current;
+      const id = index.get(key);
+      if (desired && id == null) {
+        const saved = await saveGlossaryItem(payload);
+        index.set(key, saved.glossaryItemId);
+        savedGlossaryKeysRef.current.add(key);
+        const [beforeWord, afterWord] = savedMessage.split("{word}");
+        const word = createElement(
+          "span",
+          { className: `${readerFonts[readerFont].className} font-bold` },
+          payload.definition.form,
+        );
+        const message = createElement("span", { className: "font-normal" }, beforeWord, word, afterWord);
+        toast.success(message, { id: key });
+      } else if (!desired && id != null) {
+        await deleteGlossaryItem(id);
+        index.delete(key);
+        savedGlossaryKeysRef.current.delete(key);
+        toast.dismiss(key);
+      }
+    }).catch(error => console.error(error)).finally(() => {
+      if (pending.get(key)?.task !== task) return;
+      pending.delete(key);
+      if (activeKey.current === key) setIsBookmarked(savedGlossaryKeysRef.current.has(key));
+    });
+    pending.set(key, { desired, task });
+  }, [buildCurrentGlossaryItemSaveRequest, readerFont, savedMessage]);
 
   /**************************
    * `onTargetWordClick()`
@@ -409,11 +275,12 @@ export function useAnnotatePopover({
   const onTargetWordClick = useCallback(
     async (tgtIdx: number, el: HTMLElement) => {
       if (!session) return;
-      if (targetLocked) return;
+      if (popoverOpen && tgtIdx === lockedTargetIndex) return;
 
-      setTargetLocked(true);
+      setDefineData(null);
+      setExplainData(null);
       setIsBookmarked(false);
-      setSavedGlossary(null);
+
 
       const srcIdxs = logicalTargetToSource?.[tgtIdx] ?? [];
 
@@ -430,6 +297,7 @@ export function useAnnotatePopover({
       // 1) Check annotation cache
       // -------------------------
       const key = pageWordKey(tgtIdx);
+      activeKey.current = key;
 
       // -------------------------
       // Hydrate bookmarks from DB
@@ -442,21 +310,12 @@ export function useAnnotatePopover({
 
       if (annotateReqIdRef.current !== reqId) return;
 
-      const persistedBookmarked = savedGlossaryKeysRef.current.has(key);
-      const persistedGlossaryId = savedGlossaryIndexRef.current.get(key) ?? null;
-
-      /// Hydrate bookmark state immediately while annotation loads
-      setIsBookmarked(persistedBookmarked);
-      setSavedGlossary(persistedGlossaryId);
+      setIsBookmarked(pendingBookmarks.current.get(key)?.desired ?? savedGlossaryKeysRef.current.has(key));
 
       const cached = annotationCacheRef.current.get(key);
       if (cached) {
         setDefineData(cached.defineData);
         setExplainData(cached.explainData);
-
-        // Prefer persisted state (DB-backed) over stale cached false
-        setIsBookmarked(cached.isBookmarked || persistedBookmarked);
-        setSavedGlossary(cached.glossaryItemId ?? persistedGlossaryId);
 
         setExplanationLoading(false);
         return;
@@ -478,8 +337,6 @@ export function useAnnotatePopover({
         annotationCacheRef.current.set(key, {
           defineData,
           explainData,
-          isBookmarked: persistedBookmarked,
-          glossaryItemId: persistedGlossaryId,
         });
 
         setExplainData(explainData);
@@ -497,7 +354,8 @@ export function useAnnotatePopover({
     },
     [
       session,
-      targetLocked,
+      popoverOpen,
+      lockedTargetIndex,
       srcLang,
       tgtLang,
       uiLang,
@@ -523,7 +381,6 @@ export function useAnnotatePopover({
     isBookmarked,
     onToggleBookmark,
 
-    targetDisabled,
     onTargetWordClick,
   };
 }

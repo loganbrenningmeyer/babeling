@@ -112,6 +112,8 @@ def new_pages(db, doc, pages, layout, out):
 
 
 def publish(db, out, filename, user_id=None):
+    if (out / ".catalog-repair-pending.json").exists():
+        raise ValueError("Finish the interrupted catalog repair before importing")
     manifest = read(out / "complete.json")
     if manifest != read(out / "manifest.json"):
         raise ValueError("Incomplete or mismatched catalog manifest")

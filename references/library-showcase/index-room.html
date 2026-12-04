@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Babeling Library</title>
+  <link rel="stylesheet" href="library.css">
+  <style>
+    :root {
+      --catalogue-page: #fcfbf8;
+      --catalogue-ink: #1a1917;
+      --catalogue-muted: #605c54;
+      --catalogue-line: #ded9ce;
+      --catalogue-blue: #2148ac;
+      --catalogue-serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      --catalogue-ui: "Helvetica Neue", Arial, sans-serif;
+      --catalogue-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+    body {
+      margin: 0;
+      background: var(--catalogue-page);
+      color: var(--catalogue-ink);
+    }
+    .index-shell {
+      font: 14px/1.45 var(--catalogue-ui);
+    }
+    .index-wrap {
+      width: min(100% - clamp(28px, 8vw, 110px), 1130px);
+      margin-inline: auto;
+    }
+    .index-mast {
+      border-bottom: 1px solid var(--catalogue-line);
+    }
+    .index-nav {
+      min-height: 56px;
+      display: flex;
+      gap: clamp(14px, 3vw, 29px);
+      align-items: stretch;
+    }
+    .index-brand {
+      align-self: center;
+      font: 650 21px/1 system-ui, sans-serif;
+      letter-spacing: -.065em;
+      margin-inline-end: 5px;
+    }
+    .index-mast button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding-inline: 2px;
+      background: transparent;
+    }
+    .index-mast button[aria-pressed="true"] {
+      border-bottom-color: var(--catalogue-blue);
+      color: var(--catalogue-blue);
+      font-weight: 650;
+    }
+    .index-mast button:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .index-main {
+      padding: clamp(21px, 4vw, 49px) 0 38px;
+    }
+    .index-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    .index-heading h1 {
+      margin: 0;
+      font: 600 clamp(30px, 4vw, 46px)/1.05 var(--catalogue-ui);
+      letter-spacing: -.055em;
+    }
+    .index-count, .index-headers, .index-page, .index-mobile-pair small {
+      font: 500 11px/1.45 var(--catalogue-mono);
+    }
+    .index-count, .index-author, .index-ref {
+      color: var(--catalogue-muted);
+    }
+    .index-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .index-search {
+      position: relative;
+      display: block;
+      width: min(100%, 365px);
+      min-width: 0;
+    }
+    .index-search::before, .index-search::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+    .index-search::before {
+      width: 9px;
+      height: 9px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      top: 14px;
+      left: 12px;
+      color: var(--catalogue-muted);
+    }
+    .index-search::after {
+      height: 1px;
+      width: 6px;
+      transform: rotate(45deg);
+      top: 24px;
+      left: 21px;
+      background: var(--catalogue-muted);
+    }
+    .index-search input, .index-sort select {
+      border: 1px solid var(--catalogue-line);
+      border-radius: 0;
+      min-height: 42px;
+      background: transparent;
+      color: var(--catalogue-ink);
+    }
+    .index-search input {
+      width: 100%;
+      padding: 6px 8px 6px 34px;
+    }
+    .index-sort {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .index-sort select {
+      padding: 4px 9px;
+      max-width: 170px;
+    }
+    .index-sort-label {
+      color: var(--catalogue-muted);
+    }
+    .index-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.08fr) minmax(68px, .68fr) minmax(80px, .7fr) minmax(80px, .61fr) minmax(181px, 1.2fr);
+      align-items: center;
+      column-gap: clamp(10px, 1.4vw, 19px);
+      padding-inline: 11px;
+    }
+    .index-headers {
+      min-height: 34px;
+      border-top: 1px solid var(--catalogue-ink);
+      border-bottom: 1px solid var(--catalogue-line);
+      color: var(--catalogue-muted);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .index-headers .index-desktop-lang {
+      font: inherit;
+    }
+    .index-headers .index-study {
+      color: var(--catalogue-blue);
+    }
+    .index-row {
+      min-height: 58px;
+      padding-block: 6px;
+      border-bottom: 1px solid var(--catalogue-line);
+    }
+    .index-row.is-current {
+      border-left: 2px solid var(--catalogue-blue);
+      padding-inline-start: 9px;
+      background: #edf0f7;
+    }
+    .index-row:not(.is-current):hover, .index-row:not(.is-current):focus-within {
+      background: #f5f3ed;
+    }
+    .index-title {
+      font: 400 clamp(18px, 2.08vw, 24px)/1.12 var(--catalogue-serif);
+      overflow-wrap: anywhere;
+    }
+    .index-title-action {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--catalogue-ink);
+      font: inherit;
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+    .index-title-action:hover {
+      color: var(--catalogue-blue);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+    .index-author {
+      font-size: 13px;
+    }
+    .index-study, .index-ref {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+    .index-page {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .index-page small {
+      display: block;
+      color: var(--catalogue-muted);
+      font: inherit;
+    }
+    .index-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 0;
+      gap: 3px;
+    }
+    .index-actions button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px solid transparent;
+      padding: 4px 6px;
+      font-size: 13px;
+      background: transparent;
+      color: var(--catalogue-blue);
+      white-space: nowrap;
+    }
+    .index-actions button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .index-actions button.index-resume {
+      min-height: 34px;
+      background: var(--catalogue-blue);
+      border-color: var(--catalogue-blue);
+      color: white;
+      font-weight: 650;
+      padding-inline: 8px;
+    }
+    .index-actions button.index-resume:hover {
+      background: #183987;
+    }
+    .index-actions button.index-more {
+      color: var(--catalogue-muted);
+      min-width: 34px;
+      font-size: 18px;
+    }
+    .index-mobile-pair {
+      display: none;
+    }
+    .index-empty {
+      margin: 0;
+      padding: 22px 11px;
+      border-bottom: 1px solid var(--catalogue-line);
+      color: var(--catalogue-muted);
+    }
+    .index-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (max-width: 1020px) {
+      .index-grid {
+        grid-template-columns: minmax(0, 1.8fr) minmax(0, .98fr) minmax(73px, .58fr) minmax(71px, .65fr) minmax(80px, .6fr) minmax(181px, 1.2fr);
+      }
+    }
+    @media (max-width: 800px) {
+      .index-grid {
+        grid-template-columns: minmax(0, 1.75fr) minmax(0, .9fr) minmax(0, 1fr) minmax(80px, .58fr) minmax(181px, 1fr);
+      }
+      .index-grid > .index-desktop-lang {
+        display: none;
+      }
+      .index-mobile-pair {
+        display: grid;
+        gap: 2px;
+        align-content: center;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .index-mobile-pair small {
+        font-size: 10px;
+        color: var(--catalogue-muted);
+      }
+    }
+    @media (max-width: 640px) {
+      .index-nav {
+        min-height: 51px;
+      }
+      .index-main {
+        padding-top: 20px;
+      }
+      .index-heading {
+        margin-bottom: 12px;
+      }
+      .index-toolbar {
+        margin-bottom: 13px;
+      }
+      .index-sort-label {
+        display: none;
+      }
+      .index-sort select {
+        max-width: 134px;
+      }
+      .index-search input, .index-sort select {
+        font-size: 16px;
+      }
+      .index-grid {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 8px;
+        padding-inline: 8px;
+      }
+      .index-row.is-current {
+        padding-inline-start: 6px;
+      }
+      .index-headers {
+        min-height: 28px;
+      }
+      .index-headers .index-author, .index-headers .index-mobile-pair, .index-headers .index-actions {
+        display: none;
+      }
+      .index-title {
+        grid-area: 1 / 1;
+        font-size: 20px;
+      }
+      .index-page {
+        grid-area: 1 / 2;
+      }
+      .index-author {
+        grid-area: 2 / 1 / 3 / 3;
+        font-size: 12px;
+      }
+      .index-row .index-mobile-pair {
+        grid-area: 3 / 1;
+        font-size: 12px;
+        padding-block: 3px;
+      }
+      .index-actions {
+        grid-area: 3 / 2;
+        align-self: end;
+      }
+      .index-title-action {
+        min-height: 28px;
+      }
+      .index-actions button, .index-actions button.index-resume {
+        min-height: 44px;
+      }
+      .index-actions button.index-more {
+        min-width: 44px;
+      }
+      .index-row {
+        min-height: 86px;
+        padding-block: 8px 2px;
+      }
+    }
+    @media (max-width: 350px) {
+      .index-nav {
+        gap: 12px;
+      }
+      .index-nav .index-brand {
+        font-size: 19px;
+        margin-inline-end: 0;
+      }
+      .index-actions button:not(.index-more) {
+        font-size: 12px;
+        padding-inline: 4px;
+      }
+      .index-sort select {
+        max-width: 121px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="library"></main>
+  <script src="library-data.js"></script>
+  <script src="library-runtime.js"></script>
+  <script>
+    const sorts = [
+      ["recent", "Recently read"],
+      ["title", "Title A–Z"],
+      ["study", "Study language"],
+      ["reference", "Reference language"],
+    ];
+
+    function catalogueRow(book, ctx) {
+      const title = ctx.esc(book.title);
+      const author = ctx.esc(book.author);
+      const edition = book.edition;
+      const study = edition ? ctx.esc(edition.study) : "—";
+      const reference = edition ? ctx.esc(edition.reference) : "—";
+      const current = ctx.current?.id === book.id;
+      const editionCount = book.editions.length;
+      const open = edition ? `data-open="${book.id}:${edition.id}"` : `data-editions="${book.id}"`;
+      const position = edition?.page
+        ? `<span aria-hidden="true">${edition.page} / ${edition.total}</span><span class="index-sr-only">${ctx.position(edition)}</span>`
+        : "Not started";
+
+      return `
+        <div class="index-grid index-row${current ? " is-current" : ""}" data-book="${book.id}" role="row">
+          <div class="index-title" role="cell">
+            ${current || !edition ? title : `<button class="index-title-action" type="button" ${open}>${title}</button>`}
+          </div>
+          <div class="index-author" role="cell">${author}</div>
+          <div class="index-study index-desktop-lang" role="cell">${study}</div>
+          <div class="index-ref index-desktop-lang" role="cell">${reference}</div>
+          <div class="index-mobile-pair" role="cell">
+            <span><small>Study</small> ${study}</span>
+            <span><small>Reference</small> ${reference}</span>
+          </div>
+          <div class="index-page" role="cell">${position}${current ? "<small>Last read</small>" : ""}</div>
+          <div class="index-actions" role="cell">
+            ${current && edition ? `<button class="index-resume" type="button" aria-label="Resume ${title}" ${open}>Resume</button>` : ""}
+            <button type="button" data-editions="${book.id}" aria-expanded="false" aria-label="${editionCount} ${editionCount === 1 ? "edition" : "editions"} of ${title}">${editionCount === 1 ? "Edition" : editionCount + " editions"}</button>
+            <button class="index-more" type="button" data-actions="${book.id}" aria-expanded="false" aria-label="Book actions for ${title}" title="Book actions"><span aria-hidden="true">⋯</span></button>
+          </div>
+        </div>`;
+    }
+
+    function catalogue(ctx) {
+      if (!ctx.books.length) return `<p class="index-empty">No books found.</p>`;
+      return `
+        <div role="table" aria-label="Books in your library">
+          <div class="index-grid index-headers" role="row">
+            <div role="columnheader">Title</div>
+            <div class="index-author" role="columnheader">Author</div>
+            <div class="index-study index-desktop-lang" role="columnheader">Study</div>
+            <div class="index-ref index-desktop-lang" role="columnheader">Reference</div>
+            <div class="index-mobile-pair" role="columnheader">Languages</div>
+            <div class="index-page" role="columnheader">Position</div>
+            <div class="index-actions" role="columnheader"><span class="index-sr-only">Book actions</span></div>
+          </div>
+          ${ctx.books.map(book => catalogueRow(book, ctx)).join("")}
+        </div>`;
+    }
+
+    Library.mount({
+      render(ctx) {
+        const showBooks = ctx.view === "books";
+        const count = showBooks ? ctx.books.length : ctx.vocabulary.length;
+        const kind = showBooks ? (count === 1 ? "book" : "books") : (count === 1 ? "word" : "words");
+        return `
+          <div class="index-shell">
+            <header class="index-mast">
+              <nav class="index-wrap index-nav" aria-label="Library views">
+                <span class="index-brand">Babeling</span>
+                <button type="button" data-view="books" aria-pressed="${showBooks}">Books</button>
+                <button type="button" data-view="vocabulary" aria-pressed="${!showBooks}">Vocabulary</button>
+              </nav>
+            </header>
+            <section class="index-wrap index-main" aria-labelledby="index-title">
+              <div class="index-heading">
+                <h1 id="index-title">${showBooks ? "Library" : "Vocabulary"}</h1>
+                <span class="index-count" role="status">${count} ${kind}</span>
+              </div>
+              <div class="index-toolbar">
+                <label class="index-search">
+                  <span class="index-sr-only">${showBooks ? "Search books" : "Search vocabulary"}</span>
+                  <input type="search" data-search value="${ctx.esc(ctx.query)}" placeholder="${showBooks ? "Search books" : "Find a word"}">
+                </label>
+                ${showBooks ? `<label class="index-sort">
+                  <span class="index-sort-label">Sort by</span>
+                  <select data-sort aria-label="Sort books">
+                    ${sorts.map(([key, label]) => `<option value="${key}"${ctx.sort === key ? " selected" : ""}>${label}</option>`).join("")}
+                  </select>
+                </label>` : ""}
+              </div>
+              ${showBooks ? catalogue(ctx) : ctx.vocab()}
+            </section>
+          </div>`;
+      },
+    });
+  </script>
+</body>
+</html>

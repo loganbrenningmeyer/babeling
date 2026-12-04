@@ -16,26 +16,24 @@ function ParagraphPlaceholder({ widths, blurred }: { widths: number[]; blurred?:
     <div className={cn("space-y-3 py-1 motion-safe:animate-pulse", blurred && "blur-sm")}>
       {widths.map((width, index) => (
         <div key={index} style={{ width: `${width}%` }}
-          className="h-3.5 rounded bg-muted-foreground/20 first:ms-[6%]" />
+          className="h-3.5 rounded bg-muted-foreground/20" />
       ))}
     </div>
   );
 }
 
-export function TextSkeleton({ studyBorder, helpBorder, blurHelp, expandedPane }: {
-  studyBorder: string;
-  helpBorder: string;
+export function TextSkeleton({ blurHelp, expandedPane }: {
   blurHelp: boolean;
   expandedPane: ReaderPane | null;
 }) {
   return (
-    <div aria-hidden="true" className="h-full space-y-8 overflow-y-auto overscroll-y-contain py-8 no-scrollbar">
+    <div aria-hidden="true" className="h-full space-y-5 overflow-y-auto overscroll-y-contain py-8 no-scrollbar">
       {paragraphs.map(({ study, help }, index) => (
         <div className={layout.row} key={index}>
-          <div className={cn(layout.cell, studyBorder)} inert={expandedPane === "help"}>
+          <div className={layout.cell} inert={expandedPane === "help"}>
             <ParagraphPlaceholder widths={study} />
           </div>
-          <div className={cn(layout.cell, helpBorder)} inert={expandedPane === "study"}>
+          <div className={layout.cell} inert={expandedPane === "study"}>
             <ParagraphPlaceholder widths={help} blurred={blurHelp} />
           </div>
         </div>

@@ -9,6 +9,8 @@ from binaryalign.models.student import WordPairStudent, encode_pairs
 from binaryalign.tokenization import BinaryAlignTokenizer, Segmenter
 from babeling_nlp.schemas.align import AlignedParagraph
 
+from .student_windows import score_windows, subword_sizes
+
 
 @dataclass
 class DomainData:
@@ -54,6 +56,8 @@ class ReaderAlignmentData(AlignmentData):
 
 
 STUDENT_BATCH_SIZE = 8
+# Keep the previous eight-row, 256-token attention budget when batching longer inputs.
+STUDENT_BATCH_ATTENTION_BUDGET = STUDENT_BATCH_SIZE * 256**2
 
 
 class BinaryAlign:
@@ -61,9 +65,12 @@ class BinaryAlign:
         self,
         model: BinaryAlignModel | WordPairStudent,
         tokenizer: BinaryAlignTokenizer,
+        *,
+        student_threshold: float = 0.725,
     ):
         self.model = model
         self.tokenizer = tokenizer
+        self.student_threshold = student_threshold
 
     def align_sentence_pair(
         self, src_words: list[str], tgt_words: list[str], threshold: float = 0.1
@@ -81,22 +88,49 @@ class BinaryAlign:
 
     @torch.inference_mode()
     def _student_grids(self, pairs):
-        """Score similar-length pairs together and return matrices in reader order."""
-        order = sorted(range(len(pairs)), key=lambda i: len(pairs[i][0]) + len(pairs[i][1]))
+        """Score full pairs when possible and retain the full word grid for overflow."""
+        if not pairs:
+            return []
+        tokenizer = self.tokenizer.tokenizer
+        limit = self.tokenizer.max_length
+        special = tokenizer.num_special_tokens_to_add(pair=True)
+        sizes = subword_sizes(tokenizer, pairs)
+        lengths = [int(a.sum() + b.sum() + special) for a, b in sizes]
         grids = [None] * len(pairs)
-        for start in range(0, len(order), STUDENT_BATCH_SIZE):
-            group = order[start:start + STUDENT_BATCH_SIZE]
+        full = [i for i, length in enumerate(lengths) if length <= limit]
+        scores = self._student_batch_grids([pairs[i] for i in full], [lengths[i] for i in full])
+        for i, grid in zip(full, scores, strict=True):
+            grids[i] = grid
+        for i, ((source, target), (a, b)) in enumerate(zip(pairs, sizes, strict=True)):
+            if lengths[i] > limit:
+                grids[i] = score_windows(source, target, a, b, limit, special,
+                                         self.student_threshold, self._student_batch_grids)
+        return grids
+
+    def _student_batch_grids(self, pairs, lengths):
+        """Batch fitting inputs by length while bounding each padded attention grid."""
+        order = sorted(range(len(pairs)), key=lengths.__getitem__)
+        grids = [None] * len(pairs)
+        start = 0
+        while start < len(order):
+            end = start + 1
+            while end < len(order) and end - start < STUDENT_BATCH_SIZE:
+                if (end - start + 1) * lengths[order[end]]**2 > STUDENT_BATCH_ATTENTION_BUDGET:
+                    break
+                end += 1
+            group = order[start:end]
             sources, targets = zip(*(pairs[i] for i in group))
             inputs = encode_pairs(self.tokenizer, list(sources), list(targets), self.model.device)
             logits, valid = self.model(*inputs)
             scores = logits.sigmoid().masked_fill(~valid, -torch.inf).cpu().numpy()
             for row, index in enumerate(group):
-                # Crop batch padding, and preserve truncated words as unlinked.
+                # Crop batch padding and keep words that emitted no subwords unlinked.
                 shape = (len(sources[row]), len(targets[row]))
                 grid = np.full(shape, -np.inf, dtype=np.float32)
                 visible = scores[row, :shape[0], :shape[1]]
                 grid[:visible.shape[0], :visible.shape[1]] = visible
                 grids[index] = grid
+            start = end
         return grids
 
     @torch.inference_mode()

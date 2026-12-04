@@ -105,7 +105,8 @@ class Segmenter:
         sents = [s.text.strip() for s in doc.sents if s.text.strip()]
         return sents
     
-    def split_sents_punct(self, text: str) -> list[str]:
+    @staticmethod
+    def split_sents_punct(text: str) -> list[str]:
         """
         Sentence splitter based on terminal punctuation, with guardrails for:
         - NBSP / weird whitespace normalization (for splitting only)

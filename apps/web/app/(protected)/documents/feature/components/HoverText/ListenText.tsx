@@ -23,11 +23,14 @@ export function ListenText({ clusters, words, spaces, offset, listen, isPreviewe
 }) {
   const { spoken, observePassage } = useSpokenPassage();
   const [finishedStart, setFinishedStart] = useState<number | null>(null);
+  const cue = spoken?.cue;
 
-  function afterSpace(cluster: Cluster) {
+  function afterSpace(cluster: Cluster, next?: Cluster) {
     if (!cluster.afterSpace) return null;
     return (
-      <span className={styles.ink}
+      <span className={cn(styles.ink, cue && cluster.wordText && next?.wordText
+        && !cluster.afterWord && !next.beforeWord && cluster.start >= cue.first
+        && next.start <= cue.last && !/[\r\n]/.test(cluster.afterSpace) && highlightClassName)}
         data-preview-underline={(isPreviewed(cluster.end) && isPreviewed(cluster.end + 1)) || undefined}
         data-speaking={spoken && cluster.start >= spoken.start && cluster.end < spoken.end || undefined}>
         {cluster.afterSpace}
@@ -63,7 +66,7 @@ export function ListenText({ clusters, words, spaces, offset, listen, isPreviewe
       <Fragment key={start}>
         <span
           role="button" tabIndex={0}
-          className={cn(styles.passage, "cursor-pointer rounded-sm")}
+          className={cn(styles.passage, "cursor-pointer")}
           data-finished={finishedStart === start || undefined}
           onPointerEnter={resumePreview}
           onFocus={resumePreview}
@@ -75,15 +78,18 @@ export function ListenText({ clusters, words, spaces, offset, listen, isPreviewe
             }
           }}
         >
-          {group.map(cluster => (
+          {group.map((cluster, i) => (
             <Fragment key={cluster.start}>
-              <span data-preview-underline={isPreviewed(cluster.anchorLocalIndex) || undefined} className={cn(
-                styles.ink, "inline-block rounded-sm",
-                spoken?.cue && cluster.start >= spoken.cue.first && cluster.start <= spoken.cue.last && highlightClassName,
-              )} data-speaking={spoken && cluster.start >= spoken.start && cluster.end <= spoken.end || undefined}>
-                {cluster.text}
+              <span data-preview-underline={isPreviewed(cluster.anchorLocalIndex) || undefined}
+                className={cn("inline-block", styles.ink)}
+                data-speaking={spoken && cluster.start >= spoken.start && cluster.end <= spoken.end || undefined}>
+                {cluster.beforeWord}
+                {cue && cluster.wordText && cluster.start >= cue.first && cluster.start <= cue.last
+                  ? <span className={highlightClassName}>{cluster.wordText}</span>
+                  : cluster.wordText}
+                {cluster.afterWord}
               </span>
-              {cluster !== last && afterSpace(cluster)}
+              {cluster !== last && afterSpace(cluster, group[i + 1])}
             </Fragment>
           ))}
         </span>

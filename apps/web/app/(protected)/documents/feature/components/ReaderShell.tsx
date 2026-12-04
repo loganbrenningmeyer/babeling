@@ -1,15 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ChevronDown, Opacity, RefreshCw, ChevronLeft, ChevronRight, Book, Brain, Repeat, SquareChevronRight, SquareChevronLeft } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, LoaderCircle, Volume2, VolumeOff, Opacity, ScanText, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose } from "lucide-react";
 
 import type { LoadedDocumentImage, SavedPage } from "../types/document";
 import type { TranslateResponse } from "../types/translate";
 import type { ReaderSession } from "../types/readerSession";
-import { blurScopes, blurSettings, type BlurMode } from "../types/blur";
+import { blurScopes, type BlurMode } from "../types/blur";
 import {
   LangLabels,
   toUiLang,
@@ -22,17 +19,10 @@ import layout from "./Reader/ReaderLayout.module.css";
 import { StageProgress } from "@/app/components/StageProgress";
 import { TextSurface } from "@/app/components/TextSurface";
 import { TextSkeleton } from "@/app/(protected)/documents/feature/components/Reader/TextSkeleton";
-import { AnchoredPopover } from "@/app/(protected)/documents/feature/components/Annotate/AnchoredPopover";
-import { MobileLookup } from "./Annotate/MobileLookup";
-import { ExplainSkeleton } from "@/app/(protected)/documents/feature/components/Annotate/AnnotateSkeleton";
-import {
-  AnnotateCard,
-  type DefineEntry,
-  type ExplainEntry,
-} from "@/app/(protected)/documents/feature/components/Annotate/AnnotateCard";
-import { ScopeSlider } from "./Reader/ScopeSlider";
-import type { ObserveDefinitionPassage } from "./HoverText/useSpokenPassage";
-import { ListenControl, ListenSettings } from "./Pronounce/ListenControl";
+import { InlineAnnotation } from "./Annotate/InlineAnnotation";
+import type { DefineEntry, ExplainEntry } from "./Annotate/AnnotateCard";
+import { ScopeControl } from "@/components/ScopeControl/ScopeControl";
+import { PlaybackRateSettings } from "./Pronounce/PlaybackRateSettings";
 import { DefinitionPlayback } from "./Pronounce/DefinitionPlayback";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
 import { LANG_COLOR_BY_CODE } from "@/types/langs";
@@ -42,8 +32,8 @@ const mobileReaderQuery = "(width < 48rem)";
 const isMobileReader = () => window.matchMedia(mobileReaderQuery).matches;
 
 const paneIcons = {
-  study: { open: SquareChevronRight, close: SquareChevronLeft },
-  help: { open: SquareChevronLeft, close: SquareChevronRight },
+  study: { open: PanelLeftOpen, close: PanelLeftClose },
+  help: { open: PanelRightOpen, close: PanelRightClose },
 };
 
 const readerSteps = ["translating", "aligning"] as const;
@@ -71,12 +61,9 @@ type ReaderShellProps = {
 
   pageIndex: number;
   pageCount: number;
-  onRetranslate: () => void;
-  refreshing: boolean;
-  canRetranslate: boolean;
+  onSelectPage: (index: number) => void;
   onPrevPage: () => void;
   onNextPage: () => void;
-  onOpenPractice: () => void;
 
   // Blur-mode UI
   blurMode: BlurMode;
@@ -93,14 +80,14 @@ type ReaderShellProps = {
       updater: Set<number> | ((prev: Set<number>) => Set<number>)
     ) => void;
 
-    hoveredReferenceIndex: number | null;
     sourceHighlightIndices: number[];
     targetHighlightIndices: number[];
+    selectedIndex: number | null;
+    selectedSourceIndices: number[];
 
     onSourceHover: (idx: number | null) => void;
     onTargetHover: (idx: number | null) => void;
     onTargetWordClick: (i: number, el: HTMLElement) => void;
-    targetDisabled: boolean;
 
     // Popover
     popoverOpen: boolean;
@@ -137,10 +124,9 @@ export function ReaderShell({
   loading,
   pageIndex,
   pageCount,
-  onRetranslate, refreshing, canRetranslate,
+  onSelectPage,
   onPrevPage,
   onNextPage,
-  onOpenPractice,
   blurMode,
   onBlurModeChange,
   sourceBlurEnabled,
@@ -201,7 +187,7 @@ export function ReaderShell({
     scroller.scrollTop += row.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset;
   }, [referenceCollapsed]);
 
-  const [definitionWord, setDefinitionWord] = useState<{ index: number; observe: ObserveDefinitionPassage }>();
+  const [definitionIndex, setDefinitionIndex] = useState<number>();
   const [listenEnabled, setListenEnabled] = useState(false);
   const [listenScope, setListenScope] = useState<BlurMode>(() => {
     try {
@@ -233,37 +219,34 @@ export function ReaderShell({
     if (enabled) interaction.onPopoverOpenChange(false);
   }
 
-  const [hoveredHalf, setHoveredHalf] = useState<ReaderPane | null>(null);
+  const swapRef = useRef<HTMLButtonElement>(null);
+  const singlePane = expandedPane !== null;
+  const previousSinglePane = useRef(singlePane);
+  const swapFade = useRef<Animation | null>(null);
+  useLayoutEffect(() => {
+    if (previousSinglePane.current === singlePane) return;
+    previousSinglePane.current = singlePane;
+    const button = swapRef.current;
+    if (!button) return;
+    const opacity = getComputedStyle(button).opacity;
+    swapFade.current?.cancel();
+    if (!window.matchMedia("(min-width: 48rem) and (prefers-reduced-motion: no-preference)").matches) return;
+
+    // CSS moves the button during the transparent middle of the pane transition.
+    swapFade.current = button.animate([
+      { opacity, offset: 0 },
+      { opacity: 0, offset: 0.25 },
+      { opacity: 0, offset: 0.75 },
+      { opacity: button.disabled ? 0.5 : 1, offset: 1 },
+    ], { duration: 320 });
+  }, [singlePane]);
+
   const switchLabel = expandedPane
     ? `${msgs.general.expandText} · ${expandedPane === "study" ? helpPane.label : studyPane.label}`
     : msgs.footer.swapSourceTarget;
-  const headerRef = useRef<HTMLDivElement>(null);
-  const studyTagRef = useRef<HTMLSpanElement>(null);
-  const helpTagRef = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const header = headerRef.current;
-    const study = studyTagRef.current;
-    const help = helpTagRef.current;
-    if (!header || !study || !help) return;
-
-    // Localized tag widths determine where the flip button docks.
-    const measure = () => {
-      header.style.setProperty("--study-tag-half", `${study.getBoundingClientRect().width / 2}px`);
-      header.style.setProperty("--help-tag-half", `${help.getBoundingClientRect().width / 2}px`);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(study);
-    observer.observe(help);
-    return () => observer.disconnect();
-  }, [srcLangReady]);
-
   const swapButton = (
-    <Button
+    <button ref={swapRef}
       type="button"
-      variant="outline"
-      size="icon-sm"
       onClick={() => {
         if (expandedPane) {
           interaction.onPopoverOpenChange(false);
@@ -274,38 +257,43 @@ export function ReaderShell({
       }}
       disabled={!srcLangReady}
       title={switchLabel}
-      className={`
-        ${layout.flip} absolute z-10 rounded-full
-        border-border/80 bg-background dark:bg-background
-        cursor-pointer text-muted-foreground shadow-sm
-        transition duration-300 ease-out
-        hover:text-foreground
-        hover:bg-background dark:hover:bg-background
-        hover:rotate-180
-        motion-reduce:transition-none
-      `}
+      className={`${layout.flip} ${layout.underlineControl} absolute z-10 inline-grid size-8 cursor-pointer place-items-center bg-transparent text-index-blue focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50`}
       aria-label={switchLabel}
     >
-      <Repeat className="h-4 w-4" />
-    </Button>
+      <span aria-hidden="true" className="text-[22px] leading-none">⇄</span>
+    </button>
   );
+
+  function paneButton(side: ReaderPane) {
+    if (expandedPane === side) return null;
+    const closed = expandedPane !== null;
+    const { showStudy, hideStudy, showReference, hideReference } = msgs.general;
+    const label = side === "study" ? (closed ? showStudy : hideStudy) : (closed ? showReference : hideReference);
+    const Icon = closed ? paneIcons[side].open : paneIcons[side].close;
+    return (
+      <button type="button" title={label} aria-label={label} aria-expanded={!closed}
+        data-edge={side} className={`${layout.paneButton} ${layout.underlineControl} absolute hidden size-8 cursor-pointer place-items-center text-muted-foreground md:grid`}
+        onClick={() => {
+          interaction.onPopoverOpenChange(false);
+          setExpandedPane(closed ? null : side === "study" ? "help" : "study");
+        }}>
+        <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.5} />
+      </button>
+    );
+  }
 
   function renderTag(side: ReaderPane) {
     const pane = side === "study" ? studyPane : helpPane;
-    const tagColors = side === "help"
-      ? `bg-transparent text-muted-foreground saturate-50 ${pane.colors.border}`
-      : `${pane.colors.bg} ${pane.colors.text} ${pane.colors.border}`;
-    const tagClassName = `rounded-md border px-2 py-1 leading-snug ${tagColors}`;
+    const tagClassName = `py-1 font-folio text-[11px] font-semibold uppercase leading-[1.4] tracking-[0.055em] ${side === "help" ? "text-muted-foreground" : pane.colors.text}`;
     const referenceAction = referenceCollapsed ? msgs.general.showReference : msgs.general.hideReference;
-    const tagRef = side === "study" ? studyTagRef : helpTagRef;
     return (
-      <div className={layout.tagSlot} inert={expandedPane !== null && expandedPane !== side}>
+      <div className={layout.tagSlot} data-pane={side} inert={expandedPane !== null && expandedPane !== side}>
         {srcLangReady ? (
-          <span ref={tagRef} className={`truncate ${tagClassName} ${side === "help" ? layout.referenceLabel : ""}`}>
+          <span className={`truncate ${tagClassName} ${side === "help" ? layout.referenceLabel : ""}`}>
             {pane.label}
           </span>
         ) : (
-          <span ref={tagRef} className="h-[30px] w-16 max-w-full animate-pulse rounded-md border border-border bg-muted" />
+          <span className="h-[30px] w-16 max-w-full animate-pulse rounded-md border border-border bg-muted" />
         )}
         {side === "help" && srcLangReady && (
           <button
@@ -320,106 +308,79 @@ export function ReaderShell({
             <ChevronDown aria-hidden="true" className={`${layout.disclosureChevron} size-3.5 shrink-0`} />
           </button>
         )}
+        {side === "help" && expandedPane !== "help" && (
+          <ScopeControl
+            mirrorOnMobile
+            scopes={blurScopes}
+            icon={sourceBlurEnabled ? <Opacity className="size-4" /> : <ScanText className="size-4" />}
+            enabled={sourceBlurEnabled}
+            toggleLabel={msgs.footer.blur} settingsLabel={msgs.footer.blurSettingsLabel}
+            toggleTitle={msgs.footer.blurInstruction} heading={msgs.footer.blurHeading} scope={blurMode} labels={msgs.blurModeToggle}
+            onToggle={() => onSourceBlurEnabledChange(!sourceBlurEnabled)}
+            onScopeChange={onBlurModeChange}
+          />
+        )}
         {side === listenPane && (
-          <Popover>
-            <ListenControl
-              enabled={listenEnabled} disabled={!session || loading}
-              msgs={msgs.listen} loading={audioLoading}
-              onToggle={() => enableListen(!listenEnabled)}
-            />
-            {session && !loading && (
-              <ListenSettings
-                scope={listenScope} msgs={msgs.listen} labels={msgs.blurModeToggle}
-                badgeClassName={`${pane.colors.bg} ${pane.colors.text} ${pane.colors.border}`}
-                onScopeChange={changeListenScope}
-              />
-            )}
-          </Popover>
+          <ScopeControl
+            scopes={blurScopes}
+            icon={listenEnabled && audioLoading ? <LoaderCircle className="size-4 motion-safe:animate-spin" /> : <ListenIcon className="size-4" />}
+            enabled={listenEnabled} disabled={!session || loading}
+            toggleLabel={msgs.listen.toggle} toggleTitle={msgs.listen.instruction} settingsLabel={msgs.listen.settings}
+            heading={msgs.listen.heading} scope={listenScope} labels={msgs.blurModeToggle}
+            onToggle={() => enableListen(!listenEnabled)} onScopeChange={changeListenScope}
+          >
+            <PlaybackRateSettings label={msgs.listen.speed} />
+          </ScopeControl>
         )}
       </div>
     );
   }
 
+  const ListenIcon = listenEnabled ? Volume2 : VolumeOff;
+
+  const pageNumber = pageCount > 0 ? pageIndex + 1 : 0;
+  const pageLabel = msgs.general.page;
+
   const reader = (
     <div className="h-full flex flex-col overflow-hidden">
-      <TextSurface className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <TextSurface className={`${layout.titleFrame} flex-1 min-h-0 flex flex-col overflow-hidden`}>
         <div
           data-reference-collapsed={referenceCollapsed || undefined}
           data-expanded={expandedPane ?? undefined}
-          className={`${layout.reader} relative flex-1 min-h-0 flex flex-col overflow-hidden border-b`}
+          className={`${layout.reader} relative flex-1 min-h-0 flex flex-col overflow-hidden`}
         >
-          <div
-            aria-hidden="true"
-            className={`${layout.divider} pointer-events-none absolute inset-y-0 border-l border-border/60`}
-          />
           {/* -------------------------
            * Source / Study Language Headers
            * ------------------------- */}
-          <div ref={headerRef} className={`${layout.header} relative shrink-0 border-b py-2 text-[16px] font-medium font-ui leading-none text-foreground/90`}>
+          <div className={`${layout.row} ${layout.header} bg-background relative shrink-0 py-2 text-[16px] font-medium font-ui leading-none text-foreground/90`}>
+            {paneButton("study")}
             {renderTag("study")}
             {swapButton}
             {renderTag("help")}
+            {paneButton("help")}
+          </div>
+
+          <div aria-hidden="true" className={`${layout.row} ${layout.columnRules}`}>
+            <span />
+            <span />
           </div>
 
           {/* -------------------------
            * [Source] | [Target] ParagraphGrid
            * ------------------------- */}
-          <div
-            className="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
-            onPointerMove={(event) => {
-              if (event.pointerType === "touch") return;
-              const bounds = event.currentTarget.getBoundingClientRect();
-              setHoveredHalf(event.clientX < bounds.left + bounds.width / 2 ? "study" : "help");
-            }}
-            onPointerLeave={() => setHoveredHalf(null)}
-          >
-            <div className={`${layout.expandControls} pointer-events-none absolute inset-x-0 top-0 flex justify-between`}>
-              {(["study", "help"] as const).map((side) => {
-                if (expandedPane === side) return null;
-                const closed = expandedPane !== null;
-                const pane = side === "study" ? studyPane : helpPane;
-                const label = `${closed ? msgs.general.openPanel : msgs.general.closePanel} · ${pane.label}`;
-                const Icon = closed ? paneIcons[side].open : paneIcons[side].close;
-                const otherSide = side === "study" ? "help" : "study";
-                return (
-                  <Button
-                    key={side}
-                    type="button"
-                    size="icon-sm"
-                    variant="ghost"
-                    title={label}
-                    aria-label={label}
-                    aria-expanded={!closed}
-                    className={`group m-2 cursor-pointer ${side === "help" ? "ml-auto" : ""} bg-transparent hover:bg-transparent dark:hover:bg-transparent focus-visible:pointer-events-auto focus-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 ${closed || hoveredHalf === side ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
-                    onClick={() => {
-                      interaction.onPopoverOpenChange(false);
-                      setExpandedPane(closed ? null : otherSide);
-                    }}
-                  >
-                    <Icon aria-hidden="true" className="size-[18px] text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:scale-110" />
-                  </Button>
-                );
-              })}
-            </div>
+          <div className="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
             {/* -------------------------
             //* Loading Skeleton || Translation Preview || ParagraphGrid
             //* ------------------------- */}
-            <div ref={passageRef} className="min-h-0 flex-1" onClickCapture={event => {
-              if (mobileReader && interaction.popoverOpen) {
-                event.stopPropagation();
-                interaction.onPopoverOpenChange(false);
-              }
-            }}>
+            <div ref={passageRef} className="min-h-0 flex-1">
               {loading ? (
                 <TextSkeleton
-                  studyBorder={studyPane.colors.border}
-                  helpBorder={helpPane.colors.border}
                   blurHelp={blurHelp}
                   expandedPane={expandedPane}
                 />
               ) : (
                 <ParagraphGrid
-                  className="text-[18px] leading-[1.7]"
+                  className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
                   key={`${currentPage?.id}|${tgtLang}`}
                   session={session}
                   sourceText={currentPage?.srcText ?? ""}
@@ -431,42 +392,39 @@ export function ReaderShell({
                   blurMode={blurMode}
                   blurredSource={interaction.blurredSource}
                   setBlurredSource={interaction.setBlurredSource}
-                  hoveredReferenceIndex={mobileReader || expandedPane ? null : interaction.hoveredReferenceIndex}
+                  previewBlur={!mobileReader && !expandedPane}
                   sourceHighlightIndices={interaction.sourceHighlightIndices}
                   targetHighlightIndices={interaction.targetHighlightIndices}
-                  studyBorderClassName={studyPane.colors.border}
-                  helpBorderClassName={helpPane.colors.border}
                   sourceHighlightClassName={helpPane.colors.highlight}
                   targetHighlightClassName={studyPane.colors.highlight}
                   isSwapped={isSwapped}
                   onSourceHover={interaction.onSourceHover}
                   onTargetHover={interaction.onTargetHover}
-                  onTargetWordClick={(index, word, observe) => {
-                    setDefinitionWord({ index, observe });
+                  onTargetWordClick={(index, word) => {
+                    setDefinitionIndex(index);
                     interaction.onTargetWordClick(index, word);
                   }}
-                  lookupOpen={interaction.popoverOpen}
+                  annotation={interaction.popoverOpen && interaction.anchorEl && (
+                    <InlineAnnotation key={definitionIndex}
+                      anchor={interaction.anchorEl}
+                      loading={interaction.explanationLoading || !session}
+                      defineData={interaction.defineData}
+                      explainData={interaction.explainData}
+                      tgtLang={annotateTgtLang}
+                      isBookmarked={interaction.isBookmarked}
+                      onToggleBookmark={interaction.onToggleBookmark}
+                      onOpenChange={interaction.onPopoverOpenChange}
+                    />
+                  )}
+                  selectedIndex={interaction.selectedIndex}
+                  selectedSourceIndices={interaction.selectedSourceIndices}
                   listenScope={listenEnabled ? listenScope : null}
                   onListen={(text, observe) => { void play(text, spokenPane.lang, observe); }}
                   expandedPane={expandedPane}
                 />
               )}
             </div>
-            <AnimatePresence>
-              {mobileReader && interaction.popoverOpen && interaction.anchorEl && (
-                <MobileLookup
-                  observePassage={definitionWord?.observe}
-                  anchor={interaction.anchorEl}
-                  loading={interaction.explanationLoading || !session}
-                  defineData={interaction.defineData}
-                  explainData={interaction.explainData}
-                  tgtLang={annotateTgtLang}
-                  isBookmarked={interaction.isBookmarked}
-                  onToggleBookmark={interaction.onToggleBookmark}
-                  onOpenChange={interaction.onPopoverOpenChange}
-                />
-              )}
-            </AnimatePresence>
+
           </div>
           <div role="status" aria-atomic="true" className="pointer-events-none absolute bottom-3 right-3 z-20">
             {audioError && listenEnabled && (
@@ -488,141 +446,63 @@ export function ReaderShell({
         {/* -------------------------
          * Footer
          * ------------------------- */}
-        <div className={`${layout.footer} shrink-0 border-t px-2 py-1 md:px-4 md:py-3`}>
-          <div className="flex items-center justify-between gap-1 md:grid md:grid-cols-[auto_1fr_auto_1fr_auto] md:gap-3">
-            {/* -------------------------
-             * Previous Page
-             * ------------------------- */}
-            <Button
-              type="button"
-              size="icon"
-              aria-label={msgs.helpPopover.pageNav.prevPage}
-              onClick={onPrevPage}
-              disabled={pageIndex <= 0}
-              className="
-                w-9 md:w-14
-                bg-muted/60
-                border border-foreground/20
-                text-muted-foreground
-                hover:bg-muted
-                hover:text-foreground
-                transition-colors"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            {/* -------------------------
-            //* Practice page
-            //* ------------------------- */}
-            <div className="inline-flex items-center justify-center">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!session}
-                aria-label={msgs.footer.practice}
-                onClick={onOpenPractice}
-                className="size-9 p-0 md:w-auto md:gap-2 md:px-4"
-              >
-                <Brain className="h-4 w-4" />
-                <span className="hidden md:inline">{msgs.footer.practice}</span>
-              </Button>
+        <footer className={`${layout.footer} flex shrink-0 justify-center border-t py-1 text-sm md:py-2`}>
+          <div className="flex items-center gap-0.5">
+            <button type="button" aria-label={msgs.helpPopover.pageNav.prevPage} onClick={onPrevPage}
+              title={`${msgs.helpPopover.pageNav.prevPage} (Ctrl / ⌘ + ←)`} aria-keyshortcuts="Control+ArrowLeft Meta+ArrowLeft"
+              disabled={pageIndex <= 0} className={`${layout.underlineControl} relative grid size-8 cursor-pointer place-items-center disabled:pointer-events-none disabled:opacity-35`}>
+              <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
+            </button>
+            <div className="flex items-center gap-1 tabular-nums">
+              <input
+                key={pageNumber}
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                aria-label={`${pageLabel} (1–${pageCount})`}
+                defaultValue={pageNumber}
+                disabled={pageCount === 0}
+                style={{ width: `calc(${String(pageCount).length}ch + 0.5rem)` }}
+                className="h-8 rounded-sm bg-transparent px-1 text-center outline-none enabled:hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring"
+                onFocus={event => event.currentTarget.select()}
+                onBlur={event => {
+                  const input = event.currentTarget;
+                  const value = input.value.trim();
+                  const nextPage = Number(value);
+                  input.value = String(pageNumber);
+                  if (/^\d+$/.test(value) && nextPage >= 1 && nextPage <= pageCount && nextPage !== pageNumber) {
+                    onSelectPage(nextPage - 1);
+                  }
+                }}
+                onKeyDown={event => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    event.currentTarget.blur();
+                  } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.currentTarget.value = String(pageNumber);
+                    event.currentTarget.blur();
+                  }
+                }}
+              />
+              <span aria-hidden="true" className="text-muted-foreground">/</span>
+              <span aria-hidden="true">{pageCount}</span>
             </div>
-            {/* -------------------------
-            //* Page counter / Help popover
-            //* ------------------------- */}
-            <div className="inline-flex items-center justify-center gap-1 text-sm text-muted-foreground">
-              <Button type="button" size="icon-sm" variant="ghost" onClick={onRetranslate}
-                disabled={!canRetranslate} aria-label={msgs.footer.retranslatePage} title={msgs.footer.retranslatePage}>
-                <RefreshCw size={16} className={refreshing ? "animate-spin" : undefined} />
-              </Button>
-              <Book size={14} className="hidden md:inline" />
-              <span className="hidden md:inline">{msgs.toc.pageSingleAbbrev}</span> {pageCount > 0 ? pageIndex + 1 : 0} /{" "}
-              {pageCount}
-            </div>
-
-            {/* <div className="items-center justify-center mx-auto">
-              <HelpPopover />
-            </div> */}
-            {/* -------------------------
-            //* Blur-mode toggle
-            //* ------------------------- */}
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button type="button" variant="outline" className="gap-1.5 px-2 text-xs md:justify-self-center md:px-4 md:text-sm">
-                  <Opacity aria-hidden="true" className="size-3.5" />
-                  {msgs.footer.blur}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                aria-label={msgs.footer.blur}
-                side="top"
-                sideOffset={6}
-                collisionPadding={8}
-                className="w-48 max-w-[calc(100vw-1rem)] rounded-xl px-4 pb-1 pt-3"
-              >
-                <ScopeSlider
-                  scopes={blurSettings}
-                  value={sourceBlurEnabled ? blurMode : "none"}
-                  name={msgs.footer.blur}
-                  badgeClassName={`${helpPane.colors.bg} ${helpPane.colors.text} ${helpPane.colors.border}`}
-                  labels={msgs.footer.blurSettings}
-                  onChange={setting => {
-                    onSourceBlurEnabledChange(setting !== "none");
-                    if (setting !== "none") onBlurModeChange(setting);
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
-            {/* -------------------------
-            //* Next page
-            //* ------------------------- */}
-            <Button
-              type="button"
-              size="icon"
-              aria-label={msgs.helpPopover.pageNav.nextPage}
-              onClick={onNextPage}
-              disabled={pageIndex >= pageCount - 1}
-              className="
-                w-9 md:w-14
-                bg-muted/60
-                border border-foreground/20
-                text-muted-foreground
-                hover:bg-muted
-                hover:text-foreground
-                transition-colors
-              "
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+            <button type="button" aria-label={msgs.helpPopover.pageNav.nextPage} onClick={onNextPage}
+              title={`${msgs.helpPopover.pageNav.nextPage} (Ctrl / ⌘ + →)`} aria-keyshortcuts="Control+ArrowRight Meta+ArrowRight"
+              disabled={pageIndex >= pageCount - 1} className={`${layout.underlineControl} relative grid size-8 cursor-pointer place-items-center disabled:pointer-events-none disabled:opacity-35`}>
+              <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
+            </button>
           </div>
-        </div>
+        </footer>
       </TextSurface>
 
-      {/* -------------------------
-       * Annotation Popover
-       * ------------------------- */}
-      <AnchoredPopover
-        open={!mobileReader && interaction.popoverOpen}
-        onOpenChange={interaction.onPopoverOpenChange}
-        anchorEl={interaction.anchorEl}
-      >
-        {interaction.explanationLoading || !session ? (
-          <ExplainSkeleton />
-        ) : (
-          <AnnotateCard
-            observePassage={definitionWord?.observe}
-            defineData={interaction.defineData}
-            explainData={interaction.explainData}
-            tgtLang={annotateTgtLang}
-            isBookmarked={interaction.isBookmarked}
-            onToggleBookmark={interaction.onToggleBookmark}
-          />
-        )}
-      </AnchoredPopover>
+
     </div>
   );
 
   return (
-    <DefinitionPlayback.Provider value={{ player, wordIndex: definitionWord?.index }}>
+    <DefinitionPlayback.Provider value={{ player, wordIndex: definitionIndex }}>
       {reader}
     </DefinitionPlayback.Provider>
   );

@@ -9,7 +9,9 @@ function spokenLetters(text: string) {
 
 // Align inside the selected passage, in reading order. One displayed cluster may
 // contain several timed pieces (a clitic), or one timed word may span clusters.
-export function mapSpeechCues(clusters: Cluster[], timings: WordTiming[]): SpeechCue[] {
+export type SpeechToken = Pick<Cluster, "text" | "start" | "end">;
+
+export function mapSpeechCues(clusters: SpeechToken[], timings: WordTiming[]): SpeechCue[] {
   let letters = "";
   const owners: number[] = [];
   for (const cluster of clusters) {

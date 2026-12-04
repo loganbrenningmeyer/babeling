@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import styles from "./AnnotateSkeleton.module.css";
 import { cn } from "@/lib/utils";
 
 const pulse = "bg-muted-foreground/20 animate-pulse motion-reduce:animate-none";
@@ -22,13 +24,20 @@ function BulletSkeletonLine({
   );
 }
 
-export function GlossSkeleton({ label }: { label: string }) {
+export function PendingGloss({ label }: { label: string }) {
+  const [showStatus, setShowStatus] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowStatus(true), 250);
+    return () => window.clearTimeout(timer);
+  }, []);
   return (
-    <div role="status" className="mb-3 space-y-2 py-1">
-      <span className="sr-only">{label}</span>
-      <div aria-hidden className={cn("h-3 w-5/6 rounded", pulse)} />
-      <div aria-hidden className={cn("h-3 w-1/2 rounded", pulse)} />
-    </div>
+    <p role="status" className="mt-2 min-h-[1.55rem] text-sm leading-6 text-muted-foreground">
+      {showStatus && (
+        <>
+          {label}<span aria-hidden="true" className={styles.ellipsis}>…</span>
+        </>
+      )}
+    </p>
   );
 }
 

@@ -4,6 +4,7 @@ from binaryalign.tokenization import BinaryAlignTokenizer, Segmenter
 from binaryalign.models import BinaryAlignModel, BinaryAlignClassifier, load_backbone
 from binaryalign.models.student import WordPairStudent, checkpoint_backbone
 from binaryalign.inference import BinaryAlign, AlignmentData
+from binaryalign.inference.student_windows import STUDENT_MAX_SUBWORDS
 from babeling_nlp.schemas.align import AlignedParagraph
 
 
@@ -17,6 +18,7 @@ class Aligner:
         # Restore on CPU first so a GPU-trained checkpoint also loads on a CPU host.
         ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True, mmap=True)
         if ckpt.get("architecture") == "word_pair_student":
+            tokenizer.max_length = STUDENT_MAX_SUBWORDS
             backbone = checkpoint_backbone(model_name, tokenizer.vocab_size)
             model = WordPairStudent(backbone, ckpt["projection_dim"])
             self.reader_threshold = float(ckpt["threshold"])
@@ -30,7 +32,7 @@ class Aligner:
         model.to(device)
         model.eval()
 
-        self.binaryalign = BinaryAlign(model, tokenizer)
+        self.binaryalign = BinaryAlign(model, tokenizer, student_threshold=self.reader_threshold)
 
     def align(
         self, 

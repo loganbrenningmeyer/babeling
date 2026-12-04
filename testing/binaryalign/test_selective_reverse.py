@@ -2,6 +2,7 @@
 
 import unittest
 from copy import deepcopy
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import numpy as np
@@ -15,6 +16,8 @@ from api.services.aligner import (
 )
 from binaryalign.inference import BinaryAlign
 from binaryalign.models.student import WordPairStudent
+from tokenizers import Tokenizer, models
+from transformers import PreTrainedTokenizerFast
 
 
 def page():
@@ -42,12 +45,15 @@ def page():
 class SelectiveReverseTest(unittest.TestCase):
     def test_batched_student_preserves_order_padding_truncation_and_reverse_links(self):
         model = Mock(spec=WordPairStudent)
-        aligner = BinaryAlign(model, None)
-        pairs = [([i, i + 1, i + 2, i + 3][:1 + i % 4], [i, i + 1, i + 2])
+        vocab = {word: i for i, word in enumerate(["[UNK]", *map(str, range(14))])}
+        tokenizer = Tokenizer(models.WordLevel(vocab, unk_token="[UNK]"))
+        fast = PreTrainedTokenizerFast(tokenizer_object=tokenizer, unk_token="[UNK]")
+        aligner = BinaryAlign(model, SimpleNamespace(tokenizer=fast, max_length=512))
+        pairs = [(list(map(str, range(i, i + 1 + i % 4))), list(map(str, range(i, i + 3))))
                  for i in reversed(range(11))]
 
         def score_batch(sources, targets):
-            # Simulate a tokenizer limit of three visible words on each side.
+            # Return up to three visible words on each side to exercise grid padding.
             h = min(3, max(map(len, sources)))
             w = min(3, max(map(len, targets)))
             scores = torch.zeros(len(sources), h, w)
@@ -55,7 +61,7 @@ class SelectiveReverseTest(unittest.TestCase):
             for b, (source, target) in enumerate(zip(sources, targets)):
                 for i, left in enumerate(source[:h]):
                     for j, right in enumerate(target[:w]):
-                        scores[b, i, j] = 3 if left == right + 1 else -3
+                        scores[b, i, j] = 3 if int(left) == int(right) + 1 else -3
                         valid[b, i, j] = True
             return scores, valid
 

@@ -1,0 +1,202 @@
+.choices legend {
+  margin-bottom: .375rem;
+  display: flex;
+  margin-inline-start: 0;
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  color: color-mix(in srgb, var(--foreground) 30%, var(--muted-foreground));
+}
+
+.choices .familyLegend { margin-bottom: 0; }
+
+.headingTint {
+  padding: 1px .375rem;
+  background: color-mix(in srgb, var(--index-blue, #2148ac) 16%, transparent);
+}
+
+.choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-inline: .375rem;
+  cursor: pointer;
+}
+
+.choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choices label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.settingsSection {
+  margin-top: .75rem;
+  padding-top: .5rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 75%, var(--foreground));
+}
+
+.scopeRow + .scopeRow::before {
+  content: "";
+  position: absolute;
+  inset: 0 .375rem auto;
+  border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  pointer-events: none;
+}
+
+@media (pointer: fine) {
+  .choices .scopeRow { min-height: 2rem; }
+}
+.choices label:hover { background: var(--muted); }
+.choices label:has(input:checked) { background: color-mix(in srgb, var(--foreground) 9%, transparent); }
+.choices input:checked + span { font-weight: 600; }
+
+.rates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+
+.rates label { justify-content: center; }
+
+.scopeRow input:checked + span,
+.rates input:checked + span {
+  text-decoration: underline;
+  text-decoration-color: var(--index-blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Both controls reserve their closed footprint while the settings expand. */
+.connected {
+  position: relative;
+  --scope-width: min(9rem, var(--scope-limit, 100vw));
+  --control-radius: 1.0625rem;
+  --scope-duration: 150ms;
+  --pill-width: 3.875rem;
+  flex: 0 0 var(--pill-width);
+  height: 2.125rem;
+  pointer-events: auto;
+}
+.connected[data-extra-settings] { --scope-width: min(10rem, var(--scope-limit, 100vw)); }
+.tapHeading { display: none; }
+@media (pointer: coarse) {
+  .clickHeading { display: none; }
+  .tapHeading { display: inline; }
+}
+.connected[data-open] { z-index: 3; }
+
+.surface {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  display: grid;
+  /* Only the settings row grows. Keep the buttons anchored throughout the transition. */
+  grid-template-rows: 2.125rem minmax(0, 0fr);
+  pointer-events: none;
+}
+.connected[data-open] .surface {
+  width: var(--scope-width);
+  grid-template-rows: 2.125rem minmax(0, 1fr);
+}
+.actions {
+  position: relative;
+  z-index: 1;
+  width: var(--pill-width);
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius) 0 0 var(--control-radius);
+}
+.connected[data-open] .actions {
+  border-radius: var(--control-radius) 0 0 0;
+  border-bottom-color: var(--background);
+}
+@media (width < 48rem) {
+  .connected[data-mobile-mirrored] .surface {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+  .connected[data-mobile-mirrored] .actions {
+    justify-self: end;
+    flex-direction: row-reverse;
+    border-radius: 0 var(--control-radius) var(--control-radius) 0;
+  }
+  .connected[data-mobile-mirrored][data-open] .actions {
+    border-radius: 0 var(--control-radius) 0 0;
+  }
+}
+.actions button:focus-visible { outline-offset: -3px; }
+.actions button {
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  width: 1.75rem;
+  border-radius: 0;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.actions .toggle {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline: .125rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.actions .toggle:hover { color: var(--foreground); }
+.actions button:disabled { opacity: .5; cursor: default; }
+.actions .toggle[aria-pressed=true] { background: var(--index-blue); color: var(--background); }
+.actions [aria-expanded] { position: relative; }
+@media (hover: hover) {
+  .actions [aria-expanded]:enabled:hover::after {
+    content: "";
+    position: absolute;
+    top: calc(50% + .5rem);
+    width: .875rem;
+    border-bottom: 1px solid var(--index-blue);
+  }
+}
+.actions [aria-expanded=true] svg { transform: rotate(180deg); }
+
+.connectedOptions {
+  /* Share the closed pill’s bottom border pixel with the panel’s top edge. */
+  position: relative;
+  top: -1px;
+  min-height: 0;
+  background-color: var(--background);
+  pointer-events: auto;
+  overflow: hidden;
+}
+.settingsBody {
+  box-sizing: border-box;
+  width: var(--scope-width);
+  max-height: min(19rem, 58dvh);
+  overflow-y: auto;
+  padding: .75rem;
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+@container (max-width: 9rem) {
+  .settingsBody { padding: .375rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .surface { transition: width var(--scope-duration) ease-out, grid-template-rows var(--scope-duration) ease-out; }
+  /* Keep the join and stacking order until the last frame of a close. */
+  .actions { transition: border-radius 0s var(--scope-duration), border-bottom-color 0s var(--scope-duration); }
+  .connected { transition: z-index 0s var(--scope-duration); }
+  .connected[data-open], .connected[data-open] .actions { transition-delay: 0s; }
+  .actions [aria-expanded] svg { transition: transform 150ms ease-out; }
+}

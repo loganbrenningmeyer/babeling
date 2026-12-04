@@ -7,27 +7,25 @@ import { UserPreferencesProvider } from "@/components/UserPreferencesProvider";
 import { AppNav } from "@/components/AppNav";
 import { getInitialTheme } from "@/lib/server-api";
 
-import { DM_Sans, Lora, Libre_Baskerville, IBM_Plex_Serif } from "next/font/google";
+import { DM_Sans, Inter, Source_Sans_3, Spectral } from "next/font/google";
 
-
-// -------------------------
-// Reading Font
-// -------------------------
-const lora = Lora({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-lora",
-})
-
-// -------------------------
-// General UI Font
-// -------------------------
+// DM Sans remains available as an explicit reader preference.
 const dm_sans = DM_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-dm_sans",
+});
+
+const spectral = Spectral({
+  subsets: ["latin"], weight: ["400", "600"], style: ["normal", "italic"],
+  variable: "--font-spectral", display: "swap", preload: false,
+});
+const sourceSans = Source_Sans_3({
+  subsets: ["latin"], variable: "--font-source-sans", display: "swap", preload: false,
+});
+const inter = Inter({
+  subsets: ["latin"], variable: "--font-inter", display: "swap", preload: false,
 });
 
 export default async function RootLayout({
@@ -41,7 +39,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${lora.variable} ${dm_sans.variable}${initialTheme === "dark" ? " dark" : ""}`}
+      className={`${dm_sans.variable} ${spectral.variable} ${sourceSans.variable} ${inter.variable}${initialTheme === "dark" ? " dark" : ""}`}
     >
       <body className="font-ui min-h-screen antialiased">
         <ClerkProvider

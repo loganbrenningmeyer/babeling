@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Paperback Shelf · Babeling Library</title>
+  <link rel="stylesheet" href="library.css">
+  <style>
+    :root {
+      --shelf-edge: #c9c0ae;
+      --shelf-ledge: #e8e1d3;
+      --shelf-type: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      --shelf-ui: system-ui, -apple-system, sans-serif;
+      --shelf-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --shelf-blue: #2148ac;
+      --shelf-muted: #5b5852;
+      --shelf-ink: #1a1917;
+    }
+
+    .shelf-mast {
+      border-bottom: 1px solid var(--border, #ddd7cc);
+    }
+
+    .shelf-mast-inner,
+    .shelf-page {
+      width: min(100% - clamp(28px, 8vw, 112px), 1160px);
+      margin-inline: auto;
+    }
+
+    .shelf-mast-inner {
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .shelf-brand {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      font: 650 21px/1 var(--shelf-ui);
+      letter-spacing: -.065em;
+    }
+
+    .shelf-brand-mark {
+      width: 17px;
+      height: 14px;
+      display: inline-block;
+      color: var(--shelf-blue);
+      background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px);
+      transform: skew(-14deg);
+    }
+
+    .shelf-page {
+      padding-block: 29px 50px;
+    }
+
+    .shelf-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .6rem 1.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .shelf-heading h1 {
+      margin: 0;
+      color: var(--shelf-ink);
+      font: 400 clamp(33px, 4vw, 48px)/1 var(--shelf-type);
+      letter-spacing: -.035em;
+    }
+
+    .shelf-heading-count {
+      color: var(--shelf-muted);
+      font: 500 11px/1.5 var(--shelf-mono);
+    }
+
+    .shelf-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding-block: 7px;
+      border-block: 1px solid var(--border, #ddd7cc);
+    }
+
+    .shelf-tabs {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .shelf-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+      justify-content: flex-end;
+    }
+
+    .shelf-tabs button {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      cursor: pointer;
+      min-height: 38px;
+      padding: 2px 0 0;
+      color: var(--shelf-muted);
+      font: 550 13px/1.3 var(--shelf-ui);
+      white-space: nowrap;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 7px;
+    }
+
+    .shelf-tabs button:hover,
+    .shelf-tabs [aria-pressed="true"] {
+      color: var(--shelf-blue);
+      text-decoration-line: underline;
+    }
+
+    .shelf-search {
+      display: flex;
+      align-items: center;
+      position: relative;
+      min-width: 0;
+      color: var(--shelf-muted);
+    }
+
+    .shelf-search svg {
+      position: absolute;
+      left: 10px;
+      width: 15px;
+      height: 15px;
+      pointer-events: none;
+    }
+
+    .shelf-search input,
+    .shelf-tools select {
+      appearance: none;
+      border: 1px solid var(--border, #ddd7cc);
+      border-radius: 0;
+      color: var(--shelf-ink);
+      background-color: transparent;
+      padding: 7px 9px;
+      min-height: 36px;
+      font: 13px/1.3 var(--shelf-ui);
+    }
+
+    .shelf-search input {
+      width: min(34vw, 235px);
+      min-width: 0;
+      padding-left: 32px;
+    }
+
+    .shelf-tools select {
+      border-color: transparent;
+      padding-right: 27px;
+      cursor: pointer;
+    }
+
+    .shelf-tools select:hover {
+      border-color: var(--border, #ddd7cc);
+    }
+
+    .shelf-sort {
+      position: relative;
+    }
+
+    .shelf-sort svg {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      width: 15px;
+      height: 15px;
+      transform: translateY(-50%);
+      color: var(--shelf-blue);
+      pointer-events: none;
+    }
+
+    .shelf-grid {
+      --shelf-gap: clamp(13px, 2.7vw, 34px);
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 34px var(--shelf-gap);
+      padding: 0;
+      margin: 20px 0 0;
+      list-style: none;
+    }
+
+    .shelf-volume {
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-inline: 4px;
+    }
+
+    .shelf-cover-button {
+      appearance: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      border-radius: 0;
+      position: relative;
+      isolation: isolate;
+      padding: 0 0 7px;
+      cursor: pointer;
+    }
+
+    .shelf-cover-button::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      bottom: 0;
+      left: calc(-4px - var(--shelf-gap) / 2);
+      right: calc(-4px - var(--shelf-gap) / 2);
+      height: 7px;
+      background: var(--shelf-ledge);
+      border-top: 1px solid var(--shelf-edge);
+      border-bottom: 1px solid #d7cdbb;
+      pointer-events: none;
+    }
+
+    .shelf-cover-button:hover .shelf-cover-art {
+      filter: brightness(.96);
+    }
+
+    .shelf-cover-art {
+      position: relative;
+      display: block;
+      width: 91%;
+      min-width: 0;
+      height: auto;
+      max-width: 162px;
+      aspect-ratio: 12 / 17;
+      isolation: isolate;
+      transition: filter 140ms ease;
+    }
+
+    .shelf-volume:nth-child(3n + 2) .shelf-cover-art {
+      width: 86%;
+    }
+
+    .shelf-volume:nth-child(3n + 3) .shelf-cover-art {
+      width: 88%;
+    }
+
+    .shelf-cover-art img,
+    .shelf-cover-art > svg,
+    .shelf-cover-art .demo-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .shelf-cover-art img,
+    .shelf-cover-art > svg {
+      box-shadow: 2px 3px 4px #29221821;
+    }
+
+    .shelf-cover-art.is-missing {
+      display: grid;
+      place-items: center;
+      box-shadow: none;
+      background: #eee9de;
+      border: 1px solid #d9d0bf;
+    }
+
+    .shelf-missing-label {
+      font: italic 13px/1.2 var(--shelf-type);
+      margin: 0;
+      color: var(--shelf-muted);
+    }
+
+    .shelf-bookmark {
+      position: absolute;
+      z-index: 2;
+      top: -4px;
+      right: 9px;
+      width: 13px;
+      height: 25px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+      background: var(--shelf-blue);
+      border-top: 1px solid #132f7f;
+      pointer-events: none;
+    }
+
+    .shelf-caption {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding-top: 10px;
+    }
+
+    .shelf-caption h2 {
+      margin: 0;
+      font: 400 clamp(17px, 1.55vw, 21px)/1.1 var(--shelf-type);
+      letter-spacing: -.025em;
+      overflow-wrap: anywhere;
+    }
+
+    .shelf-byline {
+      color: var(--shelf-muted);
+      font: 400 12px/1.35 var(--shelf-ui);
+      margin: 5px 0 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .shelf-language,
+    .shelf-position {
+      font: 500 10px/1.5 var(--shelf-mono);
+      color: var(--shelf-muted);
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .shelf-language strong {
+      font-weight: 600;
+      color: var(--shelf-ink);
+    }
+
+    .shelf-language > span {
+      display: block;
+    }
+
+    .shelf-meta {
+      padding-bottom: 8px;
+    }
+
+    .shelf-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0 4px;
+      border-top: 1px solid var(--border, #ddd7cc);
+      margin-top: auto;
+    }
+
+    .shelf-secondary,
+    .shelf-resume,
+    .shelf-more {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+      font: 550 13px/1.3 var(--shelf-ui);
+      min-height: 40px;
+      padding: 4px 0;
+      text-align: left;
+    }
+
+    .shelf-secondary {
+      color: var(--shelf-muted);
+    }
+
+    .shelf-secondary[data-editions] {
+      color: var(--shelf-blue);
+    }
+
+    .shelf-resume {
+      color: var(--shelf-blue);
+      min-height: 39px;
+    }
+
+    .shelf-more {
+      min-width: 32px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--shelf-muted);
+    }
+
+    .shelf-secondary:hover,
+    .shelf-resume:hover,
+    .shelf-more:hover {
+      color: var(--shelf-blue);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    @media (min-width: 1031px) {
+      .shelf-cover-button {
+        height: clamp(154px, 17.7vw, 236px);
+      }
+
+      .shelf-volume:nth-child(6n + 1) .shelf-cover-button::before {
+        left: -4px;
+      }
+
+      .shelf-volume:nth-child(6n) .shelf-cover-button::before {
+        right: -4px;
+      }
+    }
+
+    @media (max-width: 1030px) {
+      .shelf-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .shelf-cover-button {
+        height: clamp(155px, 27.1vw, 242px);
+      }
+
+      .shelf-volume:nth-child(4n + 1) .shelf-cover-button::before {
+        left: -4px;
+      }
+
+      .shelf-volume:nth-child(4n) .shelf-cover-button::before {
+        right: -4px;
+      }
+    }
+
+    @media (max-width: 660px) {
+      .shelf-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px var(--shelf-gap);
+      }
+
+      .shelf-cover-button {
+        height: clamp(140px, 36vw, 232px);
+      }
+
+      .shelf-volume:nth-child(n) .shelf-cover-button::before {
+        left: calc(-4px - var(--shelf-gap) / 2);
+        right: calc(-4px - var(--shelf-gap) / 2);
+      }
+
+      .shelf-volume:nth-child(3n + 1) .shelf-cover-button::before {
+        left: -4px;
+      }
+
+      .shelf-volume:nth-child(3n) .shelf-cover-button::before {
+        right: -4px;
+      }
+
+      .shelf-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .shelf-tools {
+        justify-content: flex-start;
+        width: 100%;
+      }
+
+      .shelf-search {
+        flex: 1;
+      }
+
+      .shelf-search input {
+        width: 100%;
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 490px) {
+      .shelf-page {
+        padding-top: 19px;
+      }
+
+      .shelf-heading {
+        margin-bottom: 11px;
+      }
+
+      .shelf-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .shelf-cover-button {
+        height: clamp(153px, 58vw, 235px);
+      }
+
+      .shelf-volume:nth-child(n) .shelf-cover-button::before {
+        left: calc(-4px - var(--shelf-gap) / 2);
+        right: calc(-4px - var(--shelf-gap) / 2);
+      }
+
+      .shelf-volume:nth-child(2n + 1) .shelf-cover-button::before {
+        left: -4px;
+      }
+
+      .shelf-volume:nth-child(2n) .shelf-cover-button::before {
+        right: -4px;
+      }
+
+      .shelf-secondary,
+      .shelf-more,
+      .shelf-resume,
+      .shelf-tabs button,
+      .shelf-search input,
+      .shelf-tools select {
+        min-height: 44px;
+      }
+
+      .shelf-more {
+        min-width: 40px;
+      }
+    }
+
+    .shelf-volume:last-child .shelf-cover-button::before {
+      right: -4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .shelf-cover-art {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="shelf-mast">
+    <div class="shelf-mast-inner">
+      <div class="shelf-brand"><span class="shelf-brand-mark" aria-hidden="true"></span>Babeling</div>
+    </div>
+  </header>
+  <main id="library"></main>
+  <script src="library-data.js"></script>
+  <script src="library-runtime.js"></script>
+  <script>
+    function paperbackToolbar(ctx) {
+      const { esc, icon, sort, view } = ctx;
+      const sortOptions = [
+        ["recent", "Recently read"],
+        ["title", "Title A–Z"],
+        ["study", "Study language"],
+        ["reference", "Reference language"],
+      ];
+      return `
+        <div class="shelf-toolbar">
+          <nav class="shelf-tabs" aria-label="Library view">
+            <button type="button" data-view="books" aria-pressed="${view === "books"}">Books</button>
+            <button type="button" data-view="vocabulary" aria-pressed="${view === "vocabulary"}">Vocabulary</button>
+          </nav>
+          <div class="shelf-tools">
+            <label class="shelf-search">
+              <span class="sr-only">Search ${view === "books" ? "books" : "vocabulary"}</span>
+              ${icon("search")}
+              <input data-search type="search" placeholder="Search ${view === "books" ? "books" : "vocabulary"}" value="${esc(ctx.query)}">
+            </label>
+            ${view === "books" ? `
+              <label class="shelf-sort">
+                <span class="sr-only">Sort books</span>
+                <select data-sort>
+                  ${sortOptions.map(([value, label]) => `<option value="${value}"${sort === value ? " selected" : ""}>${label}</option>`).join("")}
+                </select>
+                ${icon("chevron")}
+              </label>` : ""}
+          </div>
+        </div>`;
+    }
+
+    function paperbackVolume(book, ctx) {
+      const { edition } = book;
+      const { esc } = ctx;
+      const current = ctx.current?.id === book.id;
+      const title = esc(book.title);
+      const editions = book.editions.length;
+      const coverAction = editions === 1 && edition
+        ? `data-open="${book.id}:${edition.id}"`
+        : `data-editions="${book.id}"`;
+      const coverLabel = !editions ? `Translations for ${title}` : editions === 1 ? `Open ${title}` : `Choose a translation of ${title}`;
+      const images = book.cover ? ctx.cover(book) : '<span class="shelf-missing-label">No cover</span>';
+      return `
+        <li class="shelf-volume" data-book="${book.id}">
+          <button id="shelf-cover-${book.id}" class="shelf-cover-button" type="button" ${coverAction} aria-label="${coverLabel}">
+            <span class="shelf-cover-art${book.cover ? "" : " is-missing"}">
+              ${images}${current ? '<span class="shelf-bookmark" aria-hidden="true"></span>' : ""}
+            </span>
+          </button>
+          <div class="shelf-caption">
+            <h2>${title}</h2>
+            <p class="shelf-byline">${esc(book.author)}</p>
+            <div class="shelf-meta">
+              ${edition ? `
+                <p class="shelf-language"><span>Study <strong>${esc(edition.study)}</strong></span><span>Reference ${esc(edition.reference)}</span></p>
+                <p class="shelf-position">${ctx.position(edition)}</p>` : '<p class="shelf-position">No translations yet</p>'}
+              ${current && edition ? `<button class="shelf-resume" type="button" data-open="${book.id}:${edition.id}">Resume <span aria-hidden="true">→</span></button>` : ""}
+            </div>
+            <div class="shelf-actions">
+              <button id="shelf-editions-${book.id}" class="shelf-secondary" type="button" ${coverAction} aria-label="${coverLabel}">${editions > 1 ? `${editions} editions` : editions === 1 ? "Open edition" : "Translations"} <span aria-hidden="true">›</span></button>
+              <button class="shelf-more" type="button" data-actions="${book.id}" aria-label="Book actions for ${title}"><span aria-hidden="true">···</span></button>
+            </div>
+          </div>
+        </li>`;
+    }
+
+    Library.mount({
+      render(ctx) {
+        const isBooks = ctx.view === "books";
+        const count = isBooks ? ctx.allBooks.length : ctx.wordCount;
+        const unit = isBooks ? (count === 1 ? "book" : "books") : (count === 1 ? "saved word" : "saved words");
+        return `
+          <div class="shelf-page">
+            <div class="shelf-heading">
+              <h1>Library</h1>
+              <span class="shelf-heading-count">${count} ${unit}</span>
+            </div>
+            ${paperbackToolbar(ctx)}
+            ${isBooks
+              ? (ctx.books.length ? `<ul class="shelf-grid">${ctx.books.map(book => paperbackVolume(book, ctx)).join("")}</ul>` : ctx.empty())
+              : ctx.vocab()}
+          </div>`;
+      },
+    });
+  </script>
+</body>
+</html>

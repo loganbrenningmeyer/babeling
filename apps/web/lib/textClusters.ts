@@ -3,9 +3,27 @@ export type Cluster = {
   start: number;
   end: number;
   text: string;
+  beforeWord: string;
+  wordText: string;
+  afterWord: string;
   anchorLocalIndex: number;
   afterSpace: string;
 };
+
+export function splitWordPunctuation(text: string, adjacentText = "") {
+  const word = /[\p{L}\p{N}](?:[\s\S]*[\p{L}\p{M}\p{N}])?/u.exec(text);
+  const wordStart = word?.index ?? text.length;
+  let wordEnd = wordStart + (word?.[0].length ?? 0);
+  // An elision like l’ can be its own token next to the following word.
+  if (word && /^['’]$/.test(text.slice(wordEnd)) && /^\p{L}/u.test(adjacentText)) {
+    wordEnd += 1;
+  }
+  return {
+    beforeWord: text.slice(0, wordStart),
+    wordText: text.slice(wordStart, wordEnd),
+    afterWord: text.slice(wordEnd),
+  };
+}
 
 /**************************
  * `buildClusters()`
@@ -111,7 +129,14 @@ export function buildClusters(words: string[], spaces: string[]): Cluster[] {
     const rawAfterSpace = spaces[end] ?? "";
     const afterSpace = normalizeSpaceForPunct(nextTokenAfter, rawAfterSpace);
 
-    clusters.push({ start, end, text, anchorLocalIndex, afterSpace });
+    clusters.push({
+      start,
+      end,
+      text,
+      ...splitWordPunctuation(text, rawAfterSpace ? "" : nextTokenAfter),
+      anchorLocalIndex,
+      afterSpace,
+    });
     i = end + 1;
   }
 

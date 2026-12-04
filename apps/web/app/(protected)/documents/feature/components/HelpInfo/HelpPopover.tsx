@@ -1,78 +1,63 @@
 "use client";
 
-import * as React from "react";
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from "@/components/ui/popover";
-import { HelpCircle } from "lucide-react";
-
-import { SourceNavInfo } from "./SourceNavInfo";
-import { SourceClickInfo } from "./SourceClickInfo";
-import { TargetClickInfo } from "./TargetClickInfo";
-import { PageNavInfo } from "./PageNavInfo";
-import { IPAClickInfo } from "./IPAClickInfo";
+import { Fragment } from "react";
+import { Keyboard } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useMessages } from "@/app/hooks/useMessages";
+import scopeStyles from "@/components/ScopeControl/ScopeControl.module.css";
+import type { ReaderPageStyle } from "../../hooks/useReaderPageStyle";
+import layout from "../Reader/ReaderLayout.module.css";
 
+function ShortcutRows({ rows }: { rows: { action: string; keys: string[] }[] }) {
+  return (
+    <dl className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5">
+      {rows.map(({ action, keys }) => (
+        <Fragment key={action}>
+          <dt>{action}</dt>
+          <dd className="flex items-center justify-end gap-1 whitespace-nowrap">
+            {keys.map(key => key === "+" ? (
+              <span key={key} className="text-muted-foreground">{key}</span>
+            ) : (
+              <kbd key={key} className="min-w-5 border border-border px-1 text-center font-folio text-xs leading-5">{key}</kbd>
+            ))}
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
 
-export function HelpPopover() {
-  // -------------------------
-  // Use UI language messages
-  // -------------------------
-  const m = useMessages();
-  const msgs = m.reader.helpPopover;
-
-  const [open, setOpen] = React.useState(false);
-  const closeTimeout = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const openPopover = () => {
-    if (closeTimeout.current) {
-      clearTimeout(closeTimeout.current);
-      closeTimeout.current = null;
-    }
-    setOpen(true);
-  };
-
-  // Give the pointer time to move from the trigger into the help panel.
-  const closePopoverWithDelay = () => {
-    closeTimeout.current = setTimeout(() => {
-      setOpen(false);
-    }, 150);
-  };
+export function HelpPopover({ pageStyle, inert }: { pageStyle: ReaderPageStyle; inert: boolean }) {
+  const { shortcutsLabel, shortcutsBlur, pageNav, sourceNav } = useMessages().reader.helpPopover;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover>
       <PopoverTrigger asChild>
-        <span
-          onMouseEnter={openPopover}
-          onMouseLeave={closePopoverWithDelay}
-          className="inline-flex items-center text-muted-foreground hover:text-primary cursor-default"
-          aria-label={msgs.helpLabel}
-        >
-          <HelpCircle className="h-4 w-4" />
-        </span>
+        <button type="button" inert={inert} aria-label={shortcutsLabel} title={shortcutsLabel}
+          className={`${layout.underlineControl} relative grid size-8 shrink-0 cursor-pointer place-items-center text-index-blue`}>
+          <Keyboard aria-hidden="true" className="size-4" />
+        </button>
       </PopoverTrigger>
-
-      <PopoverContent
-        side="top"
-        align="start"
-        sideOffset={8}
-        alignOffset={12}
-        onMouseEnter={openPopover}
-        onMouseLeave={closePopoverWithDelay}
-        className="w-auto p-0 border shadow-lg"
-      >
-        <div className="border-b px-4 py-3 text-center">
-          <div className="text-sm font-semibold">{msgs.header}</div>
-        </div>
-
-        <div className="flex flex-col gap-3 p-3">
-          <PageNavInfo msgs={msgs.pageNav} />
-          <SourceNavInfo msgs={msgs.sourceNav} />
-          <SourceClickInfo msgs={msgs.sourceClick} />
-          <TargetClickInfo msgs={msgs.targetClick} />
-          <IPAClickInfo msgs={msgs.ipaClick} />
+      <PopoverContent data-reader-shortcuts="" data-page-style={pageStyle} align="end"
+        collisionPadding={8} aria-label={shortcutsLabel}
+        className="dropdown-surface w-[19rem] max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-none border-0 bg-background p-3 font-ui text-sm text-foreground shadow-none ring-1 ring-inset ring-border focus-visible:outline-2 focus-visible:outline-ring motion-reduce:animate-none">
+        <h2 className="mb-2 font-folio text-[11px] font-semibold">
+          <span className={scopeStyles.headingTint}>{pageNav.header}</span>
+        </h2>
+        <ShortcutRows rows={[
+          { action: pageNav.prevPage, keys: ["Ctrl / ⌘", "+", "←"] },
+          { action: pageNav.nextPage, keys: ["Ctrl / ⌘", "+", "→"] },
+        ]} />
+        <div className={scopeStyles.settingsSection}>
+          <h2 className="mb-2 font-folio text-[11px] font-semibold">
+            <span className={scopeStyles.headingTint}>{shortcutsBlur}</span>
+          </h2>
+          <ShortcutRows rows={[
+            { action: sourceNav.revealSent, keys: ["→"] },
+            { action: sourceNav.hideSent, keys: ["←"] },
+            { action: sourceNav.revealPar, keys: ["↓"] },
+            { action: sourceNav.hidePar, keys: ["↑"] },
+          ]} />
         </div>
       </PopoverContent>
     </Popover>

@@ -29,6 +29,8 @@ Local development and the hosted API use the private Modal T4 worker by default.
 
 The Python API accepts `BABELING_ALIGN_BACKEND=modal` or `local`. For Modal, use an authenticated workspace profile or provide `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`. Select the deployment environment with `MODAL_ENVIRONMENT` if needed. The T4 worker runs the distilled BinaryAlign student in `babeling-align-student-t4`.
 
+The student scores full sentence pairs through 512 combined subwords, including special tokens. Above 512 it starts with nearby overlapping whole-word windows and widens the search for poorly covered spans. The reader and catalog repair use the same scorer and retain the original word IDs. The worker batches by input length and limits attention padding for long pairs.
+
 Once the current page has a translation, the reader starts preparing the following page. It can translate that page while the current page aligns. Each reader schedules one alignment at a time. Turning the page reuses work in progress or the saved result.
 
 To update the Modal worker, activate the Babeling Python environment and run `sh scripts/modal_deploy.sh` from a checkout with the checkpoint.
@@ -90,6 +92,27 @@ The run needs an OpenAI API key and an authenticated Modal profile. Use `--modal
 The terminal shows elapsed time for the current invocation, completed books, and translated and aligned page-pairs for each title. Counts include files saved by previous runs. The active batch column shows how many submitted requests OpenAI reports completed at the last poll. Translations count toward the saved total after the runner downloads and validates them. The display refreshes every second in a full-height terminal. Short terminals and redirected logs receive snapshots every 30 seconds and at exit.
 
 A finished book has a `complete.json` marker. To import that book, use the single-book builder's `--import-only` option with its original file, language, and bundle directory.
+
+### Audit and repair a catalog build
+
+Run the audit during or after a build. Pass the catalog directory to scan every book, or pass one book's output directory to restrict the run.
+
+```sh
+python scripts/repair_catalog.py work/launch-catalog --report work/catalog-audit.json
+```
+
+The audit reads saved files and reports copied sentences across adjacent translation entries, invalid or missing alignment files, stretches with no word links, and sentence pairs over the old 256-subword limit. Files that the active build has yet to produce count as pending. The report lists which language pairs need to be rebuilt when a translation changes.
+
+Once the builder has released its lock, repair completed bundles in place. Start with a single book or use `--limit` to repair a small number of pages first.
+
+```sh
+python scripts/repair_catalog.py work/launch-catalog --apply --limit 5 --report work/catalog-repair.json
+python scripts/repair_catalog.py work/launch-catalog --apply
+```
+
+Alignment repair runs the local student checkpoint. It uses full sentence pairs through 512 combined subwords and overlapping windows for longer pairs. With unchanged text, it fills gaps on the existing word IDs. A translation repair uses paid Luna calls for the affected page and language and regenerates the alignment files that use that edition. Use `--alignment-only` to skip translation calls. Uncertain spans that still have no links are listed for review. Rerun `--apply` to resume an interrupted page.
+
+Run repairs before importing finished bundles. The repair command operates on local files. An already published book requires a separate database update for its readers to receive those fixes.
 
 ### Deploy the distilled BinaryAlign student
 

@@ -2,11 +2,20 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, [data-page-style="dark"] *):not(:where([data-page-style="softWhite"] *, [data-page-style="paper"] *)));
 
 /* Basic reset */
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+/* A painted inner border keeps the closed connected dropdown at zero height. */
+.dropdown-surface {
+  border: 0;
+  border-radius: 0;
+  background-color: var(--background);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
 
 /* Layout */
 .container {
@@ -177,7 +186,8 @@ body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
 
 
 /* Map Tailwind utilities to the tokens supplied by the light / dark palettes below. */
-@theme inline { 
+@theme inline {
+  --color-index-blue: var(--index-blue);
   /* [ Defaults ] */
   --radius-sm: calc(var(--radius) - 4px); 
   --radius-md: calc(var(--radius) - 2px); 
@@ -274,7 +284,14 @@ body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
 //* -- Every `*-foreground` here clears WCAG AA (4.5:1) on the surface it
 //*    is named for, so `/70`-style opacity tweaks still stay legible.
 //* ------------------------- */
-:root { 
+:root {
+  --reader-light-background: #FFFFFF;
+  --reader-dark-background: #0F1113;
+}
+
+:root, [data-page-style="softWhite"], [data-page-style="paper"],
+body:has([data-document-reader] > :is([data-page-style="softWhite"], [data-page-style="paper"])) [data-app-nav] {
+  --index-blue: #2148ac;
   --radius: 0.625rem;
 
   /* Surfaces */
@@ -366,11 +383,19 @@ body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
 //* -- Solid accents pair with a *dark* `*-foreground`; anything drawn on a
 //*    dark surface uses the `*-subtle-foreground` tint instead.
 //* ------------------------- */
-.dark { 
+[data-page-style="softWhite"],
+body:has([data-document-reader] > [data-page-style="softWhite"]) [data-app-nav] {
+  --background: var(--reader-light-background);
+  --foreground: #181c24;
+}
+
+.dark, [data-page-style="dark"],
+body:has([data-document-reader] > [data-page-style="dark"]) [data-app-nav] {
+  --index-blue: #93b3ff;
   --radius: 0.625rem;
 
   /* Surfaces */
-  --background: #0F1113;
+  --background: var(--reader-dark-background);
   --foreground: #E9EAEC;
 
   --card: #17191C;
@@ -474,6 +499,10 @@ body:has([data-document-reader]) [data-app-nav] {
   grid-template-rows: 1fr;
   flex-shrink: 0;
   overflow: clip;
+}
+body:has([data-document-reader] > [data-page-style]) [data-app-nav] {
+  background-color: var(--background);
+  color: var(--foreground);
 }
 body:has([data-document-reader]) > main { flex: 1; min-height: 0; }
 body:has([data-reader-maximized]) [data-app-nav] {

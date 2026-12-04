@@ -13,7 +13,7 @@ import {
 
 const exampleUnderline = "underline decoration-dotted decoration-1 decoration-muted-foreground/55 underline-offset-4 hover:decoration-foreground/75 focus-visible:decoration-foreground/75 aria-expanded:decoration-foreground/75";
 
-function ExampleText({ text }: { text: string }) {
+export function ExampleText({ text }: { text: string }) {
   return splitAnnotationExample(text).map((part, index) =>
     index % 2 === 1 ? <strong key={index}>{part}</strong> : part
   );

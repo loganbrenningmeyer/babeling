@@ -1,12 +1,15 @@
 "use client";
 
-import { ExampleTranslations } from "@/app/components/ExampleTranslations";
-import ReactMarkdown from "react-markdown";
-import { Star } from "lucide-react";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import { ExampleText } from "@/app/components/ExampleTranslations";
 import { cn } from "@/lib/utils";
+import { PronunciationIcon } from "../Pronounce/PronunciationIcon";
+import { useAnnotationSpeech } from "./useAnnotationSpeech";
+import type { ObservePronunciation } from "@/app/hooks/usePronunciation";
+import { useDefinitionPlayback } from "../Pronounce/DefinitionPlayback";
+import { useId, useRef, useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
 import { PronounceButton } from "../Pronounce/PronounceButton";
-import { PassagePronunciation } from "../Pronounce/PassagePronunciation";
-import type { ObserveDefinitionPassage } from "../HoverText/useSpokenPassage";
 import { useMessages } from "@/app/hooks/useMessages";
 
 // Keep both the clicked form and the dictionary lemma for display and bookmark creation.
@@ -34,159 +37,95 @@ export type ExplainEntry = {
   examples: ExplainExample[];
 };
 
-export function WordMetadata({ entry, form, tgtLang, audioFallback }: {
+export function WordMetadata({ entry, form, tgtLang, audioFallback, observe }: {
   entry: DefineEntry | null;
   form: string;
   tgtLang: string;
   audioFallback?: string;
+  observe?: ObservePronunciation;
 }) {
-  const audioLabel = entry?.ipaForm || audioFallback;
   return (
-    <div className="flex flex-wrap items-center gap-2 font-ui">
-      {entry?.posForm && <span className="text-warning-subtle-foreground">{entry.posForm}</span>}
-      {audioLabel && (
-        <PronounceButton text={form} tgtLang={tgtLang} label={audioLabel} iconOnly={!entry?.ipaForm}
-          className="h-6 text-sm" iconClassName="h-3.5 w-3.5" />
-      )}
+    <div className="flex flex-wrap items-center gap-x-2 font-ui text-muted-foreground">
+      {entry?.posForm && <i>{entry.posForm}</i>}
+      {entry?.posForm && entry.ipaForm && <span aria-hidden="true">·</span>}
+      {entry?.ipaForm && <span>{entry.ipaForm}</span>}
+      {audioFallback && <PronounceButton text={form} tgtLang={tgtLang} label={audioFallback} observe={observe} iconOnly
+        className="size-7 justify-center rounded-sm border-0 p-0" iconClassName="size-4" />}
     </div>
   );
 }
 
-export function AnnotateCard({
-  observePassage,
-  defineData,
-  explainData,
-  tgtLang,
-  isBookmarked = false,
-  mobileDetails = false,
-  onToggleBookmark,
-  className,
-}: {
-  defineData: DefineEntry | null;
-  explainData: ExplainEntry | null;
-  tgtLang: string;
-  isBookmarked?: boolean;
-  mobileDetails?: boolean;
-  observePassage?: ObserveDefinitionPassage;
-  onToggleBookmark?: () => void;
-  className?: string;
-}) {
-  // -------------------------
-  // Use UI language text
-  // -------------------------
-  const m = useMessages();
+function AnnotationExample({ example, tgtLang }: { example: ExplainExample; tgtLang: string }) {
+  const labels = useMessages().reader.annotationCard;
+  const { player } = useDefinitionPlayback();
+  const audioKey = useId();
+  const active = player.activeKey === audioKey;
+  const { sentence, content, observe } = useAnnotationSpeech(example.target, true);
+  const audioLabel = active ? labels.stopExample : labels.playExample;
+  const { stop } = player;
+  const ownsAudio = useRef(false);
+  useEffect(() => { ownsAudio.current = active; }, [active]);
+  useEffect(() => () => { if (ownsAudio.current) stop(); }, [stop]);
+  const translationId = useId();
+  const [preview, setPreview] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const visible = preview || pinned;
 
   return (
-    <div className={cn("relative p-4 space-y-4 [overflow-wrap:anywhere]", className)}>
-      {/* -------------------------
-      //* Save Glossary Item Bookmark
-      //* ------------------------- */}
-      {onToggleBookmark && (
-        <button
-          type="button"
-          className="
-            absolute top-6 right-6 z-10 rounded-md p-1
-            transition-colors
-            hover:bg-muted/50
-            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30
-          "
-          aria-label={m.reader.annotationCard.saveDefinition}
-          title={m.reader.annotationCard.saveDefinition}
-          onClick={onToggleBookmark}
-        >
-          <Star
-            strokeWidth={2}
-            className={cn(
-              "size-6 origin-top transition-all duration-200 ease-out",
-              // make sure BOTH stroke and fill animate
-              "[transition-color,fill,stroke,transform]",
-              isBookmarked
-                ? "text-amber-500 fill-amber-500 dark:text-amber-300 dark:fill-amber-300"
-                : "text-amber-300/80 fill-transparent hover:text-amber-500 dark:text-amber-500/55 dark:hover:text-amber-300"
-            )}
-          />
-        </button>
-      )}
+    <li>
+      <Popover open={visible} onOpenChange={open => {
+        if (!open) { setPreview(false); setPinned(false); }
+      }}>
+        <PopoverAnchor asChild>
+          <button type="button" aria-expanded={visible} aria-controls={visible ? translationId : undefined}
+            className="cursor-pointer text-start underline decoration-dotted decoration-muted-foreground/55 underline-offset-4"
+            onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(true); }}
+            onPointerLeave={() => setPreview(false)}
+            onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(true); }}
+            onBlur={() => setPreview(false)}
+            onClick={() => { setPreview(false); setPinned(!pinned); }}>
+            {content}
+          </button>
+        </PopoverAnchor>
+        <PopoverContent id={translationId} aria-label={example.target} side="top" collisionPadding={8}
+          onOpenAutoFocus={event => event.preventDefault()} onCloseAutoFocus={event => event.preventDefault()}
+          onInteractOutside={event => {
+            if (event.target instanceof Element && event.target.closest("button")?.getAttribute("aria-controls") === translationId) event.preventDefault();
+          }}
+          className={cn(
+            "w-fit max-w-[min(22rem,calc(100vw-1rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto border-0 bg-foreground px-3 py-1.5 font-ui text-sm text-background",
+            // The slide-in crosses the example's edge and can interrupt its hover.
+            !pinned && "pointer-events-none data-[state=open]:animate-none data-[state=closed]:animate-none"
+          )}>
+          <ExampleText text={example.source} />
+        </PopoverContent>
+      </Popover>{" "}
+      <button type="button" title={audioLabel} aria-label={`${audioLabel} · ${sentence}`}
+        disabled={!sentence} className="inline-flex size-7 cursor-pointer items-center justify-center align-middle bg-transparent text-muted-foreground"
+        onClick={() => active ? stop() : void player.play(sentence, tgtLang, observe, audioKey)}>
+        <PronunciationIcon active={active} />
+      </button>
+    </li>
+  );
+}
 
-      {/* -------------------------
-      //* ( Form ): Clicked Word Info
-      //* ------------------------- */}
-      {defineData && (
-        <div className="space-y-2">
-          {!mobileDetails && (
-            <div className="space-y-1">
-              <div className="font-reading text-xl font-bold">{defineData.form.toLowerCase()}</div>
-              <WordMetadata entry={defineData} form={defineData.form} tgtLang={tgtLang} />
-            </div>
-          )}
-          <p className="text-md leading-6 font-ui">
-            {defineData.gloss ? defineData.gloss : m.reader.annotationCard.defUnavailable}
-          </p>
+export function UsageDetails({ entry, tgtLang }: { entry: ExplainEntry; tgtLang: string }) {
+  const labels = useMessages().reader.annotationCard;
+  if (!entry.explanation.trim() && !entry.examples.length) return null;
+
+  return (
+    <div className="mt-3 space-y-3 border-t border-border pt-3">
+      {entry.explanation.trim() && (
+        <div className="prose prose-sm max-w-none font-ui text-foreground prose-strong:text-foreground">
+          <ReactMarkdown>{entry.explanation}</ReactMarkdown>
         </div>
       )}
-
-      {defineData && explainData && <div className="h-px bg-border" />}
-
-      {/* -------------------------
-      //* Explain Card
-      //* ------------------------- */}
-      {explainData && (
-        <div
-          className={cn(`
-            prose prose-sm max-w-none font-ui
-            text-foreground
-            prose-headings:text-foreground
-            prose-p:text-foreground
-            prose-li:text-foreground
-            prose-strong:text-foreground
-            prose-em:text-foreground/90
-            prose-code:text-foreground
-            [&_li::marker]:text-muted-foreground
-          `)}
-        >
-          <ReactMarkdown>{explainData.explanation}</ReactMarkdown>
-
-          <ExampleTranslations examples={explainData.examples} tapToTranslate={mobileDetails} />
-        </div>
-      )}
-
-      {/* -------------------------
-      //* Lemma Info
-      //* ------------------------- */}
-      {defineData && (
-        <div className="space-y-3">
-          <div className="h-px w-full bg-border" />
-
-          <div className="flex w-full flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-col gap-2">
-              <div className="inline-flex items-baseline gap-1.5">
-                <span className="text-sm text-muted-foreground">
-                  {m.reader.annotationCard.baseForm}:
-                </span>
-                <div className="text-md font-reading font-semibold text-muted-foreground">
-                  {defineData.lemma}
-                </div>
-              </div>
-
-              {defineData.ipaLemma && (
-                <PronounceButton
-                  text={defineData.lemma}
-                  label={defineData.ipaLemma}
-                  tgtLang={tgtLang}
-                  className="h-6 text-sm"
-                  iconClassName="h-3 w-3"
-                />
-              )}
-            </div>
-
-            <PassagePronunciation
-              observePassage={observePassage}
-              sentence={defineData.tgtSentence}
-              paragraph={defineData.tgtParagraph}
-              tgtLang={tgtLang}
-            />
-          </div>
-        </div>
+      {entry.examples.length > 0 && (
+        <ul aria-label={labels.examples} className="list-disc space-y-2 ps-4 marker:text-muted-foreground/65">
+          {entry.examples.map((example, index) => (
+            <AnnotationExample key={index} example={example} tgtLang={tgtLang} />
+          ))}
+        </ul>
       )}
     </div>
   );

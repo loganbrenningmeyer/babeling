@@ -50,12 +50,65 @@ class TranslationPipelineTest(unittest.TestCase):
         sentence = result.paragraphs[1].sentences[0]
         self.assertEqual((sentence.sent_id, sentence.source, sentence.target), (0, "A wrapped\nline.", "Une ligne."))
 
+    def test_exact_duplicate_retries_both_reported_book_passages(self):
+        cases = [
+            (
+                "Winnie the Pooh", "fr",
+                ('"Just lumping along," said Christopher Robin.', '"I don\'t think it saw me ."'),
+                ("« Il avançait en se dandinant, dit Jean-Christophe Robin.", "Je ne crois pas qu’il m’ait vu. »"),
+            ),
+            (
+                "The Little Prince", "es",
+                ("‘How intriguing!", "Are there any chickens?’"),
+                ("—¡Qué interesante!", "¿Hay gallinas?"),
+            ),
+        ]
+        for book, language, sources, targets in cases:
+            with self.subTest(book=book):
+                for sentence, source in zip(self.request.paragraphs[1].sentences, sources):
+                    sentence.source = source
+                corrected = {"p1s1": "Titre", "p2s1": targets[0], "p2s2": targets[1]}
+                duplicate = corrected | {"p2s1": " ".join(targets)}
+                self.generate.reset_mock()
+                self.generate.side_effect = [self.reply(json.dumps(row)) for row in (duplicate, corrected)]
+
+                with self.assertLogs(pipeline.logger, level="WARNING"):
+                    result = pipeline.run_translation_pipeline("\n\n".join(sources), "en", language)
+
+                first, retry = [call.kwargs for call in self.generate.call_args_list]
+                self.assertEqual(first["input"], retry["input"])
+                self.assertIn("paragraph 2, translation 1 ends with the full text of translation 2", retry["instructions"])
+                self.assertEqual([sentence.target for sentence in result.paragraphs[1].sentences], list(targets))
+
+    def test_preserves_intentional_repetition_and_limits_exact_match(self):
+        cases = [
+            ("He said it loudly. I meant every word.", "I meant every word.",
+             "Il l’a dit fort. Je pensais chaque mot.", "« Je pensais chaque mot. »"),
+            ("She agreed reluctantly.", "She agreed.", "Elle hésita. Oui.", "Oui."),
+            ("He spoke.", "I meant every word.",
+             "Il parla. Je pensais ce que je disais.", "Je pensais chaque mot."),
+            ("He said the words himself.", "I meant every word.",
+             "Je pensais chaque mot.", "Je pensais chaque mot."),
+        ]
+        for first_source, second_source, first_target, second_target in cases:
+            with self.subTest(first_source=first_source):
+                self.request.paragraphs[1].sentences[0].source = first_source
+                self.request.paragraphs[1].sentences[1].source = second_source
+                self.generate.reset_mock()
+                self.generate.return_value = self.reply(json.dumps(
+                    self.keyed | {"p2s1": first_target, "p2s2": second_target}
+                ))
+                result = self.translate()
+                self.assertEqual(result.paragraphs[1].sentences[0].target, first_target)
+                self.generate.assert_called_once()
+
     def test_unusable_replies_stop_after_one_retry(self):
         replies = [
             json.dumps(self.keyed | {"extra": "unexpected"}),
             json.dumps(self.keyed | {"p2s2": " "}),
             json.dumps(self.keyed | {"p2s2": 2}),
             '{"p1s1":"duplicate",' + json.dumps(self.keyed)[1:],
+            json.dumps(self.keyed | {"p2s1": "Une ligne. « Une autre ligne ! »"}),
             "null", "broken JSON",
         ]
         for text in replies:

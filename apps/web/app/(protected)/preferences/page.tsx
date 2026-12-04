@@ -11,6 +11,8 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectGroup,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -18,7 +20,7 @@ import { getLangLabel, getUiLangsMap, toUiLang } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
 import { cn } from "@/lib/utils";
 
-import { isReaderFont, readerFonts } from "@/lib/reader-font";
+import { isReaderFont, readerFontGroups, readerFonts } from "@/lib/reader-font";
 
 type ThemePref = "system" | "light" | "dark";
 
@@ -38,7 +40,7 @@ function PreferenceField({
   description: string;
   value: string;
   onValueChange: (value: string) => void;
-  options: { value: string; label: string; className?: string }[];
+  options: { value: string; label: string; className?: string; group?: string }[];
   disabled?: boolean;
 }) {
   return (
@@ -60,10 +62,15 @@ function PreferenceField({
           <SelectValue />
         </SelectTrigger>
         <SelectContent align="start" position="popper">
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              <span className={option.className}>{option.label}</span>
-            </SelectItem>
+          {Array.from(new Set(options.map(option => option.group))).map(group => (
+            <SelectGroup key={group ?? id}>
+              {group && <SelectLabel>{group}</SelectLabel>}
+              {options.filter(option => option.group === group).map(option => (
+                <SelectItem key={option.value} value={option.value}>
+                  <span className={option.className}>{option.label}</span>
+                </SelectItem>
+              ))}
+            </SelectGroup>
           ))}
         </SelectContent>
       </Select>
@@ -312,10 +319,9 @@ export default function PreferencesPage() {
                 description={p.readerFontDescription}
                 value={readerFont}
                 disabled={loading || savingFont}
-                options={Object.entries(readerFonts).map(([value, font]) => ({
-                  value,
-                  ...font,
-                }))}
+                options={readerFontGroups.flatMap(({ family, fonts }) =>
+                  fonts.map(value => ({ value, ...readerFonts[value], group: p[family] }))
+                )}
                 onValueChange={async (value) => {
                   if (!isReaderFont(value)) return;
                   setSavingFont(true);

@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { readerFonts } from "@/lib/reader-font";
 import type { TranslateResponse } from "../../types/translate";
-import { Separator } from "@/components/ui/separator";
 
 import { HoverText } from "@/app/(protected)/documents/feature/components/HoverText/HoverText";
 import type { ObserveDefinitionPassage } from "../HoverText/useSpokenPassage";
@@ -35,11 +34,9 @@ type ParagraphGridProps = {
   blurredSource: Set<number>;
   setBlurredSource: React.Dispatch<React.SetStateAction<Set<number>>>;
 
-  studyBorderClassName: string;
-  helpBorderClassName: string;
 
   // Highlight + hover
-  hoveredReferenceIndex: number | null;
+  previewBlur: boolean;
   sourceHighlightIndices: number[];
   targetHighlightIndices: number[];
   sourceHighlightClassName: string;
@@ -49,7 +46,9 @@ type ParagraphGridProps = {
 
   // Target click
   onTargetWordClick?: (idx: number, el: HTMLElement, observe: ObserveDefinitionPassage) => void;
-  lookupOpen: boolean;
+  annotation: React.ReactNode;
+  selectedIndex: number | null;
+  selectedSourceIndices: number[];
   listenScope: BlurMode | null;
   onListen: ListenSelection["onPlay"];
 
@@ -77,8 +76,6 @@ type ReaderRow =
     };
 
 const DOUBLE_TAP_MS = 350;
-const IMAGE_MAX_HEIGHT_PX = 400;
-const IMAGE_MAX_WIDTH_RATIO = 0.8;
 
 // -------------------------
 // Slice words/spaces by word index range
@@ -103,7 +100,7 @@ function sliceWordsSpaces(
 
 // -------------------------
 // Remove paragraph-level trailing newlines
-// -- Paragraph rows are already separated by grid rows + separators
+// -- Paragraph rows are already separated by the row gap
 // -------------------------
 function stripTrailingParagraphBreak(spaces: string[]) {
   if (!spaces.length) return spaces;
@@ -233,17 +230,17 @@ export function ParagraphGrid({
   blurMode,
   blurredSource,
   setBlurredSource,
-  hoveredReferenceIndex,
+  previewBlur,
   sourceHighlightIndices,
   targetHighlightIndices,
-  studyBorderClassName,
-  helpBorderClassName,
   sourceHighlightClassName,
   targetHighlightClassName,
   onSourceHover,
   onTargetHover,
   onTargetWordClick,
-  lookupOpen,
+  annotation,
+  selectedIndex,
+  selectedSourceIndices,
   listenScope,
   onListen,
   className,
@@ -254,9 +251,20 @@ export function ParagraphGrid({
   const { readerFont } = useUserPreferences();
   const alignment = session?.alignment;
   const reference = isSwapped ? alignment?.tgt : alignment?.src;
-  const previewIndex = hideHelp ? hoveredReferenceIndex : null;
-  const previewSentence = blurMode === "sentence" && previewIndex !== null ? reference?.sentIds[previewIndex] : undefined;
-  const previewParagraph = blurMode === "paragraph" && previewIndex !== null ? reference?.parIds[previewIndex] : undefined;
+  const [blurPreview, setBlurPreview] = useState<{ reference: typeof reference; mode: BlurMode; id: number } | null>(null);
+  const canPreviewBlur = previewBlur && hideHelp && blurMode !== "word";
+  const previewId = canPreviewBlur && blurPreview?.reference === reference && blurPreview?.mode === blurMode
+    ? blurPreview.id : undefined;
+  const previewSentence = blurMode === "sentence" ? previewId : undefined;
+  const previewParagraph = blurMode === "paragraph" ? previewId : undefined;
+
+  function onBlurPreview(id: number | null) {
+    setBlurPreview(current => {
+      if (id === null) return null;
+      if (current?.reference === reference && current?.mode === blurMode && current.id === id) return current;
+      return { reference, mode: blurMode, id };
+    });
+  }
   const preview = useMemo(() => {
     const paragraphs = new Map<number, { original: string; translated: string | null }>();
     if (alignment) return paragraphs;
@@ -289,7 +297,6 @@ export function ParagraphGrid({
     () => new Set(documentImages.map((image) => image.id)),
     [documentImages]
   );
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const lastTap = useRef<{ word: HTMLElement; time: number } | null>(null);
   const [tap, setTap] = useState<{ index: number; word: HTMLElement } | null>(null);
   const tapMapping = isSwapped ? alignment?.align.srcToTgt : alignment?.align.tgtToSrc;
@@ -313,6 +320,18 @@ export function ParagraphGrid({
     };
   }, [tap]);
 
+  const pendingAnchor = useRef<{ word: HTMLElement; top: number } | null>(null);
+  const selectedParagraph = selectedIndex === null || !alignment ? undefined : isSwapped
+    ? alignment.src.parIds[selectedIndex]
+    : alignment.src.sentToParIds[alignment.tgt.sentIds[selectedIndex]];
+
+  useLayoutEffect(() => {
+    const anchor = pendingAnchor.current;
+    pendingAnchor.current = null;
+    const scroll = anchor?.word.closest<HTMLElement>("[data-reader-scroll]");
+    if (anchor && scroll) scroll.scrollTop += anchor.word.getBoundingClientRect().top - anchor.top;
+  }, [selectedIndex]);
+
   function activateStudyWord(index: number, word: HTMLElement, detail: number, observe: ObserveDefinitionPassage) {
     // Keyboard and assistive activations have no pointer click count.
     if (detail > 0 && window.matchMedia("(width < 48rem)").matches) {
@@ -326,44 +345,17 @@ export function ParagraphGrid({
     }
     lastTap.current = null;
     setTap(null);
+    pendingAnchor.current = { word, top: word.getBoundingClientRect().top };
     onTargetWordClick?.(index, word, observe);
   }
 
-  const [gridWidth, setGridWidth] = useState<number | null>(null);
-  const [imageNaturalSizes, setImageNaturalSizes] = useState<
-    Record<number, { width: number; height: number }>
-  >({});
   const rows = useMemo(
     () => buildRows(pageBlocks, orderedParIds),
     [pageBlocks, orderedParIds]
   );
-  // Cap figures against the measured reader width in both split and expanded views.
-  const maxImageWidth = gridWidth
-    ? Math.max(gridWidth * IMAGE_MAX_WIDTH_RATIO, 0)
-    : null;
-
-  useEffect(() => {
-    const node = rootRef.current;
-    if (!node) return;
-
-    const updateGridWidth = () => {
-      setGridWidth(node.clientWidth);
-    };
-
-    updateGridWidth();
-
-    const observer = new ResizeObserver(updateGridWidth);
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
   return (
     <div
       data-reader-scroll
-      ref={rootRef}
       onPointerDownCapture={event => {
         if (!lastTap.current?.word.contains(event.target as Node)) lastTap.current = null;
       }}
@@ -374,8 +366,8 @@ export function ParagraphGrid({
         className
       )}
     >
-      <div className="min-h-full py-8">
-        {rows.map((row, idx) => {
+      <div className={cn("min-h-full pt-4 pb-8", layout.passageRows)}>
+        {rows.map((row) => {
           // -------------------------
           // Image row
           // -------------------------
@@ -383,79 +375,21 @@ export function ParagraphGrid({
             // Skip stale references if the page points at an image that was not loaded
             if (!imageIds.has(row.imageId)) return null;
 
-            const naturalSize = imageNaturalSizes[row.imageId];
-            const renderedWidth =
-              naturalSize && maxImageWidth
-                ? Math.round(
-                    naturalSize.width *
-                      Math.min(
-                        maxImageWidth / naturalSize.width,
-                        IMAGE_MAX_HEIGHT_PX / naturalSize.height
-                      )
-                  )
-                : null;
-
             return (
-              <React.Fragment key={row.key}>
-                <div data-reading-row className={layout.row}>
-                  <div className="col-span-full flex justify-center py-2">
-                    <figure
-                      className="
-                      mx-auto flex max-w-full flex-col
-                      gap-3 overflow-hidden rounded-xl
-                      border border-border bg-background p-3
-                    "
-                      style={
-                        renderedWidth
-                          ? { width: `${renderedWidth}px` }
-                          : undefined
-                      }
-                    >
-                      {/* -------------------------
-                       * Get image data from database by imageId
-                       * -- /api/documents/[documentId]/images/[imageId]
-                       * ------------------------- */}
-                      <img
-                        src={`/api/documents/${documentId}/images/${row.imageId}`}
-                        alt={row.alt ?? ""}
-                        loading="lazy"
-                        onLoad={(event) => {
-                          const { naturalWidth, naturalHeight } =
-                            event.currentTarget;
-                          if (!naturalWidth || !naturalHeight) return;
-
-                          setImageNaturalSizes((prev) => {
-                            const prevSize = prev[row.imageId];
-                            if (
-                              prevSize?.width === naturalWidth &&
-                              prevSize?.height === naturalHeight
-                            ) {
-                              return prev;
-                            }
-
-                            return {
-                              ...prev,
-                              [row.imageId]: {
-                                width: naturalWidth,
-                                height: naturalHeight,
-                              },
-                            };
-                          });
-                        }}
-                        className="mx-auto block h-auto max-h-[25rem] w-full rounded-md"
-                      />
-                    </figure>
-                  </div>
-                </div>
-
-                {idx < rows.length - 1 && (
-                  <div className={layout.row}>
-                    <div className="col-span-full py-4">
-                      <Separator />
-                    </div>
-                  </div>
-                )}
-              </React.Fragment>
+              <div key={row.key} data-reading-row data-illustration className={layout.row}>
+                <figure className="col-span-full mx-auto w-full max-w-[80cqw]">
+                  {/* -------------------------
+                   * Get image data from database by imageId
+                   * -- /api/documents/[documentId]/images/[imageId]
+                   * ------------------------- */}
+                  <img
+                    src={`/api/documents/${documentId}/images/${row.imageId}`}
+                    alt={row.alt ?? ""}
+                    loading="lazy"
+                    className="mx-auto block h-auto max-h-[40dvh] w-auto max-w-full dark:bg-stone-100"
+                  />
+                </figure>
+              </div>
             );
           }
 
@@ -464,7 +398,7 @@ export function ParagraphGrid({
           // -- Render the next aligned source/target paragraph pair
           // -------------------------
           const blockStyle = getBlockStyle(row.tag);
-          const referenceTextClass = cn(blockStyle.textClassName, "text-foreground/80");
+          const referenceTextClass = cn(blockStyle.textClassName, "text-foreground/65");
 
           let study: React.ReactNode;
           let help: React.ReactNode;
@@ -503,7 +437,6 @@ export function ParagraphGrid({
                 words={targetSlice.words}
                 spaces={targetSlice.spaces}
                 indexOffset={targetSlice.offset}
-                disabled={lookupOpen}
                 listen={listenScope && expandedPane !== "help" ? {
                   scope: listenScope,
                   sentIds: (isSwapped ? session.alignment.src : session.alignment.tgt).sentIds,
@@ -511,9 +444,9 @@ export function ParagraphGrid({
                 } : undefined}
                 onHover={onTargetHover}
                 highlightClassName={targetHighlightClassName}
+                selectedIndices={selectedIndex === null ? [] : [selectedIndex]}
                 highlightIndices={tap ? [tap.index] : targetHighlightIndices}
                 onWordClick={activateStudyWord}
-                indentFirstLine={blockStyle.indentFirstLine}
                 className={blockStyle.textClassName}
               />
             );
@@ -529,9 +462,11 @@ export function ParagraphGrid({
                   onPlay: onListen,
                 } : undefined}
                 onHover={onSourceHover}
+                onBlurPreview={canPreviewBlur ? onBlurPreview : undefined}
                 highlightClassName={sourceHighlightClassName}
                 highlightIndices={alignedTapIndices ?? sourceHighlightIndices}
-                revealHighlighted={!!tap || lookupOpen}
+                selectedIndices={selectedSourceIndices}
+                revealHighlighted={!!tap}
                 blur={hideHelp ? {
                   mode: blurMode,
                   sentIds: sourceBlock.sentIds,
@@ -541,7 +476,6 @@ export function ParagraphGrid({
                   blurred: blurredSource,
                   setBlurred: setBlurredSource,
                 } : undefined}
-                indentFirstLine={blockStyle.indentFirstLine}
                 className={referenceTextClass}
               />
             );
@@ -552,7 +486,6 @@ export function ParagraphGrid({
               <p aria-hidden={value === null || undefined} className={cn(
                 readerFonts[readerFont].className, "whitespace-pre-wrap text-left",
                 isHelp ? referenceTextClass : blockStyle.textClassName,
-                blockStyle.indentFirstLine && "indent-[1.5em]",
                 value !== null && isHelp && hideHelp && ["select-none", layout.blurredText],
               )}>
                 {value ?? (
@@ -567,29 +500,16 @@ export function ParagraphGrid({
           }
 
           return (
-            <React.Fragment key={row.key}>
-              <div data-reading-row data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
-                <div className={cn(layout.cell, studyBorderClassName)} inert={expandedPane === "help"}>
-                  <div className={blockStyle.wrapperClassName}>{study}</div>
-                </div>
-
-                <div className={cn(layout.cell, helpBorderClassName)} inert={expandedPane === "study"}>
-                  <div className={blockStyle.wrapperClassName}>{help}</div>
-                </div>
+            <div key={row.key} data-reading-row data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
+              <div className={layout.cell} inert={expandedPane === "help"}>
+                <div className={blockStyle.wrapperClassName}>{study}</div>
               </div>
+              {row.parId === selectedParagraph && annotation}
 
-              {/* -------------------------
-               * Paragraph Separator Lines
-               * ------------------------- */}
-              {idx < rows.length - 1 && (
-                <div className={cn(layout.row, layout.separator)}>
-                  <div className="py-4">
-                    <Separator />
-                  </div>
-                  <div className="py-4"><Separator /></div>
-                </div>
-              )}
-            </React.Fragment>
+              <div className={layout.cell} inert={expandedPane === "study"}>
+                <div className={blockStyle.wrapperClassName}>{help}</div>
+              </div>
+            </div>
           );
         })}
       </div>
