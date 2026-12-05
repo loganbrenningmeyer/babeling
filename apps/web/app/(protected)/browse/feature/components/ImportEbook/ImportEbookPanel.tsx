@@ -85,7 +85,7 @@ export function ImportEbookPanel({
             aria-pressed={selected}
             onClick={() => toggleLanguage(code)}
             className={cn(
-              "min-h-9 min-w-0 cursor-pointer border-b-2 px-1 font-ui text-[13px] font-normal leading-snug sm:text-sm",
+              "min-h-9 min-w-0 cursor-pointer border-b-2 px-1 font-folio text-[13px] font-normal leading-snug sm:text-sm",
               "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue",
               colors.text, colors.hoverBg,
               selected ? [colors.bg, "border-b-current"] : "border-b-transparent",
@@ -163,8 +163,8 @@ export function ImportEbookPanel({
           </div>
           {!error && (!loading || count > 0) && (
             <footer className="grid min-h-10 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 border-t border-border px-3 py-1 sm:px-4">
-              <p className="font-ui text-xs text-muted-foreground" aria-live="polite">
-                <strong className="text-foreground">{count.toLocaleString()}</strong>{" "}
+              <p className="font-folio text-xs text-muted-foreground" aria-live="polite">
+                <span className="text-foreground">{count.toLocaleString()}</span>{" "}
                 {count === 1 ? msgs.bookFound : msgs.booksFound}
               </p>
               {pageCount > 0 && (

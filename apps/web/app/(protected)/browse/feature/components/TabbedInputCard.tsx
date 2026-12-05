@@ -129,7 +129,7 @@ export function TabbedInputCard({
               onChange={(e) => setText(e.target.value)}
               placeholder={uploadMsgs.pasteText.pasteOrType}
               className="
-                font-folio
+                font-ui
                 field-sizing-fixed min-h-0 flex-1 overflow-y-auto overscroll-contain
                 resize-none p-4 text-base leading-6 md:text-base
                 rounded-none
