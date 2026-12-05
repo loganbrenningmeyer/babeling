@@ -134,7 +134,7 @@ export default function ReaderPageClient({
   // Reader UI toggles
   // -------------------------
   const [blurMode, setBlurMode] = useState<BlurMode>("sentence");
-  const [sourceBlurEnabled, setSourceBlurEnabled] = useState(true);
+  const [sourceBlurEnabled, setSourceBlurEnabled] = useState(false);
   const [expandedPane, setExpandedPane] = useState<ReaderPane | null>(null);
   const uiLang = toUiLang(prefUiLang);
   // isSwapped tells alignment and annotations to use the original as study text.
@@ -367,8 +367,10 @@ export default function ReaderPageClient({
   return (
     <div data-page-style={pageStyle} data-reader-maximized={maximized || undefined} className="h-full min-h-0 overflow-hidden">
       <div
-      onKeyDown={e => { if (contentsOpen && e.key === "Escape" && !e.defaultPrevented && !interaction.popoverOpen) closeContents(); }}
-      className={`relative grid h-full min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden [--contents-width:min(18rem,80vw)] md:[--contents-width:15rem] transition-[grid-template-columns] duration-300 ease-[cubic-bezier(.22,.74,.2,1)] motion-reduce:transition-none ${contentsOpen ? "grid-cols-[var(--contents-width)_100%] md:grid-cols-[var(--contents-width)_minmax(0,1fr)]" : "grid-cols-[0px_100%] md:grid-cols-[0px_minmax(0,1fr)]"}`}>
+        onKeyDown={e => { if (contentsOpen && e.key === "Escape" && !e.defaultPrevented && !interaction.popoverOpen) closeContents(); }}
+        data-contents-open={contentsOpen || undefined}
+        className={`${layout.contentsLayout} relative grid h-full min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden`}
+      >
         <TOCSheet
           open={contentsOpen}
           sections={document?.sections ?? []}
@@ -379,7 +381,7 @@ export default function ReaderPageClient({
           currentPageNumber={pageIndex + 1}
           onSelectSection={(section) => { if (phone) closeContents(); setPage(section.firstPageNumber - 1); }}
         />
-        <div ref={spreadRef} style={{ "--reader-type-size": `${typeSize / 16}rem` } as CSSProperties} className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground">
+        <div ref={spreadRef} style={{ "--reader-type-size": `${typeSize / 16}rem` } as CSSProperties} className="isolate col-start-2 flex min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground">
           <div className={`${layout.titleFrame} mx-auto w-full max-w-[90rem] shrink-0`}>
             <div className={`${layout.titleBar} flex h-12 items-center gap-2`}>
               <Button ref={triggerRef} variant="ghost" size="icon-sm" title={m.reader.toc.contents}
@@ -461,9 +463,9 @@ export default function ReaderPageClient({
                 session={session}
                 translation={translation}
                 loading={prefsLoading || !currentPage}
-                activeStep={failed ? null
-                  : stage === "translating" || stage === "aligning" ? stage
-                  : stage === "saving" || stage === "ready" ? "complete" : null}
+                checkingSaved={!failed && !session && !translation && (stage === "loading" || stage === "idle" || stage === "refreshing")}
+                aligning={!failed && !session && stage === "aligning"}
+                translating={!failed && stage === "translating"}
                 pageIndex={pageIndex}
                 pageCount={pageCount}
                 onSelectPage={setPage}

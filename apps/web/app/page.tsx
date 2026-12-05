@@ -25,7 +25,7 @@ export default async function Home({
   const redirectedModalTarget =
     typeof sp.redirect_to === "string" && sp.redirect_to.startsWith("/")
       ? sp.redirect_to
-      : "/upload";
+      : "/browse";
   // A fresh auth request key lets the modal launch again after a new redirect.
   const authRequestKey =
     typeof sp.auth_request === "string" ? sp.auth_request : redirectedModalTarget;
@@ -80,13 +80,13 @@ export default async function Home({
                 size="lg"
                 className={startReadingButtonClassName}
               >
-                <Link href="/upload">{startReadingButtonContent}</Link>
+                <Link href="/browse">{startReadingButtonContent}</Link>
               </Button>
             ) : (
               <SignUpButton
                 mode="modal"
-                forceRedirectUrl="/upload"
-                signInForceRedirectUrl="/upload"
+                forceRedirectUrl="/browse"
+                signInForceRedirectUrl="/browse"
               >
                 <Button
                   size="lg"

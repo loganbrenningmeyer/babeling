@@ -10,10 +10,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        navigation: ['"Helvetica Neue"', "Arial", "sans-serif"],
-        folio: ["ui-monospace", '"SFMono-Regular"', "Consolas", "monospace"],
+        navigation: ["var(--font-sans)"],
+        folio: ["var(--font-mono)"],
         reading: ['"Iowan Old Style"', "Palatino", '"Palatino Linotype"', "Georgia", "serif"],
-        ui: ["system-ui", "-apple-system", "sans-serif"],
+        ui: ["var(--font-sans)"],
       },
     },
   },

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import type { GutendexBooksResponseDTO } from "@/app/(protected)/upload/feature/types/gutendex";
+import type { GutendexBooksResponseDTO } from "@/app/(protected)/browse/feature/types/gutendex";
 
 const GUTENDEX_BOOKS_URL = "https://gutendex.com/books";
 

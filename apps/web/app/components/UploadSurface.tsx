@@ -1,171 +1,97 @@
 "use client";
 
-import * as React from "react";
-import { Upload } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { AppSurface } from "./AppSurface";
-import { Dropzone } from "./Dropzone";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { UploadMessages } from "@/app/i18n/messages";
+import { Dropzone } from "./Dropzone";
 
-type UploadSurfaceProps = {
-  className?: string;
-  file: File | null;
-  onFileChange: (file: File | null) => void;
-  text?: string;
-  orLabel?: string;
-  browseFilesLabel?: string;
-  allowedFiles: string[];
-};
+const extensions = ["txt", "epub", "pdf"];
+const actionClass = "h-9 cursor-pointer rounded-none px-0 font-ui text-sm text-index-blue underline-offset-4 focus-visible:outline-2 focus-visible:outline-index-blue focus-visible:ring-0";
 
-function FileChip({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="
-        rounded-md border border-border bg-background/80
-        px-2 py-0.5 
-        text-[11px] font-medium text-muted-foreground
-      "
-    >
-      {children}
-    </span>
-  );
+function fileSize(bytes: number) {
+  const unit = bytes >= 1_000_000 ? "megabyte" : bytes >= 1000 ? "kilobyte" : "byte";
+  const divisor = { byte: 1, kilobyte: 1000, megabyte: 1_000_000 }[unit];
+  return new Intl.NumberFormat(document.documentElement.lang || undefined, {
+    style: "unit",
+    unit,
+    maximumFractionDigits: 1,
+  }).format(bytes / divisor);
 }
 
-export function UploadSurface({
-  className,
-  file,
-  onFileChange,
-  text = "Drop your file here",
-  orLabel = "or",
-  browseFilesLabel = "Browse files",
-  allowedFiles,
-}: UploadSurfaceProps) {
+export function UploadSurface({ file, onFileChange, labels }: {
+  file: File | null;
+  onFileChange: (file: File | null) => void;
+  labels: UploadMessages["uploadFile"];
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const chooseRef = useRef<HTMLButtonElement>(null);
+  const metadataId = useId();
+  const [invalid, setInvalid] = useState(false);
 
-  const inputId = React.useId();
-  const inputRef = React.useRef<HTMLInputElement | null>(null);
-
-  // Allowed files as a single string
-  // Browser file picker expects a comma-separated list of extensions with leading dots.
-  const accept = allowedFiles.map(ext => `.${ext}`).join(",")
-
-  function handleFiles(files: FileList | null) {
-    const f = files?.[0] ?? null;
-    onFileChange(f);
+  function selectFile(candidate?: File) {
+    if (!candidate) return;
+    const valid = extensions.some(ext => candidate.name.toLowerCase().endsWith(`.${ext}`));
+    setInvalid(!valid);
+    if (valid) onFileChange(candidate);
   }
 
   return (
-    <AppSurface className={className}>
+    <Dropzone
+      onFiles={files => selectFile(files[0])}
+      className="relative flex min-h-full min-w-0 flex-col items-center justify-center gap-1 border-2 border-dotted border-foreground/35 bg-background px-3 py-2 text-center font-ui"
+    >
       <input
-        ref={inputRef}
-        id={inputId}
+        hidden
         type="file"
-        className="sr-only"
-        accept={accept}
-        onChange={(e) => handleFiles(e.target.files)}
+        ref={inputRef}
+        accept={extensions.map(ext => `.${ext}`).join(",")}
+        onChange={event => {
+          selectFile(event.currentTarget.files?.[0]);
+          event.currentTarget.value = "";
+        }}
       />
-
-      {/* Make the whole thing clickable via label */}
-      <label htmlFor={inputId} className="block h-full">
-        <Dropzone
-          onFiles={(files) => handleFiles(files)}
-          className={cn(
-            "h-full rounded-lg border-2 border-dashed border-foreground/10",
-            "bg-card transition-colors",
-            "hover:border-primary/35 hover:bg-primary/5",
-            "dark:hover:border-primary/25 dark:hover:bg-primary/10"
-          )}
+      {file && (
+        <div className="w-full min-w-0" aria-live="polite">
+          <p className="line-clamp-2 [overflow-wrap:anywhere] font-ui text-base font-semibold leading-tight" title={file.name}>{file.name}</p>
+          <p id={metadataId} className="mt-1 font-folio text-xs text-muted-foreground">
+            {file.name.split(".").pop()?.toUpperCase()} · {fileSize(file.size)}
+          </p>
+        </div>
+      )}
+      <div className={`flex flex-wrap items-baseline justify-center ${file ? "gap-x-4" : "gap-x-1.5"}`}>
+        <Button
+          ref={chooseRef}
+          type="button"
+          variant="link"
+          aria-describedby={metadataId}
+          className={actionClass + " after:absolute after:inset-0" + (file ? "" : " underline")}
+          onClick={() => inputRef.current?.click()}
         >
-          <div className="flex h-full items-center justify-center p-10">
-            {!file ? (
-              <div className="flex w-full max-w-sm flex-col items-center text-center">
-                {/* Icon */}
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-background/85 shadow-sm">
-                  <Upload className="h-5 w-5 text-muted-foreground" />
-                </div>
-
-                {/* Headline */}
-                <div className="text-sm font-medium text-foreground">
-                  {text}
-                </div>
-
-                {/* Or */}
-                <div className="mt-2 text-xs text-muted-foreground">{orLabel}</div>
-
-                {/* Browse button */}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="
-                    mt-3 rounded-xl
-                    bg-accent text-accent-foreground
-                    border border-accent-foreground/20
-                    hover:bg-accent/70 hover:border-accent-foreground/40
-                    dark:bg-accent dark:hover:bg-accent/70
-                    dark:border-accent-foreground/20 dark:hover:border-accent-foreground/40
-                    focus-visible:ring-accent/30
-                    cursor-pointer
-                  "
-                  // keep it a label-driven click; prevent Dropzone click handlers from interfering
-                  onClick={() => inputRef.current?.click()}
-                >
-                  {browseFilesLabel}
-                </Button>
-
-                {/* Filetype chips */}
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  {allowedFiles.map(ext => (
-                    <FileChip key={ext}>
-                      {ext.toUpperCase()}
-                    </FileChip>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              // Selected state
-              <div className="flex w-full max-w-sm flex-col items-center text-center">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-background/85 shadow-sm">
-                  <Upload className="h-5 w-5 text-muted-foreground" />
-                </div>
-
-                <div className="text-sm font-medium text-foreground">
-                  {file.name}
-                </div>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  Click to choose a different file
-                </div>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="
-                    mt-3 rounded-xl
-                    bg-accent text-accent-foreground
-                    border border-accent-foreground/20
-                    hover:bg-accent/70 hover:border-accent-foreground/40
-                    dark:bg-accent dark:hover:bg-accent/70
-                    dark:border-accent-foreground/20 dark:hover:border-accent-foreground/40
-                    focus-visible:ring-accent/30
-                    cursor-pointer
-                  "
-                  onClick={() => inputRef.current?.click()}
-                >
-                  {browseFilesLabel}
-                </Button>
-
-                {/* Filetype chips */}
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  {allowedFiles.map(ext => (
-                    <FileChip key={ext}>
-                      {ext.toUpperCase()}
-                    </FileChip>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </Dropzone>
-      </label>
-    </AppSurface>
+          {file ? labels.change : labels.choose}
+        </Button>
+        {file ? (
+          <Button
+            type="button"
+            variant="link"
+            className={actionClass + " relative"}
+            onClick={() => {
+              onFileChange(null);
+              setInvalid(false);
+              chooseRef.current?.focus();
+            }}
+          >
+            {labels.remove}
+          </Button>
+        ) : (
+          <span className="font-ui text-sm text-muted-foreground">{labels.dropHint}</span>
+        )}
+      </div>
+      {!file && (
+        <p id={metadataId} className="font-folio text-[11px] font-semibold tracking-[0.055em] text-muted-foreground">
+          {extensions.join(" · ").toUpperCase()}
+        </p>
+      )}
+      {invalid && <p role="alert" className="text-sm text-destructive">{labels.unsupported}</p>}
+    </Dropzone>
   );
 }

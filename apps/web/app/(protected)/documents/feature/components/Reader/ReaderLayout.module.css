@@ -1,7 +1,52 @@
+.contentsLayout,
+.titleFrame {
+  --spread-max-width: 1220px;
+}
+
+.contentsLayout {
+  --contents-width: min(18rem, 80vw);
+  --contents-visible-width: 0px;
+  --contents-offset: var(--contents-visible-width);
+  --contents-transition: 300ms cubic-bezier(.22, .74, .2, 1);
+  grid-template-columns: var(--contents-offset) 100%;
+  transition: grid-template-columns var(--contents-transition);
+}
+
+.contentsLayout[data-contents-open] {
+  --contents-visible-width: var(--contents-width);
+}
+
+.contentsRail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: var(--contents-visible-width);
+  transition: width var(--contents-transition);
+}
+
+@media (width >= 48rem) {
+  .contentsLayout {
+    --contents-width: 15rem;
+    grid-template-columns: var(--contents-offset) minmax(0, 1fr);
+  }
+
+  .contentsLayout[data-contents-open] {
+    /* Removing a pixel from the centered spread's track shifts it by half a pixel
+       while its width is capped. Keep the regular page margin beyond the rail. */
+    --contents-offset: clamp(0px, calc(2 * var(--contents-width) + var(--spread-max-width) - 100%), var(--contents-width));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contentsLayout {
+    --contents-transition: 0s;
+  }
+}
+
 .titleFrame,
 .reader {
   /* Match the centered 1220px Margin Index spread and its 3vw page margins. */
-  --split-padding: calc(3vw + max(0px, (100cqw - 1220px) / 2));
+  --split-padding: calc(3vw + max(0px, (100cqw - var(--spread-max-width)) / 2));
   --split-gap: clamp(26px, 4vw, 62px);
   --expanded-padding: var(--split-padding);
   --slide: 320ms ease-in-out;
@@ -16,6 +61,16 @@
    has another 2px of space before the first painted stroke. */
 .contentsTrigger {
   margin-inline-start: -.625rem;
+}
+
+.pageNumber {
+  width: calc(var(--page-width) + .5rem);
+  /* Reserve the editing width outside the compact hover target. */
+  margin-inline-start: calc(var(--total-width) - var(--page-width));
+}
+.pageNumber:focus {
+  width: calc(var(--total-width) + .5rem);
+  margin-inline-start: 0;
 }
 
 .footer {

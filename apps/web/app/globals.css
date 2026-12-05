@@ -4,9 +4,51 @@
 
 @custom-variant dark (&:is(.dark *, [data-page-style="dark"] *):not(:where([data-page-style="softWhite"] *, [data-page-style="paper"] *)));
 
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono/IBMPlexMono-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme static {
+  --font-helvetica-neue: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+@theme {
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+/* Fixed print colors for artwork and branded surfaces. */
+@theme static {
+  --color-paper: #f4f1e8;
+  --color-ink: #1d211f;
+  --color-print-blue: #3569af;
+  --color-deep-blue: #305d97;
+  --color-ochre: #d9bc62;
+  --color-vermilion: #b54135;
+
+  /* Reader Paper theme */
+  --color-paper-surface: #f7f5f1;
+  --color-paper-ink: #1a1917;
+  --color-paper-rule: #ddd7cc;
+  --color-paper-index-blue: #2148ac;
+  --color-paper-selection: color-mix(in oklab, var(--color-amber-400) 25%, transparent);
+}
+
 /* Basic reset */
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { margin: 0; font-family: var(--font-sans); }
 
 /* A painted inner border keeps the closed connected dropdown at zero height. */
 .dropdown-surface {
@@ -291,21 +333,21 @@ body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
 
 :root, [data-page-style="softWhite"], [data-page-style="paper"],
 body:has([data-document-reader] > :is([data-page-style="softWhite"], [data-page-style="paper"])) [data-app-nav] {
-  --index-blue: #2148ac;
+  --index-blue: var(--color-paper-index-blue);
   --radius: 0.625rem;
 
   /* Surfaces */
-  --background: #F7F5F1;
-  --foreground: #1A1917;
+  --background: var(--color-paper-surface);
+  --foreground: var(--color-paper-ink);
 
   --card: #FFFFFF;
-  --card-foreground: #1A1917;
+  --card-foreground: var(--color-paper-ink);
 
   --elevated: #FFFFFF;
-  --elevated-foreground: #1A1917;
+  --elevated-foreground: var(--color-paper-ink);
 
   --popover: #FFFFFF;
-  --popover-foreground: #1A1917;
+  --popover-foreground: var(--color-paper-ink);
 
   /* Neutrals */
   --subtle: #F2EFE9;
@@ -313,14 +355,14 @@ body:has([data-document-reader] > :is([data-page-style="softWhite"], [data-page-
   --muted-foreground: #5B5852;
 
   --accent: #E2DCD1;
-  --accent-foreground: #1A1917;
+  --accent-foreground: var(--color-paper-ink);
 
   --secondary: #EAE6DE;
   --secondary-foreground: #33302B;
 
-  --border: #DDD7CC;
+  --border: var(--color-paper-rule);
   --border-strong: #C6BFB1;
-  --input: #DDD7CC;
+  --input: var(--color-paper-rule);
   --ring: #2F6FBF;
 
   /* Primary — solid fill clears AA against white text (5.1:1) */
@@ -365,12 +407,12 @@ body:has([data-document-reader] > :is([data-page-style="softWhite"], [data-page-
 
   /* Sidebar */
   --sidebar: #F2EFE9;
-  --sidebar-foreground: #1A1917;
+  --sidebar-foreground: var(--color-paper-ink);
   --sidebar-primary: #2F6FBF;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #E2DCD1;
-  --sidebar-accent-foreground: #1A1917;
-  --sidebar-border: #DDD7CC;
+  --sidebar-accent-foreground: var(--color-paper-ink);
+  --sidebar-border: var(--color-paper-rule);
   --sidebar-ring: #2F6FBF;
 }
 

@@ -147,7 +147,6 @@ export default function PreferencesPage() {
     theme,
     uiLang,
     setSrcLang,
-    setTgtLang,
     setTheme,
     setUiLang,
   } = useUserPreferences();
@@ -272,26 +271,13 @@ export default function PreferencesPage() {
               />
 
               <PreferenceField
-                description={p.preferredTargetDescription}
-                id="preferred-tgt-lang"
-                label={p.preferredTargetLabel}
-                onValueChange={(value) =>
-                  setTgtLang(value === "none" ? null : value)
-                }
-                options={contentLanguageOptions}
-                value={targetValue}
+                description={p.interfaceLanguageDescription}
+                id="preferred-ui-lang"
+                label={p.interfaceLanguageLabel}
+                onValueChange={setUiLang}
+                options={uiLanguageOptions}
+                value={resolvedUiLang}
               />
-
-              <div className="sm:col-span-2">
-                <PreferenceField
-                  description={p.interfaceLanguageDescription}
-                  id="preferred-ui-lang"
-                  label={p.interfaceLanguageLabel}
-                  onValueChange={setUiLang}
-                  options={uiLanguageOptions}
-                  value={resolvedUiLang}
-                />
-              </div>
             </CardContent>
           </Card>
 

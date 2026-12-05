@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { PageTurns } from "@/app/components/PageTurns";
 import { ChevronDown, ChevronLeft, ChevronRight, LoaderCircle, Volume2, VolumeOff, Opacity, ScanText, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose } from "lucide-react";
 
 import type { LoadedDocumentImage, SavedPage } from "../types/document";
@@ -16,9 +17,8 @@ import {
 
 import { ParagraphGrid, type ReaderPane } from "@/app/(protected)/documents/feature/components/Reader/ParagraphGrid";
 import layout from "./Reader/ReaderLayout.module.css";
-import { StageProgress } from "@/app/components/StageProgress";
+import { PassageReveal } from "./Reader/PassageLoading";
 import { TextSurface } from "@/app/components/TextSurface";
-import { TextSkeleton } from "@/app/(protected)/documents/feature/components/Reader/TextSkeleton";
 import { InlineAnnotation } from "./Annotate/InlineAnnotation";
 import type { DefineEntry, ExplainEntry } from "./Annotate/AnnotateCard";
 import { ScopeControl } from "@/components/ScopeControl/ScopeControl";
@@ -35,8 +35,6 @@ const paneIcons = {
   study: { open: PanelLeftOpen, close: PanelLeftClose },
   help: { open: PanelRightOpen, close: PanelRightClose },
 };
-
-const readerSteps = ["translating", "aligning"] as const;
 
 export type ReaderMsgs = (typeof messages)[UiLang]["reader"];
 
@@ -56,7 +54,9 @@ type ReaderShellProps = {
 
   session: ReaderSession | null;
   loading: boolean;
-  activeStep: (typeof readerSteps)[number] | "complete" | null;
+  translating: boolean;
+  checkingSaved: boolean;
+  aligning: boolean;
   translation: TranslateResponse | null;
 
   pageIndex: number;
@@ -120,7 +120,9 @@ export function ReaderShell({
   documentImages,
   session,
   translation,
-  activeStep,
+  translating,
+  checkingSaved,
+  aligning,
   loading,
   pageIndex,
   pageCount,
@@ -284,7 +286,7 @@ export function ReaderShell({
 
   function renderTag(side: ReaderPane) {
     const pane = side === "study" ? studyPane : helpPane;
-    const tagClassName = `py-1 font-folio text-[11px] font-semibold uppercase leading-[1.4] tracking-[0.055em] ${side === "help" ? "text-muted-foreground" : pane.colors.text}`;
+    const tagClassName = `py-1 font-folio text-[13px] font-semibold uppercase leading-[1.4] tracking-[0.055em] ${side === "help" ? "text-muted-foreground" : pane.colors.text}`;
     const referenceAction = referenceCollapsed ? msgs.general.showReference : msgs.general.hideReference;
     return (
       <div className={layout.tagSlot} data-pane={side} inert={expandedPane !== null && expandedPane !== side}>
@@ -293,7 +295,7 @@ export function ReaderShell({
             {pane.label}
           </span>
         ) : (
-          <span className="h-[30px] w-16 max-w-full animate-pulse rounded-md border border-border bg-muted" />
+          <span aria-hidden="true" className="h-[30px] w-16 max-w-full" />
         )}
         {side === "help" && srcLangReady && (
           <button
@@ -369,76 +371,64 @@ export function ReaderShell({
            * [Source] | [Target] ParagraphGrid
            * ------------------------- */}
           <div className="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
-            {/* -------------------------
-            //* Loading Skeleton || Translation Preview || ParagraphGrid
-            //* ------------------------- */}
             <div ref={passageRef} className="min-h-0 flex-1">
-              {loading ? (
-                <TextSkeleton
-                  blurHelp={blurHelp}
-                  expandedPane={expandedPane}
-                />
-              ) : (
-                <ParagraphGrid
-                  className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
-                  key={`${currentPage?.id}|${tgtLang}`}
-                  session={session}
-                  sourceText={currentPage?.srcText ?? ""}
-                  hideHelp={blurHelp}
-                  translation={translation}
-                  documentId={documentId ?? 0}
-                  pageBlocks={currentPage?.blocks ?? []}
-                  documentImages={documentImages}
-                  blurMode={blurMode}
-                  blurredSource={interaction.blurredSource}
-                  setBlurredSource={interaction.setBlurredSource}
-                  previewBlur={!mobileReader && !expandedPane}
-                  sourceHighlightIndices={interaction.sourceHighlightIndices}
-                  targetHighlightIndices={interaction.targetHighlightIndices}
-                  sourceHighlightClassName={helpPane.colors.highlight}
-                  targetHighlightClassName={studyPane.colors.highlight}
-                  isSwapped={isSwapped}
-                  onSourceHover={interaction.onSourceHover}
-                  onTargetHover={interaction.onTargetHover}
-                  onTargetWordClick={(index, word) => {
-                    setDefinitionIndex(index);
-                    interaction.onTargetWordClick(index, word);
-                  }}
-                  annotation={interaction.popoverOpen && interaction.anchorEl && (
-                    <InlineAnnotation key={definitionIndex}
-                      anchor={interaction.anchorEl}
-                      loading={interaction.explanationLoading || !session}
-                      defineData={interaction.defineData}
-                      explainData={interaction.explainData}
-                      tgtLang={annotateTgtLang}
-                      isBookmarked={interaction.isBookmarked}
-                      onToggleBookmark={interaction.onToggleBookmark}
-                      onOpenChange={interaction.onPopoverOpenChange}
-                    />
-                  )}
-                  selectedIndex={interaction.selectedIndex}
-                  selectedSourceIndices={interaction.selectedSourceIndices}
-                  listenScope={listenEnabled ? listenScope : null}
-                  onListen={(text, observe) => { void play(text, spokenPane.lang, observe); }}
-                  expandedPane={expandedPane}
-                />
-              )}
+              <PassageReveal key={`${pageIndex}|${tgtLang}`}
+                loading={loading} checkingSaved={checkingSaved} aligning={aligning}
+                pageLabel={msgs.general.loadingPage} alignmentLabel={msgs.footer.aligning}>
+                {!loading && (
+                  <ParagraphGrid
+                    className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
+                    key={`${currentPage?.id}|${tgtLang}`}
+                    session={session}
+                    sourceText={currentPage?.srcText ?? ""}
+                    hideHelp={blurHelp}
+                    translation={translation}
+                    translationStatus={translating ? msgs.footer.translating : null}
+                    documentId={documentId ?? 0}
+                    pageBlocks={currentPage?.blocks ?? []}
+                    documentImages={documentImages}
+                    blurMode={blurMode}
+                    blurredSource={interaction.blurredSource}
+                    setBlurredSource={interaction.setBlurredSource}
+                    previewBlur={!mobileReader && !expandedPane}
+                    sourceHighlightIndices={interaction.sourceHighlightIndices}
+                    targetHighlightIndices={interaction.targetHighlightIndices}
+                    sourceHighlightClassName={helpPane.colors.highlight}
+                    targetHighlightClassName={studyPane.colors.highlight}
+                    isSwapped={isSwapped}
+                    onSourceHover={interaction.onSourceHover}
+                    onTargetHover={interaction.onTargetHover}
+                    onTargetWordClick={(index, word) => {
+                      setDefinitionIndex(index);
+                      interaction.onTargetWordClick(index, word);
+                    }}
+                    onCloseAnnotation={() => interaction.onPopoverOpenChange(false)}
+                    annotation={interaction.popoverOpen && interaction.anchorEl && (
+                      <InlineAnnotation key={definitionIndex}
+                        anchor={interaction.anchorEl}
+                        loading={interaction.explanationLoading || !session}
+                        defineData={interaction.defineData}
+                        explainData={interaction.explainData}
+                        tgtLang={annotateTgtLang}
+                        isBookmarked={interaction.isBookmarked}
+                        onToggleBookmark={interaction.onToggleBookmark}
+                        onOpenChange={interaction.onPopoverOpenChange}
+                      />
+                    )}
+                    selectedIndex={interaction.selectedIndex}
+                    selectedSourceIndices={interaction.selectedSourceIndices}
+                    listenScope={listenEnabled ? listenScope : null}
+                    onListen={(text, observe) => { void play(text, spokenPane.lang, observe); }}
+                    expandedPane={expandedPane}
+                  />
+                )}
+              </PassageReveal>
             </div>
 
           </div>
           <div role="status" aria-atomic="true" className="pointer-events-none absolute bottom-3 right-3 z-20">
             {audioError && listenEnabled && (
               <p className="rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-sm">{audioError === "busy" ? msgs.listen.busy : msgs.listen.error}</p>
-            )}
-            {activeStep && (
-              <StageProgress
-                key={`${currentPage?.id}|${tgtLang}`}
-                steps={readerSteps}
-                variant="reader"
-                current={activeStep}
-                labels={msgs.footer}
-                className="rounded-xl border bg-popover px-3 py-2 text-popover-foreground shadow-md"
-              />
             )}
           </div>
         </div>
@@ -447,53 +437,9 @@ export function ReaderShell({
          * Footer
          * ------------------------- */}
         <footer className={`${layout.footer} flex shrink-0 justify-center border-t py-1 text-sm md:py-2`}>
-          <div className="flex items-center gap-0.5">
-            <button type="button" aria-label={msgs.helpPopover.pageNav.prevPage} onClick={onPrevPage}
-              title={`${msgs.helpPopover.pageNav.prevPage} (Ctrl / ⌘ + ←)`} aria-keyshortcuts="Control+ArrowLeft Meta+ArrowLeft"
-              disabled={pageIndex <= 0} className={`${layout.underlineControl} relative grid size-8 cursor-pointer place-items-center disabled:pointer-events-none disabled:opacity-35`}>
-              <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
-            </button>
-            <div className="flex items-center gap-1 tabular-nums">
-              <input
-                key={pageNumber}
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                aria-label={`${pageLabel} (1–${pageCount})`}
-                defaultValue={pageNumber}
-                disabled={pageCount === 0}
-                style={{ width: `calc(${String(pageCount).length}ch + 0.5rem)` }}
-                className="h-8 rounded-sm bg-transparent px-1 text-center outline-none enabled:hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring"
-                onFocus={event => event.currentTarget.select()}
-                onBlur={event => {
-                  const input = event.currentTarget;
-                  const value = input.value.trim();
-                  const nextPage = Number(value);
-                  input.value = String(pageNumber);
-                  if (/^\d+$/.test(value) && nextPage >= 1 && nextPage <= pageCount && nextPage !== pageNumber) {
-                    onSelectPage(nextPage - 1);
-                  }
-                }}
-                onKeyDown={event => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    event.currentTarget.blur();
-                  } else if (event.key === "Escape") {
-                    event.preventDefault();
-                    event.currentTarget.value = String(pageNumber);
-                    event.currentTarget.blur();
-                  }
-                }}
-              />
-              <span aria-hidden="true" className="text-muted-foreground">/</span>
-              <span aria-hidden="true">{pageCount}</span>
-            </div>
-            <button type="button" aria-label={msgs.helpPopover.pageNav.nextPage} onClick={onNextPage}
-              title={`${msgs.helpPopover.pageNav.nextPage} (Ctrl / ⌘ + →)`} aria-keyshortcuts="Control+ArrowRight Meta+ArrowRight"
-              disabled={pageIndex >= pageCount - 1} className={`${layout.underlineControl} relative grid size-8 cursor-pointer place-items-center disabled:pointer-events-none disabled:opacity-35`}>
-              <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
-            </button>
-          </div>
+          <PageTurns pageNumber={pageNumber} pageCount={pageCount} pageLabel={pageLabel}
+            prevLabel={msgs.helpPopover.pageNav.prevPage} nextLabel={msgs.helpPopover.pageNav.nextPage}
+            onPrevPage={onPrevPage} onNextPage={onNextPage} onSelectPage={page => onSelectPage(page - 1)} shortcuts />
         </footer>
       </TextSurface>
 

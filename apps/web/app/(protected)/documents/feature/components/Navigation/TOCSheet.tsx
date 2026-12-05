@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import layout from "../Reader/ReaderLayout.module.css";
 
 import { LoadedSection } from "../../types/document"
 import {
@@ -81,14 +82,14 @@ export function TOCSheet({
 
   return (
     <aside id="reader-contents" aria-label={msgs.toc.contents} inert={!open}
-      className="relative min-w-0 overflow-clip bg-background text-foreground">
+      className={`${layout.contentsRail} overflow-clip bg-background text-foreground`}>
       <div className="absolute inset-y-0 right-0 flex w-[var(--contents-width)] flex-col border-r border-border px-4 pt-4 font-ui">
-        <header className="shrink-0 border-t-[3px] border-index-blue pt-2">
-          <h2 ref={headingRef} tabIndex={-1} className="font-folio text-[11px] font-semibold text-index-blue">{msgs.toc.contents}</h2>
+        <header className="@container shrink-0 border-t-[3px] border-index-blue pt-2">
+          <h2 ref={headingRef} tabIndex={-1} className="font-ui text-[24px] leading-none font-medium tracking-[-0.06em] text-foreground tabular-nums">{msgs.toc.contents}</h2>
         </header>
 
         <div ref={scrollContainerRef} className="min-h-0 flex-1 overflow-y-auto no-scrollbar pb-4">
-          <div className="my-5 flex items-start gap-3">
+          <div data-toc-book="" className="my-5 flex items-start gap-3">
             {coverImageSrc && (
               <Image src={coverImageSrc} alt="" width={48} height={64} unoptimized className="h-16 w-12 shrink-0 object-contain" />
             )}

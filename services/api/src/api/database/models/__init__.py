@@ -1,6 +1,7 @@
 """Register the mapped tables on the shared SQLAlchemy metadata."""
 
 from .app_user import AppUser
+from .catalog import CatalogBook, CatalogEdition, CatalogLanguagePair
 from .document import Document
 from .document_image import DocumentImage
 from .document_page import DocumentPage
@@ -14,6 +15,9 @@ from .user_preferences import UserPreferences
 
 __all__ = [
     "AppUser",
+    "CatalogBook",
+    "CatalogEdition",
+    "CatalogLanguagePair",
     "Document",
     "DocumentImage",
     "DocumentPage",

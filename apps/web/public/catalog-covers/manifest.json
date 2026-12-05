@@ -1,0 +1,523 @@
+{
+  "alice-in-wonderland": {
+    "candidate_id": "alice-in-wonderland-2a34efaa254a",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "2a34efaa254af4e36d509c64dc4ca5483c163da89414a3a2dcaaf3e80b331eef",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/11",
+    "source": "https://www.gutenberg.org/ebooks/11",
+    "title": "Alice’s Adventures in Wonderland"
+  },
+  "arsene-lupin-gentleman-cambrioleur": {
+    "candidate_id": "arsene-lupin-gentleman-cambrioleur-5e3e9ac315e0",
+    "label": "1907 Pierre Lafitte illustrated cover",
+    "note": "French edition. Same work; original catalog printing unconfirmed. Review the file record for reuse before publishing.",
+    "original_sha256": "5e3e9ac315e00cc83d43f52e883de863cc0114980725e35693c46a2ceffdf63d",
+    "rights": "French edition. Same work; original catalog printing unconfirmed. Review the file record for reuse before publishing.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Arsene_Lupin_1907_French_edition.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Arsene_Lupin_1907_French_edition.jpg",
+    "title": "Arsène Lupin, gentleman-cambrioleur"
+  },
+  "candide": {
+    "candidate_id": "candide-08885857faee",
+    "label": "1759 French title page",
+    "note": "Historical title-page alternative. The catalog text identifies the Beuchot 1829 edition. Commons rights label: Public domain.",
+    "original_sha256": "08885857faee0b693743efec5008174805f2fe131c9f9c2662c0301c05e1a1f8",
+    "rights": "Historical title-page alternative. The catalog text identifies the Beuchot 1829 edition. Commons rights label: Public domain.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Candide1759.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Candide1759.jpg",
+    "title": "Candide"
+  },
+  "christmas-carol": {
+    "candidate_id": "christmas-carol-2e2d6963407f",
+    "image_url": "https://archive.org/download/McGillLibrary-97856-8/page/cover_w1600.jpg",
+    "label": "1843 · London : Chapman & Hall · scanned copy",
+    "note": "Historical edition alternative. The linked holding identifies the publisher and date. Review scan rights at the item record.",
+    "original_sha256": "2e2d6963407fb42098820b3a9be88ba6c8fd01170763ee5b05513f1b343cc529",
+    "rights": "Historical edition alternative. The linked holding identifies the publisher and date. Review scan rights at the item record.",
+    "rights_url": "https://archive.org/details/McGillLibrary-97856-8",
+    "source": "https://archive.org/details/McGillLibrary-97856-8",
+    "title": "A Christmas Carol"
+  },
+  "contes-de-perrault": {
+    "candidate_id": "contes-de-perrault-dee34305c54a",
+    "label": "1902 green decorated French-language binding",
+    "note": "Alternative printed school edition. Historical scan; check archival item terms.",
+    "original_sha256": "dee34305c54a1cb2fe3278aebf94c7a2a2a84e4a9a6a77b43d981374c523b347",
+    "rights": "Alternative printed school edition. Historical scan; check archival item terms.",
+    "rights_url": "https://archive.org/details/lescontesdeperra00perr",
+    "source": "https://archive.org/details/lescontesdeperra00perr",
+    "title": "Contes de Perrault"
+  },
+  "cuentos-de-amor": {
+    "candidate_id": "cuentos-de-amor-b1b6c9461a89",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "b1b6c9461a89a0d87111c09674a6c80d496f930c89b8a8544e86d53216cc8ba5",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/55514",
+    "source": "https://www.gutenberg.org/ebooks/55514",
+    "title": "Cuentos de amor"
+  },
+  "cuentos-de-la-selva": {
+    "candidate_id": "cuentos-de-la-selva-c41ca2c0c3ed",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Cuentos_de_la_selva_para_los_ni%C3%B1os_%281918%29_cover.jpg",
+    "label": "Cooperativa Editorial Buenos Aires, 1918",
+    "note": "Cooperativa Editorial Buenos Aires. HathiTrust scan via Internet Archive. Historical alternate. Check the file record for reuse terms and credits. File record marks: Public domain, PDM. Often called the first edition. Ferrari documents a competing Otero & García printing, also dated 1918; priority remains unresolved. https://doi.org/10.19130/iifl.anec.2021.5.2.49244",
+    "original_sha256": "c41ca2c0c3edf09858bbce699a83151b3a14bec82f4ea6700fdfd9fe02e4703a",
+    "rights": "Cooperativa Editorial Buenos Aires. HathiTrust scan via Internet Archive. Historical alternate. Check the file record for reuse terms and credits. File record marks: Public domain, PDM. Often called the first edition. Ferrari documents a competing Otero & García printing, also dated 1918; priority remains unresolved. https://doi.org/10.19130/iifl.anec.2021.5.2.49244",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Cuentos_de_la_selva_para_los_ni%C3%B1os_%281918%29_cover.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cuentos_de_la_selva_para_los_ni%C3%B1os_%281918%29_cover.jpg",
+    "title": "Cuentos de la selva"
+  },
+  "cyrano-de-bergerac": {
+    "candidate_id": "cyrano-de-bergerac-5fc325f08608",
+    "credit": "Photographer unknown; scan by Jebulon, Wikimedia Commons",
+    "label": "Original production photograph: Coquelin as Cyrano (1897–98)",
+    "note": "Original role and actor; theatrical portrait.",
+    "original_sha256": "5fc325f08608e122eb93769e12f5659c8426710a72074344208921db18de449b",
+    "rights": "Public domain (Commons file record)",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Coquelin_ain%C3%A9.jpg#Licensing",
+    "source": "https://commons.wikimedia.org/wiki/File:Coquelin_ain%C3%A9.jpg",
+    "title": "Cyrano de Bergerac"
+  },
+  "die-verwandlung": {
+    "candidate_id": "die-verwandlung-505ff177f069",
+    "label": "Ottomar Starke · illustrated first-edition wrapper",
+    "note": "Printed 1915, wrapper dated 1916. Figure 7 identifies the artist. The source EPUB credits 1917. Comparison copy only: ETH lists the article as in copyright with non-commercial use permitted. Confirm separate image rights before publication.",
+    "original_sha256": "505ff177f069546d74a0820fbac9fbffd48ad67fe4c3a1fc67562003f0ee3ecb",
+    "rights": "Printed 1915, wrapper dated 1916. Figure 7 identifies the artist. The source EPUB credits 1917. Comparison copy only: ETH lists the article as in copyright with non-commercial use permitted. Confirm separate image rights before publication.",
+    "rights_url": "https://www.research-collection.ethz.ch/server/api/core/bitstreams/31152c9f-02bf-46c7-ba7e-bc387d25979d/content#page=24",
+    "source": "https://www.research-collection.ethz.ch/server/api/core/bitstreams/31152c9f-02bf-46c7-ba7e-bc387d25979d/content#page=24",
+    "title": "Die Verwandlung"
+  },
+  "don-quijote": {
+    "candidate_id": "don-quijote-6c028c034e6d",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "6c028c034e6d2f231d3fa37a2b5a52cdeadff655d3138a8bd08e9689ec04162f",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/2000",
+    "source": "https://www.gutenberg.org/ebooks/2000",
+    "title": "Don Quijote"
+  },
+  "dorian-gray": {
+    "candidate_id": "dorian-gray-75c3797c724f",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "75c3797c724fb0000281d114df0eaab252790050a2faf879af4ae1cea76033ee",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/174",
+    "source": "https://www.gutenberg.org/ebooks/174",
+    "title": "The Picture of Dorian Gray"
+  },
+  "dracula": {
+    "candidate_id": "dracula-2c05b012cd42",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "2c05b012cd423d50954c8afed5974c90f6e422a3004c5d2aa148bf4f0dc96416",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/345",
+    "source": "https://www.gutenberg.org/ebooks/345",
+    "title": "Dracula"
+  },
+  "effi-briest": {
+    "candidate_id": "effi-briest-9b2149869e40",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Theodor_Fontane_Effi_Briest.jpg",
+    "label": "First book edition · publisher’s binding",
+    "note": "File record identifies the first book edition, dated 1896. See the file record for attribution and reuse terms. Photograph © H.-P. Haack, CC BY 3.0 (creativecommons.org/licenses/by/3.0/).",
+    "original_sha256": "9b2149869e40370e4548cf4167055491bb6cf57c9c6dc6bc381def2b8bda5f85",
+    "rights": "File record identifies the first book edition, dated 1896. See the file record for attribution and reuse terms. Photograph © H.-P. Haack, CC BY 3.0 (creativecommons.org/licenses/by/3.0/).",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Theodor_Fontane_Effi_Briest.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Theodor_Fontane_Effi_Briest.jpg",
+    "title": "Effi Briest"
+  },
+  "faust": {
+    "candidate_id": "faust-2b7ee234d206",
+    "credit": "Odilon Redon · Art Institute of Chicago · 1995.380",
+    "image_url": "https://www.artic.edu/iiif/2/226e9d0c-4a63-0ccd-e518-fdbf3d280f3a/full/1686,/0/default.jpg",
+    "label": "Faust and Mephistopheles · 1880",
+    "note": "Redon’s treatment of Faust and Mephistopheles offers another visual interpretation of the same figures.",
+    "original_sha256": "2b7ee234d206d086771cf951678b0c0bcec9da25684fd46570b3840130fdc098",
+    "rights": "CC0 · museum designates the work public domain",
+    "rights_url": "https://www.artic.edu/open-access/open-access-images",
+    "source": "https://www.artic.edu/artworks/142559",
+    "title": "Faust"
+  },
+  "frankenstein": {
+    "candidate_id": "frankenstein-4d8ece80b004",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Frankenstein.1831.inside-cover.jpg",
+    "label": "1831 illustrated opening · interior",
+    "note": "Historical edition alternative. Wikimedia Commons rights field: Public domain. Inside cover art from the 1831 edition of Frankenstein",
+    "original_sha256": "4d8ece80b004b631d392d1d73cd8045789acee582df6986d2cc02d23ad3cebb2",
+    "rights": "Historical edition alternative. Wikimedia Commons rights field: Public domain. Inside cover art from the 1831 edition of Frankenstein",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Frankenstein.1831.inside-cover.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Frankenstein.1831.inside-cover.jpg",
+    "title": "Frankenstein"
+  },
+  "fuente-ovejuna": {
+    "candidate_id": "fuente-ovejuna-295ff12aacd9",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "295ff12aacd968f6dc2769717001dba5f64925d297dc92537926c2783a11a5b7",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/60198",
+    "source": "https://www.gutenberg.org/ebooks/60198",
+    "title": "Fuente Ovejuna"
+  },
+  "grimms-maerchen": {
+    "candidate_id": "grimms-maerchen-464cd88dd1ff",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "464cd88dd1ff7c617843cb8748ddc603c429aab32e496f332308eac71ab4e939",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/77905",
+    "source": "https://www.gutenberg.org/ebooks/77905",
+    "title": "Grimms Märchen"
+  },
+  "i-promessi-sposi": {
+    "candidate_id": "i-promessi-sposi-b8e0e3e7d38f",
+    "label": "Ornamented illustrated Italian title page",
+    "note": "Historical title-page alternative. The catalog credits Previati and Hoepli, 1905; this scan is not proven to be that edition. Commons rights label: Public domain.",
+    "original_sha256": "b8e0e3e7d38f17f0e4bdb5282b780aa7d144066c546f04317025719bdd85d2ed",
+    "rights": "Historical title-page alternative. The catalog credits Previati and Hoepli, 1905; this scan is not proven to be that edition. Commons rights label: Public domain.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:I_promessi_sposi-008.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:I_promessi_sposi-008.jpg",
+    "title": "I promessi sposi"
+  },
+  "immensee": {
+    "candidate_id": "immensee-d2cdd2de807f",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "d2cdd2de807f0815cb577df0a3f4653bedf0896721460d3deb97829ec1712c84",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/6651",
+    "source": "https://www.gutenberg.org/ebooks/6651",
+    "title": "Immensee"
+  },
+  "jane-eyre": {
+    "candidate_id": "jane-eyre-565fb88282e4",
+    "credit": "Hugo Ballin Productions / W. W. Hodkinson",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Jane_Eyre_1921_poster.jpg",
+    "label": "American silent-film poster, 1921",
+    "note": "Poster for the 1921 film adaptation. Small original intended for the catalog card only.",
+    "original_sha256": "565fb88282e4c7f35005e130df9c9bab7a6425f5f1aa4a08835c2c5d39fa39e3",
+    "rights": "Public domain in the U.S. (see file-specific licensing)",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Jane_Eyre_1921_poster.jpg#Licensing",
+    "source": "https://commons.wikimedia.org/wiki/File:Jane_Eyre_1921_poster.jpg",
+    "title": "Jane Eyre"
+  },
+  "jekyll-and-hyde": {
+    "candidate_id": "jekyll-and-hyde-5abeb57cd1d7",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "5abeb57cd1d7b31b662c0f85335744ae1ad5083ffe2b592b87d8a0dea5ce9ba7",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/43",
+    "source": "https://www.gutenberg.org/ebooks/43",
+    "title": "Strange Case of Dr Jekyll and Mr Hyde"
+  },
+  "l-indomani": {
+    "candidate_id": "l-indomani-ddc045700253",
+    "label": "1889 Milano printed wrapper",
+    "note": "Biblioteca Nazionale Braidense scan. Year matches the catalog. Record has a Public Domain Mark.",
+    "original_sha256": "ddc0457002532eb61e6ed5696534d1421c91ac5858d906328691df759406c388",
+    "rights": "Biblioteca Nazionale Braidense scan. Year matches the catalog. Record has a Public Domain Mark.",
+    "rights_url": "https://archive.org/details/NeeraIndomani/page/n2/mode/1up",
+    "source": "https://archive.org/details/NeeraIndomani/page/n2/mode/1up",
+    "title": "L'indomani"
+  },
+  "la-dame-aux-camelias": {
+    "candidate_id": "la-dame-aux-camelias-0b20311f80e6",
+    "credit": "Alphonse Mucha; Wikimedia Commons",
+    "label": "Stage adaptation poster: Sarah Bernhardt in La Dame aux camélias (1896)",
+    "note": "Made for a performance of the play adapted from the novel.",
+    "original_sha256": "0b20311f80e68b896e986fb251bacceefdae1a41b4e263bd4b2b6c562b81a40d",
+    "rights": "Public domain (Commons file record)",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Alfons_Mucha_-_1896_-_La_Dame_aux_Cam%C3%A9lias_-_Sarah_Bernhardt.jpg#Licensing",
+    "source": "https://commons.wikimedia.org/wiki/File:Alfons_Mucha_-_1896_-_La_Dame_aux_Cam%C3%A9lias_-_Sarah_Bernhardt.jpg",
+    "title": "La dame aux camélias"
+  },
+  "lazarillo": {
+    "candidate_id": "lazarillo-5d1f1f0ca411",
+    "credit": "Théodule Ribot (French, 1823–1891). Cleveland Museum of Art, 1980.282. Bequest of Noah L. Butkin",
+    "image_url": "https://openaccess-cdn.clevelandart.org/1980.282/1980.282_print.jpg",
+    "label": "Ribot’s Lazarillo and his blind master, before 1880",
+    "note": "Painting of these specific characters. Ribot’s chiaroscuro lends the pairing a striking silhouette.",
+    "original_sha256": "5d1f1f0ca4110da40fa50e4207ed08895c3f0dd72559742cf8f2ca52b1fb73e6",
+    "rights": "CC0 1.0 (museum open-access collection)",
+    "rights_url": "https://openaccess-api.clevelandart.org/api/artworks/150077",
+    "source": "https://www.clevelandart.org/art/1980.282",
+    "title": "Lazarillo de Tormes"
+  },
+  "le-fantome-de-l-opera": {
+    "candidate_id": "le-fantome-de-l-opera-cfcb53a178dd",
+    "label": "1910 Lafitte first-edition wrapper, Adolphe Cossard",
+    "note": "Same French publisher as the catalog. This 446-pixel-wide scan is suitable for small cards only. Commons rights label: Public domain.",
+    "original_sha256": "cfcb53a178dd1b4fab07e0b502eefebe2a22a69d6fdf90a005d95e9372f2495e",
+    "rights": "Same French publisher as the catalog. This 446-pixel-wide scan is suitable for small cards only. Commons rights label: Public domain.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Gaston_Leroux_-_Le_Fant%C3%B4me_de_l%27Op%C3%A9ra.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gaston_Leroux_-_Le_Fant%C3%B4me_de_l%27Op%C3%A9ra.jpg",
+    "title": "Le Fantôme de l’Opéra"
+  },
+  "le-horla": {
+    "candidate_id": "le-horla-923a40d4fec7",
+    "label": "1908 Ollendorff illustrated cover",
+    "note": "Julian-Damazy artwork engraved by Georges Lemoine. Historical French alternative. Commons rights label: Public domain.",
+    "original_sha256": "923a40d4fec777df05e1c91d358c98fe32476311195d920ff44fcd5e19fecab6",
+    "rights": "Julian-Damazy artwork engraved by Georges Lemoine. Historical French alternative. Commons rights label: Public domain.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Guy_de_Maupassant_le_Horla-edition1908.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Guy_de_Maupassant_le_Horla-edition1908.jpg",
+    "title": "Le Horla"
+  },
+  "lettres-de-mon-moulin": {
+    "candidate_id": "lettres-de-mon-moulin-0cebda04a9e7",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "0cebda04a9e705f1d5005444d46f3276d4d320a664d7c7293583b4173255c323",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/36780",
+    "source": "https://www.gutenberg.org/ebooks/36780",
+    "title": "Lettres de mon moulin"
+  },
+  "leyendas": {
+    "candidate_id": "leyendas-85295ae0474a",
+    "credit": "Karl Friedrich Schinkel (German, 1781–1841). Cleveland Museum of Art, 1940.1173. Mr. and Mrs. Lewis B. Williams Collection",
+    "image_url": "https://openaccess-cdn.clevelandart.org/1940.1173/1940.1173_print.jpg",
+    "label": "Gothic Church among Oaks, 1810",
+    "note": "Thematic alternative for Bécquer’s supernatural legends. A German Romantic lithograph; no edition connection.",
+    "original_sha256": "85295ae0474a4c462a3cb48596cc0cc04182072549a1355c21707e3d55fd4311",
+    "rights": "CC0 1.0 (museum open-access collection)",
+    "rights_url": "https://openaccess-api.clevelandart.org/api/artworks/118982",
+    "source": "https://www.clevelandart.org/art/1940.1173",
+    "title": "Leyendas"
+  },
+  "madame-bovary": {
+    "candidate_id": "madame-bovary-bfc06907efe3",
+    "label": "1857 Michel Lévy first-edition title page",
+    "note": "French first edition, volume I. Typographic historical alternative. Commons rights label: Public domain.",
+    "original_sha256": "bfc06907efe3d738a76af26cb08917ba3fd8b686c28263936e087ca2f1d411b4",
+    "rights": "French first edition, volume I. Typographic historical alternative. Commons rights label: Public domain.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Madame_Bovary_1857_%28hi-res%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Madame_Bovary_1857_%28hi-res%29.jpg",
+    "title": "Madame Bovary"
+  },
+  "marianela": {
+    "candidate_id": "marianela-c09559cedd5c",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "c09559cedd5c88013e8a4969a45f1346e5d5e8332a8cb32eb5760a1e28c0bade",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/17340",
+    "source": "https://www.gutenberg.org/ebooks/17340",
+    "title": "Marianela"
+  },
+  "niebla-nivola": {
+    "candidate_id": "niebla-nivola-b6dde542447d",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/1914%2C_Niebla_%28nivola%29%2C_editoral_Renacimiento%2C_Miguel_de_Unamuno.jpg",
+    "label": "Renacimiento, 1914",
+    "note": "Madrid wrapper; first edition. Source-edition match: the catalog EPUB names Renacimiento, 1914. Check the file record for reuse terms and credits. File record marks: Public domain, PDM.",
+    "original_sha256": "b6dde542447d96d8eab35a1116e2783387604cdeddde79838b8fb93377c9f09c",
+    "rights": "Madrid wrapper; first edition. Source-edition match: the catalog EPUB names Renacimiento, 1914. Check the file record for reuse terms and credits. File record marks: Public domain, PDM.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:1914%2C_Niebla_%28nivola%29%2C_editoral_Renacimiento%2C_Miguel_de_Unamuno.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:1914%2C_Niebla_%28nivola%29%2C_editoral_Renacimiento%2C_Miguel_de_Unamuno.jpg",
+    "title": "Niebla"
+  },
+  "piccoli-eroi": {
+    "candidate_id": "piccoli-eroi-dccb243c00e0",
+    "label": "1892 Fratelli Treves printed wrapper",
+    "note": "Publisher and year match the catalog text. The archival record marks the scan Public Domain.",
+    "original_sha256": "dccb243c00e0bc04deb1c63c0a62bac09b73058ce1aadea323f3992945c39246",
+    "rights": "Publisher and year match the catalog text. The archival record marks the scan Public Domain.",
+    "rights_url": "https://archive.org/details/CordeliaPiccoliEroi",
+    "source": "https://archive.org/details/CordeliaPiccoliEroi",
+    "title": "Piccoli eroi"
+  },
+  "pinocchio": {
+    "candidate_id": "pinocchio-45085af29f1e",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "45085af29f1e43dbe69ec0c42ff90a8f25c3bb40eefe551831a32ce5d4c4d0d8",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/52484",
+    "source": "https://www.gutenberg.org/ebooks/52484",
+    "title": "Le avventure di Pinocchio"
+  },
+  "platero-y-yo": {
+    "candidate_id": "platero-y-yo-59ce7a961cb5",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Primera_edicion_de_1914_de_PLATERO_Y_YO.JPG",
+    "label": "Madrid first edition, 1914",
+    "note": "The early, shorter edition; compare with the catalog selection. Historical alternate. Check the file record for reuse terms and credits. File record marks: CC BY-SA 3.0. Photograph credited to Fedekuki. Catalog uses the 1922 Walsh teaching edition.",
+    "original_sha256": "59ce7a961cb500294026bab05a03b00107db2edc3147424642bc422a887492d3",
+    "rights": "The early, shorter edition; compare with the catalog selection. Historical alternate. Check the file record for reuse terms and credits. File record marks: CC BY-SA 3.0. Photograph credited to Fedekuki. Catalog uses the 1922 Walsh teaching edition.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Primera_edicion_de_1914_de_PLATERO_Y_YO.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Primera_edicion_de_1914_de_PLATERO_Y_YO.JPG",
+    "title": "Platero y yo"
+  },
+  "pride-and-prejudice": {
+    "candidate_id": "pride-and-prejudice-a34ea3643b23",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "a34ea3643b23209f1749ced8af76c398acab13d295880fc58710849e507e91b8",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/1342",
+    "source": "https://www.gutenberg.org/ebooks/1342",
+    "title": "Pride and Prejudice"
+  },
+  "romeo-and-juliet": {
+    "candidate_id": "romeo-and-juliet-823ccf62a6f7",
+    "credit": "Frank Bernard Dicksee / Southampton City Art Gallery",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Frank_Bernard_Dicksee_-_Romeo_and_Juliet%2C_1884.jpg",
+    "label": "The balcony scene, 1884",
+    "note": "A portrait-format painting of the lovers, inspired by the play.",
+    "original_sha256": "823ccf62a6f78f7e6114f15041d4a11be2a634a3a9bbc6e18489fa5370b87cf1",
+    "rights": "Public domain in the U.S. (see file-specific licensing)",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Frank_Bernard_Dicksee_-_Romeo_and_Juliet%2C_1884.jpg#Licensing",
+    "source": "https://commons.wikimedia.org/wiki/File:Frank_Bernard_Dicksee_-_Romeo_and_Juliet%2C_1884.jpg",
+    "title": "Romeo and Juliet"
+  },
+  "sei-personaggi-in-cerca-d-autore": {
+    "candidate_id": "sei-personaggi-in-cerca-d-autore-52ac235cf541",
+    "label": "1921 Bemporad decorated opening leaf",
+    "note": "Original-language period edition shown in the scan. Exact printing of the catalog was not established. Check archival item terms before reproduction.",
+    "original_sha256": "52ac235cf54124df4cbdb1b55b0aff925bd60d608b895673250918b79970e6e1",
+    "rights": "Original-language period edition shown in the scan. Exact printing of the catalog was not established. Check archival item terms before reproduction.",
+    "rights_url": "https://archive.org/details/sei-personaggi-in-cerca-d-autore/page/n7/mode/1up",
+    "source": "https://archive.org/details/sei-personaggi-in-cerca-d-autore/page/n7/mode/1up",
+    "title": "Sei personaggi in cerca d'autore"
+  },
+  "sherlock-holmes": {
+    "candidate_id": "sherlock-holmes-138a70f9f583",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "138a70f9f583ec0076c0a90e8f3d2dab546c17b531c9eb08357482cb9aeee57c",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/1661",
+    "source": "https://www.gutenberg.org/ebooks/1661",
+    "title": "The Adventures of Sherlock Holmes"
+  },
+  "siddhartha": {
+    "candidate_id": "siddhartha-3bc04f28f4d9",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Vorzugsausgabe_der_Erstauflage_von_1922%2C_Originalverlagseinband.JPG",
+    "label": "1922 deluxe binding",
+    "note": "Publisher’s deluxe issue of the first edition. See the file record for attribution and reuse terms. Photograph by Thomas Bernhard Jutzas, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/).",
+    "original_sha256": "3bc04f28f4d907f66799107eea36926b6adf1330ba51c39bf1bc1d289a5d4fb6",
+    "rights": "Publisher’s deluxe issue of the first edition. See the file record for attribution and reuse terms. Photograph by Thomas Bernhard Jutzas, CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0/).",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Vorzugsausgabe_der_Erstauflage_von_1922%2C_Originalverlagseinband.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Vorzugsausgabe_der_Erstauflage_von_1922%2C_Originalverlagseinband.JPG",
+    "title": "Siddhartha"
+  },
+  "the-great-gatsby": {
+    "candidate_id": "the-great-gatsby-43cfcd197286",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "43cfcd197286acfdc8eeb2cd2ada8bbbe81d4aa8d035e5de1288b4cdd4351071",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/64317",
+    "source": "https://www.gutenberg.org/ebooks/64317",
+    "title": "The Great Gatsby"
+  },
+  "the-importance-of-being-earnest": {
+    "candidate_id": "the-importance-of-being-earnest-4c62df877522",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "4c62df877522959637562c45a8b250937aee2238c304873b190d33deae49753d",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/844",
+    "source": "https://www.gutenberg.org/ebooks/844",
+    "title": "The Importance of Being Earnest"
+  },
+  "the-time-machine": {
+    "candidate_id": "the-time-machine-cc66afbe2f63",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "cc66afbe2f63a33d4482181cf00790baf81f1f52926ebcdbae9c9bb102ec2e80",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/35",
+    "source": "https://www.gutenberg.org/ebooks/35",
+    "title": "The Time Machine"
+  },
+  "the-wonderful-wizard-of-oz": {
+    "candidate_id": "the-wonderful-wizard-of-oz-d862f0723573",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "d862f07235738b1e4b8ecd5f985db431ac292297c092481260eec793898b913d",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/55",
+    "source": "https://www.gutenberg.org/ebooks/55",
+    "title": "The Wonderful Wizard of Oz"
+  },
+  "the-yellow-wallpaper": {
+    "candidate_id": "the-yellow-wallpaper-7627b3cbe343",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "7627b3cbe343ea357857a605c17dcb5edcc4119095e8b1e887c5fb5faa5bda83",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/1952",
+    "source": "https://www.gutenberg.org/ebooks/1952",
+    "title": "The Yellow Wallpaper"
+  },
+  "tour-du-monde": {
+    "candidate_id": "tour-du-monde-d303bf6d7e9e",
+    "label": "Hetzel’s red and gilt French publisher’s binding",
+    "note": "Historical French binding, identified by the Commons record as an early Hetzel edition. Commons rights label: Public domain.",
+    "original_sha256": "d303bf6d7e9e37ddbd4db36b786e60eacd783393b34e60e3e0decef13fb263a5",
+    "rights": "Historical French binding, identified by the Commons record as an early Hetzel edition. Commons rights label: Public domain.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Verne_Tour_du_Monde.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Verne_Tour_du_Monde.jpg",
+    "title": "Le tour du monde en quatre-vingts jours"
+  },
+  "tradiciones-peruanas": {
+    "candidate_id": "tradiciones-peruanas-f69892fe33e6",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Tradiciones_peruanas_1893.jpg",
+    "label": "Montaner y Simón, 1893",
+    "note": "Historical illustrated edition, Volume I. Historical alternate. Check the file record for reuse terms and credits.",
+    "original_sha256": "f69892fe33e6e7e992bcc5350ef2cd67db56e42ed763772a5692fea1061321ae",
+    "rights": "Historical illustrated edition, Volume I. Historical alternate. Check the file record for reuse terms and credits.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Tradiciones_peruanas_1893.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tradiciones_peruanas_1893.jpg",
+    "title": "Tradiciones peruanas"
+  },
+  "treasure-island": {
+    "candidate_id": "treasure-island-f5e81a32077a",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Treasure_Island_title_1911.jpg",
+    "label": "1911 Scribner’s illustrated title page",
+    "note": "Historical edition alternative. N. C. Wyeth illustrated this edition. This is its illustrated title page.",
+    "original_sha256": "f5e81a32077a71975b4b9c7779b59e249ecfa5112abd308c69e7fb2ec6971444",
+    "rights": "Historical edition alternative. N. C. Wyeth illustrated this edition. This is its illustrated title page.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Treasure_Island_title_1911.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Treasure_Island_title_1911.jpg",
+    "title": "Treasure Island"
+  },
+  "una-donna": {
+    "candidate_id": "una-donna-0b7f56c9cbd0",
+    "label": "1921 Bemporad original-language edition",
+    "note": "Publisher, date and third edition match the catalog. Typographic wrapper or title leaf. Historical publication; check the individual item’s reuse terms.",
+    "original_sha256": "0b7f56c9cbd0531e7c4e57bf18ded905dca7398226cea0159c8cc824dc11187c",
+    "rights": "Publisher, date and third edition match the catalog. Typographic wrapper or title leaf. Historical publication; check the individual item’s reuse terms.",
+    "rights_url": "https://archive.org/details/unadonnaromanzo00aler_0",
+    "source": "https://archive.org/details/unadonnaromanzo00aler_0",
+    "title": "Una Donna"
+  },
+  "vecchie-storie-d-amore": {
+    "candidate_id": "vecchie-storie-d-amore-7d76a7cc2fa2",
+    "label": "Source EPUB cover",
+    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "original_sha256": "7d76a7cc2fa202901ffe72b82d1681170a9b8133ea4499297b8a539f2c019b80",
+    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
+    "rights_url": "https://www.gutenberg.org/ebooks/38628",
+    "source": "https://www.gutenberg.org/ebooks/38628",
+    "title": "Vecchie storie d'amore"
+  },
+  "woyzeck": {
+    "candidate_id": "woyzeck-537784f63b51",
+    "label": "Insel-Bücherei 98 · Wozzeck and Lenz",
+    "note": "Front board of the paired Insel-Verlag edition, visible library sticker. The record date is uncertain. No image-specific license given.",
+    "original_sha256": "537784f63b510b4d74df1d6401fec933ab5673aab670919444b52d938eed7da9",
+    "rights": "Front board of the paired Insel-Verlag edition, visible library sticker. The record date is uncertain. No image-specific license given.",
+    "rights_url": "https://archive.org/details/wozzeckundlenzzw00bc",
+    "source": "https://archive.org/details/wozzeckundlenzzw00bc",
+    "title": "Woyzeck"
+  }
+}

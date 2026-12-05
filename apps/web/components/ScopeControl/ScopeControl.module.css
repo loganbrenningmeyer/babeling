@@ -1,5 +1,6 @@
 .choices legend {
-  margin-bottom: .375rem;
+  inline-size: 100%;
+  margin-bottom: 0;
   display: flex;
   margin-inline-start: 0;
   font-size: .6875rem;
@@ -8,9 +9,18 @@
   color: color-mix(in srgb, var(--foreground) 30%, var(--muted-foreground));
 }
 
-.choices .familyLegend { margin-bottom: 0; }
+.choices,
+.settingsGroup {
+  outline: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+.choices + .choices,
+.settingsGroup + .choices,
+.settingsGroup + .settingsGroup { margin-top: .625rem; }
 
 .headingTint {
+  flex: 1;
+  box-shadow: inset 2px 0 var(--index-blue);
   padding: 1px .375rem;
   background: color-mix(in srgb, var(--index-blue, #2148ac) 16%, transparent);
 }
@@ -36,12 +46,6 @@
 .choices label:has(:focus-visible) {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
-}
-
-.settingsSection {
-  margin-top: .75rem;
-  padding-top: .5rem;
-  border-top: 1px solid color-mix(in srgb, var(--border) 75%, var(--foreground));
 }
 
 .scopeRow + .scopeRow::before {
@@ -70,7 +74,7 @@
 .scopeRow input:checked + span,
 .rates input:checked + span {
   text-decoration: underline;
-  text-decoration-color: var(--index-blue);
+  text-decoration-color: var(--foreground);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }

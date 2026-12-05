@@ -10,7 +10,7 @@ import layout from "../Reader/ReaderLayout.module.css";
 
 function ShortcutRows({ rows }: { rows: { action: string; keys: string[] }[] }) {
   return (
-    <dl className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5">
+    <dl className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 p-1.5">
       {rows.map(({ action, keys }) => (
         <Fragment key={action}>
           <dt>{action}</dt>
@@ -41,24 +41,22 @@ export function HelpPopover({ pageStyle, inert }: { pageStyle: ReaderPageStyle; 
       <PopoverContent data-reader-shortcuts="" data-page-style={pageStyle} align="end"
         collisionPadding={8} aria-label={shortcutsLabel}
         className="dropdown-surface w-[19rem] max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-none border-0 bg-background p-3 font-ui text-sm text-foreground shadow-none ring-1 ring-inset ring-border focus-visible:outline-2 focus-visible:outline-ring motion-reduce:animate-none">
-        <h2 className="mb-2 font-folio text-[11px] font-semibold">
-          <span className={scopeStyles.headingTint}>{pageNav.header}</span>
-        </h2>
-        <ShortcutRows rows={[
-          { action: pageNav.prevPage, keys: ["Ctrl / ⌘", "+", "←"] },
-          { action: pageNav.nextPage, keys: ["Ctrl / ⌘", "+", "→"] },
-        ]} />
-        <div className={scopeStyles.settingsSection}>
-          <h2 className="mb-2 font-folio text-[11px] font-semibold">
-            <span className={scopeStyles.headingTint}>{shortcutsBlur}</span>
-          </h2>
+        <section className={scopeStyles.settingsGroup}>
+          <h2 className={`${scopeStyles.headingTint} font-folio text-[11px] font-semibold`}>{pageNav.header}</h2>
+          <ShortcutRows rows={[
+            { action: pageNav.prevPage, keys: ["Ctrl / ⌘", "+", "←"] },
+            { action: pageNav.nextPage, keys: ["Ctrl / ⌘", "+", "→"] },
+          ]} />
+        </section>
+        <section className={scopeStyles.settingsGroup}>
+          <h2 className={`${scopeStyles.headingTint} font-folio text-[11px] font-semibold`}>{shortcutsBlur}</h2>
           <ShortcutRows rows={[
             { action: sourceNav.revealSent, keys: ["→"] },
             { action: sourceNav.hideSent, keys: ["←"] },
             { action: sourceNav.revealPar, keys: ["↓"] },
             { action: sourceNav.hidePar, keys: ["↑"] },
           ]} />
-        </div>
+        </section>
       </PopoverContent>
     </Popover>
   );

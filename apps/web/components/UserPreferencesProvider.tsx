@@ -7,12 +7,14 @@ import React, {
   useState,
 } from "react";
 
+import { isUiLang } from "@/app/i18n/locales";
 import { isReaderFont, type ReaderFont } from "@/lib/reader-font";
 
 type ThemePref = "system" | "light" | "dark";
 
 type UserPrefsState = {
   uiLang: string;
+  browserLang: string;
   srcLang: string | null;
   tgtLang: string | null;
   theme: ThemePref;
@@ -31,13 +33,17 @@ type UserPrefsState = {
 const UserPrefsContext = createContext<UserPrefsState | null>(null);
 
 export function UserPreferencesProvider({
+  browserLang,
+  initialUiLang,
   initialTheme = "system",
   children,
 }: {
+  browserLang: string;
+  initialUiLang: string;
   initialTheme?: ThemePref;
   children: React.ReactNode;
 }) {
-  const [uiLang, setUiLangState] = useState("en");
+  const [uiLang, setUiLangState] = useState(initialUiLang);
   const [srcLang, setSrcLangState] = useState<string | null>(null);
   const [tgtLang, setTgtLangState] = useState<string | null>(null);
   const [theme, setThemeState] = useState<ThemePref>(initialTheme);
@@ -85,7 +91,7 @@ export function UserPreferencesProvider({
         // Update states
         // -------------------------
         // Non-nullable in DB (server defaults ensure these exist)
-        setUiLangState(data.preferred_ui_lang);
+        setUiLangState(isUiLang(data.preferred_ui_lang) ? data.preferred_ui_lang : browserLang);
         setThemeState(data.theme);
         if (isReaderFont(data.reader_font)) setReaderFontState(data.reader_font);
         // Nullable in DB
@@ -101,7 +107,7 @@ export function UserPreferencesProvider({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [browserLang]);
 
   // -------------------------
   // Set <html lang={uiLang}> for screen reader accessibility
@@ -173,6 +179,7 @@ export function UserPreferencesProvider({
   };
 
   const value = {
+    browserLang,
     readerFont,
     setReaderFont,
     uiLang,
@@ -188,6 +195,17 @@ export function UserPreferencesProvider({
 
   return (
     <UserPrefsContext.Provider value={value}>
+      {children}
+    </UserPrefsContext.Provider>
+  );
+}
+
+// Let the design reference exercise the reader's font controls without saving account preferences.
+export function ReaderFontPreviewProvider({ children }: { children: React.ReactNode }) {
+  const preferences = useUserPreferences();
+  const [readerFont, setFont] = useState<ReaderFont>("lora");
+  return (
+    <UserPrefsContext.Provider value={{ ...preferences, readerFont, loading: false, setReaderFont: async font => setFont(font) }}>
       {children}
     </UserPrefsContext.Provider>
   );

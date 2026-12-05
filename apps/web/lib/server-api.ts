@@ -51,7 +51,7 @@ export function getApiBaseUrl() {
 // -------------------------
 // Get saved theme for initial SSR
 // -------------------------
-export async function getInitialTheme(): Promise<ThemePref | null> {
+export async function getInitialPreferences(): Promise<{ theme: ThemePref; uiLang?: string } | null> {
   const { userId, getToken } = await auth();
   if (!userId) {
     return null;
@@ -86,13 +86,13 @@ export async function getInitialTheme(): Promise<ThemePref | null> {
       return null;
     }
 
-    const data = (await res.json()) as { theme?: unknown };
+    const data = (await res.json()) as { theme?: unknown; preferred_ui_lang?: string };
     if (
       data.theme === "system" ||
       data.theme === "light" ||
       data.theme === "dark"
     ) {
-      return data.theme;
+      return { theme: data.theme, uiLang: data.preferred_ui_lang };
     }
   } catch {
     return null;

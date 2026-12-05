@@ -1,3 +1,7 @@
+import { isUiLang, UI_LANGS, type UiLang } from "./locales";
+
+export { isUiLang, UI_LANGS, type UiLang };
+
 // -------------------------
 // Base Messages Schema
 // -- Fields must be shared by all languages
@@ -24,7 +28,8 @@ type MessagesSchema = {
   // Navigation Bar
   // -------------------------
   nav: {
-    translate: string;
+    learning: string;
+    browse: string;
     library: string;
     review: string;
     preferences: string;
@@ -34,16 +39,48 @@ type MessagesSchema = {
   // -------------------------
   // Upload Page
   // -------------------------
+  browse: {
+    heading: string;
+    readingIn: string;
+    edition: string;
+    addText: string;
+    signInToAdd: string;
+    booksLabel: string;
+    searchLabel: string;
+    searchHint: string;
+    allBooks: string;
+    allLanguages: string;
+    originalsOnly: string;
+    originals: string;
+    oneBook: string;
+    manyBooks: string;
+    arrange: string;
+    titleOrder: string;
+    byGenre: string;
+    display: string;
+    covers: string;
+    compactList: string;
+    empty: string;
+    collapse: string;
+    viewAll: string;
+    reference: string;
+    opening: string;
+    signInToRead: string;
+    signInRequired: string;
+    unavailable: string;
+    openFailed: string;
+    requestFailed: string;
+    createFailed: string;
+    genres: Readonly<Record<string, string>>;
+  };
+
   upload: {
     hero: string;
     heroInfo: string;
-    readingDirection: string;
-    readingDirectionInfo: string;
-    from: string;
-    to: string;
     sourceLang: string;
     targetLang: string;
-    translateAlignInfo: string;
+    swapLanguages: string;
+    select: string;
     startReading: string;
     progress: {
       downloadingBook: string;
@@ -61,22 +98,26 @@ type MessagesSchema = {
     importEbook: {
       searchBy: string;
       language: string;
-      author: string;
-      filterByAuthor: string;
       searchGutenberg: string;
       searching: string;
-      enterTitle: string;
       booksFound: string;
+      bookFound: string;
+      downloads: string;
+      translatedBy: string;
       showing: string;
       prev: string;
       next: string;
     },
     uploadFile: {
-      dragAndDrop: string;
-      or: string;
-      browseFiles: string;
+      choose: string;
+      dropHint: string;
+      change: string;
+      remove: string;
+      unsupported: string;
     },
     pasteText: {
+      expand: string;
+      collapse: string;
       pasteOrType: string;
     },
   },
@@ -167,6 +208,7 @@ type MessagesSchema = {
       closePanel: string;
       showStudy: string;
       hideStudy: string;
+      loadingPage: string;
       showReference: string;
       hideReference: string;
       page: string;
@@ -329,7 +371,8 @@ export const en = {
   // Navigation Bar
   // -------------------------
   nav: {
-    translate: "Translate",
+    learning: "Learning",
+    browse: "Browse",
     library: "Library",
     review: "Review",
     preferences: "Preferences",
@@ -339,16 +382,56 @@ export const en = {
   // -------------------------
   // Upload Page
   // -------------------------
+  browse: {
+    heading: "Find your next read",
+    readingIn: "Reading in",
+    edition: "Reading in {language} · Originally in {original}",
+    addText: "Add your own text",
+    signInToAdd: "Sign in to add text",
+    booksLabel: "Catalog books",
+    searchLabel: "Search catalog",
+    searchHint: "Title, author, or genre",
+    allBooks: "All books",
+    allLanguages: "All languages",
+    originalsOnly: "Originals",
+    originals: "Originals in {language}",
+    oneBook: "{count} book",
+    manyBooks: "{count} books",
+    arrange: "Arrange books",
+    titleOrder: "Title A–Z",
+    byGenre: "By genre",
+    display: "Display books",
+    covers: "Covers",
+    compactList: "Compact list",
+    empty: "No books match this selection.",
+    collapse: "Collapse shelf",
+    viewAll: "View all",
+    reference: "Reference language",
+    opening: "Opening…",
+    signInToRead: "Sign in to read",
+    signInRequired: "Sign in to start reading.",
+    unavailable: "The reader is unavailable.",
+    openFailed: "Could not open this edition.",
+    requestFailed: "Unable to reach the reader. Try again.",
+    createFailed: "Could not start reading. Try again.",
+    genres: {
+      "Fairy tales": "Fairy tales",
+      "Fantasy": "Fantasy",
+      "Gothic": "Gothic",
+      "Satire": "Satire",
+      "Science fiction": "Science fiction",
+      "Short stories": "Short stories",
+      "Other": "Other",
+    },
+  },
+
   upload: {
-    hero: "New reading",
+    hero: "What would you like to read?",
     heroInfo: "Find a book, upload a file, or enter text to begin.",
-    readingDirection: "Reading direction",
-    readingDirectionInfo: "Choose the language you're reading from and the one you'll read in.",
-    from: "From",
-    to: "To",
-    sourceLang: "Source language",
-    targetLang: "Reading language",
-    translateAlignInfo: "You can read the translation while word highlights load.",
+    sourceLang: "I speak {language}",
+    targetLang: "I want to read in {language}",
+    swapLanguages: "Swap languages",
+    select: "Select",
     startReading: "Start reading",
     progress: {
       downloadingBook: "Downloading book…",
@@ -364,24 +447,28 @@ export const en = {
       pasteText: "Enter text",
     },
     importEbook: {
-      searchBy: "Search by book title or author name...",
-      language: "Language",
-      author: "Author",
-      filterByAuthor: "Filter by author...",
+      searchBy: "Search by title or author",
+      language: "Filter by language",
       searchGutenberg: "Search for a book or author",
       searching: "Searching for books…",
-      enterTitle: "Enter a title or author, then press Enter.",
       booksFound: "Books found",
+      bookFound: "Book found",
+      downloads: "Downloads",
+      translatedBy: "Translated by",
       showing: "Showing",
       prev: "Prev",
       next: "Next",
     },
     uploadFile: {
-      dragAndDrop: "Drag and drop",
-      or: "or",
-      browseFiles: "Browse files",
+      choose: "Choose file",
+      dropHint: "or drop a file here",
+      change: "Change",
+      remove: "Remove",
+      unsupported: "Choose a TXT, EPUB, or PDF file.",
     },
     pasteText: {
+      expand: "Expand text editor",
+      collapse: "Collapse text editor",
       pasteOrType: "Paste or type your text here...",
     }
   },
@@ -492,6 +579,7 @@ export const en = {
       closePanel: "Close panel",
       showStudy: "Show study text",
       hideStudy: "Hide study text",
+      loadingPage: "Loading page",
       showReference: "Show reference text",
       hideReference: "Hide reference text",
       page: "Page",
@@ -511,7 +599,7 @@ export const en = {
       retranslatePage: "Retranslate this page",
       blur: "Blur",
       blurSettingsLabel: "Blur settings",
-      blurHeading: { click: "Click to reveal", tap: "Tap to reveal" },
+      blurHeading: { click: "Click to toggle blur", tap: "Tap to toggle blur" },
       blurInstruction: "Select text to reveal or hide it",
       swapSourceTarget: "Reverse practice direction for this book",
       translating: "Translating…",
@@ -654,7 +742,8 @@ export const es = {
   // Navigation Bar
   // -------------------------
   nav: {
-    translate: "Traducir",
+    learning: "Aprendo",
+    browse: "Explorar",
     library: "Biblioteca",
     review: "Repasar",
     preferences: "Preferencias",
@@ -664,16 +753,56 @@ export const es = {
   // -------------------------
   // Upload Page
   // -------------------------
+  browse: {
+    heading: "Encuentra tu próxima lectura",
+    readingIn: "Lectura en",
+    edition: "Lectura en {language} · Idioma original: {original}",
+    addText: "Añade tu propio texto",
+    signInToAdd: "Inicia sesión para añadir texto",
+    booksLabel: "Libros del catálogo",
+    searchLabel: "Buscar en el catálogo",
+    searchHint: "Título, autor o género",
+    allBooks: "Todos los libros",
+    allLanguages: "Todos los idiomas",
+    originalsOnly: "Originales",
+    originals: "Originales en {language}",
+    oneBook: "{count} libro",
+    manyBooks: "{count} libros",
+    arrange: "Ordenar libros",
+    titleOrder: "Título A–Z",
+    byGenre: "Por género",
+    display: "Vista de libros",
+    covers: "Portadas",
+    compactList: "Lista compacta",
+    empty: "No hay libros que coincidan con esta selección.",
+    collapse: "Contraer estante",
+    viewAll: "Ver todos",
+    reference: "Idioma de referencia",
+    opening: "Abriendo…",
+    signInToRead: "Inicia sesión para leer",
+    signInRequired: "Inicia sesión para empezar a leer.",
+    unavailable: "El lector no está disponible.",
+    openFailed: "No se pudo abrir esta edición.",
+    requestFailed: "No se pudo conectar con el lector. Inténtalo de nuevo.",
+    createFailed: "No se pudo iniciar la lectura. Inténtalo de nuevo.",
+    genres: {
+      "Fairy tales": "Cuentos de hadas",
+      "Fantasy": "Fantasía",
+      "Gothic": "Literatura gótica",
+      "Satire": "Sátira",
+      "Science fiction": "Ciencia ficción",
+      "Short stories": "Relatos cortos",
+      "Other": "Otros",
+    },
+  },
+
   upload: {
     hero: "Nueva lectura",
     heroInfo: "Busca un libro, sube un archivo o ingresa texto para comenzar.",
-    readingDirection: "Dirección de lectura",
-    readingDirectionInfo: "Elige el idioma desde el que lees y el idioma en el que vas a leer.",
-    from: "Desde",
-    to: "Hacia",
-    sourceLang: "Idioma de origen",
-    targetLang: "Idioma de lectura",
-    translateAlignInfo: "Puedes leer la traducción mientras se prepara el resaltado de palabras.",
+    sourceLang: "Hablo {language}",
+    targetLang: "Quiero leer en {language}",
+    swapLanguages: "Intercambiar idiomas",
+    select: "Seleccionar",
     startReading: "Empezar a leer",
     progress: {
       downloadingBook: "Descargando el libro…",
@@ -689,24 +818,28 @@ export const es = {
       pasteText: "Ingresar texto",
     },
     importEbook: {
-      searchBy: "Buscar por título del libro o nombre del autor...",
+      searchBy: "Buscar por título o autor",
       language: "Idioma",
-      author: "Autor",
-      filterByAuthor: "Filtrar por autor...",
       searchGutenberg: "Buscar un libro o autor",
       searching: "Buscando libros…",
-      enterTitle: "Ingresa un título o autor y luego presiona Enter.",
       booksFound: "Libros encontrados",
+      bookFound: "Libro encontrado",
+      downloads: "Descargas",
+      translatedBy: "Traducción de",
       showing: "Mostrando",
       prev: "Anterior",
       next: "Siguiente",
     },
     uploadFile: {
-      dragAndDrop: "Arrastrar y soltar",
-      or: "o",
-      browseFiles: "Explorar archivos",
+      choose: "Elegir archivo",
+      dropHint: "o suelta un archivo aquí",
+      change: "Cambiar",
+      remove: "Quitar",
+      unsupported: "Elige un archivo TXT, EPUB o PDF.",
     },
     pasteText: {
+      expand: "Ampliar el editor de texto",
+      collapse: "Reducir el editor de texto",
       pasteOrType: "Pega o escribe tu texto aquí...",
     },
   },
@@ -817,6 +950,7 @@ export const es = {
       closePanel: "Cerrar panel",
       showStudy: "Mostrar texto de estudio",
       hideStudy: "Ocultar texto de estudio",
+      loadingPage: "Cargando la página",
       showReference: "Mostrar texto de referencia",
       hideReference: "Ocultar texto de referencia",
       page: "Página",
@@ -836,7 +970,7 @@ export const es = {
       retranslatePage: "Volver a traducir esta página",
       blur: "Desenfoque",
       blurSettingsLabel: "Ajustes de desenfoque",
-      blurHeading: { click: "Haz clic para revelar", tap: "Toca para revelar" },
+      blurHeading: { click: "Clic para alternar el desenfoque", tap: "Toca para alternar el desenfoque" },
       blurInstruction: "Selecciona el texto para mostrarlo u ocultarlo",
       swapSourceTarget: "Invertir el sentido de la práctica en este libro",
       translating: "Traduciendo…",
@@ -979,7 +1113,8 @@ export const fr = {
   // Navigation Bar
   // -------------------------
   nav: {
-    translate: "Traduire",
+    learning: "J’apprends",
+    browse: "Parcourir",
     library: "Bibliothèque",
     review: "Révision",
     preferences: "Préférences",
@@ -989,16 +1124,56 @@ export const fr = {
   // -------------------------
   // Upload Page
   // -------------------------
+  browse: {
+    heading: "Trouvez votre prochaine lecture",
+    readingIn: "Lecture en",
+    edition: "Lecture en {language} · Langue originale : {original}",
+    addText: "Ajouter votre propre texte",
+    signInToAdd: "Connectez-vous pour ajouter un texte",
+    booksLabel: "Livres du catalogue",
+    searchLabel: "Rechercher dans le catalogue",
+    searchHint: "Titre, auteur ou genre",
+    allBooks: "Tous les livres",
+    allLanguages: "Toutes les langues",
+    originalsOnly: "Œuvres originales",
+    originals: "Œuvres originales en {language}",
+    oneBook: "{count} livre",
+    manyBooks: "{count} livres",
+    arrange: "Classer les livres",
+    titleOrder: "Titre A–Z",
+    byGenre: "Par genre",
+    display: "Affichage des livres",
+    covers: "Couvertures",
+    compactList: "Liste compacte",
+    empty: "Aucun livre ne correspond à cette sélection.",
+    collapse: "Réduire la section",
+    viewAll: "Tout afficher",
+    reference: "Langue de référence",
+    opening: "Ouverture…",
+    signInToRead: "Connectez-vous pour lire",
+    signInRequired: "Connectez-vous pour commencer à lire.",
+    unavailable: "La liseuse est indisponible.",
+    openFailed: "Impossible d’ouvrir cette édition.",
+    requestFailed: "Impossible d’accéder à la liseuse. Réessayez.",
+    createFailed: "Impossible de commencer la lecture. Réessayez.",
+    genres: {
+      "Fairy tales": "Contes de fées",
+      "Fantasy": "Fantastique",
+      "Gothic": "Littérature gothique",
+      "Satire": "Satire",
+      "Science fiction": "Science-fiction",
+      "Short stories": "Nouvelles",
+      "Other": "Autres",
+    },
+  },
+
   upload: {
     hero: "Nouvelle lecture",
     heroInfo: "Trouvez un livre, téléversez un fichier ou saisissez du texte pour commencer.",
-    readingDirection: "Sens de lecture",
-    readingDirectionInfo: "Choisissez la langue depuis laquelle vous lisez et celle dans laquelle vous lirez.",
-    from: "Depuis",
-    to: "Vers",
-    sourceLang: "Langue source",
-    targetLang: "Langue de lecture",
-    translateAlignInfo: "Vous pouvez lire la traduction pendant la préparation du surlignage des mots.",
+    sourceLang: "Je parle {language}",
+    targetLang: "Je veux lire en {language}",
+    swapLanguages: "Inverser les langues",
+    select: "Sélectionner",
     startReading: "Commencer la lecture",
     progress: {
       downloadingBook: "Téléchargement du livre…",
@@ -1014,24 +1189,28 @@ export const fr = {
       pasteText: "Saisir du texte",
     },
     importEbook: {
-      searchBy: "Rechercher par titre de livre ou nom d'auteur...",
+      searchBy: "Rechercher par titre ou par auteur",
       language: "Langue",
-      author: "Auteur",
-      filterByAuthor: "Filtrer par auteur...",
       searchGutenberg: "Rechercher un livre ou un auteur",
       searching: "Recherche de livres…",
-      enterTitle: "Entrez un titre ou un auteur, puis appuyez sur Entrée.",
       booksFound: "Livres trouvés",
+      bookFound: "Livre trouvé",
+      downloads: "Téléchargements",
+      translatedBy: "Traduction de",
       showing: "Affichage",
       prev: "Préc.",
       next: "Suiv.",
     },
     uploadFile: {
-      dragAndDrop: "Glisser-déposer",
-      or: "ou",
-      browseFiles: "Parcourir les fichiers",
+      choose: "Choisir un fichier",
+      dropHint: "ou déposez un fichier ici",
+      change: "Changer",
+      remove: "Retirer",
+      unsupported: "Choisissez un fichier TXT, EPUB ou PDF.",
     },
     pasteText: {
+      expand: "Agrandir la zone de saisie",
+      collapse: "Réduire la zone de saisie",
       pasteOrType: "Collez ou saisissez votre texte ici...",
     },
   },
@@ -1142,6 +1321,7 @@ export const fr = {
       closePanel: "Fermer le volet",
       showStudy: "Afficher le texte étudié",
       hideStudy: "Masquer le texte étudié",
+      loadingPage: "Chargement de la page",
       showReference: "Afficher le texte de référence",
       hideReference: "Masquer le texte de référence",
       page: "Page",
@@ -1161,7 +1341,7 @@ export const fr = {
       retranslatePage: "Retraduire cette page",
       blur: "Flou",
       blurSettingsLabel: "Réglages du flou",
-      blurHeading: { click: "Cliquez pour révéler", tap: "Touchez pour révéler" },
+      blurHeading: { click: "Flou activé ou désactivé au clic", tap: "Flou activé ou désactivé au toucher" },
       blurInstruction: "Sélectionnez le texte pour le révéler ou le masquer",
       swapSourceTarget: "Inverser le sens de la pratique pour ce livre",
       translating: "Traduction en cours…",
@@ -1304,7 +1484,8 @@ export const de = {
   // Navigation Bar
   // -------------------------
   nav: {
-    translate: "Übersetzen",
+    learning: "Ich lerne",
+    browse: "Stöbern",
     library: "Bibliothek",
     review: "Wiederholen",
     preferences: "Einstellungen",
@@ -1314,16 +1495,56 @@ export const de = {
   // -------------------------
   // Upload Page
   // -------------------------
+  browse: {
+    heading: "Finde deine nächste Lektüre",
+    readingIn: "Lesen auf",
+    edition: "Lesen auf {language} · Originalsprache: {original}",
+    addText: "Eigenen Text hinzufügen",
+    signInToAdd: "Anmelden, um Text hinzuzufügen",
+    booksLabel: "Bücher im Katalog",
+    searchLabel: "Katalog durchsuchen",
+    searchHint: "Titel, Autor oder Genre",
+    allBooks: "Alle Bücher",
+    allLanguages: "Alle Sprachen",
+    originalsOnly: "Originale",
+    originals: "Originale auf {language}",
+    oneBook: "{count} Buch",
+    manyBooks: "{count} Bücher",
+    arrange: "Bücher sortieren",
+    titleOrder: "Titel A–Z",
+    byGenre: "Nach Genre",
+    display: "Buchansicht",
+    covers: "Cover",
+    compactList: "Kompakte Liste",
+    empty: "Keine Bücher entsprechen dieser Auswahl.",
+    collapse: "Regal einklappen",
+    viewAll: "Alle anzeigen",
+    reference: "Referenzsprache",
+    opening: "Wird geöffnet…",
+    signInToRead: "Zum Lesen anmelden",
+    signInRequired: "Melde dich an, um mit dem Lesen zu beginnen.",
+    unavailable: "Die Leseansicht ist nicht verfügbar.",
+    openFailed: "Diese Ausgabe konnte nicht geöffnet werden.",
+    requestFailed: "Die Leseansicht ist nicht erreichbar. Versuche es erneut.",
+    createFailed: "Der Lesevorgang konnte nicht gestartet werden. Versuche es erneut.",
+    genres: {
+      "Fairy tales": "Märchen",
+      "Fantasy": "Fantasy",
+      "Gothic": "Schauerliteratur",
+      "Satire": "Satire",
+      "Science fiction": "Science-Fiction",
+      "Short stories": "Kurzgeschichten",
+      "Other": "Sonstige",
+    },
+  },
+
   upload: {
     hero: "Neue Lektüre",
     heroInfo: "Finde ein Buch, lade eine Datei hoch oder gib Text ein, um zu starten.",
-    readingDirection: "Leserichtung",
-    readingDirectionInfo: "Wähle die Sprache, aus der du liest, und die Sprache, in der du lesen wirst.",
-    from: "Von",
-    to: "Nach",
-    sourceLang: "Ausgangssprache",
-    targetLang: "Lesesprache",
-    translateAlignInfo: "Du kannst die Übersetzung lesen, während die Wortmarkierungen geladen werden.",
+    sourceLang: "Ich spreche {language}",
+    targetLang: "Ich möchte auf {language} lesen",
+    swapLanguages: "Sprachen tauschen",
+    select: "Auswählen",
     startReading: "Mit dem Lesen beginnen",
     progress: {
       downloadingBook: "Buch wird heruntergeladen…",
@@ -1339,24 +1560,28 @@ export const de = {
       pasteText: "Text eingeben",
     },
     importEbook: {
-      searchBy: "Nach Buchtitel oder Autorennamen suchen...",
+      searchBy: "Nach Titel oder Autor suchen",
       language: "Sprache",
-      author: "Autor",
-      filterByAuthor: "Nach Autor filtern...",
       searchGutenberg: "Nach einem Buch oder Autor suchen",
       searching: "Bücher werden gesucht…",
-      enterTitle: "Gib einen Titel oder Autor ein und drücke dann Enter.",
       booksFound: "Bücher gefunden",
+      bookFound: "Buch gefunden",
+      downloads: "Downloads",
+      translatedBy: "Übersetzt von",
       showing: "Angezeigt",
       prev: "Zurück",
       next: "Weiter",
     },
     uploadFile: {
-      dragAndDrop: "Ziehen und ablegen",
-      or: "oder",
-      browseFiles: "Dateien durchsuchen",
+      choose: "Datei auswählen",
+      dropHint: "oder eine Datei hier ablegen",
+      change: "Ändern",
+      remove: "Entfernen",
+      unsupported: "Wähle eine TXT-, EPUB- oder PDF-Datei aus.",
     },
     pasteText: {
+      expand: "Textfeld vergrößern",
+      collapse: "Textfeld verkleinern",
       pasteOrType: "Füge hier deinen Text ein oder tippe ihn ein...",
     },
   },
@@ -1467,6 +1692,7 @@ export const de = {
       closePanel: "Bereich schließen",
       showStudy: "Lerntext anzeigen",
       hideStudy: "Lerntext ausblenden",
+      loadingPage: "Seite wird geladen",
       showReference: "Referenztext anzeigen",
       hideReference: "Referenztext ausblenden",
       page: "Seite",
@@ -1486,7 +1712,7 @@ export const de = {
       retranslatePage: "Diese Seite neu übersetzen",
       blur: "Unschärfe",
       blurSettingsLabel: "Unschärfeeinstellungen",
-      blurHeading: { click: "Zum Aufdecken klicken", tap: "Zum Aufdecken tippen" },
+      blurHeading: { click: "Unschärfe per Klick umschalten", tap: "Unschärfe per Antippen umschalten" },
       blurInstruction: "Text auswählen, um ihn ein- oder auszublenden",
       swapSourceTarget: "Lernrichtung für dieses Buch wechseln",
       translating: "Übersetzung läuft…",
@@ -1629,7 +1855,8 @@ export const it = {
   // Navigation Bar
   // -------------------------
   nav: {
-    translate: "Traduci",
+    learning: "Imparo",
+    browse: "Sfoglia",
     library: "Biblioteca",
     review: "Ripasso",
     preferences: "Preferenze",
@@ -1639,16 +1866,56 @@ export const it = {
   // -------------------------
   // Upload Page
   // -------------------------
+  browse: {
+    heading: "Trova la tua prossima lettura",
+    readingIn: "Lettura in",
+    edition: "Lettura in {language} · Lingua originale: {original}",
+    addText: "Aggiungi un tuo testo",
+    signInToAdd: "Accedi per aggiungere un testo",
+    booksLabel: "Libri del catalogo",
+    searchLabel: "Cerca nel catalogo",
+    searchHint: "Titolo, autore o genere",
+    allBooks: "Tutti i libri",
+    allLanguages: "Tutte le lingue",
+    originalsOnly: "Originali",
+    originals: "Originali in {language}",
+    oneBook: "{count} libro",
+    manyBooks: "{count} libri",
+    arrange: "Ordina i libri",
+    titleOrder: "Titolo A–Z",
+    byGenre: "Per genere",
+    display: "Visualizzazione libri",
+    covers: "Copertine",
+    compactList: "Elenco compatto",
+    empty: "Nessun libro corrisponde a questa selezione.",
+    collapse: "Riduci lo scaffale",
+    viewAll: "Mostra tutti",
+    reference: "Lingua di riferimento",
+    opening: "Apertura…",
+    signInToRead: "Accedi per leggere",
+    signInRequired: "Accedi per iniziare a leggere.",
+    unavailable: "Il lettore non è disponibile.",
+    openFailed: "Impossibile aprire questa edizione.",
+    requestFailed: "Impossibile raggiungere il lettore. Riprova.",
+    createFailed: "Impossibile iniziare la lettura. Riprova.",
+    genres: {
+      "Fairy tales": "Fiabe",
+      "Fantasy": "Fantasy",
+      "Gothic": "Letteratura gotica",
+      "Satire": "Satira",
+      "Science fiction": "Fantascienza",
+      "Short stories": "Racconti brevi",
+      "Other": "Altro",
+    },
+  },
+
   upload: {
     hero: "Nuova lettura",
     heroInfo: "Trova un libro, carica un file o inserisci del testo per iniziare.",
-    readingDirection: "Direzione di lettura",
-    readingDirectionInfo: "Scegli la lingua da cui stai leggendo e quella in cui leggerai.",
-    from: "Da",
-    to: "A",
-    sourceLang: "Lingua di origine",
-    targetLang: "Lingua di lettura",
-    translateAlignInfo: "Puoi leggere la traduzione mentre viene preparata l’evidenziazione delle parole.",
+    sourceLang: "Parlo {language}",
+    targetLang: "Voglio leggere in {language}",
+    swapLanguages: "Scambia lingue",
+    select: "Seleziona",
     startReading: "Inizia a leggere",
     progress: {
       downloadingBook: "Download del libro…",
@@ -1664,24 +1931,28 @@ export const it = {
       pasteText: "Inserisci testo",
     },
     importEbook: {
-      searchBy: "Cerca per titolo del libro o nome dell'autore...",
+      searchBy: "Cerca per titolo o autore",
       language: "Lingua",
-      author: "Autore",
-      filterByAuthor: "Filtra per autore...",
       searchGutenberg: "Cerca un libro o autore",
       searching: "Ricerca di libri…",
-      enterTitle: "Inserisci un titolo o un autore, poi premi Invio.",
       booksFound: "Libri trovati",
+      bookFound: "Libro trovato",
+      downloads: "Download",
+      translatedBy: "Traduzione di",
       showing: "Mostrati",
       prev: "Prec.",
       next: "Succ.",
     },
     uploadFile: {
-      dragAndDrop: "Trascina e rilascia",
-      or: "o",
-      browseFiles: "Sfoglia file",
+      choose: "Scegli un file",
+      dropHint: "o trascina qui un file",
+      change: "Cambia",
+      remove: "Rimuovi",
+      unsupported: "Scegli un file TXT, EPUB o PDF.",
     },
     pasteText: {
+      expand: "Espandi il campo di testo",
+      collapse: "Riduci il campo di testo",
       pasteOrType: "Incolla o scrivi qui il tuo testo...",
     },
   },
@@ -1792,6 +2063,7 @@ export const it = {
       closePanel: "Chiudi pannello",
       showStudy: "Mostra il testo di studio",
       hideStudy: "Nascondi il testo di studio",
+      loadingPage: "Caricamento della pagina",
       showReference: "Mostra il testo di riferimento",
       hideReference: "Nascondi il testo di riferimento",
       page: "Pagina",
@@ -1811,7 +2083,7 @@ export const it = {
       retranslatePage: "Ritraduci questa pagina",
       blur: "Sfocatura",
       blurSettingsLabel: "Impostazioni di sfocatura",
-      blurHeading: { click: "Fai clic per mostrare", tap: "Tocca per mostrare" },
+      blurHeading: { click: "Clic per alternare la sfocatura", tap: "Tocca per alternare la sfocatura" },
       blurInstruction: "Seleziona il testo per mostrarlo o nasconderlo",
       swapSourceTarget: "Inverti la direzione di studio per questo libro",
       translating: "Traduzione in corso…",
@@ -1946,17 +2218,10 @@ export const messages = {
   fr,
   de,
   it,
-} as const;
+} as const satisfies Record<UiLang, MessagesSchema>;
 
-// =========================
-// ( UiLang, UI_Langs )
-// -- UiLang: Key type of the available lang codes in messages
-// -- UI_LANGS: List of available lang codes in messages
-// =========================
-export type UiLang = keyof typeof messages; 
+export type UploadMessages = MessagesSchema["upload"];
 export type LangLabels = (typeof messages)[UiLang]["langs"];
-
-export const UI_LANGS = Object.keys(messages) as UiLang[]; // ["en", "es", "fr", ...]
 
 /**************************
  * `getUiLangsMap()`
@@ -1972,17 +2237,6 @@ export function getUiLangsMap(
     code,
     label: messages[uiLang].langs[code],
   }))
-}
-
-/**************************
- * `isUiLang()`
- * -- Verifies if a given string is a supported UI language
- * 
- * @param value - string to be tested
- * @returns true or false if the given string is a supported UI language
-**************************/
-export function isUiLang(value: string): value is UiLang {
-  return UI_LANGS.includes(value as UiLang);
 }
 
 /**************************

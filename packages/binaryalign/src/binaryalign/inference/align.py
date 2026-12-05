@@ -1,3 +1,4 @@
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -58,6 +59,19 @@ class ReaderAlignmentData(AlignmentData):
 STUDENT_BATCH_SIZE = 8
 # Keep the previous eight-row, 256-token attention budget when batching longer inputs.
 STUDENT_BATCH_ATTENTION_BUDGET = STUDENT_BATCH_SIZE * 256**2
+INTERNAL_HYPHEN = re.compile(r"(?<=[^\W_])([-\u2010\u2011])(?=[^\W_])")
+
+
+def _split_unlinked_words(words, links):
+    """Expand hyphenated words for scoring and retain their original indices."""
+    expanded, word_ids, piece_indices = [], [], set()
+    for i, word in enumerate(words):
+        parts = [word] if i in links else INTERNAL_HYPHEN.split(word)
+        if len(parts) > 1:
+            piece_indices.update(range(len(expanded), len(expanded) + len(parts), 2))
+        expanded.extend(parts)
+        word_ids.extend(i if part % 2 == 0 else None for part in range(len(parts)))
+    return expanded, word_ids, piece_indices
 
 
 class BinaryAlign:
@@ -181,6 +195,29 @@ class BinaryAlign:
                 candidates[j] = matches
         return candidates
 
+    def _fill_hyphen_links(self, pairs, links, threshold):
+        retry_pairs = []
+        retries = []
+        for (source, target), (forward, inverse, _) in zip(pairs, links, strict=True):
+            src, src_ids, src_pieces = _split_unlinked_words(source, forward)
+            tgt, tgt_ids, tgt_pieces = _split_unlinked_words(target, inverse)
+            if src_pieces or tgt_pieces:
+                retry_pairs.append((src, tgt))
+                retries.append((forward, inverse, src_ids, tgt_ids, src_pieces, tgt_pieces))
+
+        for retry, scores in zip(retries, self._student_grids(retry_pairs), strict=True):
+            forward, inverse, src_ids, tgt_ids, src_pieces, tgt_pieces = retry
+            # Only import links involving a split piece, excluding the hyphen itself.
+            recovered = {
+                (src_ids[i], tgt_ids[j])
+                for i, j in zip(*np.nonzero(scores >= threshold))
+                if src_ids[i] is not None and tgt_ids[j] is not None
+                and (i in src_pieces or j in tgt_pieces)
+            }
+            for i, j in sorted(recovered):
+                forward[i] = sorted({*forward.get(i, []), j})
+                inverse[j] = sorted({*inverse.get(j, []), i})
+
     def _page_links(self, pairs, threshold, selective_reverse):
         if not isinstance(self.model, WordPairStudent):
             for source, target in pairs:
@@ -192,20 +229,19 @@ class BinaryAlign:
             return
 
         grids = self._student_grids(pairs)
-        links = []
-        reverse_pairs = []
-        reverse_jobs = []
-        for i, ((source, target), grid) in enumerate(zip(pairs, grids, strict=True)):
-            forward, inverse = self._word_links(grid, threshold)
-            links.append((forward, inverse, {}))
-            if selective_reverse:
+        links = [(*self._word_links(grid, threshold), {}) for grid in grids]
+        self._fill_hyphen_links(pairs, links, threshold)
+        if selective_reverse:
+            reverse_pairs = []
+            reverse_jobs = []
+            for i, ((source, target), (_, inverse, _)) in enumerate(zip(pairs, links, strict=True)):
                 blanks = [j for j in range(len(target)) if j not in inverse]
                 if blanks:
                     reverse_pairs.append((target, source))
                     reverse_jobs.append((i, blanks))
 
-        for (i, blanks), reverse in zip(reverse_jobs, self._student_grids(reverse_pairs), strict=True):
-            links[i][2].update(self._reverse_candidates(grids[i], reverse[blanks], blanks, threshold))
+            for (i, blanks), reverse in zip(reverse_jobs, self._student_grids(reverse_pairs), strict=True):
+                links[i][2].update(self._reverse_candidates(grids[i], reverse[blanks], blanks, threshold))
         yield from links
 
     def align_text_pair(

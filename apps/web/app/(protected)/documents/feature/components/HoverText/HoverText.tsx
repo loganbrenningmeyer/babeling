@@ -1,5 +1,5 @@
 import React from "react";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { readerFonts } from "@/lib/reader-font";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,7 @@ type HoverTextProps = {
   spaces: string[];
   indexOffset?: number;
   sentenceIds?: number[];
+  annotation?: React.ReactNode;
   previewSentence?: number;
   highlightIndices?: number[];
   selectedIndices?: number[];
@@ -43,7 +44,7 @@ type HoverTextProps = {
   className?: string;
 };
 
-function blurIndexAtPointer(event: React.MouseEvent<HTMLParagraphElement>) {
+function blurIndexAtPointer(event: React.MouseEvent<HTMLElement>) {
   const target = event.target instanceof Element && event.target.closest<HTMLElement>("[data-blur-index]");
   if (target) return Number(target.dataset.blurIndex);
 
@@ -70,6 +71,7 @@ export function HoverText({
   spaces,
   indexOffset = 0,
   sentenceIds,
+  annotation,
   previewSentence,
   highlightIndices = [],
   selectedIndices = [],
@@ -86,6 +88,40 @@ export function HoverText({
   const { spoken, observePassage } = useSpokenPassage();
   const { readerFont } = useUserPreferences();
   const clusters = useMemo(() => buildClusters(words, spaces), [words, spaces]);
+
+  const passage = useRef<HTMLDivElement>(null);
+  const note = useRef<HTMLDivElement>(null);
+  const [lineEnd, setLineEnd] = useState<number | null>(null);
+  const selectedWord = selectedIndices[0];
+  const selectedSentence = sentenceIds?.[selectedWord];
+  const hasNote = Boolean(annotation);
+  useLayoutEffect(() => {
+    const root = passage.current;
+    if (!root || !hasNote || listen || selectedSentence === undefined) return;
+    function measure() {
+      if (!root || !note.current) return;
+      // Take the note out of flow to recover the uninterrupted line wrapping.
+      const slot = note.current;
+      slot.style.position = "absolute";
+      const tokens = Array.from(root.querySelectorAll<HTMLElement>(":scope > [data-hover-cluster] > [data-study-sentence]"));
+      const last = tokens.findLastIndex(token => Number(token.dataset.studySentence) === selectedSentence);
+      let end = last;
+      if (last >= 0) {
+        const top = tokens[last].getBoundingClientRect().top;
+        while (end + 1 < tokens.length && Math.abs(tokens[end + 1].getBoundingClientRect().top - top) < 1) end++;
+      }
+      slot.style.removeProperty("position");
+      setLineEnd(end >= 0 ? end : null);
+    }
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", measure);
+    };
+  }, [hasNote, selectedSentence, readerFont, listen, clusters]);
 
   // Toggle blur/unblur (initially all blurred source)
   const [internalBlurred, internalSetBlurred] = useState<Set<number>>(() =>
@@ -191,7 +227,7 @@ export function HoverText({
   const highlightSet = new Set(highlightIndices);
   const selectedSet = new Set(selectedIndices);
   const hoverMark = "bg-index-blue/[0.14] dark:bg-index-blue/20";
-  const selectionMark = "bg-amber-400/25 dark:bg-amber-400/30";
+  const selectionMark = "bg-paper-selection dark:bg-amber-400/30";
   const marks = clusters.map(cluster => {
     if (!cluster.wordText) return "";
     if (spoken) return spoken.cue && cluster.start >= spoken.cue.first && cluster.start <= spoken.cue.last ? highlightClassName : "";
@@ -215,8 +251,68 @@ export function HoverText({
   const previewScope = onBlurPreview ? areaBlur : undefined;
 
 
+  const tokens = listen ? [] : clusters.map((c, position) => {
+    // The cluster keeps punctuation attached for wrapping. Only the word receives the mark.
+    const baseIndex = c.anchorLocalIndex + indexOffset;
+    const speaking = !!spoken && c.start >= spoken.start && c.end <= spoken.end;
+    const markClass = marks[position];
+    const joinNext = markClass && marks[position + 1] === markClass
+      && !c.afterWord && !clusters[position + 1]?.beforeWord && !/[\r\n]/.test(c.afterSpace);
+    const isBlurred = isConcealed(position);
+    const glyphClass = isBlurred ? cn("inline-block", layout.blurredText) : undefined;
+
+    return (
+      <span key={baseIndex} data-hover-cluster="" data-blur-index={areaBlur ? baseIndex : undefined} className="inline">
+        <span
+          data-speaking={speaking || undefined}
+          data-study-sentence={sentenceIds?.[baseIndex]}
+          data-preview-underline={(!isBlurred && isPreviewed(c.anchorLocalIndex)) || undefined}
+          className={cn("inline-block", sentenceIds && listenStyles.ink)}
+        >
+          {c.beforeWord && <span className={glyphClass}>{c.beforeWord}</span>}
+          {c.wordText && (
+            <span
+              data-held-word={markClass === selectionMark || undefined}
+              data-blur-word={areaBlur ? "" : undefined}
+              onPointerEnter={event => {
+                if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(baseIndex);
+              }}
+              onPointerLeave={event => {
+                if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(null);
+              }}
+              onMouseDown={onWordClick ? event => {
+                // The second click belongs to the definition toggle. Keep ordinary drag selection.
+                if (event.button === 0 && event.detail === 2) event.preventDefault();
+              } : undefined}
+              onClick={event => handleClick(baseIndex, event)}
+              className={cn("cursor-pointer touch-manipulation", markClass)}
+            >
+              <span className={glyphClass}>{c.wordText}</span>
+            </span>
+          )}
+          {c.afterWord && <span className={glyphClass}>{c.afterWord}</span>}
+        </span>
+
+        <span aria-hidden data-held-word={(joinNext && markClass === selectionMark) || undefined} data-speaking={(speaking && c.end < spoken.end) || undefined}
+          data-preview-underline={(!isBlurred && !isConcealed(position + 1) && position + 1 < clusters.length
+            && isPreviewed(c.end) && isPreviewed(c.end + 1)) || undefined}
+          className={cn("select-none whitespace-pre-wrap", sentenceIds && listenStyles.ink, joinNext && markClass)}>
+          {renderSpace(c.afterSpace)}
+        </span>
+      </span>
+    );
+  });
+  if (annotation && !listen) {
+    const insertion = Math.min((lineEnd ?? tokens.length - 1) + 1, tokens.length);
+    tokens.splice(insertion, 0,
+      <div key="definition" ref={note} className="flow-root pb-3 whitespace-normal font-ui font-normal not-italic tracking-normal">
+        {annotation}
+      </div>
+    );
+  }
+
   return (
-    <p
+    <div ref={passage} role={hasNote ? undefined : "paragraph"}
       onClick={areaBlur && (event => {
         if (event.target instanceof Element && event.target.closest("[data-blur-word]")) return;
         if (window.getSelection()?.isCollapsed === false) return;
@@ -243,52 +339,8 @@ export function HoverText({
       {listen ? (
         <ListenText clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
           isPreviewed={isPreviewed} highlightClassName={highlightClassName} />
-      ) : clusters.map((c, position) => {
-        // The cluster keeps punctuation attached for wrapping. Only the word receives the mark.
-        const baseIndex = c.anchorLocalIndex + indexOffset;
-        const speaking = !!spoken && c.start >= spoken.start && c.end <= spoken.end;
-        const markClass = marks[position];
-        const joinNext = markClass && marks[position + 1] === markClass
-          && !c.afterWord && !clusters[position + 1]?.beforeWord && !/[\r\n]/.test(c.afterSpace);
-        const isBlurred = isConcealed(position);
-        const glyphClass = isBlurred ? cn("inline-block", layout.blurredText) : undefined;
-
-        return (
-          <span key={baseIndex} data-hover-cluster="" data-blur-index={areaBlur ? baseIndex : undefined} className="inline">
-            <span
-              data-speaking={speaking || undefined}
-              data-study-sentence={sentenceIds?.[baseIndex]}
-              data-preview-underline={(!isBlurred && isPreviewed(c.anchorLocalIndex)) || undefined}
-              className={cn("inline-block", sentenceIds && listenStyles.ink)}
-            >
-              {c.beforeWord && <span className={glyphClass}>{c.beforeWord}</span>}
-              {c.wordText && (
-                <span
-                  data-blur-word={areaBlur ? "" : undefined}
-                  onPointerEnter={event => {
-                    if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(baseIndex);
-                  }}
-                  onPointerLeave={event => {
-                    if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(null);
-                  }}
-                  onClick={event => handleClick(baseIndex, event)}
-                  className={cn("cursor-pointer touch-manipulation", markClass)}
-                >
-                  <span className={glyphClass}>{c.wordText}</span>
-                </span>
-              )}
-              {c.afterWord && <span className={glyphClass}>{c.afterWord}</span>}
-            </span>
-
-            <span aria-hidden data-speaking={(speaking && c.end < spoken.end) || undefined}
-              data-preview-underline={(!isBlurred && !isConcealed(position + 1) && position + 1 < clusters.length
-                && isPreviewed(c.end) && isPreviewed(c.end + 1)) || undefined}
-              className={cn("select-none whitespace-pre-wrap", sentenceIds && listenStyles.ink, joinNext && markClass)}>
-              {renderSpace(c.afterSpace)}
-            </span>
-          </span>
-        );
-      })}
-    </p>
+      ) : tokens}
+      {listen && annotation}
+    </div>
   )
 }

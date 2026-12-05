@@ -1,0 +1,55 @@
+.panel {
+  container: book-search / inline-size;
+}
+
+.expandedFilter {
+  display: none;
+}
+
+@container book-search (min-width: 35rem) {
+  .expandedFilter {
+    display: var(--book-filter-display, flex);
+  }
+
+  .compactFilter {
+    display: var(--book-disclosure-display, none);
+  }
+}
+
+/* Share the extra compact height between the controls and the lower margin. */
+.controls {
+  padding-top: clamp(0.75rem, calc(var(--compact-height) - 11.25rem), 1.5rem);
+}
+
+/* Use available viewport height even while the form is at its content height. */
+:global([data-short-input]) .panel {
+  --book-filter-display: none;
+  --book-disclosure-display: block;
+}
+
+:global([data-short-input]) .controls {
+  flex-direction: row;
+  align-items: center;
+  padding-block: 0.375rem;
+}
+
+:global([data-short-input]) .compactFilter {
+  max-width: 44%;
+}
+
+@media (max-height: 32rem) {
+  .expandedFilter {
+    display: none;
+  }
+
+  .compactFilter {
+    display: block;
+    max-width: 44%;
+  }
+
+  .controls {
+    flex-direction: row;
+    align-items: center;
+    padding-block: 0.375rem;
+  }
+}

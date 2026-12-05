@@ -1,11 +1,13 @@
-import "./globals.css";
+import "@/app/globals.css";
+import { headers } from "next/headers";
+import { browserUiLanguage, isUiLang } from "./i18n/locales";
 import { ClerkProvider } from "@clerk/nextjs";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 
 import { UserPreferencesProvider } from "@/components/UserPreferencesProvider";
 import { AppNav } from "@/components/AppNav";
-import { getInitialTheme } from "@/lib/server-api";
+import { getInitialPreferences } from "@/lib/server-api";
 
 import { DM_Sans, Inter, Source_Sans_3, Spectral } from "next/font/google";
 
@@ -34,18 +36,21 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   // Resolve the saved theme before the first render to reduce theme flicker.
-  const initialTheme = await getInitialTheme();
+  const [prefs, requestHeaders] = await Promise.all([getInitialPreferences(), headers()]);
+  const browserLang = browserUiLanguage(requestHeaders.get("accept-language"));
+  const initialUiLang = prefs?.uiLang && isUiLang(prefs.uiLang) ? prefs.uiLang : browserLang;
+  const initialTheme = prefs?.theme;
 
   return (
     <html
-      lang="en"
+      lang={initialUiLang}
       className={`${dm_sans.variable} ${spectral.variable} ${sourceSans.variable} ${inter.variable}${initialTheme === "dark" ? " dark" : ""}`}
     >
       <body className="font-ui min-h-screen antialiased">
         <ClerkProvider
           afterSignOutUrl="/"
         >
-          <UserPreferencesProvider initialTheme={initialTheme ?? "system"}>
+          <UserPreferencesProvider browserLang={browserLang} initialUiLang={initialUiLang} initialTheme={initialTheme ?? "system"}>
             <AppNav />
 
             <main className="w-full h-full">{children}</main>

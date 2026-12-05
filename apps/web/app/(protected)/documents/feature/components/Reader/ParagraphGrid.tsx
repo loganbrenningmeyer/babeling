@@ -1,5 +1,6 @@
 "use client";
 
+import { PassageIndicator } from "./PassageLoading";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ export type ReaderPane = "study" | "help";
 type ParagraphGridProps = {
   session: ReaderSession | null;
   translation: TranslateResponse | null;
+  translationStatus: string | null;
   sourceText: string;
   hideHelp: boolean;
   documentId: number;
@@ -47,6 +49,7 @@ type ParagraphGridProps = {
   // Target click
   onTargetWordClick?: (idx: number, el: HTMLElement, observe: ObserveDefinitionPassage) => void;
   annotation: React.ReactNode;
+  onCloseAnnotation: () => void;
   selectedIndex: number | null;
   selectedSourceIndices: number[];
   listenScope: BlurMode | null;
@@ -220,6 +223,7 @@ function buildRows(
 export function ParagraphGrid({
   session,
   translation,
+  translationStatus,
   sourceText,
   hideHelp,
   documentId,
@@ -238,6 +242,7 @@ export function ParagraphGrid({
   onSourceHover,
   onTargetHover,
   onTargetWordClick,
+  onCloseAnnotation,
   annotation,
   selectedIndex,
   selectedSourceIndices,
@@ -329,10 +334,21 @@ export function ParagraphGrid({
     const anchor = pendingAnchor.current;
     pendingAnchor.current = null;
     const scroll = anchor?.word.closest<HTMLElement>("[data-reader-scroll]");
-    if (anchor && scroll) scroll.scrollTop += anchor.word.getBoundingClientRect().top - anchor.top;
+    if (!anchor || !scroll) return;
+    // The note measures the sentence line in its layout effect before this frame.
+    const frame = requestAnimationFrame(() => {
+      if (anchor.word.isConnected) scroll.scrollTop += anchor.word.getBoundingClientRect().top - anchor.top;
+    });
+    return () => cancelAnimationFrame(frame);
   }, [selectedIndex]);
 
   function activateStudyWord(index: number, word: HTMLElement, detail: number, observe: ObserveDefinitionPassage) {
+    if (annotation && index === selectedIndex) {
+      lastTap.current = null;
+      setTap(null);
+      onCloseAnnotation();
+      return;
+    }
     // Keyboard and assistive activations have no pointer click count.
     if (detail > 0 && window.matchMedia("(width < 48rem)").matches) {
       const time = performance.now();
@@ -432,6 +448,7 @@ export function ParagraphGrid({
             const targetSlice = isSwapped ? srcSlice : tgtSlice;
             study = (
               <HoverText
+                annotation={row.parId === selectedParagraph ? annotation : null}
                 sentenceIds={(isSwapped ? session.alignment.src : session.alignment.tgt).sentIds}
                 previewSentence={previewSentence}
                 words={targetSlice.words}
@@ -482,19 +499,20 @@ export function ParagraphGrid({
           } else {
             const paragraph = preview.get(row.parId);
             if (!paragraph) return null;
-            const renderText = (value: string | null, isHelp: boolean) => (
-              <p aria-hidden={value === null || undefined} className={cn(
-                readerFonts[readerFont].className, "whitespace-pre-wrap text-left",
-                isHelp ? referenceTextClass : blockStyle.textClassName,
-                value !== null && isHelp && hideHelp && ["select-none", layout.blurredText],
-              )}>
-                {value ?? (
-                  <span className="select-none box-decoration-clone rounded bg-muted-foreground/20 text-transparent motion-safe:animate-pulse">
-                    {paragraph.original}
-                  </span>
-                )}
-              </p>
-            );
+            const renderText = (value: string | null, isHelp: boolean) => {
+              if (value === null) {
+                return translationStatus && row.parId === orderedParIds[0]
+                  ? <PassageIndicator kind="typing" label={translationStatus} />
+                  : null;
+              }
+              return (
+                <p className={cn(
+                  readerFonts[readerFont].className, "whitespace-pre-wrap text-left",
+                  isHelp ? referenceTextClass : blockStyle.textClassName,
+                  isHelp && hideHelp && ["select-none", layout.blurredText],
+                )}>{value}</p>
+              );
+            };
             study = renderText(isSwapped ? paragraph.original : paragraph.translated, false);
             help = renderText(isSwapped ? paragraph.translated : paragraph.original, true);
           }
@@ -504,7 +522,6 @@ export function ParagraphGrid({
               <div className={layout.cell} inert={expandedPane === "help"}>
                 <div className={blockStyle.wrapperClassName}>{study}</div>
               </div>
-              {row.parId === selectedParagraph && annotation}
 
               <div className={layout.cell} inert={expandedPane === "study"}>
                 <div className={blockStyle.wrapperClassName}>{help}</div>

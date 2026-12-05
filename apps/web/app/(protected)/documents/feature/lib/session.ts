@@ -3,7 +3,7 @@ import type { ReaderSession } from "../types/readerSession";
 
 /**************************
  * `makeInitialUiState()`
- * -- Initial UI begins with all source blurred and navigation at beginning
+ * -- Each page starts with no words revealed when Blur is enabled.
  **************************/
 export function makeInitialUiState(srcWordCount: number) {
   return {

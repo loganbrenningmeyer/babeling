@@ -12,10 +12,12 @@ RUN apt-get update && apt-get install -y \
 
 # Copy API code
 COPY services/api ./services/api
+COPY scripts/build_gutenberg_search.py ./scripts/build_gutenberg_search.py
 COPY packages/binaryalign ./packages/binaryalign
 COPY packages/babeling-nlp ./packages/babeling-nlp
 
 ENV PYTHONUNBUFFERED=1 \
+    GUTENBERG_CATALOG_PATH=/mnt/data/gutenberg.sqlite \
     PIP_NO_CACHE_DIR=1 \
     BABELING_ALIGN_BACKEND=modal
 

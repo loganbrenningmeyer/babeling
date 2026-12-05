@@ -23,7 +23,7 @@ def _get_or_create_prefs(db: Session, user_id: int) -> UserPreferences:
 
     # -- Prefs don't exist: Create defaults
     if row is None:
-        row = UserPreferences(user_id=user_id)
+        row = UserPreferences(user_id=user_id, preferred_ui_lang="auto")
         db.add(row)
         db.commit()
         db.refresh(row)

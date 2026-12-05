@@ -4,7 +4,7 @@ import { Star, X } from "lucide-react";
 import { useMessages } from "@/app/hooks/useMessages";
 import { Button } from "@/components/ui/button";
 import layout from "../Reader/ReaderLayout.module.css";
-import { PendingGloss } from "./AnnotateSkeleton";
+import { PassageIndicator } from "../Reader/PassageLoading";
 import { useAnnotationSpeech } from "./useAnnotationSpeech";
 import { UsageDetails, WordMetadata, type DefineEntry, type ExplainEntry } from "./AnnotateCard";
 
@@ -52,7 +52,11 @@ export function InlineAnnotation({ anchor, loading, defineData, explainData, tgt
           </Button>
         </div>
         {!loading && <WordMetadata observe={headword.observe} entry={defineData} form={form} tgtLang={tgtLang} audioFallback={labels.pronounceWord} />}
-        {loading ? <PendingGloss label={labels.lookingUp} /> : (
+        {loading ? (
+          <div className="mt-2 min-h-[1.55rem]">
+            <PassageIndicator kind="typing" label={labels.lookingUp} />
+          </div>
+        ) : (
           <p aria-live="polite" className="mt-2 max-w-[50ch] text-lg font-medium leading-snug">
             {defineData?.gloss || labels.defUnavailable}
           </p>

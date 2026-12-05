@@ -3,7 +3,7 @@ import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 
 
 /**************************
- * POST: /api/documents/upload
+ * POST: /api/documents/browse
  * -- Parse uploaded file and save as Document to database
  **************************/
 export async function POST(req: Request) {
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   // Forward multipart fields / let fetch set the content type and boundary.
   const form = await req.formData();
 
-  const res = await fetch(`${API_BASE_URL}/documents/upload`, {
+  const res = await fetch(`${API_BASE_URL}/documents/browse`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,

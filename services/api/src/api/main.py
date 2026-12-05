@@ -8,9 +8,11 @@ from api.services.translation_pipeline import TranslationFailedError
 from api.routes import (
     align,
     annotate,
+    catalog,
     auth,
     documents,
     glossary_items,
+    gutenberg_search,
     library,
     page_translations,
     pronounce,
@@ -43,6 +45,8 @@ app.add_middleware(
 # Apply legacy schema compatibility / mount API routers
 # -------------------------
 ensure_database_compatibility()
+app.include_router(catalog.router)
+app.include_router(gutenberg_search.router)
 app.include_router(align.router)
 app.include_router(annotate.router)
 app.include_router(auth.router)

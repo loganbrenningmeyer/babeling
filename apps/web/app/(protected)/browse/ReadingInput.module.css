@@ -1,0 +1,203 @@
+/* Keep the tab strip in place. */
+.dialog:has(.input) {
+  top: calc(var(--input-offset, 0px) + max(0.5rem, (var(--input-height, 100dvh) - 46rem) / 2));
+  translate: -50% 0;
+  overflow: visible;
+}
+
+.dialog:has(.actions) {
+  padding-bottom: 0;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+}
+
+.selectAction,
+.cancelAction {
+  min-height: 2.5rem;
+  padding-inline: 0.875rem;
+  background: transparent;
+  font: 500 0.875rem/1.25 var(--font-mono);
+  cursor: pointer;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.25rem;
+  text-decoration-skip-ink: none;
+}
+
+.selectAction {
+  color: var(--index-blue);
+  border: 1px solid currentColor;
+}
+
+.cancelAction {
+  color: var(--foreground);
+  border: 0;
+}
+
+.selectAction:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  :is(.selectAction, .cancelAction):enabled:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+:is(.selectAction, .cancelAction):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  text-decoration-color: currentColor;
+}
+
+.dialog .input {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--input-height, 100dvh) - 8.5rem);
+}
+
+.tabs {
+  min-height: 0;
+  --compact-height: clamp(12rem, calc(var(--input-height, 100dvh) / 3), 14rem);
+  height: min(var(--compact-height), calc(var(--input-height, 100dvh) - 8.5rem));
+}
+
+.tabs:has([data-state="active"] > [data-book-search="active"]),
+.tabs:has([data-input-panel="paste"][data-state="active"][data-expanded="true"]) {
+  height: min(38.5rem, calc(var(--input-height, 100dvh) - 8.5rem));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabs {
+    transition: height 150ms ease-out;
+  }
+}
+
+.widget {
+  position: fixed;
+  --corner-gap: 1rem;
+  --corner-inset: max(var(--corner-gap), env(safe-area-inset-right), env(safe-area-inset-bottom));
+  right: var(--corner-inset);
+  bottom: var(--corner-inset);
+  z-index: 30;
+  width: min(27rem, calc(100% - 2rem));
+  border-radius: 0 999px 999px 0;
+  padding: 0.75rem;
+  --advance: 0px;
+  --arrow-reach: 0px;
+}
+
+@media (min-width: 640px) {
+  .widget {
+    --corner-gap: 1.5rem;
+  }
+}
+
+/* Extend the surface independently of the content grid. */
+.widget::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--advance)) 0 0;
+  z-index: -1;
+  border-radius: inherit;
+  --widget-border: color-mix(in srgb, var(--border-strong) 75%, var(--foreground));
+  border: 1px solid var(--widget-border);
+  border-left: 2px solid color-mix(in srgb, var(--index-blue) 40%, var(--widget-border));
+}
+
+/* Stretch the reading button's hit area to the fixed card. */
+.widget button::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--advance)) 0 0;
+  border-radius: 0 999px 999px 0;
+}
+
+.arrowDisc {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  translate: var(--advance) 0;
+  border-radius: 999px;
+  background: var(--index-blue);
+}
+
+.readingArrow {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+
+.readingArrow svg {
+  translate: var(--arrow-reach) 0;
+}
+
+/* The tail rides with the disc; the shaft follows the head's extra reach. */
+.readingArrow::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 4px;
+  right: calc(5px - var(--arrow-reach));
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .widget::before { transition: right 180ms ease-out; }
+  .readingArrow::before { transition: right 180ms ease-out; }
+  .readingArrow svg,
+  .arrowDisc { transition: translate 180ms ease-out; }
+
+  .widget:has(button:focus-visible) {
+    --advance: 5px;
+    --arrow-reach: 3px;
+  }
+
+  @media (hover: hover) {
+    .widget:has(button:hover) {
+      --advance: 5px;
+      --arrow-reach: 3px;
+    }
+  }
+}
+
+.widget:has(button:focus-visible)::before {
+  outline: 2px solid var(--index-blue);
+  outline-offset: 2px;
+}
+
+.dialog > [data-slot="dialog-close"] {
+  top: 1px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.dialog > [data-slot="dialog-close"]::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + 9px);
+  left: 50%;
+  translate: -50% 0;
+  width: 0.875rem;
+  border-bottom: 1px solid currentColor;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.dialog > [data-slot="dialog-close"]:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}

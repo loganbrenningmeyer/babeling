@@ -7,7 +7,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   const { userId } = await auth();
 
   if (!userId) {
-    redirect("/?auth=sign-up&redirect_to=/upload&auth_request=protected-layout");
+    redirect("/?auth=sign-up&redirect_to=/browse&auth_request=protected-layout");
   }
 
   // Bridge the authenticated Clerk session to the app's database user for these routes.

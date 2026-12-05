@@ -974,10 +974,10 @@ def split_and_save(
 
 
 # -------------------------
-# POST: /api/documents/upload
+# POST: /api/documents/browse
 # -- Parse file and create new document
 # -------------------------
-@router.post("/upload")
+@router.post("/browse")
 def create_document_with_file(
     title: str = Form(...),
     src_lang: str = Form(...),
