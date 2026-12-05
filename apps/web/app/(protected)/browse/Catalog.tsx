@@ -148,7 +148,9 @@ export default function Catalog({ books }: { books: Book[] }) {
         <h1>{copy.heading}</h1>
         <div className="flex flex-wrap items-center gap-4">
           <Dialog open={inputOpen} onOpenChange={setInputOpen}>
-            <DialogTrigger className={inputStyles.selectAction}>+ {copy.addText}</DialogTrigger>
+            <DialogTrigger className={`${inputStyles.selectAction} ${inputStyles.addTextAction}`}>
+              + {copy.addText}
+            </DialogTrigger>
             <DialogContent
               closeLabel={m.library.close}
               aria-describedby={undefined}

@@ -22,11 +22,15 @@
   min-height: 2.5rem;
   padding-inline: 0.875rem;
   background: transparent;
-  font: 500 0.875rem/1.25 var(--font-mono);
+  font: 500 0.875rem/1.25 var(--font-sans);
   cursor: pointer;
   text-decoration: underline transparent;
   text-underline-offset: 0.25rem;
   text-decoration-skip-ink: none;
+}
+
+.addTextAction {
+  font-family: var(--font-mono);
 }
 
 .selectAction {
