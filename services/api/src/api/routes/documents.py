@@ -11,7 +11,7 @@ from fastapi import (
     Response, 
     UploadFile, 
 )
-from sqlalchemy import update, select, func, and_, or_
+from sqlalchemy import select, func, and_, or_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, defer
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -19,7 +19,8 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from api.database.db import get_db
 from api.auth.users import get_current_app_user
 from api.database.models import (
-    AppUser, 
+    AppUser,
+    CatalogEdition,
     Document, 
     DocumentImage,
     DocumentPage, 
@@ -383,6 +384,55 @@ def _restore_epub_image_blocks(
     return complete
 
 
+def _repair_epub_section_titles(db: Session, document_id: int, contents: bytes) -> None:
+    """Replace legacy filename labels only when the original TOC identifies the same section."""
+    # The old importer kept the child -> parent relationship even when it used
+    # the spine filename for the parent. Ordinary unlisted spine pages need no repair.
+    parent_ids = select(DocumentSection.parent_section_id).where(
+        DocumentSection.document_id == document_id, DocumentSection.parent_section_id.is_not(None)
+    )
+    sections = db.scalars(select(DocumentSection).where(DocumentSection.id.in_(parent_ids)))
+    fallback_sections = [
+        section for section in sections
+        if section.section_key.endswith("#")
+        and section.title == Path(section.section_key[:-1]).stem.replace("_", " ").replace("-", " ").strip()
+    ]
+    if fallback_sections:
+        titles = EpubParser().toc_titles(contents)
+        for section in fallback_sections:
+            if title := titles.get(section.section_key):
+                section.title = title
+
+
+def _save_epub_cover(
+    db: Session, doc: Document, data: bytes | None, media_type: str | None,
+) -> None:
+    if doc.cover_image_id is not None or not data or not media_type:
+        return
+
+    digest = hashlib.sha256(data).hexdigest()
+    image_id = db.scalar(
+        select(DocumentImage.id)
+        .where(DocumentImage.document_id == doc.id, DocumentImage.content_sha256 == digest)
+        .order_by(DocumentImage.id)
+        .limit(1)
+    )
+    if image_id is None:
+        key = f"__cover__:{digest[:16]}"
+        db.execute(
+            insert(DocumentImage)
+            .values(
+                document_id=doc.id, image_key=key, href="__cover__",
+                media_type=media_type, byte_length=len(data), content_sha256=digest, data=data,
+            )
+            .on_conflict_do_nothing(index_elements=[DocumentImage.document_id, DocumentImage.image_key])
+        )
+        image_id = db.scalar(select(DocumentImage.id).where(
+            DocumentImage.document_id == doc.id, DocumentImage.image_key == key,
+        ))
+    doc.cover_image_id = image_id
+
+
 def _save_epub_document(
     *,
     epub_doc: EpubDocument,
@@ -429,10 +479,13 @@ def _save_epub_document(
         # If doc exists, ensure user membership / return ID
         # -------------------------
         if existing_doc is not None:
-            if existing_doc.source_file_hash == source_file_hash and not existing_doc.epub_images_complete:
-                existing_doc.epub_images_complete = _restore_epub_image_blocks(
-                    db, existing_doc.id, epub_doc, epub_pages
-                )
+            if existing_doc.source_file_hash == source_file_hash:
+                _repair_epub_section_titles(db, existing_doc.id, file_bytes)
+                if not existing_doc.epub_images_complete:
+                    existing_doc.epub_images_complete = _restore_epub_image_blocks(
+                        db, existing_doc.id, epub_doc, epub_pages
+                    )
+                _save_epub_cover(db, existing_doc, epub_doc.cover_bytes, epub_doc.cover_media_type)
             document_id = _update_document_membership(existing_doc, db, user.id)
             return _reader_start(db, user, document_id)
         
@@ -465,39 +518,7 @@ def _save_epub_document(
         db.add_all(image_rows)
         db.flush()
 
-        # -------------------------
-        # Insert Cover Image (DocumentImage)
-        # -------------------------
-        cover_image_db_id: int | None = None
-
-        if epub_doc.cover_bytes:
-            cover_sha = hashlib.sha256(epub_doc.cover_bytes).hexdigest()
-
-            # -- Reuse existing inserted image if same bytes
-            cover_match = next(
-                (r for r in image_rows if r.content_sha256 == cover_sha),
-                None,
-            )
-            if cover_match is not None:
-                cover_image_db_id = cover_match.id
-            else:
-                # -- Insert dedicated cover image row
-                cover_key = f"__cover__:{cover_sha[:16]}"
-                cover_row = DocumentImage(
-                    document_id=doc.id,
-                    image_key=cover_key,
-                    href="__cover__",
-                    media_type=epub_doc.cover_media_type,
-                    byte_length=len(epub_doc.cover_bytes),
-                    content_sha256=cover_sha,
-                    data=epub_doc.cover_bytes,
-                )
-                db.add(cover_row)
-                db.flush()
-                cover_image_db_id = cover_row.id
-
-        # -- Set cover image foreign key (DocumentImage.id)
-        doc.cover_image_id = cover_image_db_id
+        _save_epub_cover(db, doc, epub_doc.cover_bytes, epub_doc.cover_media_type)
         db.flush()
 
         # -- Construct mapping: DocumentImage.image_key -> DocumentImage.id
@@ -1015,6 +1036,12 @@ def create_document_with_file(
                 known_file = known_file.where(Document.epub_images_complete.is_(True))
             existing = db.scalar(known_file)
             if existing is not None:
+                if suffix == ".epub":
+                    _repair_epub_section_titles(db, existing.id, contents)
+                    if existing.cover_image_id is None and not existing.editorial_cover_id:
+                        cover = EpubParser().read_cover(contents)
+                        if cover:
+                            _save_epub_cover(db, existing, *cover)
                 document_id = _update_document_membership(existing, db, user.id)
                 return _reader_start(db, user, document_id)
 
@@ -1089,15 +1116,23 @@ def load_document(
     # -------------------------
     # Authorize via user_documents ownership
     # -------------------------
+    catalog_book_id = (
+        select(CatalogEdition.book_id)
+        .where(CatalogEdition.document_id == Document.id)
+        .order_by(CatalogEdition.book_id)
+        .limit(1)
+        .scalar_subquery()
+    )
     entry = db.execute(
-        select(Document, UserDocuments.study_original, UserDocuments.custom_title)
+        select(Document, UserDocuments, catalog_book_id)
         .options(defer(Document.src_text))
         .join(UserDocuments, UserDocuments.document_id == Document.id)
         .where(Document.id == document_id, UserDocuments.user_id == user.id)
     ).one_or_none()
     if entry is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    doc, study_original, custom_title = entry
+    doc, membership, book_id = entry
+    custom_title = membership.custom_title
 
     # -------------------------
     # Get DocumentSections by order_index
@@ -1170,12 +1205,15 @@ def load_document(
         ).scalar_one_or_none()
 
     return DocumentLoadResponse(
-        study_original=study_original,
+        study_original=membership.study_original,
+        study_directions=membership.study_directions,
         document_id=doc.id,
         title=custom_title or doc.title,
         author=doc.source_file_author,
         source_kind=doc.source_kind,
+        catalog_book_id=book_id,
         cover_image_id=doc.cover_image_id,
+        cover_url=doc.cover_url,
         src_lang=doc.src_lang,
         tgt_lang=latest_tgt_lang,
         total_pages=doc.total_pages,
@@ -1234,13 +1272,20 @@ def save_study_direction(
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
 ) -> Response:
-    result = db.execute(
-        update(UserDocuments)
-        .where(UserDocuments.document_id == document_id, UserDocuments.user_id == user.id)
-        .values(study_original=direction.study_original)
-    )
-    if result.rowcount == 0:
+    membership = db.scalar(select(UserDocuments).where(
+        UserDocuments.document_id == document_id, UserDocuments.user_id == user.id,
+    ).with_for_update())
+    if membership is None:
         raise HTTPException(status_code=404, detail="Document not found")
+    if direction.tgt_lang:
+        directions = dict(membership.study_directions or {})
+        if direction.study_original is None:
+            directions.pop(direction.tgt_lang, None)
+        else:
+            directions[direction.tgt_lang] = direction.study_original
+        membership.study_directions = directions
+    else:
+        membership.study_original = direction.study_original
     db.commit()
     return Response(status_code=204)
 

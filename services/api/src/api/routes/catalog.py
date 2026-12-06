@@ -1,7 +1,7 @@
 """Browse published editions and open one through the normal library membership."""
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
-from sqlalchemy import select, func
+from sqlalchemy import or_, case, select, func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -9,7 +9,7 @@ from api.auth.users import get_current_app_user
 from api.database.db import get_db
 from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, CatalogLanguagePair, Document, DocumentImage,
-    DocumentReadProgress, UserDocuments,
+    DocumentReadProgress, EditorialCover, UserDocuments,
 )
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
@@ -18,7 +18,8 @@ router = APIRouter(prefix="/catalog", tags=["catalog"])
 @router.get("")
 def catalog(db: Session = Depends(get_db)):
     editions = db.execute(
-        select(CatalogBook, CatalogEdition, CatalogLanguagePair.reference_lang, Document.cover_image_id)
+        select(CatalogBook, CatalogEdition, CatalogLanguagePair.reference_lang,
+               Document.cover_image_id, Document.editorial_cover_id, Document.total_pages)
         .join(CatalogEdition, CatalogEdition.book_id == CatalogBook.book_id)
         .join(Document, Document.id == CatalogEdition.document_id)
         .join(CatalogLanguagePair, (CatalogLanguagePair.book_id == CatalogEdition.book_id)
@@ -26,32 +27,81 @@ def catalog(db: Session = Depends(get_db)):
         .order_by(CatalogBook.book_id, CatalogEdition.lang, CatalogLanguagePair.reference_lang)
     )
     cards = {}
-    for book, edition, reference, cover_image_id in editions:
+    for book, edition, reference, cover_image_id, editorial_cover_id, total_pages in editions:
         card = cards.setdefault(book.book_id, dict(
             id=book.book_id, author=book.author, original=book.original_lang,
             genres=book.genres, cover=book.cover_path, editions={},
         ))
-        if edition.lang == book.original_lang and cover_image_id is not None:
-            card["cover"] = f"/api/catalog/{book.book_id}/cover"
-        available = card["editions"].setdefault(edition.lang, dict(title=edition.display_title, references=[]))
+        if edition.lang == book.original_lang:
+            if editorial_cover_id:
+                card["cover"] = EditorialCover.url(editorial_cover_id)
+            elif cover_image_id is not None:
+                card["cover"] = f"/api/catalog/{book.book_id}/cover"
+        available = card["editions"].setdefault(edition.lang, dict(title=edition.display_title, totalPages=total_pages, references=[]))
         available["references"].append(reference)
     return list(cards.values())
 
 
+@router.get("/library")
+def catalog_library(db: Session = Depends(get_db), user: AppUser = Depends(get_current_app_user)):
+    # Include memberships without progress and ignore references no longer offered for this edition.
+    matching_pair = select(CatalogLanguagePair.book_id).where(
+        CatalogLanguagePair.book_id == CatalogEdition.book_id,
+        CatalogLanguagePair.reading_lang == CatalogEdition.lang,
+        CatalogLanguagePair.reference_lang == DocumentReadProgress.tgt_lang,
+    ).correlate(CatalogEdition, DocumentReadProgress).exists()
+    rows = db.execute(
+        select(CatalogEdition.book_id, CatalogEdition.lang, DocumentReadProgress.tgt_lang,
+               DocumentReadProgress.current_page_number)
+        .select_from(CatalogEdition)
+        .join(UserDocuments, UserDocuments.document_id == CatalogEdition.document_id)
+        .outerjoin(DocumentReadProgress, (DocumentReadProgress.document_id == CatalogEdition.document_id)
+                   & (DocumentReadProgress.user_id == UserDocuments.user_id) & matching_pair)
+        .where(UserDocuments.user_id == user.id)
+        .order_by(DocumentReadProgress.last_read_at.desc().nulls_last(), DocumentReadProgress.id.desc())
+    ).all()
+    library = {}
+    supported = set(db.execute(select(CatalogLanguagePair.book_id, CatalogLanguagePair.reading_lang,
+                                      CatalogLanguagePair.reference_lang).where(
+        CatalogLanguagePair.book_id.in_({row[0] for row in rows})
+    )).all()) if rows else set()
+    for book_id, reading, reference, page in rows:
+        editions = library.setdefault(book_id, {})
+        editions.setdefault(reading, {"reference": reference, "page": page or 1})
+        if (book_id, reference, reading) in supported:
+            editions.setdefault(reference, {"reference": reading, "page": page or 1})
+    return library
+
+
+@router.get("/editorial-covers/{cover_id}")
+def editorial_cover(cover_id: str, db: Session = Depends(get_db)):
+    cover = db.get(EditorialCover, cover_id)
+    if cover is None:
+        raise HTTPException(404, "Editorial cover not found")
+    return Response(cover.data, media_type="image/webp", headers={
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
 @router.get("/{book_id}/cover")
 def catalog_cover(book_id: str, db: Session = Depends(get_db)):
-    image = db.scalar(
-        select(DocumentImage).select_from(CatalogBook)
+    image = db.execute(
+        select(func.coalesce(EditorialCover.data, DocumentImage.data),
+               case((EditorialCover.id.is_not(None), "image/webp"), else_=DocumentImage.media_type))
+        .select_from(CatalogBook)
         .join(CatalogEdition, (CatalogEdition.book_id == CatalogBook.book_id)
               & (CatalogEdition.lang == CatalogBook.original_lang))
         .join(Document, Document.id == CatalogEdition.document_id)
-        .join(DocumentImage, (DocumentImage.id == Document.cover_image_id)
-              & (DocumentImage.document_id == Document.id))
+        .outerjoin(EditorialCover, EditorialCover.id == Document.editorial_cover_id)
+        .outerjoin(DocumentImage, (DocumentImage.id == Document.cover_image_id)
+                   & (DocumentImage.document_id == Document.id))
         .where(CatalogBook.book_id == book_id)
-    )
-    if image is None:
+    ).one_or_none()
+    if image is None or image[0] is None:
         raise HTTPException(404, "Catalog cover not found")
-    return Response(image.data, media_type=image.media_type, headers={
+    data, media_type = image
+    return Response(data, media_type=media_type, headers={
         "Cache-Control": "public, max-age=300",
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "X-Content-Type-Options": "nosniff",
@@ -66,18 +116,37 @@ class OpenEdition(BaseModel):
 @router.post("/{book_id}/open")
 def open_edition(book_id: str, choice: OpenEdition, db: Session = Depends(get_db),
                  user: AppUser = Depends(get_current_app_user)):
-    doc_id = db.scalar(select(CatalogEdition.document_id).join(
-        CatalogLanguagePair, (CatalogLanguagePair.book_id == CatalogEdition.book_id)
-        & (CatalogLanguagePair.reading_lang == CatalogEdition.lang)
-    ).where(CatalogEdition.book_id == book_id, CatalogEdition.lang == choice.reading,
-            CatalogLanguagePair.reference_lang == choice.reference))
-    if doc_id is None:
+    editions = dict(db.execute(select(CatalogEdition.lang, CatalogEdition.document_id)
+        .join(CatalogLanguagePair, (CatalogLanguagePair.book_id == CatalogEdition.book_id)
+              & (CatalogLanguagePair.reading_lang == CatalogEdition.lang))
+        .where(CatalogEdition.book_id == book_id, or_(
+            (CatalogEdition.lang == choice.reading) & (CatalogLanguagePair.reference_lang == choice.reference),
+            (CatalogEdition.lang == choice.reference) & (CatalogLanguagePair.reference_lang == choice.reading),
+        ))).all())
+    if choice.reading not in editions:
         raise HTTPException(404, "This language pair is unavailable")
-    db.execute(insert(UserDocuments).values(user_id=user.id, document_id=doc_id, study_original=True)
+
+    # Serialize first opens so simultaneous opposite choices adopt the same edition.
+    db.scalar(select(AppUser.id).where(AppUser.id == user.id).with_for_update())
+    partners = {choice.reading: choice.reference, choice.reference: choice.reading}
+    candidates = [(DocumentReadProgress.document_id == doc_id)
+                  & (DocumentReadProgress.tgt_lang == partners[lang]) for lang, doc_id in editions.items()]
+    saved = db.scalar(select(DocumentReadProgress).where(
+        DocumentReadProgress.user_id == user.id, or_(*candidates),
+    ).order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()).limit(1))
+    doc_id = saved.document_id if saved else editions[choice.reading]
+    target = saved.tgt_lang if saved else choice.reference
+    db.execute(insert(UserDocuments).values(user_id=user.id, document_id=doc_id)
                .on_conflict_do_update(index_elements=["user_id", "document_id"],
                                       set_={"last_opened_at": func.now()}))
-    page = db.scalar(select(DocumentReadProgress.current_page_number).where(
-        DocumentReadProgress.user_id == user.id, DocumentReadProgress.document_id == doc_id,
-        DocumentReadProgress.tgt_lang == choice.reference))
+    membership = db.scalar(select(UserDocuments).where(
+        UserDocuments.user_id == user.id, UserDocuments.document_id == doc_id))
+    membership.study_directions = {**(membership.study_directions or {}), target: doc_id == editions[choice.reading]}
+    if saved is None:
+        db.execute(insert(DocumentReadProgress).values(user_id=user.id, document_id=doc_id, tgt_lang=target)
+                   .on_conflict_do_nothing(index_elements=["user_id", "document_id", "tgt_lang"]))
+    else:
+        saved.last_read_at = func.now()
+    page = saved.current_page_number if saved else 1
     db.commit()
-    return {"documentId": doc_id, "page": page or 1, "target": choice.reference}
+    return {"documentId": doc_id, "page": page, "target": target}

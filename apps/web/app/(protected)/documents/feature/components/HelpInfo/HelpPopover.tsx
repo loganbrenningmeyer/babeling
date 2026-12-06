@@ -27,7 +27,7 @@ function ShortcutRows({ rows }: { rows: { action: string; keys: string[] }[] }) 
   );
 }
 
-export function HelpPopover({ pageStyle, inert }: { pageStyle: ReaderPageStyle; inert: boolean }) {
+export function HelpPopover({ pageStyle, inert }: { pageStyle?: ReaderPageStyle; inert: boolean }) {
   const { shortcutsLabel, shortcutsBlur, pageNav, sourceNav } = useMessages().reader.helpPopover;
 
   return (
@@ -40,7 +40,7 @@ export function HelpPopover({ pageStyle, inert }: { pageStyle: ReaderPageStyle; 
       </PopoverTrigger>
       <PopoverContent data-reader-shortcuts="" data-page-style={pageStyle} align="end"
         collisionPadding={8} aria-label={shortcutsLabel}
-        className="dropdown-surface w-[19rem] max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-none border-0 bg-background p-3 font-ui text-sm text-foreground shadow-none ring-1 ring-inset ring-border focus-visible:outline-2 focus-visible:outline-ring motion-reduce:animate-none">
+        className="dropdown-surface w-[19rem] max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-none border-0 bg-background p-1.5 font-ui text-sm text-foreground shadow-none ring-1 ring-inset ring-border focus-visible:outline-2 focus-visible:outline-ring motion-reduce:animate-none">
         <section className={scopeStyles.settingsGroup}>
           <h2 className={`${scopeStyles.headingTint} font-folio text-[11px] font-semibold`}>{pageNav.header}</h2>
           <ShortcutRows rows={[

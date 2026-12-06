@@ -163,7 +163,7 @@ export function ReaderShell({
   const passageRef = useRef<HTMLDivElement>(null);
   const scrollAnchor = useRef<{ scroller: HTMLElement; row: HTMLElement; offset: number } | null>(null);
 
-  function toggleReference() {
+  function rememberPassage(collapsingReference: boolean) {
     const scroller = passageRef.current?.querySelector<HTMLElement>("[data-reader-scroll]");
     if (scroller && scroller.scrollTop > 0) {
       const top = scroller.getBoundingClientRect().top;
@@ -172,11 +172,15 @@ export function ReaderShell({
         if (bounds.bottom <= top) continue;
         // If the reference fills the viewport, bring its matching study paragraph into view.
         const study = row.firstElementChild?.getBoundingClientRect();
-        const offset = !referenceCollapsed && study && study.bottom <= top ? 0 : bounds.top - top;
+        const offset = collapsingReference && study && study.bottom <= top ? 0 : bounds.top - top;
         scrollAnchor.current = { scroller, row, offset };
         break;
       }
     }
+  }
+
+  function toggleReference() {
+    rememberPassage(!referenceCollapsed);
     interaction.onPopoverOpenChange(false);
     setReferenceCollapsed(collapsed => !collapsed);
   }
@@ -186,8 +190,12 @@ export function ReaderShell({
     if (!anchor) return;
     scrollAnchor.current = null;
     const { scroller, row, offset } = anchor;
-    scroller.scrollTop += row.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset;
-  }, [referenceCollapsed]);
+    if (row.isConnected) {
+      // Keep the same aligned paragraph visible even if the newly studied text is shorter.
+      const bounds = row.getBoundingClientRect();
+      scroller.scrollTop += bounds.top - scroller.getBoundingClientRect().top - Math.max(offset, 1 - bounds.height);
+    }
+  }, [referenceCollapsed, isSwapped]);
 
   const [definitionIndex, setDefinitionIndex] = useState<number>();
   const [listenEnabled, setListenEnabled] = useState(false);
@@ -254,6 +262,7 @@ export function ReaderShell({
           interaction.onPopoverOpenChange(false);
           setExpandedPane(expandedPane === "study" ? "help" : "study");
         } else {
+          rememberPassage(false);
           onSwapSides();
         }
       }}
@@ -273,8 +282,9 @@ export function ReaderShell({
     const label = side === "study" ? (closed ? showStudy : hideStudy) : (closed ? showReference : hideReference);
     const Icon = closed ? paneIcons[side].open : paneIcons[side].close;
     return (
-      <button type="button" title={label} aria-label={label} aria-expanded={!closed}
-        data-edge={side} className={`${layout.paneButton} ${layout.underlineControl} absolute hidden size-8 cursor-pointer place-items-center text-muted-foreground md:grid`}
+      <button data-edge={side}
+        type="button" title={label} aria-label={label} aria-expanded={!closed}
+        className={`${layout.paneButton} ${layout.underlineControl} absolute hidden size-8 cursor-pointer place-items-center text-muted-foreground md:grid`}
         onClick={() => {
           interaction.onPopoverOpenChange(false);
           setExpandedPane(closed ? null : side === "study" ? "help" : "study");

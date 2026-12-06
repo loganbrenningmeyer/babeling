@@ -1,65 +1,80 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import useSWR from "swr";
 import { useRouter } from "next/navigation";
-import { SignedIn, SignedOut, SignInButton, useAuth } from "@clerk/nextjs";
+import { SignedOut, SignInButton, useAuth } from "@clerk/nextjs";
 import Image from "next/image";
-import { Check, ChevronDown, Grid2X2, List } from "lucide-react";
+import { BookOpen, Check, ChevronDown } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { TRANSLATION_LANGS } from "@/types/langs";
+import { ReadingViewSwitch } from "@/app/components/ReadingViewSwitch";
+import caption from "@/app/components/ReadingCaption.module.css";
+import readingGrid from "@/app/components/ReadingGrid.module.css";
+import { ReadingShelf } from "@/app/components/ReadingShelf";
+import { BookSearch } from "@/app/components/BookSearch";
+import { ArrangeBy } from "@/app/components/ArrangeBy";
+import { OriginalLanguageCode } from "@/app/components/OriginalLanguageCode";
+import { getLangColors } from "@/lib/langs";
+import { LanguageOptions } from "./feature/components/LanguageOptions";
 import { useMessages } from "@/app/hooks/useMessages";
 import { toUiLang } from "@/app/i18n/messages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
-import { TabbedInputCard, type InputSelection } from "./feature/components/TabbedInputCard";
+import { AddTextPicker } from "./AddTextPicker";
+import type { InputSelection } from "./feature/components/TabbedInputCard";
 import { ReadingSelectionWidget } from "./ReadingSelectionWidget";
+import { ReadingLanguagePicker } from "./ReadingLanguagePicker";
 import { ReadingInput } from "./ReadingInput";
-import inputStyles from "./ReadingInput.module.css";
 import { defaultReadingLanguage } from "./readingLanguage";
+import { compareAuthors } from "@/lib/compareAuthors";
+import { coverFraming } from "@/lib/coverFraming";
 import { openEdition } from "./open";
 import style from "./Catalog.module.css";
 
 export type Book = {
   id: string;
   author: string;
+  authorSortName: string;
   original: string;
   genres: string[];
   cover: string | null;
-  editions: Record<string, { title: string; references: string[] }>;
+  editions: Record<string, { title: string; totalPages: number; references: string[] }>;
 };
+type CatalogLibrary = Record<string, Record<string, { reference: string | null; page: number }>>;
+
+async function fetchCatalogLibrary(): Promise<CatalogLibrary> {
+  const res = await fetch("/api/catalog/library", { cache: "no-store" });
+  if (!res.ok) throw new Error("Could not load catalog library status.");
+  return res.json();
+}
+
+function CatalogFilter({ label, pressed, disabled, onClick }: {
+  label: string; pressed: boolean; disabled?: boolean; onClick: () => void;
+}) {
+  return (
+    <button type="button" aria-pressed={pressed} disabled={disabled}
+      className={style.originalsButton} onClick={onClick}>
+      <span aria-hidden="true" className={style.originalsIndicator}>
+        {pressed && <Check size={12} strokeWidth={2.5} />}
+      </span>
+      <span>{label}</span>
+    </button>
+  );
+}
+
 const field =
   "min-h-10 cursor-pointer border-b border-border-strong bg-background px-1 text-sm text-foreground scheme-light dark:scheme-dark focus-visible:outline-index-blue";
 const button =
   "inline-flex min-h-10 items-center justify-center border border-current px-3 text-sm font-semibold cursor-pointer";
 
-// Mobile keyboards can shrink the visual viewport while leaving dvh unchanged.
-function fitInputDialog(dialog: HTMLDivElement | null) {
-  const viewport = window.visualViewport;
-  if (!dialog || !viewport) return;
-
-  const resize = () => {
-    dialog.style.setProperty("--input-height", `${viewport.height}px`);
-    dialog.style.setProperty("--input-offset", `${viewport.offsetTop}px`);
-    dialog.toggleAttribute("data-short-input", viewport.height < 512);
-  };
-
-  resize();
-  viewport.addEventListener("resize", resize);
-  viewport.addEventListener("scroll", resize);
-  return () => {
-    viewport.removeEventListener("resize", resize);
-    viewport.removeEventListener("scroll", resize);
-  };
-}
-
 export default function Catalog({ books }: { books: Book[] }) {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, userId } = useAuth();
+  const { data: library, isLoading: libraryLoading } = useSWR(userId ? ["catalog-library", userId] : null, fetchCatalogLibrary);
   const router = useRouter();
   const prefs = useUserPreferences();
   const m = useMessages();
@@ -69,59 +84,136 @@ export default function Catalog({ books }: { books: Book[] }) {
   const numbers = new Intl.NumberFormat(locale);
   const genreLabels: Readonly<Record<string, string>> = copy.genres;
   const genreLabel = (genre: string) => genreLabels[genre] ?? genre;
+  const compareLanguageNames = (a: string, b: string) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, locale);
+  const editionSlots = [...TRANSLATION_LANGS].sort(compareLanguageNames);
   const languages = [...new Set([
     ...books.flatMap(book => Object.keys(book.editions)),
     ...(prefs.tgtLang ? [prefs.tgtLang] : []),
-  ])].sort();
+  ])].sort(compareLanguageNames);
   const [override, setOverride] = useState<string[] | null>(null);
   const active = override ?? (prefs.tgtLang ? [prefs.tgtLang] : []);
-  const languageSummary = active.length ? active.map(code => names.of(code)).join(" + ") : copy.allLanguages;
-  const [originals, filter] = useState(false);
+  const selectedInDisplayOrder = languages.filter(code => active.includes(code));
+  const languageSummary = active.length > 1 ? selectedInDisplayOrder.join(" + ").toUpperCase() : active.length ? names.of(active[0]) : copy.allLanguages;
+  const [libraryFilterUser, setLibraryFilterUser] = useState<string | null>(null);
+  const libraryOnly = Boolean(isSignedIn && userId && libraryFilterUser === userId);
+  const [originals, setOriginals] = useState(false);
   const [reading, setReading] = useState("");
   const [list, setList] = useState(false);
-  const [byGenre, group] = useState(false);
+  const groupOptions = ["none", "language", "genre"] as const;
+  type Grouping = typeof groupOptions[number];
+  const [groupChoice, setGroupChoice] = useState<Grouping | null>(null);
+  const [originalsGroup, setOriginalsGroup] = useState<Grouping>("language");
+  const grouping = originals ? originalsGroup : groupChoice ?? (active.length > 1 ? "language" : "none");
+  const changeGrouping = originals ? setOriginalsGroup : setGroupChoice;
+  const [sortBy, setSortBy] = useState<"title" | "author">("title");
+  const groupLabels = {
+    none: copy.noGrouping,
+    language: originals ? copy.originalLanguageGroup : copy.readingLanguage,
+    genre: copy.byGenre,
+  };
+  function compareEntries(language: string) {
+    const collator = new Intl.Collator(language);
+    type Entry = { book: Book; title: string };
+    return (a: Entry, b: Entry) => {
+      if (sortBy === "author") {
+        const order = compareAuthors(a.book.authorSortName, b.book.authorSortName, collator);
+        if (order) return order;
+      }
+      return collator.compare(a.title, b.title);
+    };
+  }
   const [expandedShelf, expandShelf] = useState("");
-  const [inputOpen, setInputOpen] = useState(false);
   const [confirmed, confirm] = useState<InputSelection | { type: "catalog"; book: Book; reading: string; reference: string } | null>(null);
-  const confirmedBookId = confirmed?.type === "catalog" ? confirmed.book.id : null;
+  function isConfirmedEdition(book: Book, language: string) {
+    return confirmed?.type === "catalog" && confirmed.book.id === book.id && confirmed.reading === language;
+  }
   const [selected, select] = useState<Book | null>(null);
   const [reference, setReference] = useState("");
-  const [opening, setOpening] = useState(false);
+  const [requesting, setOpening] = useState(false);
+  const [navigating, startNavigation] = useTransition();
+  const opening = requesting || navigating;
   const [error, setError] = useState<"signInRequired" | "unavailable" | "openFailed" | "requestFailed" | "">("");
+  const languageOptions = (
+    <LanguageOptions label={copy.readingLanguage} languages={languages} selected={active}
+      name={code => names.of(code) ?? code}
+      onToggle={code => setOverride(active.includes(code) ? active.filter(lang => lang !== code) : [...active, code])}
+      className="flex w-fit max-w-full flex-wrap [&>button]:px-3" />
+  );
+  function hasReadingEdition(book: Book, code: string) {
+    return book.editions[code] && (!originals || book.original === code)
+      && (!libraryOnly || library?.[book.id]?.[code]);
+  }
   function matchingLanguages(book: Book) {
     const candidates = active.length ? active : Object.keys(book.editions);
-    return candidates.filter(code => book.editions[code] && (!originals || book.original === code));
+    return candidates.filter(code => hasReadingEdition(book, code));
   }
-  const filtered = books.flatMap(book => {
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const matchingBooks = normalizedQuery ? books.filter(book =>
+    [book.author, book.authorSortName, ...Object.values(book.editions).map(edition => edition.title)]
+      .some(value => value?.toLocaleLowerCase().includes(normalizedQuery))
+  ) : books;
+  const filtered = matchingBooks.flatMap(book => {
     const matches = matchingLanguages(book);
     const language = defaultReadingLanguage(book.editions, matches, prefs.srcLang, prefs.tgtLang, book.original);
     if (!language) return [];
     return [{ book, language, title: book.editions[language].title }];
-  }).sort((a, b) => a.title.localeCompare(b.title, active.length === 1 ? active[0] : locale));
-  const genres =
-    byGenre
-      ? [
-          ...new Set(
-            filtered.flatMap(({book: b}) => (b.genres.length ? b.genres : ["Other"]))
-          ),
-        ].sort((a, b) => genreLabel(a).localeCompare(genreLabel(b), locale))
-      : [""];
+  }).sort(compareEntries(active.length === 1 ? active[0] : locale));
+  const originalHeading = (languageNames: string) => copy.originals.replace("{language}", languageNames);
+  const singleLanguage = active.length === 1 ? active[0] : "";
+  type Shelf = { key: string; heading: string; language: string; entries: typeof filtered };
+  let shelves: Shelf[];
+  if (grouping === "language") {
+    const shelfLanguages = active.length ? selectedInDisplayOrder : languages;
+    shelves = shelfLanguages.flatMap(code => {
+      const entries = matchingBooks.flatMap(book => {
+        const edition = book.editions[code];
+        if (!hasReadingEdition(book, code)) return [];
+        return [{ book, language: code, title: edition.title }];
+      }).sort(compareEntries(code));
+      if (!entries.length && code !== singleLanguage) return [];
+      const label = names.of(code) ?? code;
+      const heading = originals ? originalHeading(label) : label;
+      return [{ key: code, heading, language: code, entries }];
+    });
+  } else if (grouping === "genre") {
+    const genresOf = (book: Book) => book.genres.length ? book.genres : ["Other"];
+    const genres = [...new Set(filtered.flatMap(({ book }) => genresOf(book)))];
+    shelves = genres.sort((a, b) => genreLabel(a).localeCompare(genreLabel(b), locale)).map(genre => ({
+      key: genre, heading: genreLabel(genre), language: singleLanguage,
+      entries: filtered.filter(({ book }) => genresOf(book).includes(genre)),
+    }));
+  } else {
+    let heading = copy.allBooks;
+    if (active.length) {
+      const labels = new Intl.ListFormat(locale).format(selectedInDisplayOrder.map(code => names.of(code) ?? code));
+      heading = originals ? originalHeading(labels) : labels;
+    }
+    shelves = [{ key: "all", heading, language: singleLanguage, entries: filtered }];
+  }
+  function preferredReference(book: Book, reading: string) {
+    const saved = library?.[book.id]?.[reading]?.reference;
+    return saved && book.editions[reading].references.includes(saved) ? saved : prefs.srcLang;
+  }
+  function resolveReference(book: Book, reading: string, current?: string) {
+    const refs = book.editions[reading].references;
+    if (current && refs.includes(current)) return current;
+    const preferred = preferredReference(book, reading) || "en";
+    return refs.includes(preferred) ? preferred : refs[0];
+  }
   function preview(book: Book, reading: string) {
     setReading(reading);
-    const refs = book.editions[reading].references;
-    setReference(
-      refs.includes(prefs.srcLang || "en") ? prefs.srcLang || "en" : refs[0]
-    );
+    setReference(resolveReference(book, reading));
     select(book);
     setError("");
   }
   function chooseBook(book: Book, language: string) {
-    if (book.id === confirmedBookId) {
+    if (isConfirmedEdition(book, language)) {
       confirm(null);
       setError("");
       return;
     }
-    const reference = prefs.srcLang;
+    const reference = preferredReference(book, language);
     if (isSignedIn && reference && book.editions[language].references.includes(reference)) {
       confirm({ type: "catalog", book, reading: language, reference });
       setError("");
@@ -130,11 +222,13 @@ export default function Catalog({ books }: { books: Book[] }) {
     preview(book, language);
   }
   async function open() {
-    if (confirmed?.type !== "catalog" || opening) return;
+    if (opening || confirmed?.type !== "catalog") return;
+    setError("");
     setOpening(true);
     try {
       const result = await openEdition(confirmed.book.id, confirmed.reading, confirmed.reference);
-      if (result.href) router.push(result.href);
+      const href = result.href;
+      if (href) startNavigation(() => router.push(href));
       else setError(result.error ?? "openFailed");
     } catch {
       setError("requestFailed");
@@ -143,173 +237,149 @@ export default function Catalog({ books }: { books: Book[] }) {
     }
   }
   return (
-    <article className={`${style.page} ${style.catalog}`}>
-      <header className={style.masthead}>
+    <article className={`${style.page} ${style.catalog} ${readingGrid.pageGutter}`}>
+      <header className={`${readingGrid.masthead} ${readingGrid.pageContent}`}>
         <h1>{copy.heading}</h1>
-        <div className="flex flex-wrap items-center gap-4">
-          <Dialog open={inputOpen} onOpenChange={setInputOpen}>
-            <DialogTrigger className={`${inputStyles.selectAction} ${inputStyles.addTextAction}`}>
-              + {copy.addText}
-            </DialogTrigger>
-            <DialogContent
-              closeLabel={m.library.close}
-              aria-describedby={undefined}
-              ref={fitInputDialog}
-              className={`${inputStyles.dialog} max-h-[calc(var(--input-height,100dvh)-1rem)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-none p-3 pt-9 sm:max-w-3xl sm:p-6 sm:pt-9`}
-            >
-              <DialogTitle className="sr-only">{copy.addText}</DialogTitle>
-              <SignedIn>
-                <TabbedInputCard
-                  initial={confirmed && confirmed.type !== "catalog" ? confirmed : undefined}
-                  langLabels={m.langs}
-                  uploadMsgs={m.upload}
-                  onConfirm={selection => {
-                    confirm(selection);
-                    setError("");
-                    setInputOpen(false);
-                  }}
-                />
-              </SignedIn>
-              <SignedOut>
-                <SignInButton mode="modal">
-                  <button className={button}>{copy.signInToAdd}</button>
-                </SignInButton>
-              </SignedOut>
-            </DialogContent>
-          </Dialog>
-        </div>
+        <AddTextPicker initial={confirmed?.type === "catalog" ? undefined : confirmed ?? undefined}
+          onConfirm={selection => {
+            confirm(selection);
+            setError("");
+          }} />
       </header>
       {confirmed?.type === "catalog" ? (
         <ReadingSelectionWidget
           kind="book"
           title={confirmed.book.editions[confirmed.reading].title}
           author={confirmed.book.author}
-          sourceLanguage={confirmed.reading}
-          targetLanguage={confirmed.reference}
+          languagePicker={
+            <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={code => names.of(code) ?? code}
+              source={{
+                label: copy.readingLanguage,
+                languages: Object.keys(confirmed.book.editions).sort(compareLanguageNames),
+                value: confirmed.reading,
+                onChange: code => {
+                  confirm({ ...confirmed, reading: code, reference: resolveReference(confirmed.book, code, confirmed.reference) });
+                  setError("");
+                },
+              }}
+              target={{
+                label: copy.reference,
+                languages: [...confirmed.book.editions[confirmed.reading].references].sort(compareLanguageNames),
+                value: confirmed.reference,
+                onChange: code => {
+                  confirm({ ...confirmed, reference: code });
+                  setError("");
+                },
+              }} />
+          }
           coverUrl={confirmed.book.cover}
+          coverStyle={coverFraming[confirmed.book.id]}
           busy={opening}
-          progress={copy.opening}
+          busyLabel={copy.opening}
           error={error && copy[error]}
           onStart={open}
         />
       ) : confirmed && (
         <ReadingInput key={confirmed.type} selection={confirmed} />
       )}
-      <section aria-label={copy.booksLabel} className={confirmed ? "pb-48" : undefined}>
-        <div className="mb-5 mt-1 flex flex-wrap items-center justify-between gap-x-4">
-          <div className={style.filters}>
-            <DropdownMenu>
-              <DropdownMenuTrigger className={`${field} inline-flex items-center gap-2`} aria-label={`${m.upload.importEbook.language}: ${languageSummary}`}>
-                {languageSummary}<ChevronDown size={15} aria-hidden="true" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" aria-label={m.upload.importEbook.language}>
-                <DropdownMenuCheckboxItem checked={!active.length} onCheckedChange={() => setOverride([])}>
-                  {copy.allLanguages}
-                </DropdownMenuCheckboxItem>
-                {languages.map(code => (
-                  <DropdownMenuCheckboxItem key={code} checked={active.includes(code)}
-                    onSelect={event => event.preventDefault()}
-                    onCheckedChange={checked => setOverride(checked ? [...active, code] : active.filter(value => value !== code))}>
-                    {names.of(code)}
-                  </DropdownMenuCheckboxItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <button aria-pressed={!originals} onClick={() => filter(false)}>
-              {copy.allBooks}
-            </button>
-            <button aria-pressed={originals} onClick={() => filter(true)}>
-              {active.length === 1 ? copy.originals.replace("{language}", names.of(active[0]) ?? active[0]) : copy.originalsOnly}
-            </button>
+      <section aria-label={copy.booksLabel} className={`${readingGrid.pageContent} ${confirmed ? "pb-48" : ""}`}>
+        <div className={style.languageFilter}>
+          <div className={style.languageRow}>
+            <span className="font-folio text-xs text-muted-foreground">{copy.readingLanguage}</span>
+            {languageOptions}
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className={style.total} role="status">
-              {(filtered.length === 1 ? copy.oneBook : copy.manyBooks).replace("{count}", numbers.format(filtered.length))}
-            </span>
-            <select
-              className={field}
-              aria-label={copy.arrange}
-              value={byGenre ? "genre" : "az"}
-              onChange={(e) => group(e.target.value === "genre")}
-            >
-              <option value="az">{copy.titleOrder}</option>
-              <option value="genre">{copy.byGenre}</option>
-            </select>
-            <div role="group" aria-label={copy.display} className="inline-flex rounded-lg border border-border-strong bg-background p-1">
-              {[
-                { icon: Grid2X2, label: copy.covers, compact: false },
-                { icon: List, label: copy.compactList, compact: true },
-              ].map(({ icon: Icon, label, compact }) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-label={label}
-                  title={label}
-                  aria-pressed={list === compact}
-                  className="grid size-10 cursor-pointer place-items-center rounded-md text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-index-blue aria-pressed:bg-muted aria-pressed:text-foreground"
-                  onClick={() => setList(compact)}
-                >
-                  <Icon size={compact ? 18 : 16} strokeWidth={1.8} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
+          <div className={style.languageDisclosure}>
+            <Popover>
+              <PopoverTrigger className="group cursor-pointer focus-visible:outline-2 focus-visible:outline-ring inline-flex min-h-10 max-w-full items-center gap-3 border-b border-border-strong text-sm">
+                <span className="decoration-1 underline-offset-4 group-hover:underline">{copy.readingLanguage}</span>
+                <span className="font-folio text-index-blue">{languageSummary}</span>
+                <ChevronDown aria-hidden="true" size={15} className="group-aria-expanded:rotate-180 motion-safe:transition-transform" />
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-fit max-w-[calc(100vw-2rem)] rounded-none border-0 p-0">
+                {languageOptions}
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
-        {!filtered.length && (
-          <p className="py-6">{copy.empty}</p>
-        )}
-        {genres.map((genre) => (
-          <section key={genre} className="mb-6">
-            {genre && (
-              <div className="mb-3 flex items-center justify-between border-t pt-3">
-                <h2 className="font-reading text-2xl">{genreLabel(genre)}</h2>
-                {!list &&
-                  filtered.filter(({book: b}) => b.genres.includes(genre)).length >
-                    2 && (
-                    <button
-                      className="min-h-9 cursor-pointer text-sm text-index-blue underline underline-offset-4"
-                      aria-expanded={expandedShelf === genre}
-                      onClick={() =>
-                        expandShelf(expandedShelf === genre ? "" : genre)
-                      }
-                    >
-                      {expandedShelf === genre ? copy.collapse : copy.viewAll}
-                    </button>
-                  )}
+        <div className={`${readingGrid.toolbarGap} mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}>
+          <BookSearch query={query} onChange={setQuery} label={copy.searchCatalog} />
+          <div className="flex flex-wrap items-center gap-2">
+            <CatalogFilter label={copy.originalsOnly} pressed={originals} onClick={() => setOriginals(!originals)} />
+            {isSignedIn && (
+              <CatalogFilter label={copy.inMyLibrary} pressed={libraryOnly} disabled={!library}
+                onClick={() => {
+                  setLibraryFilterUser(libraryOnly ? null : userId ?? null);
+                  if (!libraryOnly && confirmed?.type === "catalog" && !library?.[confirmed.book.id]?.[confirmed.reading]) {
+                    confirm(null);
+                  }
+                }} />
+            )}
+          </div>
+          <div className="ml-auto flex flex-wrap items-center gap-3">
+            <ArrangeBy
+              sort={{ label: m.library.sortBy, triggerLabel: copy.sort, options: ["title", "author"], labels: { title: m.library.title, author: m.library.author },
+                selected: sortBy, onChange: setSortBy }}
+              group={{ label: copy.groupBy, triggerLabel: copy.group, options: groupOptions, labels: groupLabels,
+                selected: grouping, onChange: changeGrouping }} />
+            <ReadingViewSwitch list={list} setList={setList} />
+          </div>
+        </div>
+        {shelves.map(({ key, heading, language: shelfLanguage, entries }) => (
+          <ReadingShelf key={`${grouping}-${key}`} heading={heading} language={shelfLanguage}
+            count={(entries.length === 1 ? copy.oneBook : copy.manyBooks).replace("{count}", numbers.format(entries.length))}
+            collapsible={grouping !== "none" && entries.length > 0}
+            action={grouping === "genre" && !list && entries.length > 2 && (
+              <button className="min-h-9 shrink-0 cursor-pointer text-sm text-index-blue underline underline-offset-4"
+                aria-expanded={expandedShelf === key}
+                onClick={() => expandShelf(expandedShelf === key ? "" : key)}>
+                {expandedShelf === key ? copy.collapse : copy.viewAll}
+              </button>
+            )}>
+            {list && entries.length > 0 && (
+              <div className={style.listHeadings}>
+                <span className={style.pagesHeading}>{copy.pages}</span>
+                <span className={style.editionsHeading}>{copy.readingEditions}</span>
               </div>
             )}
             <ul
               className={
                 list
-                  ? "divide-y divide-border"
-                  : genre && expandedShelf !== genre
-                    ? "grid auto-cols-[45%] grid-flow-col gap-4 overflow-x-auto pb-2 sm:auto-cols-[23%] lg:auto-cols-[18%]"
-                    : style.grid
+                  ? style.bookList
+                  : grouping === "genre" && expandedShelf !== key
+                    ? "grid auto-cols-[45%] grid-flow-col gap-4 overflow-x-auto pt-1.5 pb-2 sm:auto-cols-[23%] lg:auto-cols-[18%]"
+                    : readingGrid.grid
               }
             >
-              {filtered
-                .filter(
-                  ({book: b}) =>
-                    !genre ||
-                    (b.genres.length ? b.genres : ["Other"]).includes(genre)
-                )
-                .map(({ book: b, language, title }) => (
+              {entries.map(({ book: b, language, title }) => {
+                const saved = isSignedIn ? library?.[b.id]?.[language] : undefined;
+                const ribbon = saved && <span aria-hidden="true" className={style.libraryRibbon} title={copy.inLibrary} />;
+                const originalLabel = copy.originalLanguage.replace("{language}", names.of(b.original) ?? b.original);
+                const originalLanguage = <OriginalLanguageCode code={b.original} label={originalLabel} />;
+                return (
                   <li key={b.id}>
                     <button
-                      aria-pressed={b.id === confirmedBookId}
+                      aria-pressed={isConfirmedEdition(b, language)}
                       className={`${style.catalogEntry} ${
                         list
-                          ? "grid w-full cursor-pointer gap-1 py-3 pr-9 text-left sm:grid-cols-2"
-                          : style.book
+                          ? style.listRow
+                          : `${style.book} group/book`
                       }`}
-                      disabled={prefs.loading}
+                      disabled={prefs.loading || (isSignedIn && libraryLoading)}
                       onClick={() => chooseBook(b, language)}
                     >
-                      {!list && (
+                      {list ? (
+                        <span className={style.thumbnail} aria-hidden="true">
+                          <BookOpen size={15} />
+                          {b.cover && <Image src={b.cover} alt="" fill sizes="30px" unoptimized
+                            style={coverFraming[b.id]} className="object-cover"
+                            onError={event => { event.currentTarget.hidden = true; }} />}
+                        </span>
+                      ) : (
                         <span className={style.cover}>
                           {b.cover ? (
                             <Image
                               src={b.cover}
+                              style={coverFraming[b.id]}
                               alt=""
                               fill
                               sizes="(max-width:650px) 45vw, 210px"
@@ -323,27 +393,68 @@ export default function Catalog({ books }: { books: Book[] }) {
                               <span className="text-xs">{b.author}</span>
                             </span>
                           )}
+                          {ribbon}
                         </span>
                       )}
-                      <span
-                        className={
-                          list ? "font-reading text-lg" : style.bookTitle
-                        }
-                      >
-                        {title}
-                      </span>
-                      <span className={style.author}>{b.author}</span>
-                      {b.id === confirmedBookId && (
+                      {saved && <span className="sr-only">{copy.inLibrary}. </span>}
+                      {list ? (
+                        <>
+                          <span className={style.bookTitle}><span>{title}</span>{ribbon}</span>
+                          <span className={style.author}>
+                            {b.author}{b.author && <span aria-hidden="true"> · </span>}{originalLanguage}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className={`${caption.titleWithLanguage} block`}>
+                            <span className={`${caption.title} decoration-1 underline-offset-2 group-hover/book:underline`}>
+                              <span aria-hidden="true" className={caption.languageSpace} />{title}
+                            </span>
+                            <span className={`${caption.languageTag} inline-flex items-center`}>{originalLanguage}</span>
+                          </span>
+                          {b.author && <span className={`${caption.author} block`}>{b.author}</span>}
+                        </>
+                      )}
+                      {list && (
+                        <span className={style.pageCount}>
+                          <span className="sr-only">{copy.pages}: </span>
+                          {b.editions[language].totalPages != null ? numbers.format(b.editions[language].totalPages) : "—"}
+                        </span>
+                      )}
+                      {list && (
+                        <span className={style.rowLanguages}>
+                          <span className="sr-only">{copy.readingEditions}: </span>
+                          {editionSlots.map(code => b.editions[code] ? (
+                            <span key={code} className={getLangColors(code)?.text}>
+                              <span aria-hidden="true">{code.toUpperCase()}</span>
+                              <span className="sr-only">{names.of(code) ?? code} </span>
+                            </span>
+                          ) : <span key={code} className={style.emptySlot} aria-hidden="true" />)}
+                        </span>
+                      )}
+                      {!list && isConfirmedEdition(b, language) && (
                         <span className="absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full border border-white bg-paper-index-blue text-white">
                           <Check aria-hidden="true" size={16} strokeWidth={3} />
                         </span>
                       )}
                     </button>
                   </li>
-                ))}
+                );
+              })}
             </ul>
-          </section>
+          </ReadingShelf>
         ))}
+        {!filtered.length && (
+          <div className="py-6">
+            <p role="status">{normalizedQuery ? copy.noSearchResults : libraryOnly ? copy.emptyLibraryFilter : copy.empty}</p>
+            {libraryOnly && (
+              <button type="button" className="mt-2 min-h-9 cursor-pointer font-ui text-sm text-index-blue underline underline-offset-4"
+                onClick={() => setLibraryFilterUser(null)}>
+                {copy.showAllBooks}
+              </button>
+            )}
+          </div>
+        )}
       </section>
       <Dialog
         open={!!selected}

@@ -1,0 +1,160 @@
+import { definitionSelectionClass } from "@/lib/appearance";
+import { Maximize2, X } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import scopeStyles from "@/components/ScopeControl/ScopeControl.module.css";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ExampleText } from "@/app/components/ExampleTranslations";
+import { useMessages } from "@/app/hooks/useMessages";
+import { getLangLabel } from "@/app/i18n/messages";
+import { getLangColors } from "@/lib/langs";
+import { usePronunciation } from "@/app/hooks/usePronunciation";
+import { buildClusters } from "@/lib/textClusters";
+import { useAnnotationSpeech } from "../../../documents/feature/components/Annotate/useAnnotationSpeech";
+import { useSpokenPassage } from "../../../documents/feature/components/HoverText/useSpokenPassage";
+import type { ObservePronunciation } from "@/app/hooks/usePronunciation";
+import { DefinitionPlayback } from "../../../documents/feature/components/Pronounce/DefinitionPlayback";
+import { PronunciationIcon } from "../../../documents/feature/components/Pronounce/PronunciationIcon";
+import { PronounceButton } from "../../../documents/feature/components/Pronounce/PronounceButton";
+import { HighlightedTokenSlice } from "../../../library/feature/components/GlossaryItemCard/HighlightedTokenSlice";
+import type { LibraryGlossaryItem } from "../../../library/feature/types/glossaryItem";
+
+export function VocabularyCard({ item, showLanguage }: { item: LibraryGlossaryItem; showLanguage: boolean }) {
+  const m = useMessages();
+  const { definition } = item;
+  return (
+    <li className="min-w-0">
+      <Dialog>
+        <DialogTrigger asChild>
+          <button type="button" className="group flex h-full w-full cursor-pointer flex-col border border-border-strong bg-card [[data-page-style=softWhite]_&]:bg-subtle dark:bg-popover px-4 pt-4 text-left hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-index-blue sm:px-5">
+            <span className="flex w-full items-baseline justify-between gap-3">
+              <span lang={item.tgtLang} className="min-w-0 break-words font-reading text-2xl font-bold leading-tight">
+                {definition.form}
+              </span>
+              {showLanguage && <span className={`shrink-0 font-folio text-xs ${getLangColors(item.tgtLang)?.text ?? ""}`}>
+                {getLangLabel(item.tgtLang, m.langs)}
+              </span>}
+            </span>
+            {definition.posForm && <i className="mt-1 text-sm text-muted-foreground">{definition.posForm}</i>}
+            <span className="my-3 max-w-full break-words">{definition.gloss}</span>
+            <span className="mt-auto flex w-full items-center justify-between gap-4 border-t border-border py-2.5 text-muted-foreground">
+              <cite className="min-w-0 break-words font-reading text-sm">{item.documentTitle}</cite>
+              <Maximize2 aria-hidden="true" className="size-3.5 shrink-0 group-hover:text-foreground" />
+            </span>
+          </button>
+        </DialogTrigger>
+        <DialogContent showCloseButton={false} className="block max-w-[calc(100%-1rem)] overflow-hidden rounded-none bg-card [[data-page-style=softWhite]_&]:bg-subtle dark:bg-popover p-0 sm:max-w-4xl">
+          <VocabularyEntry item={item} />
+          <DialogClose aria-label={m.library.close}
+            className="group absolute top-4 right-4 grid size-8 cursor-pointer place-items-center bg-card [[data-page-style=softWhite]_&]:bg-subtle dark:bg-popover text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-index-blue">
+            <X aria-hidden="true" className="size-4" />
+            <span aria-hidden="true" className="absolute bottom-1.5 h-px w-3 bg-current opacity-0 group-hover:opacity-100" />
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
+    </li>
+  );
+}
+
+function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
+  const m = useMessages();
+  const { definition, usage } = item;
+  const player = usePronunciation();
+  const { sentence } = definition.contextAlignment;
+  const headword = useAnnotationSpeech(definition.form);
+  const fallback = useAnnotationSpeech(definition.tgtSentence || "");
+  const { spoken, observePassage } = useSpokenPassage();
+  const clusters = buildClusters(sentence.tgt.words, sentence.tgt.spaces);
+  const contextText = clusters.length
+    ? clusters.map(cluster => cluster.text + cluster.afterSpace).join("").trim()
+    : fallback.sentence;
+  const sectionHeading = `${scopeStyles.headingTint} border-b border-border-strong font-folio text-[11px] font-semibold`;
+  const passages = [
+    { lang: item.tgtLang, slice: sentence.tgt, text: definition.tgtSentence, color: getLangColors(item.tgtLang)?.text },
+    { lang: item.srcLang, slice: sentence.src, text: definition.srcSentence, color: "text-muted-foreground" },
+  ];
+
+  function sentenceButton(text: string, key: string, playLabel: string, observe?: ObservePronunciation) {
+    if (!text.trim()) return null;
+    const active = player.activeKey === key;
+    const label = active ? m.reader.annotationCard.stopPronunciation : playLabel;
+    return (
+      <button type="button" title={label} aria-label={`${label} · ${text}`} aria-pressed={active}
+        className="inline-flex size-7 cursor-pointer items-center justify-center align-middle text-muted-foreground"
+        onClick={() => active ? player.stop() : void player.play(text, item.tgtLang, observe, key)}>
+        <PronunciationIcon active={active} />
+      </button>
+    );
+  }
+
+  return (
+    <div className="max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain p-5 font-ui sm:max-h-[calc(100dvh-4rem)] sm:p-8">
+      <header className="pr-10">
+        <DialogTitle lang={item.tgtLang} className="break-words font-reading text-3xl font-bold">{headword.content}</DialogTitle>
+      </header>
+      <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+        {definition.posForm && <i>{definition.posForm}</i>}
+        {definition.ipaForm && <span>{definition.ipaForm}</span>}
+        <DefinitionPlayback.Provider value={{ player }}>
+          <PronounceButton observe={headword.observe} iconOnly text={definition.form} tgtLang={item.tgtLang} label={m.reader.annotationCard.pronounceWord}
+            className="size-8 justify-center rounded-none border-0 p-0" />
+        </DefinitionPlayback.Provider>
+      </div>
+      <DialogDescription className="mt-1 break-words text-base font-medium text-foreground">{definition.gloss}</DialogDescription>
+      {definition.lemma && definition.lemma !== definition.form && <p className="mt-1 text-xs text-muted-foreground">
+        {m.library.from} <i lang={item.tgtLang}>{definition.lemma}</i>
+      </p>}
+
+      <div className="mt-5 space-y-4">
+        <section className="border border-border">
+          <h3 className={sectionHeading}>{m.vocabulary.inContext}</h3>
+          <div className="grid gap-4 p-3 sm:grid-cols-2 sm:gap-8">
+            {passages.map(({ lang, slice, text, color }) => (
+              <div key={lang} className="min-w-0">
+                <div className={`mb-1 flex min-h-7 items-center gap-1 font-folio text-xs ${color ?? ""}`}>
+                  {getLangLabel(lang, m.langs)}
+                  {slice === sentence.tgt && sentenceButton(
+                    contextText, "context", m.reader.annotationCard.playSentence,
+                    clusters.length ? observePassage(clusters) : fallback.observe
+                  )}
+                </div>
+                <div lang={lang} className="break-words font-reading text-lg leading-relaxed">
+                  {slice.words.length ? <HighlightedTokenSlice spokenCue={slice === sentence.tgt ? spoken?.cue : null} slice={slice} className="leading-relaxed"
+                    highlightClassName={definitionSelectionClass} /> : <p>{slice === sentence.tgt ? fallback.content : text}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        {usage.explanation && <section className="border border-border">
+          <h3 className={sectionHeading}>{m.vocabulary.usage}</h3>
+          <div className="space-y-2 break-words p-3 leading-relaxed"><ReactMarkdown>{usage.explanation}</ReactMarkdown></div>
+        </section>}
+        {usage.examples.length > 0 && <section className="border border-border">
+          <h3 className={sectionHeading}>{m.reader.annotationCard.examples}</h3>
+          <ul className="space-y-4 p-3">
+            {usage.examples.map((example, index) => <li key={index} className="break-words">
+              <SpokenExample text={example.target} lang={item.tgtLang}
+                button={(text, observe) => sentenceButton(text, `example-${index}`, m.reader.annotationCard.playExample, observe)} />
+              <p className="mt-0.5 text-sm text-muted-foreground"><ExampleText text={example.source} /></p>
+            </li>)}
+          </ul>
+        </section>}
+      </div>
+      <footer className="mt-5 border-t border-border pt-2.5">
+        <cite className="block break-words font-reading text-sm text-muted-foreground">{item.documentTitle}</cite>
+      </footer>
+    </div>
+  );
+}
+
+
+function SpokenExample({ text, lang, button }: {
+  text: string;
+  lang: string;
+  button: (sentence: string, observe?: ObservePronunciation) => React.ReactNode;
+}) {
+  const speech = useAnnotationSpeech(text, true);
+  return <p lang={lang} className="font-reading text-lg">
+    {speech.content}{" "}{button(speech.sentence, speech.observe)}
+  </p>;
+}

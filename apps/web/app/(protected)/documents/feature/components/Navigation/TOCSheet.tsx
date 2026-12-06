@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
+import { OriginalLanguageCode } from "@/app/components/OriginalLanguageCode";
 import Image from "next/image";
 import layout from "../Reader/ReaderLayout.module.css";
 
@@ -27,6 +29,8 @@ export function TOCSheet({
   sections,
   documentTitle,
   documentAuthor,
+  originalLanguage,
+  onClose,
   coverImageSrc,
   msgs,
   currentPageNumber,
@@ -34,8 +38,10 @@ export function TOCSheet({
 }: {
   open: boolean,
   sections: LoadedSection[],
-  documentTitle: string,
+  documentTitle: string | undefined,
   documentAuthor?: string | null,
+  originalLanguage?: { code: string; label: string };
+  onClose: () => void;
   coverImageSrc: string | null,
   msgs: TOCMsgs,
   currentPageNumber: number,
@@ -84,20 +90,27 @@ export function TOCSheet({
     <aside id="reader-contents" aria-label={msgs.toc.contents} inert={!open}
       className={`${layout.contentsRail} overflow-clip bg-background text-foreground`}>
       <div className="absolute inset-y-0 right-0 flex w-[var(--contents-width)] flex-col border-r border-border px-4 pt-4 font-ui">
-        <header className="@container shrink-0 border-t-[3px] border-index-blue pt-2">
+        <header className="@container flex shrink-0 items-center justify-between border-t-[3px] border-index-blue pt-2">
           <h2 ref={headingRef} tabIndex={-1} className="font-ui text-[24px] leading-none font-medium tracking-[-0.06em] text-foreground tabular-nums">{msgs.toc.contents}</h2>
+          <button type="button" title={msgs.toc.closeContents} aria-label={msgs.toc.closeContents}
+            onClick={onClose} className={`${layout.underlineControl} ${layout.contentsClose} relative grid size-8 shrink-0 cursor-pointer place-items-center text-foreground`}>
+            <X aria-hidden="true" className="size-4" />
+          </button>
         </header>
 
         <div ref={scrollContainerRef} className="min-h-0 flex-1 overflow-y-auto no-scrollbar pb-4">
-          <div data-toc-book="" className="my-5 flex items-start gap-3">
-            {coverImageSrc && (
-              <Image src={coverImageSrc} alt="" width={48} height={64} unoptimized className="h-16 w-12 shrink-0 object-contain" />
-            )}
-            <div className="min-w-0 wrap-anywhere">
-              <p className="font-reading text-xl italic leading-[1.1]">{documentTitle}</p>
-              {documentAuthor && <p className="mt-1 text-xs text-muted-foreground">{documentAuthor}</p>}
+          {documentTitle !== undefined && (
+            <div data-toc-book="" className="my-5 flex items-stretch gap-3">
+              {coverImageSrc && (
+                <Image src={coverImageSrc} alt="" width={48} height={64} unoptimized className="h-16 w-12 shrink-0 self-end object-contain object-bottom" />
+              )}
+              <div className="flex min-w-0 flex-col wrap-anywhere">
+                <p className="font-reading text-xl italic leading-[1.1]">{documentTitle}</p>
+                {documentAuthor && <p className="mt-1 text-xs text-muted-foreground">{documentAuthor}</p>}
+                {originalLanguage && <div className="mt-auto pt-1 text-[11px] leading-none"><OriginalLanguageCode {...originalLanguage} /></div>}
+              </div>
             </div>
-          </div>
+          )}
 
           {sections.map((section) => {
             const current = section.id === currentDisplaySectionId;

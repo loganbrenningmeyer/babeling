@@ -13,7 +13,7 @@ export default async function ReaderPage({
 
   return (
     <div data-document-reader className="relative h-full overflow-hidden bg-background">
-      <ReaderPageClient key={documentId} documentId={documentId} searchParams={sp} />
+      <ReaderPageClient key={`${documentId}/${sp.tgt ?? ""}`} documentId={documentId} searchParams={sp} />
     </div>
   );
 }

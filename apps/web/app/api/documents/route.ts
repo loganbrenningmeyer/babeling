@@ -95,7 +95,7 @@ export async function PATCH(req: Request) {
   const response = await fetch(`${base.API_BASE_URL}/documents/${id}/study_direction`, {
     method: "PATCH",
     headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ study_original: body.study_original }),
+    body: JSON.stringify({ study_original: body.study_original, tgt_lang: body.tgt_lang }),
   });
   if (response.ok) return new Response(null, { status: 204 });
   return NextResponse.json({ error: "Could not save study direction" }, { status: response.status });

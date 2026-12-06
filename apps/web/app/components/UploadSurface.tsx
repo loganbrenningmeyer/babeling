@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { UploadMessages } from "@/app/i18n/messages";
+import { useUploadPreview } from "@/app/hooks/useUploadPreview";
 import { Dropzone } from "./Dropzone";
 
 const extensions = ["txt", "epub", "pdf"];
@@ -23,6 +24,7 @@ export function UploadSurface({ file, onFileChange, labels }: {
   onFileChange: (file: File | null) => void;
   labels: UploadMessages["uploadFile"];
 }) {
+  const { title } = useUploadPreview(file);
   const inputRef = useRef<HTMLInputElement>(null);
   const chooseRef = useRef<HTMLButtonElement>(null);
   const metadataId = useId();
@@ -52,7 +54,7 @@ export function UploadSurface({ file, onFileChange, labels }: {
       />
       {file && (
         <div className="w-full min-w-0" aria-live="polite">
-          <p className="line-clamp-2 [overflow-wrap:anywhere] font-ui text-base font-semibold leading-tight" title={file.name}>{file.name}</p>
+          <p className="line-clamp-2 [overflow-wrap:anywhere] font-ui text-base font-semibold leading-tight" title={title}>{title}</p>
           <p id={metadataId} className="mt-1 font-folio text-xs text-muted-foreground">
             {file.name.split(".").pop()?.toUpperCase()} · {fileSize(file.size)}
           </p>

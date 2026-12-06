@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, useState, useMemo, useCallback, useEffect, useLayoutEffect, useSyncExternalStore, useRef } from "react";
-import { Menu } from "lucide-react";
+import { List } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 
@@ -26,6 +26,7 @@ import {
   getSectionParent,
 } from "../feature/lib/sections";
 import { useMessages } from "@/app/hooks/useMessages";
+import { readsOriginalByDefault } from "@/lib/langs";
 import { toUiLang } from "@/app/i18n/messages";
 import { useReaderInteraction } from "../feature/hooks/useReaderInteraction";
 
@@ -96,6 +97,7 @@ export default function ReaderPageClient({
     ? Math.max(1, Math.min(Math.floor(requestedPageNumber), Number.MAX_SAFE_INTEGER))
     : 1;
   const { document, loadNextPage, error: documentError, retry: retryDocument } = useDocumentLoader(docId, requestedPage);
+  const documentTitle = document ? document.title ?? m.reader.toc.untitledDocument : undefined;
   const pageCount = document?.totalPages ?? 0;
   const pageIndex = Math.max(0, Math.min(requestedPage, pageCount) - 1);
   const currentPage = document?.pages.find(page => page.pageNumber === pageIndex + 1) ?? null;
@@ -108,15 +110,6 @@ export default function ReaderPageClient({
       || getSectionParent(section, document.sections)?.title?.trim()
       || null;
   }, [document, pageIndex]);
-
-  // -------------------------
-  // Get document cover image from database
-  // -- /api/documents/[documentId]/images/[coverImageId]
-  // -------------------------
-  const coverImageSrc =
-    document?.documentId && document?.coverImageId
-      ? `/api/documents/${document.documentId}/images/${document.coverImageId}`
-      : null;
 
   // -------------------------
   // Begin ReaderSession for the current document / pageIndex / tgtLang
@@ -139,10 +132,9 @@ export default function ReaderPageClient({
   const uiLang = toUiLang(prefUiLang);
   // isSwapped tells alignment and annotations to use the original as study text.
   // If neither language matches the interface, study the requested translation.
-  const studyOriginalByDefault = tgtLang.toLowerCase().split("-")[0] === uiLang
-    && document?.srcLang.toLowerCase().split("-")[0] !== uiLang;
+  const studyOriginalByDefault = readsOriginalByDefault(document?.srcLang, tgtLang, uiLang);
   const [directionOverride, setDirectionOverride] = useState<boolean | null | undefined>();
-  const savedDirection = directionOverride === undefined ? document?.studyOriginal : directionOverride;
+  const savedDirection = directionOverride === undefined ? (document?.studyDirections?.[tgtLang] ?? document?.studyOriginal) : directionOverride;
   const isSwapped = savedDirection ?? studyOriginalByDefault;
   const pendingDirection = useRef<DirectionChoice | null>(null);
   const [directionSaveFailed, setDirectionSaveFailed] = useState(false);
@@ -187,8 +179,7 @@ export default function ReaderPageClient({
     if (!document || prefsLoading) return;
     const pending = pendingDirection.current;
     const next = !(pending ? pending.override ?? studyOriginalByDefault : isSwapped);
-    // Clear the saved override when the reader returns to the default direction.
-    const override = next === studyOriginalByDefault ? null : next;
+    const override = next;
     interaction.onPopoverOpenChange(false);
     setDirectionSaveFailed(false);
     setDirectionOverride(override);
@@ -200,7 +191,7 @@ export default function ReaderPageClient({
     while (pendingDirection.current) {
       const choice: DirectionChoice = pendingDirection.current;
       try {
-        await saveStudyDirection(document.documentId, choice.override);
+        await saveStudyDirection(document.documentId, choice.override, tgtLang);
         confirmed = choice.override;
         if (pendingDirection.current.override === confirmed) break;
       } catch {
@@ -332,8 +323,9 @@ export default function ReaderPageClient({
   }, [contentsOpen, expandedPane, interaction, onPrevPage, onNextPage]);
 
   // -------------------------
-  // Save read progress for user/document/tgtLang
+  // Save progress in visit order, including a quick exit after a page turn.
   // -------------------------
+  const progressQueue = useRef(Promise.resolve());
   useEffect(() => {
     if (!document?.documentId) return;
     if (!tgtLang) return;
@@ -341,18 +333,12 @@ export default function ReaderPageClient({
 
     const currentPageNumber = pageIndex + 1;  // DB pages are 1-indexed
 
-    const timer = window.setTimeout(() => {
-      void saveReadProgress({
-        documentId: document.documentId,
-        tgtLang,
-        currentPageNumber,
-      }).catch((err) => {
-        console.error("Failed to save read progress", err);
-      });
-    }, 500);
+    if (prefsLoading && !searchParams.tgt) return;
+    progressQueue.current = progressQueue.current.then(async () => {
+      await saveReadProgress({ documentId: document.documentId, tgtLang, currentPageNumber });
+    }).catch(err => console.error("Failed to save read progress", err));
+  }, [document?.documentId, pageIndex, pageCount, tgtLang, currentPage, prefsLoading, searchParams.tgt]);
 
-    return () => window.clearTimeout(timer);
-  }, [document?.documentId, pageIndex, pageCount, tgtLang, currentPage])
 
   // -------------------------
   // basic error handling for now
@@ -374,9 +360,14 @@ export default function ReaderPageClient({
         <TOCSheet
           open={contentsOpen}
           sections={document?.sections ?? []}
-          documentTitle={document?.title ?? m.reader.toc.untitledDocument}
+          documentTitle={documentTitle}
           documentAuthor={document?.author}
-          coverImageSrc={coverImageSrc}
+          originalLanguage={document?.srcLang ? {
+            code: document.srcLang,
+            label: m.browse.originalLanguage.replace("{language}", m.langs[document.srcLang as keyof typeof m.langs] ?? document.srcLang),
+          } : undefined}
+          onClose={closeContents}
+          coverImageSrc={document?.coverImageSrc ?? null}
           msgs={m.reader}
           currentPageNumber={pageIndex + 1}
           onSelectSection={(section) => { if (phone) closeContents(); setPage(section.firstPageNumber - 1); }}
@@ -384,16 +375,18 @@ export default function ReaderPageClient({
         <div ref={spreadRef} style={{ "--reader-type-size": `${typeSize / 16}rem` } as CSSProperties} className="isolate col-start-2 flex min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground">
           <div className={`${layout.titleFrame} mx-auto w-full max-w-[90rem] shrink-0`}>
             <div className={`${layout.titleBar} flex h-12 items-center gap-2`}>
-              <Button ref={triggerRef} variant="ghost" size="icon-sm" title={m.reader.toc.contents}
-                aria-label={m.reader.toc.contents} aria-controls="reader-contents" aria-expanded={contentsOpen}
+              <Button ref={triggerRef} variant="ghost" size="icon-sm" title={contentsOpen ? m.reader.toc.closeContents : m.reader.toc.contents}
+                aria-label={contentsOpen ? m.reader.toc.closeContents : m.reader.toc.contents} aria-controls="reader-contents" aria-expanded={contentsOpen}
                 onClick={() => contentsOpen ? closeContents() : toggleContents(true)}
                 className={`${layout.contentsTrigger} ${layout.underlineControl} relative cursor-pointer text-index-blue hover:bg-transparent hover:text-index-blue dark:hover:bg-transparent`}>
-                <Menu color="var(--index-blue, #2148ac)" className="size-4" aria-hidden="true" />
+                <List className="size-4" aria-hidden="true" />
               </Button>
               <div className="flex min-w-0 flex-1 items-baseline gap-2">
-                <span className="min-w-0 truncate font-reading text-xl italic" title={document?.title}>
-                  {document?.title ?? m.reader.toc.untitledDocument}
-                </span>
+                {documentTitle !== undefined && (
+                  <span className="min-w-0 truncate font-reading text-xl italic" title={documentTitle}>
+                    {documentTitle}
+                  </span>
+                )}
                 {chapterTitle && (
                   <>
                     <span aria-hidden="true" className="text-muted-foreground">·</span>

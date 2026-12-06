@@ -10,13 +10,26 @@ class RenameLibraryDocument(BaseModel):
 # -------------------------
 # GET: /api/library/documents
 # -------------------------
+class LibraryBookmark(BaseModel):
+    tgt_lang: str
+    page: int
+    last_read_at: str
+    study_original: bool | None = None
+
+
 class LibraryDocumentOut(BaseModel):
+    bookmarks: list[LibraryBookmark]
     id: int
     title: str
     author: str | None
     src_text: str
     src_lang: str
     total_pages: int
+    catalog_title: str | None = None
+    catalog_author: str | None = None
+    original_lang: str | None = None
+    catalog_book_id: str | None = None
+    cover_url: str | None = None
     cover_image_id: int | None
     last_opened_at: str | None
     latest_tgt_lang: str | None  # null if no saved translations yet

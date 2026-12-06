@@ -1,32 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { cn } from "@/lib/utils";
 
 export function useThemeToggle() {
-  const { theme, setTheme } = useUserPreferences();
-  const [systemPrefersDark, setSystemPrefersDark] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const syncTheme = () => {
-      setSystemPrefersDark(media.matches);
-    };
-
-    syncTheme();
-    media.addEventListener("change", syncTheme);
-
-    return () => {
-      media.removeEventListener("change", syncTheme);
-    };
-  }, []);
-
-  // In system mode, the switch still shows the opposite of the effective theme.
-  const isDark = theme === "system" ? systemPrefersDark : theme === "dark";
+  const { isDark, setTheme } = useUserPreferences();
   const nextTheme = isDark ? "light" : "dark";
   return { isDark, label: `Switch to ${nextTheme} mode`, toggle: () => setTheme(nextTheme) };
 }

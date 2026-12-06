@@ -38,12 +38,13 @@ export type LoadedDocumentImage = {
 };
 
 export type LoadedDocument = {
+  studyDirections?: Record<string, boolean> | null;
   studyOriginal: boolean | null;
   documentId: number;
   title: string;
   author: string | null;
   sourceKind: string;
-  coverImageId: number | null;
+  coverImageSrc: string | null;
   srcLang: string;
   tgtLang: string | null;
   totalPages: number;
@@ -92,11 +93,14 @@ export type LoadedDocumentImageDTO = {
 };
 
 export type LoadedDocumentDTO = {
+  study_directions?: Record<string, boolean> | null;
   study_original: boolean | null;
   document_id: number;
   title: string;
   author: string | null;
   source_kind: string;
+  catalog_book_id?: string | null;
+  cover_url: string | null;
   cover_image_id: number | null;
   src_lang: string;
   tgt_lang: string | null;

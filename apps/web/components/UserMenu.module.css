@@ -1,0 +1,14 @@
+.options label input:checked + span {
+  text-decoration: none;
+}
+
+.trigger:enabled:hover [data-language-name] {
+  text-decoration: underline currentColor 1px;
+  text-underline-offset: 4px;
+}
+
+.options label:has(input:checked) [data-language-name] {
+  text-decoration: underline currentColor;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}

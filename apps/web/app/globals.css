@@ -331,8 +331,8 @@ body { margin: 0; font-family: var(--font-sans); }
   --reader-dark-background: #0F1113;
 }
 
-:root, [data-page-style="softWhite"], [data-page-style="paper"],
-body:has([data-document-reader] > :is([data-page-style="softWhite"], [data-page-style="paper"])) [data-app-nav] {
+:root, [data-page-style="softWhite"], [data-page-style="paper"] {
+  color-scheme: light;
   --index-blue: var(--color-paper-index-blue);
   --radius: 0.625rem;
 
@@ -425,14 +425,13 @@ body:has([data-document-reader] > :is([data-page-style="softWhite"], [data-page-
 //* -- Solid accents pair with a *dark* `*-foreground`; anything drawn on a
 //*    dark surface uses the `*-subtle-foreground` tint instead.
 //* ------------------------- */
-[data-page-style="softWhite"],
-body:has([data-document-reader] > [data-page-style="softWhite"]) [data-app-nav] {
+[data-page-style="softWhite"] {
   --background: var(--reader-light-background);
   --foreground: #181c24;
 }
 
-.dark, [data-page-style="dark"],
-body:has([data-document-reader] > [data-page-style="dark"]) [data-app-nav] {
+.dark, [data-page-style="dark"] {
+  color-scheme: dark;
   --index-blue: #93b3ff;
   --radius: 0.625rem;
 
@@ -519,6 +518,12 @@ body:has([data-document-reader] > [data-page-style="dark"]) [data-app-nav] {
 @layer base {
   * {
     @apply border-border outline-ring/50; }
+  :where(button, a[href], select, [role="button"], [role="option"], [role^="menuitem"], input:is([type="radio"], [type="checkbox"], [type="range"])) {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(button, a[href], select, [role="button"], [role="option"], [role^="menuitem"], input:is([type="radio"], [type="checkbox"], [type="range"])):focus:not(:focus-visible) {
+    outline: none;
+  }
   body {
     @apply bg-background text-foreground; } }
 
@@ -542,7 +547,7 @@ body:has([data-document-reader]) [data-app-nav] {
   flex-shrink: 0;
   overflow: clip;
 }
-body:has([data-document-reader] > [data-page-style]) [data-app-nav] {
+body:has([data-document-reader]) [data-app-nav] {
   background-color: var(--background);
   color: var(--foreground);
 }
@@ -556,4 +561,9 @@ body:has([data-reader-maximized]) [data-app-nav] {
   body:has([data-document-reader]) [data-app-nav] {
     transition: grid-template-rows 280ms ease-in-out, visibility 280ms;
   }
+}
+
+@utility reading-frame {
+  border: 1px solid color-mix(in srgb, var(--border-strong) 75%, var(--foreground));
+  border-left: 3px solid var(--index-blue);
 }

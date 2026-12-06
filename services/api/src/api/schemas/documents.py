@@ -53,15 +53,19 @@ class DocumentPageOut(BaseModel):
 
 # A null override lets the reader choose its default study direction.
 class DocumentStudyDirection(BaseModel):
+    tgt_lang: str | None = None
     study_original: bool | None
 
 
 class DocumentLoadResponse(BaseModel):
+    study_directions: dict[str, bool] | None = None
     study_original: bool | None
     document_id: int
     title: str
     author: str | None
     source_kind: str
+    catalog_book_id: str | None = None
+    cover_url: str | None = None
     cover_image_id: int | None
     src_lang: str
     tgt_lang: str | None

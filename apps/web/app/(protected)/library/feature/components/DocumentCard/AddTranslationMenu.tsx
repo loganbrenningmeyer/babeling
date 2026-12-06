@@ -6,9 +6,10 @@ import { useMessages } from "@/app/hooks/useMessages";
 import { saveReadProgress } from "@/app/(protected)/documents/feature/api/readProgress";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-export function AddTranslationMenu({ documentId, languages, triggerClassName }: {
+export function AddTranslationMenu({ documentId, languages, triggerClassName, showLabel = false }: {
   documentId: number;
   triggerClassName: string;
+  showLabel?: boolean;
   languages: (typeof TRANSLATION_LANGS)[number][];
 }) {
   const m = useMessages();
@@ -45,6 +46,7 @@ export function AddTranslationMenu({ documentId, languages, triggerClassName }: 
             className={`${triggerClassName} cursor-pointer text-muted-foreground hover:bg-accent focus-visible:ring-2`}
           >
             {pending ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <Plus aria-hidden="true" className="size-4" />}
+            {showLabel && m.library.addTranslation}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" onClick={(event) => event.stopPropagation()}>

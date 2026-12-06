@@ -7,10 +7,12 @@ import type { GlossaryContextTokenSlice } from "@/app/(protected)/documents/feat
 
 export function HighlightedTokenSlice({
   slice,
+  spokenCue,
   className,
   highlightClassName = "bg-yellow-200/70",
 }: {
   slice: GlossaryContextTokenSlice;
+  spokenCue?: { first: number; last: number } | null;
   className?: string;
   highlightClassName?: string;
 }) {
@@ -39,6 +41,7 @@ export function HighlightedTokenSlice({
           { length: cluster.end - cluster.start + 1 },
           (_, j) => cluster.start + j
         ).some((idx) => highlighted.has(idx));
+        const speaking = spokenCue && cluster.start >= spokenCue.first && cluster.start <= spokenCue.last;
         const space =
           i === clusters.length - 1
             ? cluster.afterSpace.replace(/\s+$/, "")
@@ -50,14 +53,18 @@ export function HighlightedTokenSlice({
               slice.globalWordIds[cluster.anchorLocalIndex] ?? cluster.anchorLocalIndex
             }-${cluster.start}`}
           >
-            <span
+            {cluster.beforeWord}
+            {cluster.wordText && <span
+              data-speaking={speaking || undefined}
               className={cn(
                 isHighlighted &&
-                  `${highlightClassName} rounded px-0.5 text-foreground font-semibold`
+                  `${highlightClassName} rounded px-0.5 text-foreground font-semibold`,
+                speaking && "bg-index-blue/30 dark:bg-index-blue/40"
               )}
             >
-              {cluster.text}
-            </span>
+              {cluster.wordText}
+            </span>}
+            {cluster.afterWord}
             {renderSpace(space)}
           </span>
         );

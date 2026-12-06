@@ -22,7 +22,7 @@
   min-height: 2.5rem;
   padding-inline: 0.875rem;
   background: transparent;
-  font: 500 0.875rem/1.25 var(--font-sans);
+  font: 400 0.875rem/1.25 var(--font-mono);
   cursor: pointer;
   text-decoration: underline transparent;
   text-underline-offset: 0.25rem;
@@ -30,7 +30,7 @@
 }
 
 .addTextAction {
-  font-family: var(--font-mono);
+  font-weight: 500;
 }
 
 .selectAction {
@@ -105,18 +105,15 @@
 
 /* Extend the surface independently of the content grid. */
 .widget::before {
+  border-radius: inherit;
   content: "";
   position: absolute;
   inset: 0 calc(-1 * var(--advance)) 0 0;
   z-index: -1;
-  border-radius: inherit;
-  --widget-border: color-mix(in srgb, var(--border-strong) 75%, var(--foreground));
-  border: 1px solid var(--widget-border);
-  border-left: 2px solid color-mix(in srgb, var(--index-blue) 40%, var(--widget-border));
 }
 
 /* Stretch the reading button's hit area to the fixed card. */
-.widget button::after {
+.startButton::after {
   content: "";
   position: absolute;
   inset: 0 calc(-1 * var(--advance)) 0 0;
@@ -160,20 +157,20 @@
   .readingArrow svg,
   .arrowDisc { transition: translate 180ms ease-out; }
 
-  .widget:has(button:focus-visible) {
+  .widget:has(.startButton:focus-visible) {
     --advance: 5px;
     --arrow-reach: 3px;
   }
 
   @media (hover: hover) {
-    .widget:has(button:hover) {
+    .widget:has(.startButton:hover) {
       --advance: 5px;
       --arrow-reach: 3px;
     }
   }
 }
 
-.widget:has(button:focus-visible)::before {
+.widget:has(.startButton:focus-visible)::before {
   outline: 2px solid var(--index-blue);
   outline-offset: 2px;
 }

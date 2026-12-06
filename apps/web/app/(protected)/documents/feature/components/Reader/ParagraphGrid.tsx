@@ -335,7 +335,7 @@ export function ParagraphGrid({
     pendingAnchor.current = null;
     const scroll = anchor?.word.closest<HTMLElement>("[data-reader-scroll]");
     if (!anchor || !scroll) return;
-    // The note measures the sentence line in its layout effect before this frame.
+    // The note measures the selected word’s line in its layout effect before this frame.
     const frame = requestAnimationFrame(() => {
       if (anchor.word.isConnected) scroll.scrollTop += anchor.word.getBoundingClientRect().top - anchor.top;
     });

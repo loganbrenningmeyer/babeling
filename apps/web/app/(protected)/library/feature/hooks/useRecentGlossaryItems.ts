@@ -14,7 +14,7 @@ export function useRecentGlossaryItems(args?: { limit?: number | null }) {
   const limit = args?.limit ?? null;
 
   const [glossaryItems, setGlossaryItems] = useState<LibraryGlossaryItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Prevent older requests from winning

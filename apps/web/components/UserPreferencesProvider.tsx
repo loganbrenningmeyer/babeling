@@ -5,12 +5,14 @@ import React, {
   useContext,
   useEffect,
   useState,
+  useLayoutEffect,
+  useRef,
 } from "react";
 
 import { isUiLang } from "@/app/i18n/locales";
 import { isReaderFont, type ReaderFont } from "@/lib/reader-font";
 
-type ThemePref = "system" | "light" | "dark";
+import { isTheme, readPageStyle, readerStyleKey, saveAppearanceCookie, type ReaderPageStylePreference, type ThemePref } from "@/lib/appearance";
 
 type UserPrefsState = {
   uiLang: string;
@@ -18,6 +20,9 @@ type UserPrefsState = {
   srcLang: string | null;
   tgtLang: string | null;
   theme: ThemePref;
+  isDark: boolean;
+  readerStyle: ReaderPageStylePreference;
+  setReaderStyle: (style: ReaderPageStylePreference) => void;
 
   readerFont: ReaderFont;
   setReaderFont: (next: ReaderFont) => Promise<void>;
@@ -35,11 +40,17 @@ const UserPrefsContext = createContext<UserPrefsState | null>(null);
 export function UserPreferencesProvider({
   browserLang,
   initialUiLang,
+  themeKey,
+  hasInitialTheme,
+  initialPageStyle,
   initialTheme = "system",
   children,
 }: {
   browserLang: string;
   initialUiLang: string;
+  themeKey: string;
+  hasInitialTheme: boolean;
+  initialPageStyle?: ReaderPageStylePreference;
   initialTheme?: ThemePref;
   children: React.ReactNode;
 }) {
@@ -47,7 +58,22 @@ export function UserPreferencesProvider({
   const [srcLang, setSrcLangState] = useState<string | null>(null);
   const [tgtLang, setTgtLangState] = useState<string | null>(null);
   const [theme, setThemeState] = useState<ThemePref>(initialTheme);
+  const [isDark, setIsDark] = useState(initialTheme === "dark");
   const [readerFont, setReaderFontState] = useState<ReaderFont>("lora");
+  const [readerStyle, setReaderStyleState] = useState<ReaderPageStylePreference>(initialPageStyle ?? "followApp");
+  const themeChosen = useRef(hasInitialTheme);
+  const themeSave = useRef(Promise.resolve());
+
+  useLayoutEffect(() => {
+    if (initialPageStyle !== undefined) return;
+    // Migrate the reader's previous device-local setting.
+    try {
+      const style = readPageStyle(localStorage.getItem(readerStyleKey));
+      setReaderStyleState(style);
+      saveAppearanceCookie(readerStyleKey, style);
+    } catch { /* Storage can be unavailable. */ }
+  }, [initialPageStyle]);
+
   const [loading, setLoading] = useState(true);
 
   // -------------------------
@@ -92,7 +118,7 @@ export function UserPreferencesProvider({
         // -------------------------
         // Non-nullable in DB (server defaults ensure these exist)
         setUiLangState(isUiLang(data.preferred_ui_lang) ? data.preferred_ui_lang : browserLang);
-        setThemeState(data.theme);
+        if (!themeChosen.current && isTheme(data.theme)) setThemeState(data.theme);
         if (isReaderFont(data.reader_font)) setReaderFontState(data.reader_font);
         // Nullable in DB
         setSrcLangState(data.preferred_src_lang ?? null);
@@ -120,7 +146,7 @@ export function UserPreferencesProvider({
   // -------------------------
   // Set light / dark theme
   // -------------------------
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -129,6 +155,7 @@ export function UserPreferencesProvider({
         theme === "system" ? media.matches : theme === "dark";
 
       root.classList.toggle("dark", isDark);
+      setIsDark(isDark);
     };
 
     applyTheme();
@@ -166,9 +193,18 @@ export function UserPreferencesProvider({
     patchPrefs({ preferred_tgt_lang: next });
   };
 
+  const setReaderStyle = (style: ReaderPageStylePreference) => {
+    setReaderStyleState(style);
+    saveAppearanceCookie(readerStyleKey, style);
+  };
+
   const setTheme = (next: ThemePref) => {
+    themeChosen.current = true;
+    saveAppearanceCookie(themeKey, next);
+    setReaderStyle("followApp");
     setThemeState(next);
-    patchPrefs({ theme: next });
+    // Keep rapid selections in order when syncing this device to the account.
+    themeSave.current = themeSave.current.then(() => patchPrefs({ theme: next })).then(() => {}, () => {});
   };
 
   // Apply the new reader font after the save succeeds so a failed save keeps the prior choice.
@@ -181,11 +217,14 @@ export function UserPreferencesProvider({
   const value = {
     browserLang,
     readerFont,
+    readerStyle,
+    setReaderStyle,
     setReaderFont,
     uiLang,
     srcLang,
     tgtLang,
     theme,
+    isDark,
     setUiLang,
     setSrcLang,
     setTgtLang,

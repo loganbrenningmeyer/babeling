@@ -36,13 +36,7 @@ export function DocumentFront({
   const srcAccent = srcLangColors.accent;
   const srcHoverBorder = srcLangColors.hoverBorder;
 
-  // -------------------------
-  // Get cover image from database
-  // -- /api/documents/[documentId]/images/[coverImageId]
-  // -------------------------
-  const coverImageSrc = document.coverImageId
-    ? `/api/documents/${document.id}/images/${document.coverImageId}`
-    : null;
+  const coverImageSrc = document.coverImageSrc;
 
   // Preview the last-read translation when available / fall back to the original passage.
   const sampleText = truncate(recentTranslation?.tgtText ?? document.srcText, 100);

@@ -22,6 +22,7 @@ export async function saveReadProgress(
       current_page_number: args.currentPageNumber, // 1-indexed
     }),
     cache: "no-store",
+    keepalive: true,
   });
 
   if (!res.ok) {

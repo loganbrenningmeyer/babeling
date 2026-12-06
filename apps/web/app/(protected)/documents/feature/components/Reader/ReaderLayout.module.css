@@ -57,7 +57,7 @@
   padding-inline: var(--split-padding);
 }
 
-/* Hang the 32px button into the margin: its centered 16px Menu glyph
+/* Hang the 32px button into the margin: its centered 16px list glyph
    has another 2px of space before the first painted stroke. */
 .contentsTrigger {
   margin-inline-start: -.625rem;
@@ -214,6 +214,10 @@
   pointer-events: none;
 }
 
+.contentsClose::after {
+  top: calc(50% + 10px);
+}
+
 @media (hover: hover) {
   .underlineControl:enabled:hover::after {
     visibility: visible;
@@ -354,4 +358,30 @@ button[aria-expanded="true"] > .disclosureChevron {
 .autoPageSwatch > span {
   color: #fff;
   mix-blend-mode: difference;
+}
+
+/* The reader study exercises the same grid, including expanded panes and the phone layout. */
+[data-reader-study="modernist"] .columnRules > span:first-child {
+  border-top: 2px solid var(--index-blue);
+}
+@media (width >= 48rem) {
+  [data-reader-study="modernist"] :is(.reader, .titleFrame) {
+    --split-padding: max(2.25rem, calc(3vw + max(0px, (100cqw - var(--spread-max-width)) / 2)));
+  }
+}
+
+[data-reader-study="poster"] .columnRules > :first-child { border-top: 4px solid var(--index-blue); }
+[data-reader-study="poster"] .columnRules > :last-child { border-top: 1px solid var(--foreground); }
+@media (width >= 48rem) {
+  [data-reader-study="poster"] .reader:not([data-expanded]) {
+    --split-padding: max(2.5rem, 3vw);
+  }
+  [data-reader-study="poster"] .reader:not([data-expanded]) .row {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  [data-reader-study="poster"] .reader:not([data-expanded]) .flip {
+    left: calc(60% - .2 * var(--split-padding) - .1 * var(--split-gap));
+  }
+  [data-reader-study="poster"] .cell > * { min-width: 0; }
+  [data-reader-study="poster"] .cell:first-child { font-size: 1.18em; }
 }

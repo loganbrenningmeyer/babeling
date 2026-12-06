@@ -13,9 +13,10 @@ import { DeleteLibraryItemDialog } from "./DeleteLibraryItemDialog";
 
 type Props = Omit<ComponentProps<typeof DeleteLibraryItemDialog>, "onClose"> & {
   onRenamed: (title: string) => void;
+  inline?: boolean;
 };
 
-export function DocumentActions({ onRenamed, ...props }: Props) {
+export function DocumentActions({ onRenamed, inline = false, ...props }: Props) {
   const messages = useMessages();
   const m = messages.library;
   const [refreshStatus, setRefreshStatus] = useState<"sending" | "started" | "failed" | null>(null);
@@ -66,8 +67,8 @@ export function DocumentActions({ onRenamed, ...props }: Props) {
   }
 
   return (
-    <div className="absolute right-2 top-2 z-10 sm:right-3 sm:top-3" onClick={(event) => event.stopPropagation()}>
-      <DropdownMenu>
+    <div className={inline ? "relative" : "absolute right-2 top-2 z-10 sm:right-3 sm:top-3"} onClick={(event) => event.stopPropagation()}>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button ref={trigger} type="button" variant="ghost" size="icon-sm"
             aria-label={`${m.moreOptions} · ${props.document.title}`} title={m.moreOptions}>

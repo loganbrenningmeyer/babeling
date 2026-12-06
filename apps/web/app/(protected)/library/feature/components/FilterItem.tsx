@@ -53,7 +53,7 @@ export function FilterItem({
     <ToggleGroupItem
       value={value}
       className={`
-        w-full justify-center rounded-full px-2
+        w-auto justify-center rounded-full px-2
         text-xs sm:w-auto sm:px-4 sm:text-sm
         border
         ${LibraryFilterColors[value]}

@@ -6,8 +6,8 @@ from sqlalchemy import Integer, JSON, MetaData, create_engine
 from sqlalchemy.orm import Session
 
 from api.database.models import (
-    AppUser, Document, DocumentImage, DocumentPage, DocumentPageBlock,
-    DocumentSection, PageTranslation, UserDocuments,
+    AppUser, CatalogBook, CatalogEdition, Document, DocumentImage, DocumentPage, DocumentPageBlock,
+    DocumentSection, EditorialCover, PageTranslation, UserDocuments,
 )
 from api.routes import documents
 from api.schemas.documents import DocumentTextSaveRequest
@@ -23,6 +23,9 @@ class ReaderStartTest(unittest.TestCase):
             table = model.__table__.to_metadata(schema)
             table.c.id.type = Integer()
         schema.tables["page_translations"].c.alignment_data.type = JSON()
+        CatalogBook.__table__.to_metadata(schema).c.genres.type = JSON()
+        CatalogEdition.__table__.to_metadata(schema)
+        EditorialCover.__table__.to_metadata(schema)
         schema.create_all(engine)
 
         with Session(engine) as db:
@@ -49,3 +52,31 @@ class ReaderStartTest(unittest.TestCase):
                 repeated = documents.split_and_save(req, db, second_reader)
                 self.assertEqual(repeated, uploaded)
                 segmenter.assert_called_once()
+
+                self.assertIsNone(full.catalog_book_id)
+                db.execute(schema.tables["catalog_books"].insert().values(
+                    book_id="dracula", title="Dracula", author="Bram Stoker",
+                    original_lang="en", genres=[], build_signature="test",
+                ))
+                db.add(CatalogEdition(book_id="dracula", lang="en", document_id=doc_id,
+                                      display_title="Dracula"))
+                db.flush()
+                self.assertEqual(documents.load_document(doc_id, db, reader, page_number=2).catalog_book_id,
+                                 "dracula")
+
+                doc = db.get(Document, doc_id)
+                self.assertIsNone(doc.cover_url)
+                original = DocumentImage(document_id=doc_id, image_key="cover.jpg", href="cover.jpg",
+                                         media_type="image/jpeg", byte_length=3,
+                                         content_sha256="b" * 64, data=b"jpg")
+                db.add(original)
+                db.flush()
+                doc.cover_image_id = original.id
+                self.assertEqual(doc.cover_url, f"/api/documents/{doc_id}/images/{original.id}")
+                cover = EditorialCover(id="a" * 64, data=b"art")
+                db.add(cover)
+                doc.editorial_cover_id = cover.id
+                db.flush()
+                loaded = documents.load_document(doc_id, db, reader)
+                self.assertEqual(loaded.cover_url, EditorialCover.url(cover.id))
+                self.assertEqual(loaded.cover_image_id, original.id)

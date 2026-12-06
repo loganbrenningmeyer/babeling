@@ -1,14 +1,26 @@
+export type Bookmark = {
+  tgtLang: string;
+  currentPageNumber: number;
+  lastReadAt: string;
+  studyOriginal: boolean | null;
+};
+
 export type LibraryDocument = {
   id: number;
   title: string;
   author: string | null;
+  catalogBookId?: string | null;
+  catalogTitle?: string | null;
+  catalogAuthor?: string | null;
+  originalLang?: string | null;
   srcText: string;
   srcLang: string;
   totalPages: number;
-  coverImageId: number | null;
+  coverImageSrc: string | null;
   lastOpenedAt: string | null;
   // Used as the initial resume language until translation progress loads.
   latestTgtLang: string | null;
+  bookmarks?: Bookmark[];
 };
 
 export type LibraryDocumentResponse = {
@@ -22,9 +34,15 @@ export type LibraryDocumentDTO = {
   src_text: string;
   src_lang: string;
   total_pages: number;
+  catalog_title?: string | null;
+  catalog_author?: string | null;
+  original_lang?: string | null;
+  catalog_book_id?: string | null;
+  cover_url: string | null;
   cover_image_id: number | null;
   last_opened_at: string | null;
   latest_tgt_lang: string | null;
+  bookmarks?: { tgt_lang: string; page: number; last_read_at: string; study_original: boolean | null }[];
 };
 
 export type LibraryDocumentResponseDTO = {
@@ -38,12 +56,19 @@ export function fromLibraryDocumentDTO(
     id: dto.id,
     title: dto.title,
     author: dto.author,
+    catalogBookId: dto.catalog_book_id,
+    catalogTitle: dto.catalog_title,
+    catalogAuthor: dto.catalog_author,
+    originalLang: dto.original_lang,
     srcText: dto.src_text,
     srcLang: dto.src_lang,
     totalPages: dto.total_pages,
-    coverImageId: dto.cover_image_id ?? null,
+    coverImageSrc: dto.cover_url,
     lastOpenedAt: dto.last_opened_at,
     latestTgtLang: dto.latest_tgt_lang,
+    bookmarks: dto.bookmarks?.map(b => ({
+      tgtLang: b.tgt_lang, currentPageNumber: b.page, lastReadAt: b.last_read_at, studyOriginal: b.study_original,
+    })),
   };
 }
 

@@ -8,6 +8,7 @@ import { Play } from "lucide-react";
 import { useMessages } from "@/app/hooks/useMessages";
 
 import { LibraryDocument } from "../(protected)/library/feature/types/document";
+import { readingHref } from "../(protected)/library/feature/utils/translations";
 import { LibraryTranslation } from "../(protected)/library/feature/types/translation";
 
 
@@ -31,18 +32,7 @@ export function ResumeTranslationButton({
   const m = useMessages();
 
   function openRecentTranslation() {
-    if (!translation) {
-      router.push(`/documents/${document.id}`);
-      return;
-    }
-
-    // Resume links carry both the last page and the language whose progress was saved.
-    const sp = new URLSearchParams();
-
-    sp.set("page", String(translation.currentPageNumber));
-    sp.set("tgt", translation.tgtLang);
-
-    router.push(`/documents/${document.id}?${sp.toString()}`);
+    router.push(readingHref(document.id, translation));
   }
 
   return (

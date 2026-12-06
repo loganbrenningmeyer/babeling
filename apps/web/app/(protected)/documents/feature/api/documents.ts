@@ -68,11 +68,12 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
 
   return {
     documentId: data.document_id,
+    studyDirections: data.study_directions,
     studyOriginal: data.study_original ?? null,
     title: data.title,
     author: data.author,
     sourceKind: data.source_kind,
-    coverImageId: data.cover_image_id ?? null,
+    coverImageSrc: data.cover_url,
     srcLang: data.src_lang,
     tgtLang: data.tgt_lang ?? null,
     totalPages: data.total_pages ?? pages.length,
@@ -90,11 +91,11 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
 }
 
 // Null clears the document override so the reader can follow its default direction.
-export async function saveStudyDirection(documentId: number, studyOriginal: boolean | null) {
+export async function saveStudyDirection(documentId: number, studyOriginal: boolean | null, tgtLang: string) {
   const response = await fetch(`/api/documents?document_id=${documentId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ study_original: studyOriginal }),
+    body: JSON.stringify({ study_original: studyOriginal, tgt_lang: tgtLang }),
     keepalive: true,
   });
   if (!response.ok) throw new Error("Could not save study direction");

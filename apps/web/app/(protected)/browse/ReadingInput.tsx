@@ -1,10 +1,12 @@
 "use client";
 
 import { displayGutenbergAuthor } from "./feature/types/gutendex";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { rememberUpload } from "../documents/feature/lib/uploadHandoff";
 import { useRouter } from "next/navigation";
+import { documentUploadTitle, useUploadPreview } from "@/app/hooks/useUploadPreview";
+import { ReadingLanguagePicker } from "./ReadingLanguagePicker";
 import { ReadingSelectionWidget } from "./ReadingSelectionWidget";
 
 import { createFileDocument, createTextDocument } from "./feature/api/documents";
@@ -14,9 +16,16 @@ import { createFileDocument, createTextDocument } from "./feature/api/documents"
 // =========================
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
+import { readsOriginalByDefault } from "@/lib/langs";
+import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 
 import type { InputSelection } from "./feature/components/TabbedInputCard";
 import { TRANSLATION_LANGS } from "@/types/langs";
+
+function supportedLanguage(value: string | null) {
+  const code = value?.toLowerCase().split("-")[0];
+  return TRANSLATION_LANGS.find(language => language === code);
+}
 
 export function ReadingInput({ selection }: { selection: InputSelection }) {
   const router = useRouter();
@@ -25,6 +34,7 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
 
   const {
     browserLang,
+    uiLang,
     srcLang: prefSrcLang,
     tgtLang: prefTgtLang,
   } = useUserPreferences();
@@ -34,6 +44,16 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
   // -------------------------
   const m = useMessages();
 
+  const [languageOverride, setLanguageOverride] = useState<{ selection: InputSelection; source: string; target?: string }>();
+  const [detected, setDetected] = useState<{ selection: InputSelection; language: string }>();
+  useEffect(() => {
+    if (selection.type === "book" || !selection.suggestion) return;
+    let current = true;
+    void selection.suggestion.then(language => {
+      if (current && language) setDetected({ selection, language });
+    });
+    return () => { current = false; };
+  }, [selection]);
   const [stage, setStage] = useState<keyof typeof m.upload.progress | null>(null);
   const [openingReader, startNavigation] = useTransition();
   const [createError, setCreateError] = useState<string | null>(null);
@@ -46,12 +66,30 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
   const srcFile = selection.type === "file" ? selection.file : null;
   const srcText = selection.type === "text" ? selection.text : "";
   const book = selection.type === "book" ? selection.book : null;
-  const title = book?.title ?? srcFile?.name ?? srcText.trim().split(/\r?\n/, 1)[0];
-  const defaultSource = browserLang === prefTgtLang ? (browserLang === "en" ? "es" : "en") : browserLang;
-  const importedLanguage = TRANSLATION_LANGS.find(lang => book?.languages.includes(lang));
-  const srcLang = importedLanguage ?? prefSrcLang ?? defaultSource;
-  const target = prefTgtLang ?? (srcLang === "es" ? "en" : "es");
-  const tgtLang = importedLanguage === target ? TRANSLATION_LANGS.find(lang => lang !== target)! : target;
+  const preview = useUploadPreview(srcFile, true);
+  const title = book?.title ?? preview.title ?? srcText.trim().split(/\r?\n/, 1)[0];
+  const readingLanguage = supportedLanguage(prefSrcLang);
+  const referenceLanguage = supportedLanguage(prefTgtLang);
+  const browserSource = supportedLanguage(browserLang);
+  const bookLanguages = [...new Set(book?.languages.map(supportedLanguage).filter(language => language !== undefined))];
+  const detectedSource = detected?.selection === selection ? detected.language : undefined;
+  const defaultSource = bookLanguages[0] ?? detectedSource ?? readingLanguage
+    ?? (browserSource !== referenceLanguage ? browserSource : undefined)
+    ?? (referenceLanguage === "en" ? "es" : "en");
+  const localPair = languageOverride?.selection === selection ? languageOverride : undefined;
+  const srcLang = localPair?.source ?? defaultSource;
+  const suggestedTarget = srcLang === referenceLanguage ? readingLanguage : referenceLanguage;
+  const defaultTarget = suggestedTarget && suggestedTarget !== srcLang
+    ? suggestedTarget
+    : (srcLang === "es" ? "en" : "es");
+  const tgtLang = localPair?.target ?? defaultTarget;
+  const name = (code: string) => getLangLabel(code, m.langs);
+  const languages = [...TRANSLATION_LANGS].sort((a, b) => name(a).localeCompare(name(b)));
+
+  function changeLanguages(source: string, target?: string) {
+    setLanguageOverride({ selection, source, target });
+    setCreateError(null);
+  }
 
   /**************************
    * `fetchSelectedGutenbergFile()`
@@ -111,18 +149,10 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
       openSignIn();
       return;
     }
-    setCreateError(null);
+    // Freeze the visible pair while the document is being created.
+    changeLanguages(srcLang, tgtLang);
 
     try {
-      const normalizedFileTitle = srcFile?.name
-        .replace(/\.[^/.]+$/, "")
-        .replace(/[-_]+/g, " ")
-        .trim();
-      const documentTitle =
-        book?.title ||
-        normalizedFileTitle ||
-        "Untitled document";
-
       let file = srcFile;
       if (book?.epubUrl) {
         setStage("downloadingBook");
@@ -137,7 +167,7 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
 
         setStage("uploadingDocument");
         result = await createFileDocument({
-          title: documentTitle,
+          title: book?.title || await documentUploadTitle(file),
           srcLang,
           file,
           token,
@@ -145,7 +175,7 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
         });
       } else {
         setStage("savingText");
-        result = await createTextDocument({ title: documentTitle, srcLang, text: srcText });
+        result = await createTextDocument({ title: "Untitled document", srcLang, text: srcText });
       }
 
       if (userId && result.reader) rememberUpload(userId, result.reader);
@@ -165,9 +195,25 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
         kind={selection.type}
         title={title}
         author={book?.authors.map(displayGutenbergAuthor).join(" · ")}
-        sourceLanguage={srcLang}
-        targetLanguage={tgtLang}
-        coverUrl={book?.coverUrl}
+        languagePicker={
+          <ReadingLanguagePicker disabled={!!activeStage} name={name}
+            readingIsSource={readsOriginalByDefault(srcLang, tgtLang, toUiLang(uiLang))}
+            source={{
+              label: m.upload.textLanguage,
+              languages: bookLanguages.length ? bookLanguages : languages,
+              value: srcLang,
+              onChange: bookLanguages.length === 1
+                ? undefined
+                : source => changeLanguages(source),
+            }}
+            target={{
+              label: m.upload.translateTo,
+              languages: languages.filter(language => language !== srcLang),
+              value: tgtLang,
+              onChange: target => changeLanguages(srcLang, target),
+            }} />
+        }
+        coverUrl={book?.coverUrl ?? preview.coverUrl}
         busy={!!activeStage}
         error={createError}
         onStart={onClickTranslate}

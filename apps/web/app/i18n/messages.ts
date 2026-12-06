@@ -28,7 +28,7 @@ type MessagesSchema = {
   // Navigation Bar
   // -------------------------
   nav: {
-    learning: string;
+    chooseLanguage: string;
     browse: string;
     library: string;
     review: string;
@@ -49,14 +49,29 @@ type MessagesSchema = {
     searchLabel: string;
     searchHint: string;
     allBooks: string;
+    allBooksIn: string;
+    readingLanguage: string;
+    pages: string;
+    inMyLibrary: string;
+    searchCatalog: string;
+    noSearchResults: string;
+    emptyLibraryFilter: string;
+    showAllBooks: string;
+    inLibrary: string;
+    readingEditions: string;
+    originalLanguage: string;
     allLanguages: string;
     originalsOnly: string;
     originals: string;
     oneBook: string;
     manyBooks: string;
-    arrange: string;
-    titleOrder: string;
+    sort: string;
+    group: string;
+    groupBy: string;
+    noGrouping: string;
+    originalLanguageGroup: string;
     byGenre: string;
+    byLanguage: string;
     display: string;
     covers: string;
     compactList: string;
@@ -82,6 +97,8 @@ type MessagesSchema = {
     swapLanguages: string;
     select: string;
     startReading: string;
+    textLanguage: string;
+    translateTo: string;
     progress: {
       downloadingBook: string;
       preparingUpload: string;
@@ -187,6 +204,7 @@ type MessagesSchema = {
       lookingUp: string;
       pronounceWord: string;
       stopPronunciation: string;
+      playSentence: string;
       playExample: string;
       stopExample: string;
       examples: string;
@@ -215,6 +233,7 @@ type MessagesSchema = {
     },
     toc: {
       contents: string;
+      closeContents: string;
       tableOfContents: string;
       readingProgress: string;
       of: string;
@@ -293,37 +312,49 @@ type MessagesSchema = {
   // -------------------------
   // Library Page
   // -------------------------
+  vocabulary: {
+    inContext: string;
+    usage: string;
+    search: string;
+    empty: string;
+    noMatches: string;
+    clearFilters: string;
+    loadError: string;
+  },
   library: {
     // ---- ( General UI )
     all: string;
     texts: string;
+    otherReadings: string;
+    savedReadings: string;
     translations: string;
     glossary: string;
-    hero: string;
-    heroInfo: string;
-    wordsSaved: string;
+    heading: string;
     continueReading: string;
     continue: string;
     continueIn: string;
     loading: string;
     searchLibrary: string;
-    sortDocuments: string;
+    noSearchResults: string;
+    oneDocument: string;
+    manyDocuments: string;
+    sortBy: string;
     sortGlossary: string;
     recentlyRead: string;
-    titleAZ: string;
-    originalLanguageAZ: string;
-    continueLanguageAZ: string;
+    originalLanguage: string;
     recentlyAdded: string;
     wordAZ: string;
     languageAZ: string;
     documentTitleAZ: string;
-    noDocuments: string;
+    empty: string;
     openText: string;
     retranslate: string;
     refreshing: string;
     retranslateFailed: string;
     moreOptions: string;
     rename: string;
+    author: string;
+    title: string;
     documentTitle: string;
     renameFailed: string;
     deleteFromLibrary: string;
@@ -371,7 +402,7 @@ export const en = {
   // Navigation Bar
   // -------------------------
   nav: {
-    learning: "Learning",
+    chooseLanguage: "Choose a language",
     browse: "Browse",
     library: "Library",
     review: "Review",
@@ -383,7 +414,7 @@ export const en = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Find your next read",
+    heading: "Browse the catalog",
     readingIn: "Reading in",
     edition: "Reading in {language} · Originally in {original}",
     addText: "Add your own text",
@@ -392,14 +423,29 @@ export const en = {
     searchLabel: "Search catalog",
     searchHint: "Title, author, or genre",
     allBooks: "All books",
+    allBooksIn: "All books in",
+    readingLanguage: "Reading language",
+    pages: "Pages",
+    inMyLibrary: "In my library",
+    searchCatalog: "Search catalog...",
+    noSearchResults: "No books match your search.",
+    emptyLibraryFilter: "No saved books match these filters.",
+    showAllBooks: "Show all books",
+    inLibrary: "In your library",
+    readingEditions: "Reading editions",
+    originalLanguage: "Original language: {language}",
     allLanguages: "All languages",
-    originalsOnly: "Originals",
-    originals: "Originals in {language}",
+    originalsOnly: "Originals only",
+    originals: "{language} originals",
     oneBook: "{count} book",
     manyBooks: "{count} books",
-    arrange: "Arrange books",
-    titleOrder: "Title A–Z",
-    byGenre: "By genre",
+    sort: "Sort",
+    group: "Group",
+    groupBy: "Group by",
+    noGrouping: "None",
+    originalLanguageGroup: "Original language",
+    byGenre: "Genre",
+    byLanguage: "By language",
     display: "Display books",
     covers: "Covers",
     compactList: "Compact list",
@@ -433,6 +479,8 @@ export const en = {
     swapLanguages: "Swap languages",
     select: "Select",
     startReading: "Start reading",
+    textLanguage: "Text language",
+    translateTo: "Translate to",
     progress: {
       downloadingBook: "Downloading book…",
       preparingUpload: "Preparing upload…",
@@ -558,6 +606,7 @@ export const en = {
       lookingUp: "Looking up definition",
       pronounceWord: "Pronounce word",
       stopPronunciation: "Stop pronunciation",
+      playSentence: "Play sentence",
       playExample: "Play example",
       stopExample: "Stop example",
       examples: "Examples",
@@ -586,6 +635,7 @@ export const en = {
     },
     toc: {
       contents: "Contents",
+      closeContents: "Close contents",
       tableOfContents: "Table of Contents",
       readingProgress: "Reading progress",
       of: "of",
@@ -664,37 +714,49 @@ export const en = {
   // -------------------------
   // Library Page
   // -------------------------
+  vocabulary: {
+    inContext: "In context",
+    usage: "Usage",
+    search: "Search vocabulary",
+    empty: "Star a word in the reader to save it here.",
+    noMatches: "No saved words match these filters.",
+    clearFilters: "Clear filters",
+    loadError: "Couldn’t load your vocabulary.",
+  },
   library: {
     // ---- ( General UI )
     all: "All",
     texts: "Texts",
+    otherReadings: "Other saved readings",
+    savedReadings: "Saved readings",
     translations: "Translations",
     glossary: "Vocabulary",
-    hero: "Your library",
-    heroInfo: "Texts, translations, and vocabulary you've collected.",
-    wordsSaved: "Words saved",
+    heading: "Your library",
     continueReading: "Continue reading",
     continue: "Continue",
     continueIn: "Continue in",
     loading: "Loading",
     searchLibrary: "Search library...",
-    sortDocuments: "Sort documents",
+    sortBy: "Sort by",
     sortGlossary: "Sort vocabulary",
     recentlyRead: "Recently read",
-    titleAZ: "Title (A-Z)",
-    originalLanguageAZ: "Original language (A-Z)",
-    continueLanguageAZ: "Continue in (A-Z)",
+    originalLanguage: "Original language",
     recentlyAdded: "Recently added",
     wordAZ: "Word (A-Z)",
     languageAZ: "Language (A-Z)",
     documentTitleAZ: "Document title (A-Z)",
-    noDocuments: "No documents yet. Start a reading session to save your first document.",
+    empty: "Books and documents you save will appear here.",
+    noSearchResults: "No documents match your search.",
+    oneDocument: "{count} document",
+    manyDocuments: "{count} documents",
     openText: "Open text",
     retranslate: "Retranslate",
     refreshing: "Refreshing your translation…",
     retranslateFailed: "Could not start retranslation.",
     moreOptions: "More options",
     rename: "Rename",
+    author: "Author",
+    title: "Title",
     documentTitle: "Document title",
     renameFailed: "Could not rename this document.",
     deleteFromLibrary: "Delete from library",
@@ -742,7 +804,7 @@ export const es = {
   // Navigation Bar
   // -------------------------
   nav: {
-    learning: "Aprendo",
+    chooseLanguage: "Elige un idioma",
     browse: "Explorar",
     library: "Biblioteca",
     review: "Repasar",
@@ -754,7 +816,7 @@ export const es = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Encuentra tu próxima lectura",
+    heading: "Explora el catálogo",
     readingIn: "Lectura en",
     edition: "Lectura en {language} · Idioma original: {original}",
     addText: "Añade tu propio texto",
@@ -763,14 +825,29 @@ export const es = {
     searchLabel: "Buscar en el catálogo",
     searchHint: "Título, autor o género",
     allBooks: "Todos los libros",
+    allBooksIn: "Todos los libros en",
+    readingLanguage: "Idioma de lectura",
+    pages: "Páginas",
+    inMyLibrary: "En mi biblioteca",
+    searchCatalog: "Buscar en el catálogo...",
+    noSearchResults: "Ningún libro coincide con tu búsqueda.",
+    emptyLibraryFilter: "Ningún libro guardado coincide con estos filtros.",
+    showAllBooks: "Mostrar todos los libros",
+    inLibrary: "En tu biblioteca",
+    readingEditions: "Ediciones disponibles",
+    originalLanguage: "Idioma original: {language}",
     allLanguages: "Todos los idiomas",
-    originalsOnly: "Originales",
+    originalsOnly: "Solo originales",
     originals: "Originales en {language}",
     oneBook: "{count} libro",
     manyBooks: "{count} libros",
-    arrange: "Ordenar libros",
-    titleOrder: "Título A–Z",
-    byGenre: "Por género",
+    sort: "Ordenar",
+    group: "Agrupar",
+    groupBy: "Agrupar por",
+    noGrouping: "Sin agrupar",
+    originalLanguageGroup: "Idioma original",
+    byGenre: "Género",
+    byLanguage: "Por idioma",
     display: "Vista de libros",
     covers: "Portadas",
     compactList: "Lista compacta",
@@ -804,6 +881,8 @@ export const es = {
     swapLanguages: "Intercambiar idiomas",
     select: "Seleccionar",
     startReading: "Empezar a leer",
+    textLanguage: "Idioma del texto",
+    translateTo: "Traducir a",
     progress: {
       downloadingBook: "Descargando el libro…",
       preparingUpload: "Preparando la subida…",
@@ -929,6 +1008,7 @@ export const es = {
       lookingUp: "Buscando la definición",
       pronounceWord: "Pronunciar palabra",
       stopPronunciation: "Detener pronunciación",
+      playSentence: "Escuchar oración",
       playExample: "Escuchar ejemplo",
       stopExample: "Detener ejemplo",
       examples: "Ejemplos",
@@ -957,6 +1037,7 @@ export const es = {
     },
     toc: {
       contents: "Contenido",
+      closeContents: "Cerrar el contenido",
       tableOfContents: "Tabla de contenido",
       readingProgress: "Progreso de lectura",
       of: "de",
@@ -1035,37 +1116,49 @@ export const es = {
   // -------------------------
   // Library Page
   // -------------------------
+  vocabulary: {
+    inContext: "En contexto",
+    usage: "Uso",
+    search: "Buscar vocabulario",
+    empty: "Marca una palabra con la estrella en el lector para guardarla aquí.",
+    noMatches: "Ninguna palabra guardada coincide con estos filtros.",
+    clearFilters: "Borrar filtros",
+    loadError: "No se pudo cargar tu vocabulario.",
+  },
   library: {
     // ---- ( General UI )
     all: "Todo",
     texts: "Textos",
+    otherReadings: "Otras lecturas guardadas",
+    savedReadings: "Lecturas guardadas",
     translations: "Traducciones",
     glossary: "Vocabulario",
-    hero: "Tu biblioteca",
-    heroInfo: "Textos, traducciones y vocabulario que has guardado.",
-    wordsSaved: "Palabras guardadas",
+    heading: "Tu biblioteca",
     continueReading: "Seguir leyendo",
     continue: "Continuar",
     continueIn: "Continuar en",
     loading: "Cargando",
     searchLibrary: "Buscar en la biblioteca...",
-    sortDocuments: "Ordenar textos",
+    sortBy: "Ordenar por",
     sortGlossary: "Ordenar vocabulario",
     recentlyRead: "Leídos recientemente",
-    titleAZ: "Título (A-Z)",
-    originalLanguageAZ: "Idioma original (A-Z)",
-    continueLanguageAZ: "Continuar en (A-Z)",
+    originalLanguage: "Idioma original",
     recentlyAdded: "Añadidos recientemente",
     wordAZ: "Palabra (A-Z)",
     languageAZ: "Idioma (A-Z)",
     documentTitleAZ: "Título del texto (A-Z)",
-    noDocuments: "Aún no hay documentos. Inicia una sesión de lectura para guardar tu primer documento.",
+    empty: "Los libros y documentos que guardes aparecerán aquí.",
+    noSearchResults: "Ningún documento coincide con tu búsqueda.",
+    oneDocument: "{count} documento",
+    manyDocuments: "{count} documentos",
     openText: "Abrir texto",
     retranslate: "Volver a traducir",
     refreshing: "Actualizando tu traducción…",
     retranslateFailed: "No se pudo iniciar la traducción.",
     moreOptions: "Más opciones",
     rename: "Cambiar nombre",
+    author: "Autor",
+    title: "Título",
     documentTitle: "Título del documento",
     renameFailed: "No se pudo cambiar el título.",
     deleteFromLibrary: "Eliminar de la biblioteca",
@@ -1113,7 +1206,7 @@ export const fr = {
   // Navigation Bar
   // -------------------------
   nav: {
-    learning: "J’apprends",
+    chooseLanguage: "Choisissez une langue",
     browse: "Parcourir",
     library: "Bibliothèque",
     review: "Révision",
@@ -1125,7 +1218,7 @@ export const fr = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Trouvez votre prochaine lecture",
+    heading: "Parcourez le catalogue",
     readingIn: "Lecture en",
     edition: "Lecture en {language} · Langue originale : {original}",
     addText: "Ajouter votre propre texte",
@@ -1134,14 +1227,29 @@ export const fr = {
     searchLabel: "Rechercher dans le catalogue",
     searchHint: "Titre, auteur ou genre",
     allBooks: "Tous les livres",
+    allBooksIn: "Tous les livres en",
+    readingLanguage: "Langue de lecture",
+    pages: "Pages",
+    inMyLibrary: "Dans ma bibliothèque",
+    searchCatalog: "Rechercher dans le catalogue...",
+    noSearchResults: "Aucun livre ne correspond à votre recherche.",
+    emptyLibraryFilter: "Aucun livre enregistré ne correspond à ces filtres.",
+    showAllBooks: "Afficher tous les livres",
+    inLibrary: "Dans votre bibliothèque",
+    readingEditions: "Éditions disponibles",
+    originalLanguage: "Langue originale : {language}",
     allLanguages: "Toutes les langues",
-    originalsOnly: "Œuvres originales",
+    originalsOnly: "Œuvres originales uniquement",
     originals: "Œuvres originales en {language}",
     oneBook: "{count} livre",
     manyBooks: "{count} livres",
-    arrange: "Classer les livres",
-    titleOrder: "Titre A–Z",
-    byGenre: "Par genre",
+    sort: "Trier",
+    group: "Grouper",
+    groupBy: "Grouper par",
+    noGrouping: "Aucun",
+    originalLanguageGroup: "Langue originale",
+    byGenre: "Genre",
+    byLanguage: "Par langue",
     display: "Affichage des livres",
     covers: "Couvertures",
     compactList: "Liste compacte",
@@ -1175,6 +1283,8 @@ export const fr = {
     swapLanguages: "Inverser les langues",
     select: "Sélectionner",
     startReading: "Commencer la lecture",
+    textLanguage: "Langue du texte",
+    translateTo: "Traduire vers",
     progress: {
       downloadingBook: "Téléchargement du livre…",
       preparingUpload: "Préparation de l’envoi…",
@@ -1300,6 +1410,7 @@ export const fr = {
       lookingUp: "Recherche de la définition",
       pronounceWord: "Prononcer le mot",
       stopPronunciation: "Arrêter la prononciation",
+      playSentence: "Écouter la phrase",
       playExample: "Écouter l’exemple",
       stopExample: "Arrêter la lecture",
       examples: "Exemples",
@@ -1328,6 +1439,7 @@ export const fr = {
     },
     toc: {
       contents: "Sommaire",
+      closeContents: "Fermer le sommaire",
       tableOfContents: "Table des matières",
       readingProgress: "Progression de lecture",
       of: "sur",
@@ -1406,37 +1518,49 @@ export const fr = {
   // -------------------------
   // Library Page
   // -------------------------
+  vocabulary: {
+    inContext: "En contexte",
+    usage: "Emploi",
+    search: "Rechercher dans le vocabulaire",
+    empty: "Dans le lecteur, sélectionnez l’étoile d’un mot pour le retrouver ici.",
+    noMatches: "Aucun mot enregistré ne correspond à ces filtres.",
+    clearFilters: "Effacer les filtres",
+    loadError: "Impossible de charger votre vocabulaire.",
+  },
   library: {
     // ---- ( General UI )
     all: "Tout",
     texts: "Textes",
+    otherReadings: "Autres lectures enregistrées",
+    savedReadings: "Lectures enregistrées",
     translations: "Traductions",
     glossary: "Vocabulaire",
-    hero: "Votre bibliothèque",
-    heroInfo: "Textes, traductions et vocabulaire que vous avez enregistrés.",
-    wordsSaved: "Mots enregistrés",
+    heading: "Votre bibliothèque",
     continueReading: "Continuer la lecture",
     continue: "Continuer",
     continueIn: "Continuer en",
     loading: "Chargement",
     searchLibrary: "Rechercher dans la bibliothèque...",
-    sortDocuments: "Trier les textes",
+    sortBy: "Trier par",
     sortGlossary: "Trier le vocabulaire",
     recentlyRead: "Récemment lus",
-    titleAZ: "Titre (A-Z)",
-    originalLanguageAZ: "Langue d'origine (A-Z)",
-    continueLanguageAZ: "Continuer en (A-Z)",
+    originalLanguage: "Langue d'origine",
     recentlyAdded: "Ajoutés récemment",
     wordAZ: "Mot (A-Z)",
     languageAZ: "Langue (A-Z)",
     documentTitleAZ: "Titre du texte (A-Z)",
-    noDocuments: "Aucun document pour l'instant. Commencez une session de lecture pour enregistrer votre premier document.",
+    empty: "Les livres et les documents que vous enregistrez apparaîtront ici.",
+    noSearchResults: "Aucun document ne correspond à votre recherche.",
+    oneDocument: "{count} document",
+    manyDocuments: "{count} documents",
     openText: "Ouvrir le texte",
     retranslate: "Retraduire",
     refreshing: "Mise à jour de votre traduction…",
     retranslateFailed: "Impossible de lancer la retraduction.",
     moreOptions: "Plus d’options",
     rename: "Renommer",
+    author: "Auteur",
+    title: "Titre",
     documentTitle: "Titre du document",
     renameFailed: "Impossible de renommer le document.",
     deleteFromLibrary: "Supprimer de la bibliothèque",
@@ -1484,7 +1608,7 @@ export const de = {
   // Navigation Bar
   // -------------------------
   nav: {
-    learning: "Ich lerne",
+    chooseLanguage: "Sprache wählen",
     browse: "Stöbern",
     library: "Bibliothek",
     review: "Wiederholen",
@@ -1496,7 +1620,7 @@ export const de = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Finde deine nächste Lektüre",
+    heading: "Stöbere im Katalog",
     readingIn: "Lesen auf",
     edition: "Lesen auf {language} · Originalsprache: {original}",
     addText: "Eigenen Text hinzufügen",
@@ -1505,14 +1629,29 @@ export const de = {
     searchLabel: "Katalog durchsuchen",
     searchHint: "Titel, Autor oder Genre",
     allBooks: "Alle Bücher",
+    allBooksIn: "Alle Bücher auf",
+    readingLanguage: "Lesesprache",
+    pages: "Seiten",
+    inMyLibrary: "In meiner Bibliothek",
+    searchCatalog: "Katalog durchsuchen...",
+    noSearchResults: "Keine Bücher entsprechen deiner Suche.",
+    emptyLibraryFilter: "Keine gespeicherten Bücher entsprechen diesen Filtern.",
+    showAllBooks: "Alle Bücher anzeigen",
+    inLibrary: "In deiner Bibliothek",
+    readingEditions: "Verfügbare Ausgaben",
+    originalLanguage: "Originalsprache: {language}",
     allLanguages: "Alle Sprachen",
-    originalsOnly: "Originale",
+    originalsOnly: "Nur Originale",
     originals: "Originale auf {language}",
     oneBook: "{count} Buch",
     manyBooks: "{count} Bücher",
-    arrange: "Bücher sortieren",
-    titleOrder: "Titel A–Z",
-    byGenre: "Nach Genre",
+    sort: "Sortieren",
+    group: "Gruppieren",
+    groupBy: "Gruppieren nach",
+    noGrouping: "Keine Gruppierung",
+    originalLanguageGroup: "Originalsprache",
+    byGenre: "Genre",
+    byLanguage: "Nach Sprache",
     display: "Buchansicht",
     covers: "Cover",
     compactList: "Kompakte Liste",
@@ -1546,6 +1685,8 @@ export const de = {
     swapLanguages: "Sprachen tauschen",
     select: "Auswählen",
     startReading: "Mit dem Lesen beginnen",
+    textLanguage: "Sprache des Textes",
+    translateTo: "Übersetzen in",
     progress: {
       downloadingBook: "Buch wird heruntergeladen…",
       preparingUpload: "Upload wird vorbereitet…",
@@ -1671,6 +1812,7 @@ export const de = {
       lookingUp: "Definition wird gesucht",
       pronounceWord: "Wort anhören",
       stopPronunciation: "Aussprache stoppen",
+      playSentence: "Satz anhören",
       playExample: "Beispiel anhören",
       stopExample: "Wiedergabe stoppen",
       examples: "Beispiele",
@@ -1699,6 +1841,7 @@ export const de = {
     },
     toc: {
       contents: "Inhalt",
+      closeContents: "Inhaltsverzeichnis schließen",
       tableOfContents: "Inhaltsverzeichnis",
       readingProgress: "Lesefortschritt",
       of: "von",
@@ -1777,37 +1920,49 @@ export const de = {
   // -------------------------
   // Library Page
   // -------------------------
+  vocabulary: {
+    inContext: "Im Kontext",
+    usage: "Gebrauch",
+    search: "Wortschatz durchsuchen",
+    empty: "Markiere ein Wort beim Lesen mit einem Stern, um es hier zu speichern.",
+    noMatches: "Kein gespeichertes Wort entspricht diesen Filtern.",
+    clearFilters: "Filter zurücksetzen",
+    loadError: "Dein Wortschatz konnte nicht geladen werden.",
+  },
   library: {
     // ---- ( General UI )
     all: "Alle",
     texts: "Texte",
+    otherReadings: "Weitere gespeicherte Lektüren",
+    savedReadings: "Gespeicherte Lektüren",
     translations: "Übersetzungen",
     glossary: "Wortschatz",
-    hero: "Deine Bibliothek",
-    heroInfo: "Texte, Übersetzungen und Vokabeln, die du gesammelt hast.",
-    wordsSaved: "Gespeicherte Wörter",
+    heading: "Deine Bibliothek",
     continueReading: "Weiterlesen",
     continue: "Weiter",
     continueIn: "Weiter auf",
     loading: "Wird geladen",
     searchLibrary: "Bibliothek durchsuchen...",
-    sortDocuments: "Texte sortieren",
+    sortBy: "Sortieren nach",
     sortGlossary: "Wortschatz sortieren",
     recentlyRead: "Zuletzt gelesen",
-    titleAZ: "Titel (A-Z)",
-    originalLanguageAZ: "Originalsprache (A-Z)",
-    continueLanguageAZ: "Weiter auf (A-Z)",
+    originalLanguage: "Originalsprache",
     recentlyAdded: "Zuletzt hinzugefügt",
     wordAZ: "Wort (A-Z)",
     languageAZ: "Sprache (A-Z)",
     documentTitleAZ: "Dokumenttitel (A-Z)",
-    noDocuments: "Noch keine Dokumente. Starte eine Lesesitzung, um dein erstes Dokument zu speichern.",
+    empty: "Hier erscheinen die Bücher und Dokumente, die du speicherst.",
+    noSearchResults: "Keine Dokumente entsprechen deiner Suche.",
+    oneDocument: "{count} Dokument",
+    manyDocuments: "{count} Dokumente",
     openText: "Text öffnen",
     retranslate: "Neu übersetzen",
     refreshing: "Deine Übersetzung wird aktualisiert…",
     retranslateFailed: "Neuübersetzung konnte nicht gestartet werden.",
     moreOptions: "Weitere Optionen",
     rename: "Umbenennen",
+    author: "Autor",
+    title: "Titel",
     documentTitle: "Dokumenttitel",
     renameFailed: "Das Dokument konnte nicht umbenannt werden.",
     deleteFromLibrary: "Aus der Bibliothek löschen",
@@ -1855,7 +2010,7 @@ export const it = {
   // Navigation Bar
   // -------------------------
   nav: {
-    learning: "Imparo",
+    chooseLanguage: "Scegli una lingua",
     browse: "Sfoglia",
     library: "Biblioteca",
     review: "Ripasso",
@@ -1867,7 +2022,7 @@ export const it = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Trova la tua prossima lettura",
+    heading: "Sfoglia il catalogo",
     readingIn: "Lettura in",
     edition: "Lettura in {language} · Lingua originale: {original}",
     addText: "Aggiungi un tuo testo",
@@ -1876,14 +2031,29 @@ export const it = {
     searchLabel: "Cerca nel catalogo",
     searchHint: "Titolo, autore o genere",
     allBooks: "Tutti i libri",
+    allBooksIn: "Tutti i libri in",
+    readingLanguage: "Lingua di lettura",
+    pages: "Pagine",
+    inMyLibrary: "Nella mia biblioteca",
+    searchCatalog: "Cerca nel catalogo...",
+    noSearchResults: "Nessun libro corrisponde alla ricerca.",
+    emptyLibraryFilter: "Nessun libro salvato corrisponde a questi filtri.",
+    showAllBooks: "Mostra tutti i libri",
+    inLibrary: "Nella tua biblioteca",
+    readingEditions: "Edizioni disponibili",
+    originalLanguage: "Lingua originale: {language}",
     allLanguages: "Tutte le lingue",
-    originalsOnly: "Originali",
+    originalsOnly: "Solo originali",
     originals: "Originali in {language}",
     oneBook: "{count} libro",
     manyBooks: "{count} libri",
-    arrange: "Ordina i libri",
-    titleOrder: "Titolo A–Z",
-    byGenre: "Per genere",
+    sort: "Ordina",
+    group: "Raggruppa",
+    groupBy: "Raggruppa per",
+    noGrouping: "Nessun gruppo",
+    originalLanguageGroup: "Lingua originale",
+    byGenre: "Genere",
+    byLanguage: "Per lingua",
     display: "Visualizzazione libri",
     covers: "Copertine",
     compactList: "Elenco compatto",
@@ -1917,6 +2087,8 @@ export const it = {
     swapLanguages: "Scambia lingue",
     select: "Seleziona",
     startReading: "Inizia a leggere",
+    textLanguage: "Lingua del testo",
+    translateTo: "Traduci in",
     progress: {
       downloadingBook: "Download del libro…",
       preparingUpload: "Preparazione del caricamento…",
@@ -2042,6 +2214,7 @@ export const it = {
       lookingUp: "Ricerca della definizione",
       pronounceWord: "Ascolta la parola",
       stopPronunciation: "Interrompi la pronuncia",
+      playSentence: "Ascolta la frase",
       playExample: "Ascolta l’esempio",
       stopExample: "Interrompi la lettura",
       examples: "Esempi",
@@ -2070,6 +2243,7 @@ export const it = {
     },
     toc: {
       contents: "Contenuti",
+      closeContents: "Chiudi il sommario",
       tableOfContents: "Indice",
       readingProgress: "Avanzamento lettura",
       of: "di",
@@ -2148,37 +2322,49 @@ export const it = {
   // -------------------------
   // Library Page
   // -------------------------
+  vocabulary: {
+    inContext: "Nel contesto",
+    usage: "Uso",
+    search: "Cerca nel vocabolario",
+    empty: "Durante la lettura, seleziona la stella accanto a una parola per salvarla qui.",
+    noMatches: "Nessuna parola salvata corrisponde a questi filtri.",
+    clearFilters: "Cancella filtri",
+    loadError: "Impossibile caricare il tuo vocabolario.",
+  },
   library: {
     // ---- ( General UI )
     all: "Tutto",
     texts: "Testi",
+    otherReadings: "Altre letture salvate",
+    savedReadings: "Letture salvate",
     translations: "Traduzioni",
     glossary: "Vocabolario",
-    hero: "La tua biblioteca",
-    heroInfo: "Testi, traduzioni e vocabolario che hai raccolto.",
-    wordsSaved: "Parole salvate",
+    heading: "La tua biblioteca",
     continueReading: "Continua a leggere",
     continue: "Continua",
     continueIn: "Continua in",
     loading: "Caricamento",
     searchLibrary: "Cerca nella biblioteca...",
-    sortDocuments: "Ordina testi",
+    sortBy: "Ordina per",
     sortGlossary: "Ordina vocabolario",
     recentlyRead: "Letti di recente",
-    titleAZ: "Titolo (A-Z)",
-    originalLanguageAZ: "Lingua originale (A-Z)",
-    continueLanguageAZ: "Continua in (A-Z)",
+    originalLanguage: "Lingua originale",
     recentlyAdded: "Aggiunti di recente",
     wordAZ: "Parola (A-Z)",
     languageAZ: "Lingua (A-Z)",
     documentTitleAZ: "Titolo del testo (A-Z)",
-    noDocuments: "Nessun documento ancora. Avvia una sessione di lettura per salvare il tuo primo documento.",
+    empty: "Qui troverai i libri e i documenti che salvi.",
+    noSearchResults: "Nessun documento corrisponde alla ricerca.",
+    oneDocument: "{count} documento",
+    manyDocuments: "{count} documenti",
     openText: "Apri testo",
     retranslate: "Ritraduci",
     refreshing: "Aggiornamento della traduzione…",
     retranslateFailed: "Impossibile avviare la ritraduzione.",
     moreOptions: "Altre opzioni",
     rename: "Rinomina",
+    author: "Autore",
+    title: "Titolo",
     documentTitle: "Titolo del documento",
     renameFailed: "Impossibile rinominare il documento.",
     deleteFromLibrary: "Elimina dalla biblioteca",

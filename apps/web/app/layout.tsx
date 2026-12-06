@@ -1,5 +1,8 @@
 import "@/app/globals.css";
-import { headers } from "next/headers";
+import { uiFontVariables } from "./ui-fonts";
+import { auth } from "@clerk/nextjs/server";
+import { isTheme, readerStyleKey, readPageStyle } from "@/lib/appearance";
+import { cookies, headers } from "next/headers";
 import { browserUiLanguage, isUiLang } from "./i18n/locales";
 import { ClerkProvider } from "@clerk/nextjs";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -9,12 +12,13 @@ import { UserPreferencesProvider } from "@/components/UserPreferencesProvider";
 import { AppNav } from "@/components/AppNav";
 import { getInitialPreferences } from "@/lib/server-api";
 
-import { DM_Sans, Inter, Source_Sans_3, Spectral } from "next/font/google";
+import { Inter, Source_Sans_3, Spectral } from "next/font/google";
+import localFont from "next/font/local";
 
 // DM Sans remains available as an explicit reader preference.
-const dm_sans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const dm_sans = localFont({
+  src: "../public/fonts/dm-sans/DMSans-Variable.ttf",
+  weight: "100 1000",
   display: "swap",
   variable: "--font-dm_sans",
 });
@@ -36,21 +40,31 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   // Resolve the saved theme before the first render to reduce theme flicker.
-  const [prefs, requestHeaders] = await Promise.all([getInitialPreferences(), headers()]);
+  const [prefs, requestHeaders, jar, { userId }] = await Promise.all([getInitialPreferences(), headers(), cookies(), auth()]);
   const browserLang = browserUiLanguage(requestHeaders.get("accept-language"));
   const initialUiLang = prefs?.uiLang && isUiLang(prefs.uiLang) ? prefs.uiLang : browserLang;
-  const initialTheme = prefs?.theme;
+  const themeKey = `babeling.theme.${userId ?? "guest"}`;
+  const localTheme = jar.get(themeKey)?.value;
+  const initialTheme = isTheme(localTheme) ? localTheme : prefs?.theme ?? "system";
+  const savedReaderStyle = jar.get(readerStyleKey)?.value;
 
   return (
     <html
       lang={initialUiLang}
-      className={`${dm_sans.variable} ${spectral.variable} ${sourceSans.variable} ${inter.variable}${initialTheme === "dark" ? " dark" : ""}`}
+      suppressHydrationWarning
+      className={`${uiFontVariables} ${dm_sans.variable} ${spectral.variable} ${sourceSans.variable} ${inter.variable}${initialTheme === "dark" ? " dark" : ""}`}
     >
+      <head>
+        {initialTheme === "system" && <script dangerouslySetInnerHTML={{ __html:
+          'document.documentElement.classList.toggle("dark",matchMedia("(prefers-color-scheme: dark)").matches)'
+        }} />}
+      </head>
       <body className="font-ui min-h-screen antialiased">
         <ClerkProvider
           afterSignOutUrl="/"
         >
-          <UserPreferencesProvider browserLang={browserLang} initialUiLang={initialUiLang} initialTheme={initialTheme ?? "system"}>
+          <UserPreferencesProvider key={themeKey} themeKey={themeKey} hasInitialTheme={isTheme(localTheme) || !!prefs}
+            initialPageStyle={savedReaderStyle ? readPageStyle(savedReaderStyle) : undefined} browserLang={browserLang} initialUiLang={initialUiLang} initialTheme={initialTheme}>
             <AppNav />
 
             <main className="w-full h-full">{children}</main>

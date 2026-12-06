@@ -1,0 +1,88 @@
+.title {
+  display: block;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 16px;
+  font-weight: 500;
+  font-style: italic;
+  line-height: 20px;
+  letter-spacing: normal;
+  color: #24231f;
+}
+
+.titleWithLanguage {
+  position: relative;
+  margin-top: 10px;
+}
+
+.titleWithLanguage .title { margin-top: 0; }
+
+.languageSpace {
+  float: inline-end;
+  inline-size: 3rem;
+  block-size: 1lh;
+}
+
+.firstTitleLine { padding-inline-end: 3rem; }
+
+.languageTag {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  block-size: 20px;
+}
+
+.languageTag [data-language-code] {
+  display: block;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .languageTag [data-language-code] {
+    text-box: trim-both cap alphabetic;
+    transform: none;
+  }
+}
+
+.author {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 16px;
+  letter-spacing: normal;
+  color: #66645f;
+}
+
+:global(.dark) .title,
+:global([data-page-style="dark"]) .title { color: var(--foreground); }
+
+:global(.dark) .author,
+:global([data-page-style="dark"]) .author { color: var(--muted-foreground); }
+
+.languageTrigger {
+  pointer-events: auto;
+  inset-block-start: -2px;
+  block-size: 24px;
+  min-inline-size: 36px;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.languageTrigger::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0;
+  border: 1px solid var(--border-strong);
+}
+
+@media (hover: hover) {
+  .languageTrigger:hover [data-language-code] {
+    text-decoration: underline currentColor 1px;
+    text-underline-offset: 1px;
+  }
+}

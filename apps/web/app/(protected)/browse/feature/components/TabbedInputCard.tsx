@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { ChevronDown, Clipboard, FileUp, BookSearch } from "lucide-react";
@@ -17,11 +17,13 @@ import { ImportEbookPanel, type BookSearchState } from "./ImportEbook/ImportEboo
 
 import type { LangLabels, UploadMessages } from "@/app/i18n/messages";
 
+import { detectImportLanguage, type LanguageSuggestion } from "../../importLanguage";
+
 type TabKey = "paste" | "upload" | "import";
 
 export type InputSelection =
-  | { type: "text"; text: string }
-  | { type: "file"; file: File }
+  | { type: "text"; text: string; suggestion?: LanguageSuggestion }
+  | { type: "file"; file: File; suggestion?: LanguageSuggestion }
   | { type: "book"; book: GutendexBook; search: BookSearchState };
 
 export function TabbedInputCard({
@@ -44,6 +46,26 @@ export function TabbedInputCard({
   if (tab === "paste" && text.trim()) draft = { type: "text", text };
   if (tab === "upload" && file) draft = { type: "file", file };
   if (tab === "import" && bookSelection?.book.epubUrl) draft = bookSelection;
+
+  const input = tab === "paste" ? text : tab === "upload" && file?.name.toLowerCase().endsWith(".txt") ? file : null;
+  const lastDetection = useRef<{ input: File | string; suggestion: LanguageSuggestion } | null>(null);
+  const suggest = useCallback((value: File | string) => {
+    if (lastDetection.current?.input !== value) {
+      lastDetection.current = { input: value, suggestion: detectImportLanguage(value) };
+    }
+    return lastDetection.current.suggestion;
+  }, []);
+
+  useEffect(() => {
+    if (!input) return;
+    const timer = window.setTimeout(() => suggest(input), typeof input === "string" ? 200 : 0);
+    return () => window.clearTimeout(timer);
+  }, [input, suggest]);
+
+  function confirm() {
+    if (!draft) return;
+    onConfirm?.(input && draft.type !== "book" ? { ...draft, suggestion: suggest(input) } : draft);
+  }
 
   const tabClassName = cn(
     "h-full inline-flex min-w-0 items-center justify-center overflow-hidden",
@@ -158,7 +180,7 @@ export function TabbedInputCard({
             <button type="button" className={styles.cancelAction}>{library.cancel}</button>
           </DialogClose>
           <button type="button" disabled={!draft} className={styles.selectAction}
-            onClick={() => draft && onConfirm(draft)}>
+            onClick={confirm}>
             {uploadMsgs.select}
           </button>
         </footer>

@@ -6,8 +6,10 @@ import { cn } from "@/lib/utils";
 import { ChevronDown, Loader2, Search } from "lucide-react";
 
 import { PageTurns } from "@/app/components/PageTurns";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
-import { LANG_COLOR_BY_CODE } from "@/types/langs";
+import { TRANSLATION_LANGS } from "@/types/langs";
+import { LanguageOptions } from "../LanguageOptions";
 import { getLangColors } from "@/lib/langs";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -19,8 +21,6 @@ import type { LangLabels, UploadMessages } from "@/app/i18n/messages";
 import { useGutendexBooks } from "../../hooks/useGutendexBooks";
 import { toUiLang } from "@/app/i18n/messages";
 import type { GutendexBook } from "../../types/gutendex";
-
-const LANGUAGE_OPTIONS = ["en", "fr", "es", "de", "it"] as const;
 
 const GUTENDEX_PAGE_SIZE = 32;
 
@@ -71,31 +71,13 @@ export function ImportEbookPanel({
   }
 
   const pageCount = Math.ceil(count / GUTENDEX_PAGE_SIZE);
+  const locale = toUiLang(useUserPreferences().uiLang);
+  const languages = [...TRANSLATION_LANGS].sort((a, b) => langLabels[a].localeCompare(langLabels[b], locale));
   const pageLabel = useMessages().reader.general.page;
 
   const languageOptions = (
-    <div role="group" aria-label={msgs.language} className="grid grid-cols-5 divide-x divide-foreground/30 border border-foreground/50">
-      {LANGUAGE_OPTIONS.map((code) => {
-        const colors = LANG_COLOR_BY_CODE[code];
-        const selected = selectedLanguages.includes(code);
-        return (
-          <button
-            type="button"
-            key={code}
-            aria-pressed={selected}
-            onClick={() => toggleLanguage(code)}
-            className={cn(
-              "min-h-9 min-w-0 cursor-pointer border-b-2 px-1 font-folio text-[13px] font-normal leading-snug sm:text-sm",
-              "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue",
-              colors.text, colors.hoverBg,
-              selected ? [colors.bg, "border-b-current"] : "border-b-transparent",
-            )}
-          >
-            {langLabels[toUiLang(code)]}
-          </button>
-        );
-      })}
-    </div>
+    <LanguageOptions label={msgs.language} languages={languages} selected={selectedLanguages}
+      name={code => langLabels[toUiLang(code)]} onToggle={toggleLanguage} className="grid grid-cols-5" />
   );
 
   return (
@@ -109,20 +91,20 @@ export function ImportEbookPanel({
       }}
     >
       <div className={cn(styles.controls, "flex shrink-0 flex-col gap-2 border-border p-3 sm:gap-3 sm:px-4", hasSearched && "border-b")}>
-        <div className="flex min-w-0 flex-1 items-stretch border border-foreground/50 bg-card focus-within:outline-2 focus-within:outline-index-blue">
+        <div className="relative min-w-0 flex-1 border border-foreground/50 bg-card focus-within:outline-2 focus-within:outline-index-blue">
           <Input
             aria-label={msgs.searchBy}
             placeholder={msgs.searchBy}
             value={searchDraft}
             onChange={(event) => setSearchDraft(event.target.value)}
-            className="h-10 min-w-0 flex-1 rounded-none border-0 bg-transparent font-ui text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
+            className="h-10 rounded-none border-0 bg-transparent pl-9 font-ui text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
           <button
             type="submit"
             aria-label={msgs.searchGutenberg}
-            className="grid w-11 shrink-0 cursor-pointer place-items-center text-index-blue hover:bg-index-blue/5 focus-visible:outline-index-blue"
+            className="absolute inset-y-0 left-0 flex w-9 cursor-pointer items-center pl-3 text-muted-foreground hover:bg-muted/50 focus-visible:outline-index-blue"
           >
-            <Search aria-hidden="true" className="size-5" />
+            <Search aria-hidden="true" className="size-4" />
           </button>
         </div>
         <div className={cn(styles.expandedFilter, "flex flex-col gap-1")}>
@@ -131,10 +113,10 @@ export function ImportEbookPanel({
         </div>
         <div className={styles.compactFilter}>
           <Popover>
-            <PopoverTrigger className="flex min-h-8 w-full items-center justify-between gap-2 font-ui text-sm focus-visible:outline-index-blue">
-              <span>{msgs.language}</span>
+            <PopoverTrigger className="group cursor-pointer focus-visible:outline-2 focus-visible:outline-ring flex min-h-8 w-full items-center justify-between gap-2 font-ui text-sm focus-visible:outline-index-blue">
+              <span className="decoration-1 underline-offset-4 group-hover:underline">{msgs.language}</span>
               <span className="flex items-center gap-2 font-folio text-xs uppercase text-index-blue">
-                {selectedLanguages.map(code => <span key={code} className={getLangColors(code)?.text}>{code}</span>)}
+                {languages.filter(code => selectedLanguages.includes(code)).map(code => <span key={code} className={getLangColors(code)?.text}>{code}</span>)}
                 <ChevronDown aria-hidden="true" className="size-4" />
               </span>
             </PopoverTrigger>

@@ -17,7 +17,10 @@
   border-radius: 50%;
 }
 .page .ring { font-size: 21px; }
-.typing { line-height: 1.65; }
+.typing {
+  line-height: 1.65;
+  text-align: center;
+}
 .dots { display: inline-flex; gap: 4px; vertical-align: baseline; }
 .dots i {
   width: 6px;

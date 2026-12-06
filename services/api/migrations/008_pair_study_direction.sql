@@ -1,0 +1,1 @@
+ALTER TABLE user_documents ADD COLUMN IF NOT EXISTS study_directions json;

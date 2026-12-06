@@ -17,3 +17,10 @@ export function getMostRecentTranslation(
         : latest;
     }, null);
 }
+
+export function readingHref(documentId: number, translation?: Pick<LibraryTranslation, "currentPageNumber" | "tgtLang"> | null) {
+  const path = `/documents/${documentId}`;
+  if (!translation) return path;
+  const query = new URLSearchParams({ page: String(translation.currentPageNumber), tgt: translation.tgtLang });
+  return `${path}?${query}`;
+}

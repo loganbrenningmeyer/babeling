@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, BigInteger, DateTime, ForeignKey, Text, UniqueConstraint, func
+from sqlalchemy import JSON, Integer, BigInteger, DateTime, ForeignKey, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
 
@@ -37,6 +37,7 @@ class UserDocuments(Base):
     # -------------------------
     custom_title: Mapped[str | None] = mapped_column(Text, nullable=True)
     study_original: Mapped[bool | None] = mapped_column(nullable=True)
+    study_directions: Mapped[dict[str, bool] | None] = mapped_column(JSON, nullable=True)
     added_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

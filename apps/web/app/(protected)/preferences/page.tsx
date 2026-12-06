@@ -1,73 +1,51 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Globe2, Languages, Monitor, Moon, Sparkles, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { useUserPreferences } from "@/components/UserPreferencesProvider";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectGroup,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { getLangLabel, getUiLangsMap, toUiLang } from "@/app/i18n/messages";
+import { LanguageOptionLabel } from "@/app/components/LanguageOptionLabel";
+import layout from "@/app/components/ReadingGrid.module.css";
 import { useMessages } from "@/app/hooks/useMessages";
-import { cn } from "@/lib/utils";
-
+import { getUiLangsMap, toUiLang } from "@/app/i18n/messages";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import menu from "@/components/ScopeControl/ScopeControl.module.css";
+import {
+  Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { isReaderFont, readerFontGroups, readerFonts } from "@/lib/reader-font";
+import { TRANSLATION_LANGS } from "@/types/langs";
 
-type ThemePref = "system" | "light" | "dark";
+type Option = { value: string; label: string; display?: ReactNode };
+type OptionGroup = { heading: string; options: Option[] };
 
-const CONTENT_LANGS = ["en", "es", "fr", "de", "it"] as const;
-
-function PreferenceField({
-  id,
-  label,
-  description,
-  value,
-  onValueChange,
-  options,
-  disabled,
-}: {
+function PreferenceField({ id, label, description, value, groups, disabled, onChange }: {
   id: string;
   label: string;
   description: string;
   value: string;
-  onValueChange: (value: string) => void;
-  options: { value: string; label: string; className?: string; group?: string }[];
-  disabled?: boolean;
+  groups: OptionGroup[];
+  disabled: boolean;
+  onChange: (value: string) => void;
 }) {
   return (
-    <div className="rounded-2xl border border-border/70 bg-background/80 p-4 shadow-sm">
-      <div className="mb-3">
-        <Label className="font-ui text-sm font-semibold text-foreground" htmlFor={id}>
-          {label}
-        </Label>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {description}
-        </p>
+    <div className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(11rem,auto)] sm:items-center sm:gap-6">
+      <div>
+        <label id={id + "-label"} htmlFor={id} className="text-sm font-semibold">{label}</label>
+        <p id={id + "-description"} className="mt-1 text-[13px] leading-5 text-muted-foreground">{description}</p>
       </div>
-
-      <Select disabled={disabled} onValueChange={onValueChange} value={value}>
-        <SelectTrigger
-          className="w-full bg-muted/40 font-ui"
-          id={id}
-        >
-          <SelectValue />
+      <Select disabled={disabled} onValueChange={onChange} value={value}>
+        <SelectTrigger id={id} aria-labelledby={id + "-label " + id + "-value"} aria-describedby={id + "-description"}
+          className="w-full cursor-pointer rounded-none border-border-strong bg-background shadow-none hover:[&_:is([data-choice],[data-language-name])]:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-index-blue focus-visible:ring-0 dark:bg-background dark:hover:bg-background data-[state=open]:[&>svg]:rotate-180">
+          <SelectValue id={id + "-value"} />
         </SelectTrigger>
-        <SelectContent align="start" position="popper">
-          {Array.from(new Set(options.map(option => option.group))).map(group => (
-            <SelectGroup key={group ?? id}>
-              {group && <SelectLabel>{group}</SelectLabel>}
-              {options.filter(option => option.group === group).map(option => (
-                <SelectItem key={option.value} value={option.value}>
-                  <span className={option.className}>{option.label}</span>
+        <SelectContent align="end" position="popper" collisionPadding={12} className="font-ui">
+          {groups.map(({ heading, options }) => (
+            <SelectGroup key={heading} className="border border-border [&+&]:mt-2">
+              <SelectLabel className={`${menu.headingTint} font-folio text-[11px] font-semibold`}>{heading}</SelectLabel>
+              {options.map(option => (
+                <SelectItem key={option.value} value={option.value} textValue={option.label}
+                  className="min-h-9 cursor-pointer rounded-none border-t border-border data-[state=checked]:bg-muted data-[highlighted]:bg-accent data-[state=checked]:[&_:is([data-choice],[data-language-name])]:underline decoration-2 underline-offset-4">
+                  <span data-choice="">{option.display ?? option.label}</span>
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -78,298 +56,96 @@ function PreferenceField({
   );
 }
 
-function ThemeOptionButton({
-  icon,
-  label,
-  description,
-  value,
-  selected,
-  onSelect,
-}: {
-  icon: ReactNode;
-  label: string;
-  description: string;
-  value: ThemePref;
-  selected: boolean;
-  onSelect: (value: ThemePref) => void;
-}) {
+function PreferenceSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <button
-      aria-pressed={selected}
-      className={cn(
-        `
-          flex w-full items-start gap-3 rounded-2xl border p-4 text-left
-          transition-colors duration-200
-          focus-visible:outline-none focus-visible:ring-2
-          focus-visible:ring-ring focus-visible:ring-offset-2
-          focus-visible:ring-offset-background
-        `,
-        selected
-          ? "border-foreground/10 bg-foreground text-background shadow-sm"
-          : "border-border/70 bg-background/80 text-foreground hover:bg-muted/60"
-      )}
-      onClick={() => onSelect(value)}
-      type="button"
-    >
-      <span
-        className={cn(
-          "mt-0.5 inline-flex size-9 items-center justify-center rounded-xl border",
-          selected
-            ? "border-white/15 bg-white/10"
-            : "border-border/70 bg-muted/60"
-        )}
-      >
-        {icon}
-      </span>
-
-      <span className="min-w-0">
-        <span className="block font-ui text-sm font-semibold">{label}</span>
-        <span
-          className={cn(
-            "mt-1 block text-sm",
-            selected ? "text-background/70" : "text-muted-foreground"
-          )}
-        >
-          {description}
-        </span>
-      </span>
-    </button>
+    <section className="grid border-t border-border-strong pb-5 lg:grid-cols-[minmax(13rem,1fr)_2fr] lg:gap-10 lg:pb-8">
+      <h2 className="pt-3 font-reading text-2xl">{title}</h2>
+      <div className="min-w-0 divide-y divide-border">{children}</div>
+    </section>
   );
 }
 
 export default function PreferencesPage() {
-  const {
-    readerFont,
-    setReaderFont,
-    loading,
-    srcLang,
-    tgtLang,
-    theme,
-    uiLang,
-    setSrcLang,
-    setTheme,
-    setUiLang,
-  } = useUserPreferences();
+  const { readerFont, setReaderFont, loading, srcLang, tgtLang, theme, uiLang,
+    setSrcLang, setTgtLang, setTheme, setUiLang } = useUserPreferences();
   const [savingFont, setSavingFont] = useState(false);
   const [fontSaveFailed, setFontSaveFailed] = useState(false);
   const m = useMessages();
   const p = m.preferences;
-
-  // -------------------------
-  // Localize language choices / use "none" for unset content defaults
-  // -------------------------
   const resolvedUiLang = toUiLang(uiLang);
-  const uiLanguageOptions = getUiLangsMap(resolvedUiLang).map((lang) => ({
-    value: lang.code,
-    label: lang.label,
-  }));
-  const contentLanguageOptions = [
+  const languageOptions = [
     { value: "none", label: p.noPreference },
-    ...CONTENT_LANGS.map((code) => ({
-      value: code,
-      label: m.langs[code],
+    ...TRANSLATION_LANGS.map(code => ({
+      value: code, label: m.langs[code],
+      display: <LanguageOptionLabel catalogStyle code={code} label={m.langs[code]} />,
     })),
   ];
+  const themes = [
+    { value: "system", label: p.themeSystem, icon: Monitor },
+    { value: "light", label: p.themeLight, icon: Sun },
+    { value: "dark", label: p.themeDark, icon: Moon },
+  ] as const;
 
-  const sourceValue = srcLang ?? "none";
-  const targetValue = tgtLang ?? "none";
-  const sourceLabel =
-    sourceValue === "none" ? p.auto : getLangLabel(sourceValue, m.langs);
-  const targetLabel =
-    targetValue === "none" ? p.auto : getLangLabel(targetValue, m.langs);
-  const themeLabel = {
-    system: p.themeSystem,
-    light: p.themeLight,
-    dark: p.themeDark,
-  }[theme];
+  async function chooseFont(value: string) {
+    if (!isReaderFont(value)) return;
+    setSavingFont(true);
+    setFontSaveFailed(false);
+    try {
+      await setReaderFont(value);
+    } catch {
+      setFontSaveFailed(true);
+    } finally {
+      setSavingFont(false);
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-6xl px-6 py-10 sm:px-8 lg:py-12">
-        <section
-          className="
-            relative overflow-hidden rounded-3xl border border-border/70
-            bg-gradient-to-br from-amber-100/70 via-background to-sky-100/60
-            p-6 shadow-sm
-            dark:from-amber-950/20 dark:via-background dark:to-sky-950/20
-          "
-        >
-          <div className="absolute inset-y-0 right-0 w-40 bg-gradient-to-l from-white/30 to-transparent dark:from-white/5" />
-
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/80 px-3 py-1 text-xs font-ui font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                <Sparkles className="size-3.5" />
-                {p.badgePersonalize}
-              </div>
-              <h1 className="mt-4 font-reading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-                {m.nav.preferences}
-              </h1>
-              <p className="mt-3 max-w-xl font-ui text-sm leading-6 text-muted-foreground sm:text-base">
-                {p.heroInfo}
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-border/70 bg-background/80 px-4 py-3 shadow-sm">
-                <p className="text-[11px] font-ui font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  {p.summarySource}
-                </p>
-                <p className="mt-2 font-reading text-xl font-semibold">
-                  {sourceLabel}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border/70 bg-background/80 px-4 py-3 shadow-sm">
-                <p className="text-[11px] font-ui font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  {p.summaryTarget}
-                </p>
-                <p className="mt-2 font-reading text-xl font-semibold">
-                  {targetLabel}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border/70 bg-background/80 px-4 py-3 shadow-sm">
-                <p className="text-[11px] font-ui font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  {p.summaryTheme}
-                </p>
-                <p className="mt-2 font-reading text-xl font-semibold capitalize">
-                  {themeLabel}
-                </p>
-              </div>
-            </div>
+    <div className={`${layout.pageGutter} min-h-screen pb-12 font-ui`}>
+      <div className={layout.pageContent}>
+        <header className={layout.masthead}><h1>{m.nav.preferences}</h1></header>
+        <PreferenceSection title={p.languageDefaultsTitle}>
+          <PreferenceField id="preferred-src-lang" label={p.preferredSourceLabel} description={p.preferredSourceDescription}
+            value={srcLang ?? "none"} disabled={loading} groups={[{ heading: p.preferredSourceLabel, options: languageOptions }]}
+            onChange={value => setSrcLang(value === "none" ? null : value)} />
+          <PreferenceField id="preferred-tgt-lang" label={m.browse.readingLanguage} description={p.preferredTargetDescription}
+            value={tgtLang ?? "none"} disabled={loading} groups={[{ heading: m.browse.readingLanguage, options: languageOptions }]}
+            onChange={value => setTgtLang(value === "none" ? null : value)} />
+          <PreferenceField id="preferred-ui-lang" label={p.interfaceLanguageLabel} description={p.interfaceLanguageDescription}
+            value={resolvedUiLang} disabled={loading} onChange={setUiLang}
+            groups={[{ heading: p.interfaceLanguageLabel, options: getUiLangsMap(resolvedUiLang).map(lang => ({ value: lang.code, label: lang.label })) }]} />
+        </PreferenceSection>
+        <PreferenceSection title={p.appearanceTitle}>
+          <div>
+            <PreferenceField id="reader-font" label={p.readerFontLabel} description={p.readerFontDescription}
+              value={readerFont} disabled={loading || savingFont} onChange={chooseFont}
+              groups={readerFontGroups.map(({ family, fonts }) => ({
+                heading: p[family],
+                options: fonts.map(value => ({
+                  value, label: readerFonts[value].label,
+                  display: <span className={readerFonts[value].className}>{readerFonts[value].label}</span>,
+                })),
+              }))} />
+            {fontSaveFailed && <p role="alert" className="pb-3 text-sm text-destructive">{p.readerFontError}</p>}
           </div>
-        </section>
-
-        <section className="mt-8 grid gap-6">
-          {/* Language defaults for new reading sessions and the interface. */}
-          <Card className="gap-0 overflow-hidden border-border/70 bg-card/95 pt-0 pb-6">
-            <CardHeader className="border-b border-border/70 bg-muted/30 pt-6">
-              <div className="flex items-start gap-3">
-                <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-foreground text-background shadow-sm">
-                  <Languages className="size-5" />
-                </span>
-                <div>
-                  <CardTitle className="font-reading text-2xl">
-                    {p.languageDefaultsTitle}
-                  </CardTitle>
-                  <CardDescription className="mt-1 font-ui">
-                    {p.languageDefaultsInfo}
-                  </CardDescription>
-                </div>
+          <fieldset className="min-w-0 py-4" aria-labelledby="theme-label" aria-describedby="theme-description">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex-1 basis-52">
+                <span id="theme-label" className="text-sm font-semibold">{p.summaryTheme}</span>
+                <p id="theme-description" className="mt-1 text-[13px] leading-5 text-muted-foreground">{p.appearanceInfo}</p>
               </div>
-            </CardHeader>
-
-            <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
-              <PreferenceField
-                description={p.preferredSourceDescription}
-                id="preferred-src-lang"
-                label={p.preferredSourceLabel}
-                onValueChange={(value) =>
-                  setSrcLang(value === "none" ? null : value)
-                }
-                options={contentLanguageOptions}
-                value={sourceValue}
-              />
-
-              <PreferenceField
-                description={p.interfaceLanguageDescription}
-                id="preferred-ui-lang"
-                label={p.interfaceLanguageLabel}
-                onValueChange={setUiLang}
-                options={uiLanguageOptions}
-                value={resolvedUiLang}
-              />
-            </CardContent>
-          </Card>
-
-          <Card className="gap-0 overflow-hidden border-border/70 bg-card/95 pt-0 pb-6">
-            <CardHeader className="border-b border-border/70 bg-muted/30 pt-6">
-              <div className="flex items-start gap-3">
-                <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-foreground text-background shadow-sm">
-                  <Globe2 className="size-5" />
-                </span>
-                <div>
-                  <CardTitle className="font-reading text-2xl">
-                    {p.appearanceTitle}
-                  </CardTitle>
-                  <CardDescription className="mt-1 font-ui">
-                    {p.appearanceInfo}
-                  </CardDescription>
-                </div>
+              <div className="flex max-w-full flex-wrap border border-border-strong">
+                {themes.map(({ value, label, icon: Icon }) => (
+                  <label key={value} className="relative inline-flex min-h-9 cursor-pointer items-center gap-1.5 px-2.5 text-sm hover:bg-accent has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-index-blue">
+                    <input className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0" type="radio" name="theme" value={value} checked={theme === value}
+                      onChange={() => setTheme(value)} />
+                    <Icon size={15} aria-hidden="true" />
+                    <span className="decoration-2 underline-offset-4 peer-checked:font-semibold peer-checked:underline">{label}</span>
+                  </label>
+                ))}
               </div>
-            </CardHeader>
-
-            <CardContent className="pt-6">
-              <PreferenceField
-                id="reader-font"
-                label={p.readerFontLabel}
-                description={p.readerFontDescription}
-                value={readerFont}
-                disabled={loading || savingFont}
-                options={readerFontGroups.flatMap(({ family, fonts }) =>
-                  fonts.map(value => ({ value, ...readerFonts[value], group: p[family] }))
-                )}
-                onValueChange={async (value) => {
-                  if (!isReaderFont(value)) return;
-                  setSavingFont(true);
-                  setFontSaveFailed(false);
-                  try {
-                    await setReaderFont(value);
-                  } catch {
-                    setFontSaveFailed(true);
-                  } finally {
-                    setSavingFont(false);
-                  }
-                }}
-              />
-              {fontSaveFailed && (
-                <p role="alert" className="mt-2 text-sm">
-                  {p.readerFontError}
-                </p>
-              )}
-
-              <div className="mt-4 rounded-2xl border border-border/70 bg-muted/25 p-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="font-ui text-sm font-semibold text-foreground">
-                      {p.quickSwitchTitle}
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {p.quickSwitchDescription}
-                    </p>
-                  </div>
-                  <ThemeToggle />
-                </div>
-              </div>
-
-              <div className="mt-4 grid gap-3">
-                <ThemeOptionButton
-                  description={p.themeSystemDescription}
-                  icon={<Monitor className="size-4" />}
-                  label={p.themeSystem}
-                  onSelect={setTheme}
-                  selected={theme === "system"}
-                  value="system"
-                />
-                <ThemeOptionButton
-                  description={p.themeLightDescription}
-                  icon={<Sun className="size-4" />}
-                  label={p.themeLight}
-                  onSelect={setTheme}
-                  selected={theme === "light"}
-                  value="light"
-                />
-                <ThemeOptionButton
-                  description={p.themeDarkDescription}
-                  icon={<Moon className="size-4" />}
-                  label={p.themeDark}
-                  onSelect={setTheme}
-                  selected={theme === "dark"}
-                  value="dark"
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </section>
+            </div>
+          </fieldset>
+        </PreferenceSection>
       </div>
     </div>
   );

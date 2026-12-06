@@ -1,3 +1,4 @@
+import { definitionSelectionClass } from "@/lib/appearance";
 import React from "react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
@@ -90,38 +91,58 @@ export function HoverText({
   const clusters = useMemo(() => buildClusters(words, spaces), [words, spaces]);
 
   const passage = useRef<HTMLDivElement>(null);
-  const note = useRef<HTMLDivElement>(null);
   const [lineEnd, setLineEnd] = useState<number | null>(null);
   const selectedWord = selectedIndices[0];
-  const selectedSentence = sentenceIds?.[selectedWord];
+  const selectedCluster = clusters.findIndex(c => indexOffset + c.anchorLocalIndex === selectedWord);
   const hasNote = Boolean(annotation);
   useLayoutEffect(() => {
     const root = passage.current;
-    if (!root || !hasNote || listen || selectedSentence === undefined) return;
+    if (!root || !hasNote || listen || selectedCluster < 0) return;
+    const renderedClusters = root.querySelectorAll<HTMLElement>(":scope > [data-hover-cluster]");
+    const selected = renderedClusters[selectedCluster]?.firstElementChild;
+    if (!selected) return;
+
     function measure() {
-      if (!root || !note.current) return;
-      // Take the note out of flow to recover the uninterrupted line wrapping.
-      const slot = note.current;
-      slot.style.position = "absolute";
-      const tokens = Array.from(root.querySelectorAll<HTMLElement>(":scope > [data-hover-cluster] > [data-study-sentence]"));
-      const last = tokens.findLastIndex(token => Number(token.dataset.studySentence) === selectedSentence);
-      let end = last;
-      if (last >= 0) {
-        const top = tokens[last].getBoundingClientRect().top;
-        while (end + 1 < tokens.length && Math.abs(tokens[end + 1].getBoundingClientRect().top - top) < 1) end++;
+      if (!root) return;
+      // Measure uninterrupted text without changing the live pane's scroll height.
+      const copy = root.cloneNode(false) as HTMLElement;
+      Object.assign(copy.style, {
+        position: "fixed", top: "0", left: "0", width: getComputedStyle(root).width,
+        height: "0", overflow: "hidden", visibility: "hidden", pointerEvents: "none",
+      });
+      copy.inert = true;
+      for (const cluster of renderedClusters) copy.appendChild(cluster.cloneNode(true));
+      root.after(copy);
+      try {
+        const tokens = copy.children;
+        const top = tokens[selectedCluster].firstElementChild!.getBoundingClientRect().top;
+        let end = selectedCluster;
+        while (end + 1 < tokens.length &&
+          Math.abs(tokens[end + 1].firstElementChild!.getBoundingClientRect().top - top) < 1) end++;
+        setLineEnd(end);
+      } finally {
+        copy.remove();
       }
-      slot.style.removeProperty("position");
-      setLineEnd(end >= 0 ? end : null);
     }
+
     measure();
-    const observer = new ResizeObserver(measure);
+    let width = root.clientWidth;
+    let fontSize = getComputedStyle(selected).fontSize;
+    const observer = new ResizeObserver(() => {
+      const nextSize = getComputedStyle(selected).fontSize;
+      if (width === root.clientWidth && fontSize === nextSize) return;
+      width = root.clientWidth;
+      fontSize = nextSize;
+      measure();
+    });
     observer.observe(root);
+    observer.observe(selected);
     document.fonts.addEventListener("loadingdone", measure);
     return () => {
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", measure);
     };
-  }, [hasNote, selectedSentence, readerFont, listen, clusters]);
+  }, [hasNote, selectedCluster, readerFont, listen, words.length, indexOffset]);
 
   // Toggle blur/unblur (initially all blurred source)
   const [internalBlurred, internalSetBlurred] = useState<Set<number>>(() =>
@@ -227,7 +248,7 @@ export function HoverText({
   const highlightSet = new Set(highlightIndices);
   const selectedSet = new Set(selectedIndices);
   const hoverMark = "bg-index-blue/[0.14] dark:bg-index-blue/20";
-  const selectionMark = "bg-paper-selection dark:bg-amber-400/30";
+  const selectionMark = definitionSelectionClass;
   const marks = clusters.map(cluster => {
     if (!cluster.wordText) return "";
     if (spoken) return spoken.cue && cluster.start >= spoken.cue.first && cluster.start <= spoken.cue.last ? highlightClassName : "";
@@ -305,7 +326,7 @@ export function HoverText({
   if (annotation && !listen) {
     const insertion = Math.min((lineEnd ?? tokens.length - 1) + 1, tokens.length);
     tokens.splice(insertion, 0,
-      <div key="definition" ref={note} className="flow-root pb-3 whitespace-normal font-ui font-normal not-italic tracking-normal">
+      <div key="definition" className="flow-root pb-3 whitespace-normal font-ui font-normal not-italic tracking-normal">
         {annotation}
       </div>
     );

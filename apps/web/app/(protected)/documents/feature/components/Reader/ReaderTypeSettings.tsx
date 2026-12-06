@@ -13,7 +13,7 @@ export const minTypeSize = 15;
 export const maxTypeSize = 28;
 
 export function ReaderTypeSettings({ size, onSizeChange, pageStyle, pageStylePreference, onPageStyleChange, inert }: {
-  pageStyle: ReaderPageStyle;
+  pageStyle?: ReaderPageStyle;
   pageStylePreference: ReaderPageStylePreference;
   onPageStyleChange: (style: ReaderPageStylePreference) => void;
   size: number;
@@ -48,7 +48,7 @@ export function ReaderTypeSettings({ size, onSizeChange, pageStyle, pageStylePre
         </button>
       </PopoverTrigger>
       <PopoverContent data-page-style={pageStyle} align="end" sideOffset={4} collisionPadding={8} aria-label={p.readingSettings}
-        className="dropdown-surface w-[17.5rem] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto max-w-[calc(100vw-1rem)] p-3 font-ui text-sm">
+        className="dropdown-surface w-[17.5rem] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto max-w-[calc(100vw-1rem)] p-1.5 font-ui text-sm">
         <label className={`block ${styles.settingsGroup}`}>
           <span className={`${styles.headingTint} flex items-baseline justify-between font-folio text-[11px] font-semibold text-muted-foreground`}>
             <span>{p.readerSizeLabel}</span>

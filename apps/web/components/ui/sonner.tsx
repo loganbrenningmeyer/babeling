@@ -7,16 +7,16 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
 } from "lucide-react"
-import { useTheme } from "next-themes"
+import { useUserPreferences } from "@/components/UserPreferencesProvider"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
 // Keep notification colors tied to the app's theme and popover tokens.
 const Toaster = ({ style, ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+  const { theme } = useUserPreferences()
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={theme}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

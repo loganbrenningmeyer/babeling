@@ -1,3 +1,4 @@
+from collections import defaultdict
 from uuid import uuid4
 
 from api.services.personal_translations import refresh_visited_pages
@@ -10,6 +11,8 @@ from api.database.db import get_db
 from api.auth.users import get_current_app_user
 from api.database.models import (
     AppUser,
+    CatalogBook,
+    CatalogEdition,
     Document,
     DocumentPage,
     DocumentReadProgress,
@@ -61,31 +64,35 @@ def get_library_documents(
     # -------------------------
     # Load library membership + shared document
     # -------------------------
+    catalog_book_id = (
+        select(CatalogEdition.book_id)
+        .where(CatalogEdition.document_id == Document.id)
+        .correlate(Document)
+        .order_by(CatalogEdition.book_id)
+        .limit(1)
+        .scalar_subquery()
+    )
     rows = db.execute(
-        select(Document, UserDocuments)
+        select(Document, UserDocuments, CatalogBook)
         .join(UserDocuments, UserDocuments.document_id == Document.id)
+        .outerjoin(CatalogBook, CatalogBook.book_id == catalog_book_id)
         .where(UserDocuments.user_id == user.id)
         .order_by(UserDocuments.last_opened_at.desc())
     ).all()
 
-    # -------------------------
-    # Load most recent target language
-    # -- Only show target language that this specific user has opened/read
-    # -------------------------
-    for doc, user_doc in rows:
-        latest_tgt_lang = db.execute(
-            select(DocumentReadProgress.tgt_lang)
-            .where(
-                DocumentReadProgress.user_id == user.id,
-                DocumentReadProgress.document_id == doc.id,
-            )
-            .order_by(
-                DocumentReadProgress.last_read_at.desc(),
-                DocumentReadProgress.id.desc(),
-            )
-            .limit(1)  # return single target language
-        ).scalar_one_or_none()
+    # Fetch all positions together so Library can compare the two directions of a pair.
+    progress_by_document = defaultdict(list)
+    if rows:
+        progress_rows = db.scalars(select(DocumentReadProgress).where(
+            DocumentReadProgress.user_id == user.id,
+            DocumentReadProgress.document_id.in_([doc.id for doc, _, _ in rows]),
+        ).order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()))
+        for progress_row in progress_rows:
+            progress_by_document[progress_row.document_id].append(progress_row)
 
+    for doc, user_doc, book in rows:
+        progress = progress_by_document[doc.id]
+        directions = user_doc.study_directions or {}
         documents.append(
             LibraryDocumentOut(
                 id=doc.id,
@@ -94,13 +101,21 @@ def get_library_documents(
                 src_text=doc.src_text,
                 src_lang=doc.src_lang,
                 total_pages=doc.total_pages,
+                catalog_book_id=book.book_id if book else None,
+                catalog_title=book.title if book else None,
+                catalog_author=book.author if book else None,
+                original_lang=book.original_lang if book else None,
                 cover_image_id=doc.cover_image_id,
+                cover_url=doc.cover_url,
                 last_opened_at=(
                     user_doc.last_opened_at.isoformat()
                     if user_doc.last_opened_at
                     else None
                 ),
-                latest_tgt_lang=latest_tgt_lang,
+                latest_tgt_lang=progress[0].tgt_lang if progress else None,
+                bookmarks=[dict(tgt_lang=r.tgt_lang, page=r.current_page_number,
+                                last_read_at=r.last_read_at.isoformat(),
+                                study_original=directions.get(r.tgt_lang, user_doc.study_original)) for r in progress],
             )
         )
 
