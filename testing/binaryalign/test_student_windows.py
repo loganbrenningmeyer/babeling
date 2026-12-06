@@ -93,6 +93,21 @@ class StudentWindowsTest(unittest.TestCase):
         self.assertEqual(data.align.tgt_to_src[770], [770])
         self.assertEqual(data.reverse_candidates, {})
 
+    def test_hyphenated_words_recover_links_on_original_reader_indices(self):
+        paragraph = SimpleNamespace(par_id=0, sentences=[
+            SimpleNamespace(sent_id=0, source="word0", target="word0"),
+            SimpleNamespace(sent_id=1, source="word1-word2 word3-word4 word5-word6",
+                            target="word1 word2 word3-word4 word5"),
+            SimpleNamespace(sent_id=2, source="word7 word8", target="word7‑word8"),
+        ])
+        segmenter = SimpleNamespace(tokenize_with_spaces=lambda text: (text.split(), [""] * len(text.split())))
+        data = self.aligner.align_segmented_pair([paragraph], segmenter, segmenter, threshold=0.725)
+        self.assertEqual(data.src.words, ["word0", "word1-word2", "word3-word4", "word5-word6", "word7", "word8"])
+        self.assertEqual(data.tgt.words, ["word0", "word1", "word2", "word3-word4", "word5", "word7‑word8"])
+        self.assertEqual(data.align.src_to_tgt, {0: [0], 1: [1, 2], 2: [3], 3: [4], 4: [5], 5: [5]})
+        self.assertEqual(data.align.tgt_to_src, {0: [0], 1: [1], 2: [1], 3: [2], 4: [3], 5: [4, 5]})
+        self.assertEqual(sum(map(len, self.model.calls)), 5)
+
     def test_unencodable_word_stays_blank_and_neighbor_indices_survive(self):
         def scores(pairs, lengths):
             self.assertTrue(all(length <= 512 for length in lengths))

@@ -99,9 +99,9 @@ def _normalize_sentence(text: str) -> str:
     return " ".join(text.split()).strip(f" {_QUOTE_MARKS}{_SENTENCE_END}¿¡").lower()
 
 
-def _adjacent_duplicate_issue(
+def adjacent_duplicate_pair(
     request: TranslationRequestPayload, response: TranslationResponsePayload
-) -> str | None:
+) -> tuple[int, int, int] | None:
     for src_par, tgt_par in zip(request.paragraphs, response.paragraphs):
         for i, (previous, current) in enumerate(pairwise(tgt_par.sentences)):
             current_text = _normalize_sentence(current.target)
@@ -125,12 +125,20 @@ def _adjacent_duplicate_issue(
                 for part in Segmenter.split_sents_punct(previous_source)
             ):
                 continue
-            return (
-                f"In paragraph {src_par.par_id + 1}, translation {previous.sent_id + 1} ends with "
-                f"the full text of translation {current.sent_id + 1}. Translate each source sentence "
-                "only in its own entry and review the dialogue punctuation across both entries."
-            )
+            return src_par.par_id, previous.sent_id, current.sent_id
     return None
+
+
+def _adjacent_duplicate_issue(
+    request: TranslationRequestPayload, response: TranslationResponsePayload
+) -> str | None:
+    pair = adjacent_duplicate_pair(request, response)
+    if pair is None:
+        return None
+    pid, previous, current = pair
+    return (f"In paragraph {pid+1}, translation {previous+1} ends with "
+            f"the full text of translation {current+1}. Translate each source sentence "
+            "only in its own entry and review the dialogue punctuation across both entries.")
 
 
 def build_translation_request(source_text: str, src_lang: str) -> TranslationRequestPayload:

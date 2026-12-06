@@ -102,8 +102,16 @@ class Segmenter:
     def split_sents(self, text: str) -> list[str]:
         """Split sentences using the language model's sentence boundaries."""
         doc = self.nlp(text)
-        sents = [s.text.strip() for s in doc.sents if s.text.strip()]
-        return sents
+        sentences = []
+        for span in doc.sents:
+            start = span.start_char
+            # A predicted sentence boundary can land inside a hyphenated verb
+            # (Méfiez|-vous). Join only when the original characters touch.
+            if sentences and start and re.match(r"-[^\W\d_]", text[start:start+2]) and text[start-1].isalpha():
+                sentences[-1] += span.text.rstrip()
+            elif span.text.strip():
+                sentences.append(span.text.strip())
+        return sentences
     
     @staticmethod
     def split_sents_punct(text: str) -> list[str]:

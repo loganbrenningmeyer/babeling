@@ -1,0 +1,581 @@
+[
+  {
+    "id": "sherlock-holmes",
+    "file": "sherlock-holmes.epub",
+    "legacy_file": "sherlock-holmes.txt",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr",
+      "de",
+      "it"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/1661"
+  },
+  {
+    "id": "alice-in-wonderland",
+    "file": "alice-in-wonderland.epub",
+    "legacy_file": "alice-in-wonderland.txt",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr",
+      "de",
+      "it"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/11",
+    "title": "Alice’s Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "genres": [
+      "Fantasy"
+    ],
+    "cover_path": "/catalog-study/alice-in-wonderland.webp"
+  },
+  {
+    "id": "frankenstein",
+    "file": "frankenstein.epub",
+    "legacy_file": "frankenstein.txt",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr",
+      "de",
+      "it"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/84",
+    "title": "Frankenstein",
+    "author": "Mary Shelley",
+    "genres": [
+      "Gothic",
+      "Science fiction"
+    ],
+    "cover_path": "/catalog-study/frankenstein.webp"
+  },
+  {
+    "id": "pride-and-prejudice",
+    "file": "pride-and-prejudice.epub",
+    "legacy_file": "pride-and-prejudice.txt",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr",
+      "de",
+      "it"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/1342"
+  },
+  {
+    "id": "dorian-gray",
+    "file": "dorian-gray.epub",
+    "legacy_file": "dorian-gray.txt",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/174"
+  },
+  {
+    "id": "treasure-island",
+    "file": "treasure-island.epub",
+    "legacy_file": "treasure-island.txt",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/120"
+  },
+  {
+    "id": "christmas-carol",
+    "file": "christmas-carol.epub",
+    "legacy_file": "christmas-carol.txt",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/46",
+    "title": "A Christmas Carol",
+    "author": "Charles Dickens",
+    "genres": [
+      "Fantasy"
+    ],
+    "cover_path": "/catalog-study/christmas-carol.webp"
+  },
+  {
+    "id": "jekyll-and-hyde",
+    "file": "jekyll-and-hyde.epub",
+    "legacy_file": "jekyll-and-hyde.txt",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/43",
+    "title": "Strange Case of Dr Jekyll and Mr Hyde",
+    "author": "Robert Louis Stevenson",
+    "genres": [
+      "Gothic"
+    ],
+    "cover_path": "/catalog-study/jekyll-and-hyde.webp"
+  },
+  {
+    "id": "don-quijote",
+    "file": "don-quijote.epub",
+    "legacy_file": "don-quijote.txt",
+    "source": "es",
+    "targets": [
+      "en"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/2000"
+  },
+  {
+    "id": "lazarillo",
+    "file": "lazarillo.epub",
+    "legacy_file": "lazarillo.txt",
+    "source": "es",
+    "targets": [
+      "en"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/320"
+  },
+  {
+    "id": "tour-du-monde",
+    "file": "tour-du-monde.epub",
+    "legacy_file": "tour-du-monde.txt",
+    "source": "fr",
+    "targets": [
+      "en"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/800"
+  },
+  {
+    "id": "candide",
+    "file": "candide.epub",
+    "legacy_file": "candide.txt",
+    "source": "fr",
+    "targets": [
+      "en"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/4650",
+    "title": "Candide",
+    "author": "Voltaire",
+    "genres": [
+      "Satire"
+    ]
+  },
+  {
+    "id": "contes-de-perrault",
+    "file": "contes-de-perrault.epub",
+    "legacy_file": "contes-de-perrault.txt",
+    "source": "fr",
+    "targets": [
+      "en"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/33931",
+    "title": "Contes de Perrault",
+    "author": "Charles Perrault",
+    "genres": [
+      "Fairy tales"
+    ]
+  },
+  {
+    "id": "die-verwandlung",
+    "file": "die-verwandlung.epub",
+    "legacy_file": "die-verwandlung.txt",
+    "source": "de",
+    "targets": [
+      "en"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/22367"
+  },
+  {
+    "id": "grimms-maerchen",
+    "file": "grimms-maerchen.epub",
+    "legacy_file": "grimms-maerchen.txt",
+    "source": "de",
+    "targets": [
+      "en"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/77905",
+    "title": "Grimms Märchen",
+    "author": "Jacob and Wilhelm Grimm",
+    "genres": [
+      "Fairy tales"
+    ]
+  },
+  {
+    "id": "pinocchio",
+    "file": "pinocchio.epub",
+    "legacy_file": "pinocchio.txt",
+    "source": "it",
+    "targets": [
+      "en"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/52484",
+    "title": "Le avventure di Pinocchio",
+    "author": "Carlo Collodi",
+    "genres": [
+      "Fantasy"
+    ]
+  },
+  {
+    "id": "i-promessi-sposi",
+    "file": "i-promessi-sposi.epub",
+    "legacy_file": "i-promessi-sposi.txt",
+    "source": "it",
+    "targets": [
+      "en"
+    ],
+    "edition": "https://www.gutenberg.org/ebooks/45334"
+  },
+  {
+    "id": "dracula",
+    "title": "Dracula",
+    "author": "Stoker, Bram",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr",
+      "de",
+      "it"
+    ],
+    "file": "dracula.epub",
+    "edition": "https://www.gutenberg.org/ebooks/345"
+  },
+  {
+    "id": "cuentos-de-amor",
+    "title": "Cuentos de amor",
+    "author": "Pardo Bazán, Emilia, condesa de",
+    "source": "es",
+    "targets": [
+      "en"
+    ],
+    "file": "cuentos-de-amor.epub",
+    "edition": "https://www.gutenberg.org/ebooks/55514"
+  },
+  {
+    "id": "le-fantome-de-l-opera",
+    "title": "Le Fantôme de l'Opéra",
+    "author": "Leroux, Gaston",
+    "source": "fr",
+    "targets": [
+      "en"
+    ],
+    "file": "le-fantome-de-l-opera.epub",
+    "edition": "https://www.gutenberg.org/ebooks/62215"
+  },
+  {
+    "id": "vecchie-storie-d-amore",
+    "title": "Vecchie storie d'amore",
+    "author": "Albertazzi, Adolfo",
+    "source": "it",
+    "targets": [
+      "en"
+    ],
+    "file": "vecchie-storie-d-amore.epub",
+    "edition": "https://www.gutenberg.org/ebooks/38628"
+  },
+  {
+    "id": "the-great-gatsby",
+    "title": "The Great Gatsby",
+    "author": "Fitzgerald, F. Scott (Francis Scott)",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr",
+      "de",
+      "it"
+    ],
+    "file": "the-great-gatsby.epub",
+    "edition": "https://www.gutenberg.org/ebooks/64317"
+  },
+  {
+    "id": "niebla-nivola",
+    "title": "Niebla (Nivola)",
+    "author": "Unamuno, Miguel de",
+    "source": "es",
+    "targets": [
+      "en"
+    ],
+    "file": "niebla-nivola.epub",
+    "edition": "https://www.gutenberg.org/ebooks/49836"
+  },
+  {
+    "id": "la-dame-aux-camelias",
+    "title": "La dame aux camélias",
+    "author": "Dumas, Alexandre",
+    "source": "fr",
+    "targets": [
+      "en"
+    ],
+    "file": "la-dame-aux-camelias.epub",
+    "edition": "https://www.gutenberg.org/ebooks/2419"
+  },
+  {
+    "id": "faust",
+    "title": "Faust",
+    "author": "Goethe, Johann Wolfgang von",
+    "source": "de",
+    "targets": [
+      "en"
+    ],
+    "file": "faust.epub",
+    "edition": "https://www.gutenberg.org/ebooks/2229"
+  },
+  {
+    "id": "l-indomani",
+    "title": "L'indomani",
+    "author": "Neera",
+    "source": "it",
+    "targets": [
+      "en"
+    ],
+    "file": "l-indomani.epub",
+    "edition": "https://www.gutenberg.org/ebooks/22020"
+  },
+  {
+    "id": "the-yellow-wallpaper",
+    "title": "The Yellow Wallpaper",
+    "author": "Gilman, Charlotte Perkins",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr",
+      "de",
+      "it"
+    ],
+    "file": "the-yellow-wallpaper.epub",
+    "edition": "https://www.gutenberg.org/ebooks/1952"
+  },
+  {
+    "id": "le-horla",
+    "title": "Le Horla",
+    "author": "Maupassant, Guy de",
+    "source": "fr",
+    "targets": [
+      "en"
+    ],
+    "file": "le-horla.epub",
+    "edition": "https://www.gutenberg.org/ebooks/10775"
+  },
+  {
+    "id": "effi-briest",
+    "title": "Effi Briest",
+    "author": "Fontane, Theodor",
+    "source": "de",
+    "targets": [
+      "en"
+    ],
+    "file": "effi-briest.epub",
+    "edition": "https://www.gutenberg.org/ebooks/5323"
+  },
+  {
+    "id": "marianela",
+    "title": "Marianela",
+    "author": "Pérez Galdós, Benito",
+    "source": "es",
+    "targets": [
+      "en"
+    ],
+    "file": "marianela.epub",
+    "edition": "https://www.gutenberg.org/ebooks/17340"
+  },
+  {
+    "id": "madame-bovary",
+    "title": "Madame Bovary",
+    "author": "Flaubert, Gustave",
+    "source": "fr",
+    "targets": [
+      "en"
+    ],
+    "file": "madame-bovary.epub",
+    "edition": "https://www.gutenberg.org/ebooks/14155"
+  },
+  {
+    "id": "platero-y-yo",
+    "title": "Platero y yo",
+    "author": "Jiménez, Juan Ramón",
+    "source": "es",
+    "targets": [
+      "en"
+    ],
+    "file": "platero-y-yo.epub",
+    "edition": "https://www.gutenberg.org/ebooks/9980"
+  },
+  {
+    "id": "immensee",
+    "title": "Immensee",
+    "author": "Storm, Theodor",
+    "source": "de",
+    "targets": [
+      "en"
+    ],
+    "file": "immensee.epub",
+    "edition": "https://www.gutenberg.org/ebooks/6651"
+  },
+  {
+    "id": "sei-personaggi-in-cerca-d-autore",
+    "title": "Sei personaggi in cerca d'autore",
+    "author": "Pirandello, Luigi",
+    "source": "it",
+    "targets": [
+      "en"
+    ],
+    "file": "sei-personaggi-in-cerca-d-autore.epub",
+    "edition": "https://www.gutenberg.org/ebooks/18457"
+  },
+  {
+    "id": "the-wonderful-wizard-of-oz",
+    "title": "The Wonderful Wizard of Oz",
+    "author": "Baum, L. Frank (Lyman Frank)",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr",
+      "de",
+      "it"
+    ],
+    "file": "the-wonderful-wizard-of-oz.epub",
+    "edition": "https://www.gutenberg.org/ebooks/55"
+  },
+  {
+    "id": "the-time-machine",
+    "title": "The Time Machine",
+    "author": "Wells, H. G. (Herbert George)",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr",
+      "de",
+      "it"
+    ],
+    "file": "the-time-machine.epub",
+    "edition": "https://www.gutenberg.org/ebooks/35"
+  },
+  {
+    "id": "romeo-and-juliet",
+    "title": "Romeo and Juliet",
+    "author": "Shakespeare, William",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr"
+    ],
+    "file": "romeo-and-juliet.epub",
+    "edition": "https://www.gutenberg.org/ebooks/1513"
+  },
+  {
+    "id": "tradiciones-peruanas",
+    "title": "Tradiciones peruanas",
+    "author": "Palma, Ricardo",
+    "source": "es",
+    "targets": [
+      "en"
+    ],
+    "file": "tradiciones-peruanas.epub",
+    "edition": "https://www.gutenberg.org/ebooks/21282"
+  },
+  {
+    "id": "arsene-lupin-gentleman-cambrioleur",
+    "title": "Arsène Lupin, gentleman-cambrioleur",
+    "author": "Leblanc, Maurice",
+    "source": "fr",
+    "targets": [
+      "en"
+    ],
+    "file": "arsene-lupin-gentleman-cambrioleur.epub",
+    "edition": "https://www.gutenberg.org/ebooks/32854"
+  },
+  {
+    "id": "cyrano-de-bergerac",
+    "title": "Cyrano de Bergerac",
+    "author": "Rostand, Edmond",
+    "source": "fr",
+    "targets": [
+      "en"
+    ],
+    "file": "cyrano-de-bergerac.epub",
+    "edition": "https://www.gutenberg.org/ebooks/1256"
+  },
+  {
+    "id": "jane-eyre",
+    "title": "Jane Eyre",
+    "author": "Brontë, Charlotte",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr"
+    ],
+    "file": "jane-eyre.epub",
+    "edition": "https://www.gutenberg.org/ebooks/1260"
+  },
+  {
+    "id": "fuente-ovejuna",
+    "title": "Fuente Ovejuna",
+    "author": "Vega, Lope de",
+    "source": "es",
+    "targets": [
+      "en"
+    ],
+    "file": "fuente-ovejuna.epub",
+    "edition": "https://www.gutenberg.org/ebooks/60198"
+  },
+  {
+    "id": "the-importance-of-being-earnest",
+    "title": "The Importance of Being Earnest",
+    "author": "Wilde, Oscar",
+    "source": "en",
+    "targets": [
+      "es",
+      "fr"
+    ],
+    "file": "the-importance-of-being-earnest.epub",
+    "edition": "https://www.gutenberg.org/ebooks/844"
+  },
+  {
+    "id": "siddhartha",
+    "title": "Siddhartha",
+    "author": "Hesse, Hermann",
+    "source": "de",
+    "targets": [
+      "en"
+    ],
+    "file": "siddhartha.epub",
+    "edition": "https://www.gutenberg.org/ebooks/2499"
+  },
+  {
+    "id": "piccoli-eroi",
+    "title": "Piccoli eroi",
+    "author": "Treves, Virginia",
+    "source": "it",
+    "targets": [
+      "en"
+    ],
+    "file": "piccoli-eroi.epub",
+    "edition": "https://www.gutenberg.org/ebooks/22503"
+  },
+  {
+    "id": "woyzeck",
+    "title": "Woyzeck",
+    "author": "Büchner, Georg",
+    "source": "de",
+    "targets": [
+      "en"
+    ],
+    "file": "woyzeck.epub",
+    "edition": "https://www.gutenberg.org/ebooks/5322"
+  },
+  {
+    "id": "una-donna",
+    "title": "Una Donna",
+    "author": "Aleramo, Sibilla",
+    "source": "it",
+    "targets": [
+      "en"
+    ],
+    "file": "una-donna.epub",
+    "edition": "https://www.gutenberg.org/ebooks/47786"
+  }
+]

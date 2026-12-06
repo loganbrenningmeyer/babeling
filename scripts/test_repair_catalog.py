@@ -46,10 +46,6 @@ def align(request):
     }})
 
 
-def tokenizer(source, target, **_):
-    return {"length": [len(a) + len(b) + 3 for a, b in zip(source, target, strict=True)]}
-
-
 class CatalogRepairTest(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -68,7 +64,7 @@ class CatalogRepairTest(unittest.TestCase):
             save(edition_path(self.book, 0, "-".join(pair)), align(pair_request(self.editions, pair)).model_dump())
 
     def audit(self):
-        return audit_page(self.book, self.manifest, 0, tokenizer, True, {"version": 1})
+        return audit_page(self.book, self.manifest, 0, True, {"version": 1})
 
     def test_duplicate_only_rescores_pairs_using_changed_edition_and_resumes_journal(self):
         bad = edition("Ils sont arrivés tôt. Je doute qu’il m’ait vu. »", "Je doute qu’il m’ait vu. »")
@@ -81,7 +77,7 @@ class CatalogRepairTest(unittest.TestCase):
             calls.append((request.src_lang, request.tgt_lang))
             return align(request)
 
-        files, receipts = stage_page(page, self.manifest, score, {"version": 1}, tokenizer,
+        files, receipts = stage_page(page, self.manifest, score, {"version": 1},
                                      translate=lambda *_: self.editions["fr"])
         self.assertEqual(set(files), {"fr", "en-fr", "fr-es"})
         self.assertEqual(calls, [("en", "fr"), ("fr", "es")])
@@ -94,7 +90,7 @@ class CatalogRepairTest(unittest.TestCase):
         self.assertFalse(self.audit().translations)
         self.assertEqual(set(self.audit().previously_scored), {"en-fr", "fr-es"})
 
-    def test_long_sentence_detection_and_targeted_link_merge(self):
+    def test_targeted_link_merge(self):
         request = pair_request(self.editions, ("en", "fr"))
         original = align(request)
         original.align.src_to_tgt.pop(3)
@@ -109,8 +105,23 @@ class CatalogRepairTest(unittest.TestCase):
         self.assertEqual(seen, [1])
         self.assertEqual(actual.align.src_to_tgt[3], [4])
         self.assertEqual(actual.align.src_to_tgt[0], original.align.src_to_tgt[0])
-        page = audit_page(self.book, self.manifest, 0, lambda *a, **kw: {"length": [22, 453]}, True, {})
-        self.assertIn(Finding("over_256_subwords", 1, 453), page.pairs[("en", "fr")])
+
+    def test_long_alignment_only_flagged_for_real_gaps(self):
+        for lang, word in (("en", "word"), ("fr", "mot"), ("es", "palabra")):
+            data = edition(" ".join([word] * 300))
+            save(edition_path(self.book, 0, lang), data)
+            self.editions[lang] = TranslationResponsePayload.model_validate(data)
+        for pair in self.manifest["pairs"]:
+            aligned = align(pair_request(self.editions, pair))
+            save(edition_path(self.book, 0, "-".join(pair)), aligned.model_dump())
+        self.assertEqual(self.audit().pairs, {})
+
+        # The last pair is fr-es. Leave its last eight words unlinked on both sides.
+        for i in range(292, 300):
+            del aligned.align.src_to_tgt[i]
+            del aligned.align.tgt_to_src[i]
+        save(edition_path(self.book, 0, "fr-es"), aligned.model_dump())
+        self.assertEqual(self.audit().pairs, {("fr", "es"): [Finding("unlinked_span", 0)]})
 
     def test_active_build_lock_disallows_apply_but_allows_read(self):
         with (self.book / ".lock").open("a") as active:
@@ -126,7 +137,8 @@ class CatalogRepairTest(unittest.TestCase):
         save(path, data)
         self.assertEqual(artifact_hash(data), artifact_hash(read(path)))
 
-    def test_retranslation_checks_duplicates_again_and_preserves_other_paragraphs(self):
+    @patch("repair_catalog.review_repair", return_value={})
+    def test_retranslation_checks_duplicates_again_and_preserves_other_paragraphs(self, review):
         bad = edition("Ils sont arrivés tôt. Je doute qu’il m’ait vu. »", "Je doute qu’il m’ait vu. »")
         self.source["paragraphs"].append({"par_id": 1, "sentences": [{"sent_id": 0, "target": "Good night."}]})
         old_good = {"par_id": 1, "sentences": [{"sent_id": 0, "target": "Bonne nuit."}]}
@@ -136,11 +148,56 @@ class CatalogRepairTest(unittest.TestCase):
         save(edition_path(self.book, 0, "fr"), bad)
         page = self.audit()
         repaired = TranslationResponsePayload.model_validate(self.french)
-        with patch("repair_catalog.luna_translation.translate_segmented", side_effect=[page.editions["fr"], repaired]) as call:
+        with patch("repair_catalog.luna_translation.translate_segmented", side_effect=[TranslationResponsePayload(paragraphs=[p.paragraphs[0]]) for p in (page.editions["fr"], repaired)]) as call:
             result = retranslate(page.request, page.editions["fr"], page.translations["fr"], "en", "fr")
         self.assertEqual(call.call_count, 2)
+        self.assertEqual([p.par_id for p in call.call_args.args[0].paragraphs], [0])
         self.assertEqual(result.paragraphs[0], repaired.paragraphs[0])
         self.assertEqual(result.paragraphs[1].model_dump(), old_good)
+
+    def test_span_audit_retry_keeps_marker_and_reuses_bilingual_verdict(self):
+        from build_catalog import align_pair, finish_span_audit
+        path = edition_path(self.book, 0, "en-fr")
+        path.unlink()
+        def sparse(request):
+            result = align(request)
+            result.align.src_to_tgt.clear()
+            result.align.tgt_to_src.clear()
+            return result
+        align_pair(self.book, 0, "en", "fr", sparse)
+        markers = self.book / ".pending-span-audit"
+        self.assertEqual(len(list(markers.glob("*.json"))), 1)
+        manifest = dict(self.manifest, signature="fixture")
+        with patch("repair_catalog.review_slot_coverage", side_effect=ValueError("offline")):
+            with self.assertRaisesRegex(ValueError, "offline"):
+                finish_span_audit(self.book, manifest, sparse)
+        self.assertEqual(len(list(markers.glob("*.json"))), 1)
+        with patch("repair_catalog.review_slot_coverage", return_value={}) as review:
+            finish_span_audit(self.book, manifest, sparse)
+            finish_span_audit(self.book, manifest, sparse)
+            review.assert_called_once()
+        self.assertFalse(list(markers.glob("*.json")))
+        self.assertEqual(read(edition_path(self.book, 0, "fr")), self.french)
+
+
+class CoveragePassageRegression(unittest.TestCase):
+    def test_displaced_clause_requires_destination_before_acceptance(self):
+        source = TranslationResponsePayload.model_validate(edition("One.", "Two.", "Three.", "Four."))
+        original = TranslationResponsePayload.model_validate(edition("Un. Deux.", "Trois.", "Quatre.", ""))
+        from repair_catalog import source_request
+        decisions = [
+            {"decision": "repair", "targets": {"p1s1": "Un.", "p1s2": "Trois."}, "reason": ""},
+            {"verdict": "retry", "keys": ["p1s3"], "evidence": "Deux is missing; extend the chain."},
+            {"decision": "repair", "targets": {"p1s1": "Un.", "p1s2": "Deux.", "p1s3": "Trois.",
+                                               "p1s4": "Quatre."}, "reason": ""},
+            {"verdict": "accept", "keys": [], "evidence": "Every clause occurs once."},
+        ]
+        with patch("catalog_translation_validation.request_review", side_effect=decisions), \
+             patch("catalog_translation_validation.acceptance_errors", return_value={}):
+            draft = retranslate(source_request(source), original, {0: "p1s1: Verified coverage: shifted"},
+                                "en", "fr")
+        self.assertEqual([s.target for s in draft.paragraphs[0].sentences], ["Un.", "Deux.", "Trois.", "Quatre."])
+        self.assertEqual(original.paragraphs[0].sentences[0].target, "Un. Deux.")
 
 
 if __name__ == "__main__":

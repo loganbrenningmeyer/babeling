@@ -72,6 +72,13 @@ def is_texty_leaf_div(el: Tag) -> bool:
     if el.name != "div":
         return False
 
+    # Verse containers aggregate their child lines. Preserve direct prose in mixed divs.
+    if el.find("div", recursive=False) and all(
+        (node.name == "div" or not node.get_text(strip=True)) if isinstance(node, Tag)
+        else not str(node).strip() for node in el.children
+    ):
+        return False
+
     # must have some text
     txt = el.get_text(" ", strip=True)
     if not txt:
@@ -204,6 +211,7 @@ class EpubParser:
                     fragment=s.get("fragment"),
                     spine_id=s["spine_id"],
                     blocks=tuple(epub_blocks),
+                    depth=s.get("depth", 0),
                     parent_title=s.get("parent_title"),
                     parent_key=s.get("parent_key"),
                 )
@@ -292,45 +300,47 @@ class EpubParser:
         out: list[dict] = []
 
         for item in toc:
-            # -------------------------
-            # 1) Section -> Children
-            # -------------------------
             if isinstance(item, tuple):
                 section, children = item
-                section_title = getattr(section, "title", None) or parent_title
-                section_href = getattr(section, "href", None)
-                next_parent_key = self._href_to_key(section_href) if section_href else parent_key
-                out.extend(self.flatten_toc(children, depth + 1, next_parent_key, section_title))
+                title = getattr(section, "title", None)
+                href = section.get_name() if isinstance(section, epub.EpubHtml) else getattr(section, "href", None)
+                key = self._href_to_key(href) if href else parent_key
+                descendants = self.flatten_toc(children, depth + 1, key, title or parent_title)
+                if href and title:
+                    # A grouping link can simply be an alias for its first chapter.
+                    # Keep the chapter label and never make a section its own parent.
+                    shared = next((row for row in descendants if row["key"] == key), None)
+                    if shared is None:
+                        out.append({
+                            "link": Link(href, title), "key": key, "depth": depth,
+                            "parent_key": parent_key, "parent_title": parent_title,
+                        })
+                    else:
+                        shared.update(depth=depth, parent_key=parent_key, parent_title=parent_title)
+                out.extend(descendants)
                 continue
 
-            # -------------------------
-            # 2) Isolated Link
-            # -------------------------
             if isinstance(item, Link):
-                out.append({
-                    "link": item,
-                    "key": self._href_to_key(item.href),
-                    "parent_key": parent_key,
-                    "depth": depth,
-                    "parent_title": parent_title,
-                })
+                link = item
+            elif hasattr(item, "get_name"):
+                link = Link(item.get_name(), getattr(item, "title", ""), getattr(item, "id", ""))
+            else:
                 continue
-
-            # -------------------------
-            # Handle EpubHtml entries that may appear directly in TOC
-            # -------------------------
-            if hasattr(item, "get_name"):
-                href = item.get_name()
-                pseudo = Link(href, getattr(item, "title", ""), getattr(item, "id", ""))
-                out.append({
-                    "link": pseudo,
-                    "key": self._href_to_key(href),
-                    "parent_key": parent_key,
-                    "depth": depth,
-                    "parent_title": parent_title,
-                })
+            out.append({
+                "link": link, "key": self._href_to_key(link.href), "depth": depth,
+                "parent_key": parent_key, "parent_title": parent_title,
+            })
 
         return out
+
+    def toc_titles(self, epub_bytes: bytes) -> dict[str, str]:
+        """Look up source labels on an exact re-upload without rebuilding reader pages."""
+        book = epub.read_epub(io.BytesIO(epub_bytes))
+        return {row["key"]: row["link"].title for row in self.flatten_toc(book.toc)
+                if row["link"].title}
+
+    def read_cover(self, epub_bytes: bytes) -> tuple[bytes, str] | None:
+        return self.get_cover_image(epub.read_epub(io.BytesIO(epub_bytes)))
 
     def get_cover_image(self, book: EpubBook) -> tuple[bytes, str] | None:
         """
@@ -339,13 +349,15 @@ class EpubParser:
         # -------------------------
         # 1) Preferred: OPF metadata
         # -------------------------
-        for value, attrs in book.get_metadata("OPF", "cover"):
-            cover_id = (attrs or {}).get("content")
+        for _, attrs in book.get_metadata("OPF", "meta"):
+            if attrs.get("name") != "cover":
+                continue
+            cover_id = attrs.get("content")
             if not cover_id:
                 continue
             item = book.get_item_with_id(cover_id)
-            if item is not None:
-                return item.get_content(), getattr(item, "media_type", None)
+            if item is not None and item.media_type.startswith("image/") and item.get_content():
+                return item.get_content(), item.media_type
             
         # -------------------------
         # 2) Fallback: Explicity cover-type items
@@ -515,6 +527,13 @@ class EpubParser:
 
         # -- Create BeautifulSoup xml parser
         soup = BeautifulSoup(doc.get_body_content(), "lxml")
+
+        for hidden in soup.select("[hidden], [style]"):
+            if hidden.parent is not None and (hidden.has_attr("hidden") or re.search(
+                r"(?:^|;)\s*(?:visibility\s*:\s*hidden|display\s*:\s*none)\s*(?:!important\s*)?(?:;|$)",
+                hidden.get("style", ""), re.I
+            )):
+                hidden.clear()  # Keep the fragment anchor itself.
 
         start_fragment = start_entry["fragment"]
         end_fragment = end_entry["fragment"] if end_entry else None

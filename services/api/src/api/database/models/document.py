@@ -13,6 +13,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 from api.database.db import Base
+from .editorial_cover import EditorialCover
 
 
 class DocumentSourceKind(str, enum.Enum):
@@ -117,6 +118,18 @@ class Document(Base):
         index=True,
         nullable=True,
     )
+
+    editorial_cover_id: Mapped[str | None] = mapped_column(
+        ForeignKey("editorial_covers.id", ondelete="SET NULL"),
+    )
+
+    @property
+    def cover_url(self) -> str | None:
+        if self.editorial_cover_id:
+            return EditorialCover.url(self.editorial_cover_id)
+        if self.cover_image_id is not None:
+            return f"/api/documents/{self.id}/images/{self.cover_image_id}"
+        return None
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

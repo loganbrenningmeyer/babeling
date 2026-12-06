@@ -4,15 +4,16 @@ import json
 import mimetypes
 from collections import defaultdict
 
-from sqlalchemy import select, text
+from sqlalchemy import delete, select, text
 from sqlalchemy.dialects.postgresql import insert
 
 from api.database.db import SessionLocal
 from api.database.models import (
-    AppUser, Document, DocumentImage, DocumentPage, DocumentPageBlock,
+    AppUser, CatalogBook, CatalogEdition, CatalogLanguagePair, Document, DocumentImage, DocumentPage, DocumentPageBlock,
     DocumentSection, PageTranslation, UserDocuments,
 )
 from api.schemas.align import AlignResponse
+from editorial_covers import assign_editorial_cover
 
 
 def read(path):
@@ -84,6 +85,7 @@ def new_pages(db, doc, pages, layout, out):
             by_asset[asset] = row.id
         images[key] = by_asset[asset]
     doc.cover_image_id = images.get("__cover__")
+    tree = layout.get("sections", {})
     sections = {}
     counts = defaultdict(int)
     rows = []
@@ -91,7 +93,7 @@ def new_pages(db, doc, pages, layout, out):
         key = physical["section_key"]
         if key not in sections:
             section = DocumentSection(document_id=doc.id, section_key=key, title=physical["section"],
-                                      depth=0, order_index=len(sections), first_page_number=index,
+                                      depth=tree.get(key, {}).get("depth", 0), order_index=len(sections), first_page_number=index,
                                       last_page_number=index)
             db.add(section)
             db.flush()
@@ -108,12 +110,18 @@ def new_pages(db, doc, pages, layout, out):
             db.add(DocumentPageBlock(document_page_id=page.id, block_index=i, block_type=b["type"],
                                      tag=b.get("tag"), text=b.get("text"), alt=b.get("alt"),
                                      document_image_id=images.get(b.get("image_key"))))
+    for key, section in sections.items():
+        parent = sections.get(tree.get(key, {}).get("parent_key"))
+        if parent is not None and parent is not section:
+            section.parent_section_id = parent.id
     return rows
 
 
-def publish(db, out, filename, user_id=None):
+def publish(db, out, filename, user_id=None, *, edition_revision=None):
     if (out / ".catalog-repair-pending.json").exists():
         raise ValueError("Finish the interrupted catalog repair before importing")
+    if any((out / ".pending-span-audit").glob("*.json")):
+        raise ValueError("Finish the queued alignment coverage review before importing")
     manifest = read(out / "complete.json")
     if manifest != read(out / "manifest.json"):
         raise ValueError("Incomplete or mismatched catalog manifest")
@@ -129,6 +137,8 @@ def publish(db, out, filename, user_id=None):
                              "section": filename.stem} for i in range(1, manifest["pages"] + 1)]}
     title = layout.get("title") or filename.stem
     identity = digest(manifest["signature"] + layout.get("sha256", ""))
+    if edition_revision:
+        identity = digest(f"{identity}:{edition_revision}")
     db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": int(identity[:15], 16)})
     if user_id is not None and db.get(AppUser, user_id) is None:
         raise ValueError(f"No app user with ID {user_id}")
@@ -144,7 +154,7 @@ def publish(db, out, filename, user_id=None):
         doc = db.scalar(select(Document).where(Document.source_kind == kind,
                         Document.src_lang == lang, Document.src_text_hash == edition_hash))
         existing_pages = None
-        if doc is None and lang == original and kind != "txt":
+        if doc is None and not edition_revision and lang == original and kind != "txt":
             # Prefer the exact upload already in a reader's library when its page
             # boundaries match. Never attach new links to a different text layout.
             hashes = {layout["sha256"]}
@@ -207,6 +217,39 @@ def publish(db, out, filename, user_id=None):
     return {lang: doc_id for lang, (doc_id, _) in documents.items()}
 
 
-def import_catalog(out, filename, user_id):
+def import_catalog(out, filename, user_id=None, catalog_entry=None, *, edition_revision=None):
     with SessionLocal.begin() as db:
-        return publish(db, out, filename, user_id)
+        if catalog_entry is None:
+            return publish(db, out, filename, user_id, edition_revision=edition_revision)
+
+        book_id = catalog_entry["id"]
+        manifest = read(out / "complete.json")
+        expected_file = catalog_entry["file"]
+        if "source_layout" not in manifest:
+            expected_file = catalog_entry.get("legacy_file", expected_file)
+        if (out.name != book_id or filename.name != expected_file
+                or manifest["source"] != catalog_entry["source"]):
+            raise ValueError("Catalog ID, source file or source language does not match the bundle")
+        db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:id, 0))"), {"id": book_id})
+        documents = publish(db, out, filename, user_id, edition_revision=edition_revision)
+        assign_editorial_cover(db, book_id, documents.values())
+        metadata = dict(title=catalog_entry["title"], author=catalog_entry["author"],
+                        original_lang=manifest["source"], genres=catalog_entry["genres"],
+                        cover_path=catalog_entry.get("cover_path"), source_url=catalog_entry.get("edition"),
+                        build_signature=manifest["signature"])
+        db.execute(insert(CatalogBook).values(book_id=book_id, **metadata)
+                   .on_conflict_do_update(index_elements=["book_id"], set_=metadata))
+
+        # Replace only this title's catalog pointers. Old reader documents and progress can survive a rebuild.
+        db.execute(delete(CatalogLanguagePair).where(CatalogLanguagePair.book_id == book_id))
+        db.execute(delete(CatalogEdition).where(CatalogEdition.book_id == book_id))
+        db.execute(insert(CatalogEdition), [
+            dict(book_id=book_id, lang=lang, document_id=document_id,
+                 display_title=catalog_entry.get("titles", {}).get(lang, metadata["title"]))
+            for lang, document_id in documents.items()
+        ])
+        db.execute(insert(CatalogLanguagePair), [
+            dict(book_id=book_id, reading_lang=src, reference_lang=tgt)
+            for left, right in manifest["pairs"] for src, tgt in ((left, right), (right, left))
+        ])
+        return documents

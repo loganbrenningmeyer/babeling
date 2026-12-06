@@ -1,15 +1,17 @@
 """Offline scheduler regression tests. No provider credentials are used."""
+from contextlib import ExitStack
 from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+import time
 import unittest
 from unittest.mock import Mock, patch
 
 from rich.console import Console
 from catalog_progress import CatalogProgress
-from parallel_catalog import Book, edition_path, read, run, save
+from parallel_catalog import Book, edition_path, luna_translation, prepare, read, run, save
 from babeling_nlp.schemas.translate import TranslationRequestPayload
 
 
@@ -48,7 +50,35 @@ class BatchDouble:
 
 
 class ParallelCatalogTest(unittest.TestCase):
+    def setUp(self):
+        # Scheduler doubles model timing, not word indices. Structural checks
+        # against real alignment payloads are covered in test_repair_catalog.
+        validation = patch("repair_catalog.alignment_findings", return_value=[])
+        validation.start()
+        self.addCleanup(validation.stop)
+
+    def test_epub_for_new_build_and_txt_for_legacy_resume(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entry = dict(id="book", file="book.epub", legacy_file="book.txt", source="en", targets=["fr"])
+            selection = root / "selection.json"
+            save(selection, [entry])
+            for name in ("book.epub", "book.txt"):
+                (root / name).touch()
+            output = root / "output"
+            manifest = {"model": luna_translation.MODEL}
+            with patch("parallel_catalog.prepare_book", return_value=([], {}, manifest)) as build:
+                for expected in ("book.epub", "book.txt"):
+                    with ExitStack() as locks:
+                        prepare(selection, root, output, locks, time.monotonic())
+                    self.assertEqual(build.call_args.args[1], root / expected)
+                    save(output / "book/manifest.json", manifest)
+                save(selection, [{**entry, "file": "book.txt"}])
+                with ExitStack() as locks, self.assertRaisesRegex(ValueError, "EPUB"):
+                    prepare(selection, root, root / "fresh", locks, time.monotonic())
+
     def book(self, out):
+        save(out/"manifest.json", {"source": "en"})
         request = TranslationRequestPayload.model_validate({'paragraphs': [
             {'par_id': 0, 'sentences': [{'sent_id': 0, 'source': 'Hello'}]}]})
         for i in range(2):
@@ -148,6 +178,138 @@ class ParallelCatalogTest(unittest.TestCase):
             self.assertRegex(log, r"sample\s+2/2\s+2/2\s+–\s+Complete")
             self.assertIn("Books 1/1", log)
             self.assertEqual(score.call_count, 1)
+
+    def test_watcher_counts_pages_while_collecting_same_batch(self):
+        from build_catalog import collect_batch, translation_batch
+        from watch_catalog import live_row
+
+        with TemporaryDirectory() as temp:
+            out = Path(temp) / "book"
+            book = self.book(out)
+            progress = CatalogProgress([book], time.monotonic())
+            api = BatchDouble()
+            keys = [(0, "fr"), (1, "fr")]
+            api.data["batch"] = translation_batch(book.requests, book.prompts, keys, 0)
+            job = SimpleNamespace(output_file_id="batch")
+            progress.batch_active(book, "batch", 1, 2, polled=True)
+            def snapshot():
+                progress.write_snapshots()
+                return live_row("Book", read(out / ".watch-progress.json"))
+            pending = snapshot()
+            self.assertEqual((pending.batch_done, pending.translated), (1, 0))
+            progress.batch_collecting(book, "batch")
+            accepted = []
+            def observe(event, i, lang):
+                progress.page_event(book, event, i, lang)
+                if event == "Accepted":
+                    row = snapshot()
+                    accepted.append((row.translated, row.batch_size))
+            collect_batch(api, job, keys, book.requests, out, on_page=observe)
+            self.assertEqual(accepted, [(1, 0), (2, 0)])
+            self.assertGreater(snapshot().last_poll, 0)
+
+    def test_small_budget_splits_batch_and_waits_for_capacity(self):
+        from parallel_catalog import translation_batch, estimated_tokens
+
+        with TemporaryDirectory() as temp:
+            b = self.book(Path(temp))
+            api = BatchDouble()
+            budget = estimated_tokens(len(translation_batch(b.requests, b.prompts, [(0, "fr")], 0)))
+            score = Mock()
+            score.return_value.model_dump.return_value = {}
+            retrieve = api.retrieve
+
+            def check_budget(key):
+                self.assertLessEqual(sum(estimated_tokens(r["queue_units"]) for r in b.pending), budget)
+                return retrieve(key)
+
+            with patch.object(api, "retrieve", side_effect=check_budget):
+                run([b], api, score, 1, budget, poll_seconds=0)
+            self.assertEqual([json.loads(data)["custom_id"] for data in api.data.values()], ["0:fr", "1:fr"])
+
+    def test_queue_rejection_then_validation_failure_preserves_other_batch(self):
+        with TemporaryDirectory() as temp:
+            books = [self.book(Path(temp)/name) for name in ('first', 'second')]
+            api = BatchDouble()
+            create = api.create
+            accepted = []
+
+            def create_with_limits(**kwargs):
+                if kwargs.get("input_file_id") == "1":
+                    raise RuntimeError("Enqueued token limit reached")
+                job = create(**kwargs)
+                if "input_file_id" in kwargs:
+                    accepted.append(job.id)
+                    if job.id == "2":
+                        job.status = "failed"
+                        job.output_file_id = None
+                        job.errors = SimpleNamespace(data=[SimpleNamespace(code="token_limit_exceeded")])
+                return job
+
+            score = Mock()
+            score.return_value.model_dump.return_value = {}
+            with patch.object(api, "create", side_effect=create_with_limits):
+                run(books, api, score, 2, 1000000, poll_seconds=0)
+            self.assertEqual(accepted, ["0", "2", "3"])
+            self.assertEqual(api.data["1"], api.data["3"])
+            self.assertEqual(score.call_count, 4)
+            self.assertTrue(all((book.out/"complete.json").exists() for book in books))
+
+    def test_aligns_and_repairs_while_another_language_is_pending(self):
+        from threading import Event
+
+        with TemporaryDirectory() as temp:
+            b = self.book(Path(temp))
+            b.prompts["de"] = "German"
+            b.manifest["pairs"].append(["en", "de"])
+            api = BatchDouble()
+            from parallel_catalog import translation_batch, estimated_tokens
+            keys = [(0, "fr"), (1, "fr"), (0, "de"), (1, "de")]
+            # Seed two accepted legacy batches, each with its original byte reservation.
+            for subset in [keys[:2], keys[2:]]:
+                data = translation_batch(b.requests, b.prompts, subset, 0)
+                upload = api.files.create(file=("batch", data))
+                job = api.batches.create(input_file_id=upload.id)
+                b.pending.append(dict(name=job.id, keys=subset, queue_units=len(data)))
+            b.checkpoint()
+            aligned = Event()
+            score = Mock()
+            score.return_value.model_dump.side_effect = lambda **kwargs: aligned.set() or {}
+            retrieve, content = api.retrieve, api.content
+
+            def hold_german(key):
+                if key == "1":
+                    self.assertTrue(aligned.wait(2))
+                    self.assertFalse((b.out/"complete.json").exists())
+                    if "2" not in api.jobs:
+                        return SimpleNamespace(id=key, status="in_progress")
+                return retrieve(key)
+
+            def incomplete(key):
+                result = content(key)
+                if key == "0":
+                    result.text = result.text.splitlines()[0]
+                return result
+
+            with patch.object(api, "retrieve", side_effect=hold_german), patch.object(api, "content", side_effect=incomplete):
+                run([b], api, score, 2, estimated_tokens(sum(len(d) for d in api.data.values())), poll_seconds=0)
+            self.assertEqual(json.loads(api.data["2"])["custom_id"], "0:fr")
+            self.assertEqual(score.call_count, 4)
+            self.assertTrue((b.out/"complete.json").exists())
+
+    def test_exhausted_page_does_not_block_other_books(self):
+        with TemporaryDirectory() as temp:
+            failed, healthy = [self.book(Path(temp)/name) for name in ("failed", "healthy")]
+            failed.manifest["source"] = "en"
+            save(failed.out/"translation-retries.json", {"0:fr": 3})
+            score = Mock()
+            score.return_value.model_dump.return_value = {}
+            with patch("repair_catalog.retranslate", side_effect=ValueError("invalid")):
+                with self.assertRaisesRegex(RuntimeError, "need translation review"):
+                    run([failed, healthy], BatchDouble(), score, 2, 1000000, poll_seconds=0)
+            self.assertFalse((failed.out/"complete.json").exists())
+            self.assertTrue((healthy.out/"complete.json").exists())
+            self.assertTrue(edition_path(failed.out, 1, "en-fr").exists())
 
     def test_no_complete_marker_on_alignment_failure(self):
         with TemporaryDirectory() as temp:

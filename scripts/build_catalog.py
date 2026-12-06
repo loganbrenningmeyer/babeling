@@ -29,6 +29,7 @@ from api.services.translation_pipeline import alignment_issue, build_translation
 from api.utils import strip_control_chars
 from babeling_nlp.schemas.translate import TranslationResponsePayload
 
+from catalog_translation_validation import acceptance_errors
 from babeling_nlp import luna_translation
 
 LEGACY_MODEL = "gemini-3.5-flash-lite"
@@ -69,6 +70,11 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def epub_section_tree(doc):
+    return {section.key: {"depth": section.depth, "parent_key": section.parent_key}
+            for section in doc.sections}
+
+
 def load_input(path, source):
     suffix = path.suffix.lower()
     segmenter = get_segmenter(source)
@@ -89,6 +95,8 @@ def load_input(path, source):
     pages = []
     layout = {"title": doc.title, "author": doc.author, "language": doc.language,
               "sha256": hashlib.sha256(contents).hexdigest(), "pages": [], "images": {}}
+    if suffix == ".epub":
+        layout["sections"] = epub_section_tree(doc)
     for number, page in enumerate(imported, 1):
         text = (strip_control_chars(page.get_page_text()) or "").strip()
         first = len(pages) + 1
@@ -217,22 +225,80 @@ def submit_batch(api, file_id):
     return api.batches.create(input_file_id=file_id, endpoint="/v1/responses", completion_window="24h")
 
 
-def collect_batch(api, job, keys, requests, out):
+def following_sentence(requests, index):
+    if index+1 >= len(requests):
+        return ""
+    return next((s.source for p in requests[index+1].paragraphs for s in p.sentences), "")
+
+
+def collect_batch(api, job, keys, requests, out, on_page=None, keep_holds=False):
+    held = {}
     expected = {f"{i}:{lang}": (i, lang) for i, lang in keys}
     if job.output_file_id:
         output = api.files.content(job.output_file_id)
         for line in output.text.splitlines():
             item = json.loads(line)
             i, lang = expected.pop(item["custom_id"])
+            review = out / ".translation-review" / f"{i+1:05}-{lang}.json"
+            if keep_holds and review.exists():
+                held[i, lang] = read(review)["reason"]
+                continue
+            if edition_path(out, i, lang).exists():
+                continue  # Replaying a collected job must preserve accepted editions.
             response = item.get("response") or {}
             if response.get("status_code") != 200:
                 continue
             try:
                 result = luna_translation.decode(requests[i], response["body"])
+                findings = {}
+            except luna_translation.BlankTranslationSlots as exc:
+                # Keep usable batch keys and give only the blank slots to the repairer.
+                paragraphs, findings = [], {}
+                for par in requests[i].paragraphs:
+                    sentences = []
+                    reasons = []
+                    for sentence in par.sentences:
+                        key = f"p{par.par_id+1}s{sentence.sent_id+1}"
+                        if key in exc.missing:
+                            reasons.append(f"{key}: Blank translation: restore this source slot.")
+                        sentences.append({"sent_id": sentence.sent_id,
+                                          "target": "" if key in exc.missing else exc.draft[key]})
+                    paragraphs.append({"par_id": par.par_id, "sentences": sentences})
+                    if reasons:
+                        findings[par.par_id] = "\n".join(reasons)
+                result = TranslationResponsePayload(paragraphs=paragraphs)
             except luna_translation.InvalidTranslationPayload as exc:
                 print(f"Rejected page {i+1} ({lang}): {exc}", flush=True)
                 continue
+            source = read(out / "manifest.json")["source"]
+            try:
+                if on_page:
+                    on_page("Validating", i, lang)
+                next_source = following_sentence(requests, i)
+                findings = findings or acceptance_errors(requests[i], result, source, lang, next_source)
+                if findings:
+                    from repair_catalog import retranslate
+                    if on_page:
+                        on_page("Repairing", i, lang)
+                    def record_attempt(number, editable, reason):
+                        save(out / ".translation-review" / "attempts" / f"{i+1:05}-{lang}-{number}.json",
+                             {"editable": sorted(editable), "reason": reason})
+                    result = retranslate(requests[i], result, findings, source, lang,
+                                         next_source=next_source, record_attempt=record_attempt)
+                    findings = acceptance_errors(requests[i], result, source, lang, next_source)
+                    if findings:
+                        raise ValueError(f"Full page still has findings after repair: {findings}")
+            except ValueError as exc:
+                held[i, lang] = str(exc)
+                save(out / ".translation-review" / f"{i+1:05}-{lang}.json",
+                     {"draft": result.model_dump(), "findings": findings, "reason": str(exc)})
+                print(f"Rejected page {i+1} ({lang}): {exc}", flush=True)
+                continue
             save(edition_path(out, i, lang), result.model_dump())
+            if on_page:
+                on_page("Accepted", i, lang)
+            (out / ".translation-review" / f"{i+1:05}-{lang}.json").unlink(missing_ok=True)
+    return held
 
 
 def translate(out, source, requests, prompts, retry=0):
@@ -252,18 +318,21 @@ def translate(out, source, requests, prompts, retry=0):
         jobs.append({"name": job.id, "keys": keys})
         save(pending, jobs)
         print(f"Submitted {job.id} ({len(keys)} translations)", flush=True)
+    held = {}
     while jobs:
         for record in list(jobs):
             job = api.batches.retrieve(record["name"])
             if job.status not in ("completed", "expired", "cancelled", "failed"):
                 continue
-            collect_batch(api, job, record["keys"], requests, out)
+            held.update(collect_batch(api, job, record["keys"], requests, out))
             jobs.remove(record)
             save(pending, jobs)
             if job.status != "completed":
                 raise SystemExit(f"{job.id}: {job.status}. Resume to translate missing pages.")
         if jobs:
             time.sleep(30)
+    if held:
+        raise SystemExit(f"Pages need translation review: {held}")
     if any(not edition_path(out, i, lang).exists() for i in range(len(requests)) for lang in prompts):
         if retry >= 2:
             raise SystemExit("Some translations failed. Inspect the batch results and resume missing pages.")
@@ -281,8 +350,47 @@ def align_pair(out, i, src, tgt, score=align_reader):
             for a, b in zip(left["sentences"], right["sentences"], strict=True)
         ]} for left, right in zip(editions[src], editions[tgt], strict=True)
     ]
-    result = score(AlignRequest(paragraphs=paragraphs, src_lang=src, tgt_lang=tgt))
+    from repair_catalog import alignment_findings
+    request = AlignRequest(paragraphs=paragraphs, src_lang=src, tgt_lang=tgt)
+    result = score(request)
+    findings = alignment_findings(result, request)
+    if any(f.reason == "invalid_alignment" for f in findings):
+        raise ValueError(f"Alignment does not match the accepted text for page {i+1} ({src}-{tgt})")
+    if findings:
+        # Queue before the alignment write. A resumed build must see the same review work.
+        save(out / ".pending-span-audit" / f"{i+1:05}-{src}-{tgt}.json", {"index": i})
     save(path, result.model_dump(by_alias=True))
+
+
+def finish_span_audit(out, manifest, score):
+    """Review newly scored sparse pages once all editions and pairs are stable."""
+    from repair_catalog import audit_page, finish_repair, stage_page
+    queued = {}
+    for path in sorted((out / ".pending-span-audit").glob("*.json")):
+        queued.setdefault(read(path)["index"], []).append(path)
+    for index, markers in queued.items():
+        identity = {"stage": "catalog-build", "signature": manifest["signature"]}
+        page = audit_page(out, manifest, index, True, identity, verify_overlaps=True)
+        if page.pending or len(page.editions) != len(manifest["languages"]):
+            raise ValueError(f"{out.name} page {index+1}: incomplete during final alignment review")
+        if any(issue.reason != "unlinked_span" for found in page.pairs.values() for issue in found):
+            raise ValueError(f"{out.name} page {index+1}: missing or invalid alignment during final review")
+        if page.translations:
+            # Every pair involving the repaired edition is regenerated by stage_page.
+            page.pairs = {}
+            files, receipts = stage_page(page, manifest, score, identity)
+            if files:
+                save(out / PENDING_REPAIR, {"index": index, "files": files, "receipts": receipts,
+                                            "build_signature": manifest["signature"]})
+                finish_repair(out, manifest)
+                # The new wording and new links may have a different sparse span.
+                verified = audit_page(out, manifest, index, True, identity, verify_overlaps=True)
+                if verified.translations or verified.pending or any(
+                    issue.reason != "unlinked_span" for found in verified.pairs.values() for issue in found
+                ):
+                    raise ValueError(f"{out.name} page {index+1}: unresolved after sparse-span repair")
+        for path in markers:
+            path.unlink()
 
 
 def align_pages(out, requests, pairs):
@@ -292,7 +400,16 @@ def align_pages(out, requests, pairs):
         print(f"Aligned page {i+1}/{len(requests)}", flush=True)
 
 
+def resume_build_repair(out):
+    journal = out / PENDING_REPAIR
+    if journal.exists():
+        from repair_catalog import finish_repair
+        manifest = read(out / "manifest.json")
+        if read(journal).get("build_signature") == manifest["signature"]:
+            finish_repair(out, manifest)
+
 def prepare_book(out, text, source, targets=None):
+    resume_build_repair(out)
     if (out / PENDING_REPAIR).exists():
         raise ValueError(f"{out}: finish the interrupted repair with repair_catalog.py --apply")
     pages, layout, assets = load_input(text, source)
@@ -346,6 +463,7 @@ def build(args):
     translator = translate_legacy if model == LEGACY_MODEL else translate
     translator(out, source, requests, prompts)
     align_pages(out, requests, manifest["pairs"])
+    finish_span_audit(out, manifest, align_reader)
     save(out / "complete.json", manifest)
 
 
@@ -359,7 +477,16 @@ def main():
     mode.add_argument("--files-only", action="store_true", help="Build the bundle without importing into PostgreSQL.")
     mode.add_argument("--import-only", action="store_true", help="Import the completed bundle, waiting for an active build.")
     parser.add_argument("--user-id", type=int, help="Also add the five editions to this app user's library.")
+    parser.add_argument("--catalog-id", help="Publish the completed bundle under this launch catalog ID.")
     args = parser.parse_args()
+    entry = None
+    if args.catalog_id:
+        if not args.import_only:
+            parser.error("--catalog-id requires --import-only")
+        entry = next((item for item in read(Path(__file__).with_name("launch_catalog.json"))
+                      if item["id"] == args.catalog_id), None)
+        if not entry or not all(entry.get(key) for key in ("title", "author", "genres")):
+            parser.error("Add title, author and genres to the launch catalog entry first.")
     write_db = not (args.prepare_only or args.files_only)
     if write_db and not os.environ.get("DATABASE_URL"):
         parser.error("Set DATABASE_URL for catalog import, or use --files-only.")
@@ -378,7 +505,7 @@ def main():
                 parser.exit(1, "No completed bundle yet. Resume the build first.\n")
             from catalog_database import import_catalog
 
-            documents = import_catalog(args.output, args.text, args.user_id)
+            documents = import_catalog(args.output, args.text, args.user_id, entry)
             print("Imported reader document IDs:", json.dumps(documents), flush=True)
 
 

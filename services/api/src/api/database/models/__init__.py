@@ -3,6 +3,7 @@
 from .app_user import AppUser
 from .catalog import CatalogBook, CatalogEdition, CatalogLanguagePair
 from .document import Document
+from .editorial_cover import EditorialCover
 from .document_image import DocumentImage
 from .document_page import DocumentPage
 from .document_page_block import DocumentPageBlock
@@ -20,6 +21,7 @@ __all__ = [
     "CatalogLanguagePair",
     "Document",
     "DocumentImage",
+    "EditorialCover",
     "DocumentPage",
     "DocumentPageBlock",
     "DocumentReadProgress",

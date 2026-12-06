@@ -17,6 +17,13 @@ class InvalidTranslationPayload(ValueError):
     """The response could not be placed in the reader's sentence slots."""
 
 
+class BlankTranslationSlots(InvalidTranslationPayload):
+    def __init__(self, draft, missing):
+        self.draft = draft
+        self.missing = missing
+        super().__init__("Nonblank translations required for " + ", ".join(missing))
+
+
 @lru_cache(maxsize=1)
 def client():
     return OpenAI(timeout=150)
@@ -79,10 +86,9 @@ def decode(
     expected = {_key(p, s) for p in request.paragraphs for s in p.sentences}
     if not isinstance(draft, dict) or draft.keys() != expected:
         raise InvalidTranslationPayload("Return exactly the supplied sentence keys.")
-    if any(not isinstance(value, str) or not value.strip() for value in draft.values()):
-        raise InvalidTranslationPayload(
-            "Each sentence key needs a nonblank translation."
-        )
+    missing = [key for key, value in draft.items() if not isinstance(value, str) or not value.strip()]
+    if missing:
+        raise BlankTranslationSlots(draft, missing)
     return TranslationResponsePayload.model_validate(
         {
             "paragraphs": [
