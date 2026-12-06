@@ -151,12 +151,13 @@
 .listRow .bookTitle { grid-area: title; align-self: end; margin-top: 0; }
 .listRow .author { grid-area: author; align-self: start; }
 .listHeadings {
-  grid-template-areas: ". . pages languages";
+  grid-template-areas: ". title pages languages";
   align-items: end;
   margin-bottom: 4px;
   font: 400 11px/1.4 var(--font-mono);
   color: var(--muted-foreground);
 }
+.titleHeading { grid-area: title; }
 .editionsHeading { grid-area: languages; text-align: center; }
 .pagesHeading, .pageCount { grid-area: pages; margin-inline-end: var(--edition-gutter); text-align: end; }
 .pageCount { font: 400 12px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }

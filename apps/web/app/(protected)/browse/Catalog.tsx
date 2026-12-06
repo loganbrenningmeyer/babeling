@@ -95,7 +95,7 @@ export default function Catalog({ books }: { books: Book[] }) {
   const selectedInDisplayOrder = languages.filter(code => active.includes(code));
   const languageSummary = active.length > 1 ? selectedInDisplayOrder.join(" + ").toUpperCase() : active.length ? names.of(active[0]) : copy.allLanguages;
   const [libraryFilterUser, setLibraryFilterUser] = useState<string | null>(null);
-  const libraryOnly = Boolean(isSignedIn && userId && libraryFilterUser === userId);
+  const hideSaved = Boolean(isSignedIn && userId && libraryFilterUser === userId);
   const [originals, setOriginals] = useState(false);
   const [reading, setReading] = useState("");
   const [list, setList] = useState(false);
@@ -139,9 +139,12 @@ export default function Catalog({ books }: { books: Book[] }) {
       onToggle={code => setOverride(active.includes(code) ? active.filter(lang => lang !== code) : [...active, code])}
       className="flex w-fit max-w-full flex-wrap [&>button]:px-3" />
   );
+  function isHiddenEdition(book: Book, code: string) {
+    return hideSaved && Boolean(library?.[book.id]?.[code]);
+  }
   function hasReadingEdition(book: Book, code: string) {
     return book.editions[code] && (!originals || book.original === code)
-      && (!libraryOnly || library?.[book.id]?.[code]);
+      && !isHiddenEdition(book, code);
   }
   function matchingLanguages(book: Book) {
     const candidates = active.length ? active : Object.keys(book.editions);
@@ -255,7 +258,7 @@ export default function Catalog({ books }: { books: Book[] }) {
             <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={code => names.of(code) ?? code}
               source={{
                 label: copy.readingLanguage,
-                languages: Object.keys(confirmed.book.editions).sort(compareLanguageNames),
+                languages: Object.keys(confirmed.book.editions).filter(code => !isHiddenEdition(confirmed.book, code)).sort(compareLanguageNames),
                 value: confirmed.reading,
                 onChange: code => {
                   confirm({ ...confirmed, reading: code, reference: resolveReference(confirmed.book, code, confirmed.reference) });
@@ -306,10 +309,10 @@ export default function Catalog({ books }: { books: Book[] }) {
           <div className="flex flex-wrap items-center gap-2">
             <CatalogFilter label={copy.originalsOnly} pressed={originals} onClick={() => setOriginals(!originals)} />
             {isSignedIn && (
-              <CatalogFilter label={copy.inMyLibrary} pressed={libraryOnly} disabled={!library}
+              <CatalogFilter label={copy.hideLibraryBooks} pressed={hideSaved} disabled={!library}
                 onClick={() => {
-                  setLibraryFilterUser(libraryOnly ? null : userId ?? null);
-                  if (!libraryOnly && confirmed?.type === "catalog" && !library?.[confirmed.book.id]?.[confirmed.reading]) {
+                  setLibraryFilterUser(hideSaved ? null : userId ?? null);
+                  if (!hideSaved && confirmed?.type === "catalog" && library?.[confirmed.book.id]?.[confirmed.reading]) {
                     confirm(null);
                   }
                 }} />
@@ -337,6 +340,7 @@ export default function Catalog({ books }: { books: Book[] }) {
             )}>
             {list && entries.length > 0 && (
               <div className={style.listHeadings}>
+                <span className={style.titleHeading}>{m.library.title}</span>
                 <span className={style.pagesHeading}>{copy.pages}</span>
                 <span className={style.editionsHeading}>{copy.readingEditions}</span>
               </div>
@@ -424,7 +428,7 @@ export default function Catalog({ books }: { books: Book[] }) {
                       {list && (
                         <span className={style.rowLanguages}>
                           <span className="sr-only">{copy.readingEditions}: </span>
-                          {editionSlots.map(code => b.editions[code] ? (
+                          {editionSlots.map(code => b.editions[code] && !isHiddenEdition(b, code) ? (
                             <span key={code} className={getLangColors(code)?.text}>
                               <span aria-hidden="true">{code.toUpperCase()}</span>
                               <span className="sr-only">{names.of(code) ?? code} </span>
@@ -446,11 +450,11 @@ export default function Catalog({ books }: { books: Book[] }) {
         ))}
         {!filtered.length && (
           <div className="py-6">
-            <p role="status">{normalizedQuery ? copy.noSearchResults : libraryOnly ? copy.emptyLibraryFilter : copy.empty}</p>
-            {libraryOnly && (
+            <p role="status">{normalizedQuery ? copy.noSearchResults : hideSaved ? copy.emptyLibraryFilter : copy.empty}</p>
+            {hideSaved && (
               <button type="button" className="mt-2 min-h-9 cursor-pointer font-ui text-sm text-index-blue underline underline-offset-4"
                 onClick={() => setLibraryFilterUser(null)}>
-                {copy.showAllBooks}
+                {copy.includeLibraryBooks}
               </button>
             )}
           </div>

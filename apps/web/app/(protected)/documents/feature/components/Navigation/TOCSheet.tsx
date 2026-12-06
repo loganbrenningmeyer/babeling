@@ -93,7 +93,7 @@ export function TOCSheet({
         <header className="@container flex shrink-0 items-center justify-between border-t-[3px] border-index-blue pt-2">
           <h2 ref={headingRef} tabIndex={-1} className="font-ui text-[24px] leading-none font-medium tracking-[-0.06em] text-foreground tabular-nums">{msgs.toc.contents}</h2>
           <button type="button" title={msgs.toc.closeContents} aria-label={msgs.toc.closeContents}
-            onClick={onClose} className={`${layout.underlineControl} ${layout.contentsClose} relative grid size-8 shrink-0 cursor-pointer place-items-center text-foreground`}>
+            onClick={onClose} className={`${layout.underlineControl} ${layout.closeUnderline} relative grid size-8 shrink-0 cursor-pointer place-items-center text-foreground`}>
             <X aria-hidden="true" className="size-4" />
           </button>
         </header>
@@ -102,7 +102,7 @@ export function TOCSheet({
           {documentTitle !== undefined && (
             <div data-toc-book="" className="my-5 flex items-stretch gap-3">
               {coverImageSrc && (
-                <Image src={coverImageSrc} alt="" width={48} height={64} unoptimized className="h-16 w-12 shrink-0 self-end object-contain object-bottom" />
+                <Image src={coverImageSrc} alt="" width={48} height={64} unoptimized className="h-16 w-12 shrink-0 self-start object-contain object-top" />
               )}
               <div className="flex min-w-0 flex-col wrap-anywhere">
                 <p className="font-reading text-xl italic leading-[1.1]">{documentTitle}</p>

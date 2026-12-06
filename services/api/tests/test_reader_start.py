@@ -33,7 +33,7 @@ class ReaderStartTest(unittest.TestCase):
             second_reader = AppUser(clerk_user_id="second")
             db.add_all([reader, second_reader])
             db.flush()
-            req = DocumentTextSaveRequest(title="Book", src_lang="en", text="One.\n\nTwo.")
+            req = DocumentTextSaveRequest(title="Book", src_lang="fr", text="One.\n\nTwo.")
             with patch.object(documents, "get_segmenter") as segmenter:
                 segmenter.return_value.split_pages.return_value = ["One.", "Two."]
                 uploaded = documents.split_and_save(req, db, reader)
@@ -53,16 +53,19 @@ class ReaderStartTest(unittest.TestCase):
                 self.assertEqual(repeated, uploaded)
                 segmenter.assert_called_once()
 
+                self.assertIsNone(full.original_lang)
                 self.assertIsNone(full.catalog_book_id)
                 db.execute(schema.tables["catalog_books"].insert().values(
                     book_id="dracula", title="Dracula", author="Bram Stoker",
                     original_lang="en", genres=[], build_signature="test",
                 ))
-                db.add(CatalogEdition(book_id="dracula", lang="en", document_id=doc_id,
+                db.add(CatalogEdition(book_id="dracula", lang="fr", document_id=doc_id,
                                       display_title="Dracula"))
                 db.flush()
-                self.assertEqual(documents.load_document(doc_id, db, reader, page_number=2).catalog_book_id,
-                                 "dracula")
+                edition = documents.load_document(doc_id, db, reader, page_number=2)
+                self.assertEqual(edition.catalog_book_id, "dracula")
+                self.assertEqual(edition.src_lang, "fr")
+                self.assertEqual(edition.original_lang, "en")
 
                 doc = db.get(Document, doc_id)
                 self.assertIsNone(doc.cover_url)

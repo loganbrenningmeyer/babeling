@@ -1,6 +1,7 @@
 "use client";
 
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import { EntrySection } from "@/app/components/EntrySection";
 import { ExampleText } from "@/app/components/ExampleTranslations";
 import { cn } from "@/lib/utils";
 import { PronunciationIcon } from "../Pronounce/PronunciationIcon";
@@ -72,7 +73,7 @@ function AnnotationExample({ example, tgtLang }: { example: ExplainExample; tgtL
   const visible = preview || pinned;
 
   return (
-    <li>
+    <li className="relative ps-[11px] before:absolute before:[inset-inline-start:0] before:top-[calc(0.5lh_-_1.5px)] before:size-[3px] before:bg-index-blue/50">
       <Popover open={visible} onOpenChange={open => {
         if (!open) { setPreview(false); setPinned(false); }
       }}>
@@ -110,23 +111,25 @@ function AnnotationExample({ example, tgtLang }: { example: ExplainExample; tgtL
 }
 
 export function UsageDetails({ entry, tgtLang }: { entry: ExplainEntry; tgtLang: string }) {
-  const labels = useMessages().reader.annotationCard;
+  const m = useMessages();
   if (!entry.explanation.trim() && !entry.examples.length) return null;
 
   return (
-    <div className="mt-3 space-y-3 border-t border-border pt-3">
-      {entry.explanation.trim() && (
-        <div className="prose prose-sm max-w-none font-ui text-foreground prose-strong:text-foreground">
-          <ReactMarkdown>{entry.explanation}</ReactMarkdown>
-        </div>
-      )}
-      {entry.examples.length > 0 && (
-        <ul aria-label={labels.examples} className="list-disc space-y-2 ps-4 marker:text-muted-foreground/65">
-          {entry.examples.map((example, index) => (
-            <AnnotationExample key={index} example={example} tgtLang={tgtLang} />
-          ))}
-        </ul>
-      )}
-    </div>
+    <EntrySection title={m.vocabulary.usage}>
+      <div className="space-y-2 px-3 py-2">
+        {entry.explanation.trim() && (
+          <div className="prose prose-sm max-w-none font-ui text-foreground prose-strong:text-foreground">
+            <ReactMarkdown>{entry.explanation}</ReactMarkdown>
+          </div>
+        )}
+        {entry.examples.length > 0 && (
+          <ul role="list" aria-label={m.reader.annotationCard.examples} className="list-none space-y-2">
+            {entry.examples.map((example, index) => (
+              <AnnotationExample key={index} example={example} tgtLang={tgtLang} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </EntrySection>
   );
 }

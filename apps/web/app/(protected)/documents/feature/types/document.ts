@@ -45,6 +45,7 @@ export type LoadedDocument = {
   author: string | null;
   sourceKind: string;
   coverImageSrc: string | null;
+  originalLang: string | null;
   srcLang: string;
   tgtLang: string | null;
   totalPages: number;
@@ -100,6 +101,7 @@ export type LoadedDocumentDTO = {
   author: string | null;
   source_kind: string;
   catalog_book_id?: string | null;
+  original_lang?: string | null;
   cover_url: string | null;
   cover_image_id: number | null;
   src_lang: string;

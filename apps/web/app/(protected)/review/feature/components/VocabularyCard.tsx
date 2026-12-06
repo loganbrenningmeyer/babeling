@@ -1,7 +1,7 @@
 import { definitionSelectionClass } from "@/lib/appearance";
 import { Maximize2, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import scopeStyles from "@/components/ScopeControl/ScopeControl.module.css";
+import { EntrySection } from "@/app/components/EntrySection";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ExampleText } from "@/app/components/ExampleTranslations";
 import { useMessages } from "@/app/hooks/useMessages";
@@ -67,7 +67,6 @@ function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
   const contextText = clusters.length
     ? clusters.map(cluster => cluster.text + cluster.afterSpace).join("").trim()
     : fallback.sentence;
-  const sectionHeading = `${scopeStyles.headingTint} border-b border-border-strong font-folio text-[11px] font-semibold`;
   const passages = [
     { lang: item.tgtLang, slice: sentence.tgt, text: definition.tgtSentence, color: getLangColors(item.tgtLang)?.text },
     { lang: item.srcLang, slice: sentence.src, text: definition.srcSentence, color: "text-muted-foreground" },
@@ -105,8 +104,7 @@ function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
       </p>}
 
       <div className="mt-5 space-y-4">
-        <section className="border border-border">
-          <h3 className={sectionHeading}>{m.vocabulary.inContext}</h3>
+        <EntrySection title={m.vocabulary.inContext}>
           <div className="grid gap-4 p-3 sm:grid-cols-2 sm:gap-8">
             {passages.map(({ lang, slice, text, color }) => (
               <div key={lang} className="min-w-0">
@@ -124,13 +122,11 @@ function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
               </div>
             ))}
           </div>
-        </section>
-        {usage.explanation && <section className="border border-border">
-          <h3 className={sectionHeading}>{m.vocabulary.usage}</h3>
+        </EntrySection>
+        {usage.explanation && <EntrySection title={m.vocabulary.usage}>
           <div className="space-y-2 break-words p-3 leading-relaxed"><ReactMarkdown>{usage.explanation}</ReactMarkdown></div>
-        </section>}
-        {usage.examples.length > 0 && <section className="border border-border">
-          <h3 className={sectionHeading}>{m.reader.annotationCard.examples}</h3>
+        </EntrySection>}
+        {usage.examples.length > 0 && <EntrySection title={m.reader.annotationCard.examples}>
           <ul className="space-y-4 p-3">
             {usage.examples.map((example, index) => <li key={index} className="break-words">
               <SpokenExample text={example.target} lang={item.tgtLang}
@@ -138,7 +134,7 @@ function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
               <p className="mt-0.5 text-sm text-muted-foreground"><ExampleText text={example.source} /></p>
             </li>)}
           </ul>
-        </section>}
+        </EntrySection>}
       </div>
       <footer className="mt-5 border-t border-border pt-2.5">
         <cite className="block break-words font-reading text-sm text-muted-foreground">{item.documentTitle}</cite>

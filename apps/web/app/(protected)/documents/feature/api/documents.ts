@@ -74,6 +74,7 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
     author: data.author,
     sourceKind: data.source_kind,
     coverImageSrc: data.cover_url,
+    originalLang: data.original_lang ?? (data.catalog_book_id ? null : data.src_lang),
     srcLang: data.src_lang,
     tgtLang: data.tgt_lang ?? null,
     totalPages: data.total_pages ?? pages.length,

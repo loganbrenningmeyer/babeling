@@ -27,7 +27,7 @@ import {
 } from "../feature/lib/sections";
 import { useMessages } from "@/app/hooks/useMessages";
 import { readsOriginalByDefault } from "@/lib/langs";
-import { toUiLang } from "@/app/i18n/messages";
+import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import { useReaderInteraction } from "../feature/hooks/useReaderInteraction";
 
 // Search Params type
@@ -362,9 +362,9 @@ export default function ReaderPageClient({
           sections={document?.sections ?? []}
           documentTitle={documentTitle}
           documentAuthor={document?.author}
-          originalLanguage={document?.srcLang ? {
-            code: document.srcLang,
-            label: m.browse.originalLanguage.replace("{language}", m.langs[document.srcLang as keyof typeof m.langs] ?? document.srcLang),
+          originalLanguage={document?.originalLang ? {
+            code: document.originalLang,
+            label: m.browse.originalLanguage.replace("{language}", getLangLabel(document.originalLang, m.langs)),
           } : undefined}
           onClose={closeContents}
           coverImageSrc={document?.coverImageSrc ?? null}

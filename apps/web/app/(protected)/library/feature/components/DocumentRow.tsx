@@ -16,13 +16,13 @@ import { LanguagePair } from "@/app/components/LanguagePair";
 import { BookJacket, Folio } from "./LibraryBook";
 import { TileTitle } from "./TileTitle";
 
-const columns = "md:grid md:grid-cols-[4rem_minmax(0,1fr)_6rem_7rem] md:items-center md:gap-x-5";
+const columns = "grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 px-3 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] min-[651px]:gap-x-[14px] md:grid-cols-[2.5rem_minmax(0,1fr)_6rem_7rem]";
 
 export function LibraryListHeader() {
   const { library: m } = useMessages();
-  return <div aria-hidden="true" className={`hidden border-b border-border px-3 py-2 font-folio text-[11px] text-muted-foreground ${columns}`}>
+  return <div aria-hidden="true" className={`border-b border-border py-2 font-folio text-[11px] text-muted-foreground ${columns}`}>
     <span className="col-start-2">{m.title}</span>
-    <span className="text-right">{m.progress}</span>
+    <span className="hidden text-right md:block">{m.progress}</span>
   </div>;
 }
 
@@ -74,7 +74,7 @@ export function DocumentRow({ work }: { work: LibraryWork }) {
   const originalLabel = browse.originalLanguage.replace("{language}", getLangLabel(work.original, langs));
   return (
     <li className="group/row relative isolate border-b border-border hover:bg-muted/50 has-[button[aria-expanded=true]]:z-30">
-      <div className={`grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-3 ${columns}`}>
+      <div className={`gap-y-2 py-3 ${columns}`}>
         <div className="self-start"><BookJacket document={document} /></div>
         <div className="min-w-0">
           <h3 className="font-reading text-lg leading-tight italic [overflow-wrap:anywhere]">

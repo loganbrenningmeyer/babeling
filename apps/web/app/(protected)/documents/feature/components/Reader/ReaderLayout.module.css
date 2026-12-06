@@ -214,7 +214,7 @@
   pointer-events: none;
 }
 
-.contentsClose::after {
+.closeUnderline::after {
   top: calc(50% + 10px);
 }
 

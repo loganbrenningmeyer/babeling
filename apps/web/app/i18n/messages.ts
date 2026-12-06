@@ -52,11 +52,11 @@ type MessagesSchema = {
     allBooksIn: string;
     readingLanguage: string;
     pages: string;
-    inMyLibrary: string;
+    hideLibraryBooks: string;
     searchCatalog: string;
     noSearchResults: string;
     emptyLibraryFilter: string;
-    showAllBooks: string;
+    includeLibraryBooks: string;
     inLibrary: string;
     readingEditions: string;
     originalLanguage: string;
@@ -214,6 +214,7 @@ type MessagesSchema = {
       saveToGlossary: string;
       removeFromGlossary: string;
       savedToGlossary: string;
+      definition: string;
       defUnavailable: string;
     },
 
@@ -426,11 +427,11 @@ export const en = {
     allBooksIn: "All books in",
     readingLanguage: "Reading language",
     pages: "Pages",
-    inMyLibrary: "In my library",
+    hideLibraryBooks: "Hide books in my library",
     searchCatalog: "Search catalog...",
     noSearchResults: "No books match your search.",
-    emptyLibraryFilter: "No saved books match these filters.",
-    showAllBooks: "Show all books",
+    emptyLibraryFilter: "No editions outside your library match these filters.",
+    includeLibraryBooks: "Include books in my library",
     inLibrary: "In your library",
     readingEditions: "Reading editions",
     originalLanguage: "Original language: {language}",
@@ -616,6 +617,7 @@ export const en = {
       saveToGlossary: "Save to glossary",
       removeFromGlossary: "Remove from glossary",
       savedToGlossary: "Saved “{word}” to glossary",
+      definition: "Definition",
       defUnavailable: "Definition unavailable",
     },
 
@@ -828,11 +830,11 @@ export const es = {
     allBooksIn: "Todos los libros en",
     readingLanguage: "Idioma de lectura",
     pages: "Páginas",
-    inMyLibrary: "En mi biblioteca",
+    hideLibraryBooks: "Ocultar libros de mi biblioteca",
     searchCatalog: "Buscar en el catálogo...",
     noSearchResults: "Ningún libro coincide con tu búsqueda.",
-    emptyLibraryFilter: "Ningún libro guardado coincide con estos filtros.",
-    showAllBooks: "Mostrar todos los libros",
+    emptyLibraryFilter: "Ninguna edición fuera de tu biblioteca coincide con estos filtros.",
+    includeLibraryBooks: "Incluir libros de mi biblioteca",
     inLibrary: "En tu biblioteca",
     readingEditions: "Ediciones disponibles",
     originalLanguage: "Idioma original: {language}",
@@ -1018,6 +1020,7 @@ export const es = {
       saveToGlossary: "Guardar en el glosario",
       removeFromGlossary: "Quitar del glosario",
       savedToGlossary: "«{word}» se ha guardado en el glosario",
+      definition: "Definición",
       defUnavailable: "Definición no disponible",
     },
 
@@ -1230,11 +1233,11 @@ export const fr = {
     allBooksIn: "Tous les livres en",
     readingLanguage: "Langue de lecture",
     pages: "Pages",
-    inMyLibrary: "Dans ma bibliothèque",
+    hideLibraryBooks: "Masquer les livres de ma bibliothèque",
     searchCatalog: "Rechercher dans le catalogue...",
     noSearchResults: "Aucun livre ne correspond à votre recherche.",
-    emptyLibraryFilter: "Aucun livre enregistré ne correspond à ces filtres.",
-    showAllBooks: "Afficher tous les livres",
+    emptyLibraryFilter: "Aucune édition en dehors de votre bibliothèque ne correspond à ces filtres.",
+    includeLibraryBooks: "Inclure les livres de ma bibliothèque",
     inLibrary: "Dans votre bibliothèque",
     readingEditions: "Éditions disponibles",
     originalLanguage: "Langue originale : {language}",
@@ -1420,6 +1423,7 @@ export const fr = {
       saveToGlossary: "Ajouter au glossaire",
       removeFromGlossary: "Retirer du glossaire",
       savedToGlossary: "« {word} » a été enregistré dans le glossaire",
+      definition: "Définition",
       defUnavailable: "Définition non disponible",
     },
 
@@ -1632,11 +1636,11 @@ export const de = {
     allBooksIn: "Alle Bücher auf",
     readingLanguage: "Lesesprache",
     pages: "Seiten",
-    inMyLibrary: "In meiner Bibliothek",
+    hideLibraryBooks: "Bücher in meiner Bibliothek ausblenden",
     searchCatalog: "Katalog durchsuchen...",
     noSearchResults: "Keine Bücher entsprechen deiner Suche.",
-    emptyLibraryFilter: "Keine gespeicherten Bücher entsprechen diesen Filtern.",
-    showAllBooks: "Alle Bücher anzeigen",
+    emptyLibraryFilter: "Keine Ausgaben außerhalb deiner Bibliothek entsprechen diesen Filtern.",
+    includeLibraryBooks: "Bücher in meiner Bibliothek einbeziehen",
     inLibrary: "In deiner Bibliothek",
     readingEditions: "Verfügbare Ausgaben",
     originalLanguage: "Originalsprache: {language}",
@@ -1822,6 +1826,7 @@ export const de = {
       saveToGlossary: "Im Glossar speichern",
       removeFromGlossary: "Aus dem Glossar entfernen",
       savedToGlossary: "„{word}“ im Glossar gespeichert",
+      definition: "Definition",
       defUnavailable: "Definition nicht verfügbar",
     },
 
@@ -2034,11 +2039,11 @@ export const it = {
     allBooksIn: "Tutti i libri in",
     readingLanguage: "Lingua di lettura",
     pages: "Pagine",
-    inMyLibrary: "Nella mia biblioteca",
+    hideLibraryBooks: "Nascondi i libri della mia biblioteca",
     searchCatalog: "Cerca nel catalogo...",
     noSearchResults: "Nessun libro corrisponde alla ricerca.",
-    emptyLibraryFilter: "Nessun libro salvato corrisponde a questi filtri.",
-    showAllBooks: "Mostra tutti i libri",
+    emptyLibraryFilter: "Nessuna edizione al di fuori della tua biblioteca corrisponde a questi filtri.",
+    includeLibraryBooks: "Includi i libri della mia biblioteca",
     inLibrary: "Nella tua biblioteca",
     readingEditions: "Edizioni disponibili",
     originalLanguage: "Lingua originale: {language}",
@@ -2224,6 +2229,7 @@ export const it = {
       saveToGlossary: "Salva nel glossario",
       removeFromGlossary: "Rimuovi dal glossario",
       savedToGlossary: "«{word}» salvato nel glossario",
+      definition: "Definizione",
       defUnavailable: "Definizione non disponibile",
     },
 

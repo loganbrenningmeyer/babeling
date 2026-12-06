@@ -323,13 +323,15 @@ export function HoverText({
       </span>
     );
   });
-  if (annotation && !listen) {
+  // The text line already contributes half its leading at the edge facing the card.
+  const annotationRow = annotation && (
+    <div key="definition" className="flow-root py-[calc(0.5lh_-_0.5em)] whitespace-normal font-ui font-normal not-italic tracking-normal">
+      {annotation}
+    </div>
+  );
+  if (annotationRow && !listen) {
     const insertion = Math.min((lineEnd ?? tokens.length - 1) + 1, tokens.length);
-    tokens.splice(insertion, 0,
-      <div key="definition" className="flow-root pb-3 whitespace-normal font-ui font-normal not-italic tracking-normal">
-        {annotation}
-      </div>
-    );
+    tokens.splice(insertion, 0, annotationRow);
   }
 
   return (
@@ -361,7 +363,7 @@ export function HoverText({
         <ListenText clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
           isPreviewed={isPreviewed} highlightClassName={highlightClassName} />
       ) : tokens}
-      {listen && annotation}
+      {listen && annotationRow}
     </div>
   )
 }

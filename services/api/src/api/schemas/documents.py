@@ -65,6 +65,7 @@ class DocumentLoadResponse(BaseModel):
     author: str | None
     source_kind: str
     catalog_book_id: str | None = None
+    original_lang: str | None = None
     cover_url: str | None = None
     cover_image_id: int | None
     src_lang: str

@@ -20,6 +20,7 @@ from api.database.db import get_db
 from api.auth.users import get_current_app_user
 from api.database.models import (
     AppUser,
+    CatalogBook,
     CatalogEdition,
     Document, 
     DocumentImage,
@@ -1119,19 +1120,21 @@ def load_document(
     catalog_book_id = (
         select(CatalogEdition.book_id)
         .where(CatalogEdition.document_id == Document.id)
+        .correlate(Document)
         .order_by(CatalogEdition.book_id)
         .limit(1)
         .scalar_subquery()
     )
     entry = db.execute(
-        select(Document, UserDocuments, catalog_book_id)
+        select(Document, UserDocuments, CatalogBook.book_id, CatalogBook.original_lang)
         .options(defer(Document.src_text))
         .join(UserDocuments, UserDocuments.document_id == Document.id)
+        .outerjoin(CatalogBook, CatalogBook.book_id == catalog_book_id)
         .where(Document.id == document_id, UserDocuments.user_id == user.id)
     ).one_or_none()
     if entry is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    doc, membership, book_id = entry
+    doc, membership, book_id, original_lang = entry
     custom_title = membership.custom_title
 
     # -------------------------
@@ -1212,6 +1215,7 @@ def load_document(
         author=doc.source_file_author,
         source_kind=doc.source_kind,
         catalog_book_id=book_id,
+        original_lang=original_lang,
         cover_image_id=doc.cover_image_id,
         cover_url=doc.cover_url,
         src_lang=doc.src_lang,
