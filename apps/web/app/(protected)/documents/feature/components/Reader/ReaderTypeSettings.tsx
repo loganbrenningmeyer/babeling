@@ -6,18 +6,52 @@ import { isReaderFont, readerFontGroups, readerFonts } from "@/lib/reader-font";
 import styles from "@/components/ScopeControl/ScopeControl.module.css";
 import { pageStyles, type ReaderPageStyle, type ReaderPageStylePreference } from "../../hooks/useReaderPageStyle";
 import layout from "./ReaderLayout.module.css";
+import slider from "./ScopeSlider.module.css";
 
 
 export const defaultTypeSize = 20;
 export const minTypeSize = 15;
 export const maxTypeSize = 28;
 
-export function ReaderTypeSettings({ size, onSizeChange, pageStyle, pageStylePreference, onPageStyleChange, inert }: {
+export const defaultPageWidth = 0;
+export const minPageWidth = -2;
+export const maxPageWidth = 2;
+
+function ReadingSlider({ label, valueLabel, value, min, max, defaultValue, onChange }: {
+  label: string;
+  valueLabel: string;
+  value: number;
+  min: number;
+  max: number;
+  defaultValue: number;
+  onChange: (next: number) => void;
+}) {
+  return (
+    <label className={`block ${styles.settingsGroup}`}>
+      <span className={`${styles.headingTint} flex items-baseline justify-between font-folio text-[11px] font-semibold text-muted-foreground`}>
+        <span>{label}</span>
+        <span aria-hidden="true">{valueLabel}</span>
+      </span>
+      <span className={`${slider.track} ${slider.settingsTrack}`}>
+        <span aria-hidden="true" className={slider.notches}>
+          {Array.from({ length: max - min + 1 }, (_, index) => (
+            <i key={index} data-default={min + index === defaultValue || undefined} />
+          ))}
+        </span>
+        <input type="range" min={min} max={max} step={1} value={value} aria-label={label}
+          aria-valuetext={valueLabel} onChange={event => onChange(event.currentTarget.valueAsNumber)} />
+      </span>
+    </label>
+  );
+}
+
+export function ReaderTypeSettings({ size, onSizeChange, pageWidth, pageStyle, pageStylePreference, onPageStyleChange, inert }: {
   pageStyle?: ReaderPageStyle;
   pageStylePreference: ReaderPageStylePreference;
   onPageStyleChange: (style: ReaderPageStylePreference) => void;
   size: number;
   onSizeChange: (next: number) => void;
+  pageWidth?: { value: number; onChange: (next: number) => void };
   inert: boolean;
 }) {
   const p = useMessages().preferences;
@@ -49,17 +83,8 @@ export function ReaderTypeSettings({ size, onSizeChange, pageStyle, pageStylePre
       </PopoverTrigger>
       <PopoverContent data-page-style={pageStyle} align="end" sideOffset={4} collisionPadding={8} aria-label={p.readingSettings}
         className="dropdown-surface w-[17.5rem] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto max-w-[calc(100vw-1rem)] p-1.5 font-ui text-sm">
-        <label className={`block ${styles.settingsGroup}`}>
-          <span className={`${styles.headingTint} flex items-baseline justify-between font-folio text-[11px] font-semibold text-muted-foreground`}>
-            <span>{p.readerSizeLabel}</span>
-            <span aria-hidden="true">{size} px</span>
-          </span>
-          <span className="block px-2 py-1">
-            <input type="range" min={minTypeSize} max={maxTypeSize} value={size} aria-label={p.readerSizeLabel}
-              aria-valuetext={`${size} px`} onChange={e => onSizeChange(e.currentTarget.valueAsNumber)}
-              className="block h-7 w-full cursor-pointer accent-index-blue" />
-          </span>
-        </label>
+        <ReadingSlider label={p.readerSizeLabel} valueLabel={`${size} px`} value={size}
+          min={minTypeSize} max={maxTypeSize} defaultValue={defaultTypeSize} onChange={onSizeChange} />
         <fieldset className={styles.choices} disabled={loading || saving}>
           <legend className="font-folio"><span className={styles.headingTint}>{p.fontLabel}</span></legend>
           <div className={layout.typeFamilies}>
@@ -79,6 +104,10 @@ export function ReaderTypeSettings({ size, onSizeChange, pageStyle, pageStylePre
             ))}
           </div>
         </fieldset>
+        {pageWidth && (
+          <ReadingSlider label={p.readerWidthLabel} valueLabel={p.readerWidths[pageWidth.value - minPageWidth]} value={pageWidth.value}
+            min={minPageWidth} max={maxPageWidth} defaultValue={defaultPageWidth} onChange={pageWidth.onChange} />
+        )}
         <fieldset className={styles.choices}>
           <legend className="font-folio"><span className={styles.headingTint}>{p.pageStyleLabel}</span></legend>
           <div className={layout.pageStyleChoices}>

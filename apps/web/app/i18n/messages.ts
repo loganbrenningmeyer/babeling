@@ -290,6 +290,8 @@ type MessagesSchema = {
     appearanceInfo: string;
     readingSettings: string;
     readerSizeLabel: string;
+    readerWidthLabel: string;
+    readerWidths: [string, string, string, string, string];
     fontLabel: string;
     pageStyleLabel: string;
     readerThemeAuto: string;
@@ -697,6 +699,8 @@ export const en = {
     appearanceInfo: "Keep the interface synced to your device or pin it to a specific theme.",
     readingSettings: "Reading settings",
     readerSizeLabel: "Font size",
+    readerWidthLabel: "Page width",
+    readerWidths: ["Narrowest", "Narrow", "Standard", "Wide", "Widest"],
     fontLabel: "Font",
     pageStyleLabel: "Page style",
     readerThemeAuto: "Auto",
@@ -1104,6 +1108,8 @@ export const es = {
     appearanceInfo: "Mantén la interfaz sincronizada con tu dispositivo o fíjala en un tema específico.",
     readingSettings: "Ajustes de lectura",
     readerSizeLabel: "Tamaño de fuente",
+    readerWidthLabel: "Ancho de página",
+    readerWidths: ["Muy estrecho", "Estrecho", "Estándar", "Ancho", "Muy ancho"],
     fontLabel: "Fuente",
     pageStyleLabel: "Estilo de página",
     readerThemeAuto: "Auto",
@@ -1511,6 +1517,8 @@ export const fr = {
     appearanceInfo: "Gardez l'interface synchronisée avec votre appareil ou fixez-la sur un thème spécifique.",
     readingSettings: "Réglages de lecture",
     readerSizeLabel: "Taille de police",
+    readerWidthLabel: "Largeur de page",
+    readerWidths: ["Très étroite", "Étroite", "Standard", "Large", "Très large"],
     fontLabel: "Police",
     pageStyleLabel: "Style de page",
     readerThemeAuto: "Auto",
@@ -1918,6 +1926,8 @@ export const de = {
     appearanceInfo: "Halte die Oberfläche mit deinem Gerät synchron oder setze sie auf ein festes Design.",
     readingSettings: "Leseeinstellungen",
     readerSizeLabel: "Schriftgröße",
+    readerWidthLabel: "Seitenbreite",
+    readerWidths: ["Sehr schmal", "Schmal", "Standard", "Breit", "Sehr breit"],
     fontLabel: "Schriftart",
     pageStyleLabel: "Seitenstil",
     readerThemeAuto: "Auto",
@@ -2325,6 +2335,8 @@ export const it = {
     appearanceInfo: "Mantieni l'interfaccia sincronizzata con il tuo dispositivo oppure fissala su un tema specifico.",
     readingSettings: "Impostazioni di lettura",
     readerSizeLabel: "Dimensione carattere",
+    readerWidthLabel: "Larghezza della pagina",
+    readerWidths: ["Molto stretta", "Stretta", "Standard", "Larga", "Molto larga"],
     fontLabel: "Carattere",
     pageStyleLabel: "Stile pagina",
     readerThemeAuto: "Auto",

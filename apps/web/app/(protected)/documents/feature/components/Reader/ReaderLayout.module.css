@@ -1,6 +1,7 @@
 .contentsLayout,
 .titleFrame {
-  --spread-max-width: 1220px;
+  --default-spread-max-width: 1220px;
+  --spread-width-step: 100px;
 }
 
 @property --reader-focus-progress {
@@ -43,9 +44,8 @@
   }
 
   .contentsLayout[data-contents-open] {
-    /* Removing a pixel from the centered spread's track shifts it by half a pixel
-       while its width is capped. Keep the regular page margin beyond the rail. */
-    --contents-offset: clamp(0px, calc(2 * var(--contents-width) + var(--spread-max-width) - 100%), var(--contents-width));
+    /* Reserve room for the widest preset so the track stays put during a width change. */
+    --contents-offset: clamp(0px, calc(2 * var(--contents-width) + var(--default-spread-max-width) + 2 * var(--spread-width-step) - 100%), var(--contents-width));
   }
 }
 
@@ -58,7 +58,8 @@
 .titleFrame,
 .reader {
   /* Match the centered 1220px Margin Index spread and its 3vw page margins. */
-  --split-padding: max(var(--minimum-split-padding, 0px), calc(3vw + max(0px, (100cqw - var(--spread-max-width)) / 2)));
+  --default-split-padding: max(var(--minimum-split-padding, 0px), calc(3vw + max(0px, (100cqw - var(--default-spread-max-width)) / 2)));
+  --split-padding: var(--default-split-padding);
   --split-gap: clamp(26px, 4vw, 62px);
   container-type: inline-size;
 }
@@ -66,15 +67,6 @@
 .readerFrame {
   --reader-focus-progress: 0;
   --reader-reference-progress: 0;
-}
-
-.row,
-.footer {
-  --split-content-width: calc(100cqw - 2 * var(--split-padding) - var(--split-gap));
-  /* 620px at the default type size, with at least one split column's width. */
-  --focused-measure: max(calc(31 * var(--reader-type-size, 1.25rem)), calc(var(--split-content-width) / 2));
-  --focused-padding: max(var(--split-padding), calc((100cqw - var(--focused-measure)) / 2));
-  --focused-width: calc(100cqw - 2 * var(--focused-padding));
 }
 
 .titleBar {
@@ -131,6 +123,12 @@
 }
 
 @media (width >= 48rem) {
+  /* Keep Aa and its slider in place while changing the width of the passages. */
+  .readerFrame :is(.titleFrame, .reader) {
+    --spread-max-width: calc(var(--default-spread-max-width) + var(--spread-width-step) * var(--reader-width-step, 0));
+    --split-padding: max(var(--minimum-split-padding), calc(3vw + max(0px, (100cqw - var(--spread-max-width)) / 2)));
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .readerFrame {
       transition: --reader-focus-progress 320ms ease-in-out, --reader-reference-progress 320ms ease-in-out;
@@ -147,6 +145,12 @@
 
   .row,
   .footer {
+    --split-content-width: calc(100cqw - 2 * var(--split-padding) - var(--split-gap));
+    --default-column-width: calc((100cqw - 2 * var(--default-split-padding) - var(--split-gap)) / 2);
+    --focused-base-measure: max(calc(31 * var(--reader-type-size, 1.25rem)), var(--default-column-width));
+    --focused-measure: calc(var(--focused-base-measure) + 3 * var(--reader-type-size, 1.25rem) * var(--reader-width-step, 0));
+    --focused-padding: max(var(--minimum-split-padding), calc((100cqw - var(--focused-measure)) / 2));
+    --focused-width: calc(100cqw - 2 * var(--focused-padding));
     /* Every edge uses the same progress while responsive widths follow the Contents rail. */
     --split-progress: calc(1 - var(--reader-focus-progress));
     --reading-padding: calc(var(--split-padding) * var(--split-progress) + var(--focused-padding) * var(--reader-focus-progress));
@@ -187,14 +191,6 @@
   min-width: 0;
 }
 
-/* Paint beneath the glyphs on the unfiltered word and space boxes. */
-.row [data-preview-underline] {
-  background-image: linear-gradient(var(--muted-foreground) 0 100%);
-  background-size: 100% 1px;
-  background-position: center calc(50% + .55em);
-  background-repeat: no-repeat;
-}
-
 .row[data-preview-paragraph] .cell > div {
   position: relative;
   align-self: start;
@@ -222,10 +218,10 @@
   justify-content: flex-end;
 }
 
-/* Clip the outgoing paragraph at its split width so it can't wrap to one word per line. */
 .cell > * {
   width: 100%;
-  min-width: calc(var(--split-content-width) / 2);
+  /* Clip sliding text before it wraps past either resting width. */
+  min-width: min(calc(var(--split-content-width) / 2), var(--focused-width));
 }
 
 .cell[inert] {

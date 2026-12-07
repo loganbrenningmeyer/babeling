@@ -7,7 +7,9 @@ import { useSearchParams } from "next/navigation";
 
 import { Toaster } from "@/components/ui/sonner";
 import layout from "../feature/components/Reader/ReaderLayout.module.css";
-import { ReaderTypeSettings, defaultTypeSize, minTypeSize, maxTypeSize } from "../feature/components/Reader/ReaderTypeSettings";
+import {
+  ReaderTypeSettings, defaultTypeSize, minTypeSize, maxTypeSize, defaultPageWidth, minPageWidth, maxPageWidth,
+} from "../feature/components/Reader/ReaderTypeSettings";
 import { HelpPopover } from "../feature/components/HelpInfo/HelpPopover";
 import { ReaderShell } from "../feature/components/ReaderShell";
 import type { ReaderPane } from "../feature/components/Reader/ParagraphGrid";
@@ -32,6 +34,15 @@ import { useReaderInteraction } from "../feature/hooks/useReaderInteraction";
 
 type DirectionChoice = { override: boolean | null };
 
+const typeSizeKey = "babeling.readerTypeSize";
+const pageWidthKey = "babeling.readerPageWidth";
+
+function readLayoutSetting(key: string, min: number, max: number, fallback: number) {
+  const stored = window.localStorage.getItem(key);
+  const value = stored === null ? fallback : Number(stored);
+  return Number.isInteger(value) && value >= min && value <= max ? value : fallback;
+}
+
 const phoneQuery = "(width < 48rem)";
 function subscribeToViewport(update: () => void) {
   const query = window.matchMedia(phoneQuery);
@@ -50,18 +61,21 @@ export default function ReaderPageClient({
   const searchParams = useSearchParams();
   const m = useMessages();
   const { pageStyle, preference: pageStylePreference, choosePageStyle } = useReaderPageStyle();
-  const [typeSize, setTypeSize] = useState(defaultTypeSize);
+  const [{ typeSize, pageWidth }, setReaderLayout] = useState({ typeSize: defaultTypeSize, pageWidth: defaultPageWidth });
   useEffect(() => {
     try {
-      const saved = Number(window.localStorage.getItem("babeling.readerTypeSize"));
-      if (Number.isInteger(saved) && saved >= minTypeSize && saved <= maxTypeSize) setTypeSize(saved);
+      const typeSize = readLayoutSetting(typeSizeKey, minTypeSize, maxTypeSize, defaultTypeSize);
+      const pageWidth = readLayoutSetting(pageWidthKey, minPageWidth, maxPageWidth, defaultPageWidth);
+      // Browser storage is first available after hydration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setReaderLayout({ typeSize, pageWidth });
     } catch { /* The reader also works without browser storage. */ }
   }, []);
 
   function changeTypeSize(next: number) {
-    setTypeSize(next);
+    setReaderLayout(previous => ({ ...previous, typeSize: next }));
     try {
-      window.localStorage.setItem("babeling.readerTypeSize", String(next));
+      window.localStorage.setItem(typeSizeKey, String(next));
     } catch { /* Keep the selection for this session. */ }
   }
 
@@ -209,16 +223,28 @@ export default function ReaderPageClient({
   const phone = useSyncExternalStore(subscribeToViewport, () => window.matchMedia(phoneQuery).matches, () => false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const spreadRef = useRef<HTMLDivElement>(null);
-  const anchorRef = useRef<{ row: HTMLElement; offset: number } | null>(null);
+  const anchorRef = useRef<{ row: HTMLElement; offset: number; watchResize: boolean } | null>(null);
+
+  function rememberPassage(watchResize: boolean) {
+    const scroll = spreadRef.current?.querySelector<HTMLElement>("[data-reader-scroll]");
+    if (phone || !scroll || scroll.scrollTop <= 0) return;
+    const top = scroll.getBoundingClientRect().top;
+    const row = Array.from(scroll.querySelectorAll<HTMLElement>("[data-reading-row]")).find(r => r.getBoundingClientRect().bottom > top);
+    anchorRef.current = row ? { row, offset: row.getBoundingClientRect().top - top, watchResize } : null;
+  }
 
   function toggleContents(next: boolean) {
-    const scroll = spreadRef.current?.querySelector<HTMLElement>("[data-reader-scroll]");
-    if (scroll && !phone) {
-      const top = scroll.getBoundingClientRect().top;
-      const row = Array.from(scroll.querySelectorAll<HTMLElement>("[data-reading-row]")).find(r => r.getBoundingClientRect().bottom > top);
-      anchorRef.current = row ? { row, offset: row.getBoundingClientRect().top - top } : null;
-    }
+    rememberPassage(true);
     setContentsOpen(next);
+  }
+
+  function changePageWidth(next: number) {
+    if (next === pageWidth) return;
+    rememberPassage(false);
+    setReaderLayout(previous => ({ ...previous, pageWidth: next }));
+    try {
+      window.localStorage.setItem(pageWidthKey, String(next));
+    } catch { /* Keep the selection for this session. */ }
   }
 
   useLayoutEffect(() => {
@@ -226,14 +252,20 @@ export default function ReaderPageClient({
     anchorRef.current = null;
     const scroll = spreadRef.current?.querySelector<HTMLElement>("[data-reader-scroll]");
     if (!anchor || !scroll) return;
-    // Rewrapping earlier paragraphs should leave the visible passage at its prior offset.
-    const observer = new ResizeObserver(() => {
-      if (anchor.row.isConnected) scroll.scrollTop += anchor.row.getBoundingClientRect().top - scroll.getBoundingClientRect().top - anchor.offset;
-    });
+    const { row, offset, watchResize } = anchor;
+    const restore = () => {
+      if (!row.isConnected) return;
+      const bounds = row.getBoundingClientRect();
+      scroll.scrollTop += bounds.top - scroll.getBoundingClientRect().top - Math.max(offset, 1 - bounds.height);
+    };
+    restore();
+    if (!watchResize) return;
+    // Contents continues rewrapping paragraphs until the rail finishes sliding.
+    const observer = new ResizeObserver(restore);
     observer.observe(scroll);
     const timer = window.setTimeout(() => observer.disconnect(), 350);
     return () => { observer.disconnect(); window.clearTimeout(timer); };
-  }, [contentsOpen, pageIndex]);
+  }, [contentsOpen, pageIndex, pageWidth]);
 
   const restoreTrigger = useRef(false);
   function closeContents() {
@@ -368,7 +400,10 @@ export default function ReaderPageClient({
           currentPageNumber={pageIndex + 1}
           onSelectSection={(section) => { if (phone) closeContents(); setPage(section.firstPageNumber - 1); }}
         />
-        <div ref={spreadRef} style={{ "--reader-type-size": `${typeSize / 16}rem` } as CSSProperties} className="isolate col-start-2 flex min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground">
+        <div ref={spreadRef} style={{
+          "--reader-type-size": `${typeSize / 16}rem`,
+          "--reader-width-step": pageWidth,
+        } as CSSProperties} className="isolate col-start-2 flex min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground">
           <div className={`${layout.titleFrame} mx-auto w-full max-w-[90rem] shrink-0`}>
             <div className={`${layout.titleBar} flex h-12 items-center gap-2`}>
               <Button ref={triggerRef} variant="ghost" size="icon-sm" title={contentsOpen ? m.reader.toc.closeContents : m.reader.toc.contents}
@@ -393,7 +428,9 @@ export default function ReaderPageClient({
                 )}
               </div>
               <HelpPopover pageStyle={pageStyle} inert={phone && contentsOpen} />
-              <ReaderTypeSettings pageStyle={pageStyle} pageStylePreference={pageStylePreference} onPageStyleChange={choosePageStyle} size={typeSize} onSizeChange={changeTypeSize} inert={phone && contentsOpen} />
+              <ReaderTypeSettings pageStyle={pageStyle} pageStylePreference={pageStylePreference} onPageStyleChange={choosePageStyle}
+                size={typeSize} onSizeChange={changeTypeSize} pageWidth={phone ? undefined : { value: pageWidth, onChange: changePageWidth }}
+                inert={phone && contentsOpen} />
               <Button
                 type="button"
                 variant="ghost"

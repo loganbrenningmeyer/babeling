@@ -15,6 +15,7 @@
 }
 
 .choices + .choices,
+.choices + .settingsGroup,
 .settingsGroup + .choices,
 .settingsGroup + .settingsGroup { margin-top: .625rem; }
 
