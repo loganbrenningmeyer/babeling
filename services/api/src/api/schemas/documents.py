@@ -24,6 +24,7 @@ class DocumentImageOut(BaseModel):
 class DocumentPageBlockOut(BaseModel):
     id: int
     block_index: int    
+    display: dict | None = None
     block_type: str     # "text" | "image"
     tag: str | None
     text: str | None

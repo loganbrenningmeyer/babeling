@@ -1,3 +1,4 @@
+import { indentStyle, runStyle, type tokenPresentation } from "../Reader/epubDisplay";
 import { Fragment, useState } from "react";
 import type { ObservePronunciation } from "@/app/hooks/usePronunciation";
 import { useSpokenPassage } from "./useSpokenPassage";
@@ -12,7 +13,8 @@ export type ListenSelection = {
   onPlay: (text: string, observe: ObservePronunciation) => void;
 };
 
-export function ListenText({ clusters, words, spaces, offset, listen, isPreviewed, highlightClassName }: {
+export function ListenText({ presentation, clusters, words, spaces, offset, listen, isPreviewed, highlightClassName }: {
+  presentation?: ReturnType<typeof tokenPresentation>;
   clusters: Cluster[];
   words: string[];
   spaces: string[];
@@ -80,7 +82,8 @@ export function ListenText({ clusters, words, spaces, offset, listen, isPreviewe
         >
           {group.map((cluster, i) => (
             <Fragment key={cluster.start}>
-              <span data-preview-underline={isPreviewed(cluster.anchorLocalIndex) || undefined}
+              <span style={{ ...runStyle(presentation?.styles[cluster.anchorLocalIndex]), ...indentStyle(presentation?.indents[cluster.start]) }}
+                data-preview-underline={isPreviewed(cluster.anchorLocalIndex) || undefined}
                 className={cn("inline-block", styles.ink)}
                 data-speaking={spoken && cluster.start >= spoken.start && cluster.end <= spoken.end || undefined}>
                 {cluster.beforeWord}

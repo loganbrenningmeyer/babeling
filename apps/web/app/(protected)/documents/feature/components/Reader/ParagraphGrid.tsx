@@ -15,6 +15,7 @@ import type { BlurMode } from "../../types/blur";
 import type { LoadedDocumentImage, SavedPageBlock } from "../../types/document";
 import type { ReaderSession } from "../../types/readerSession";
 import layout from "./ReaderLayout.module.css";
+import { PreviewRuns } from "./epubDisplay";
 import { getBlockStyle } from "./blockStyle";
 
 export type ReaderPane = "study" | "help";
@@ -69,6 +70,7 @@ type ReaderRow =
       kind: "text";
       key: React.Key;
       parId: number;
+      display?: SavedPageBlock["display"];
       tag: string | null;
     }
   | {
@@ -195,6 +197,7 @@ function buildRows(
       kind: "text",
       key: `text-${block.id}`,
       parId,
+      display: block.display,
       tag: block.tag ?? "p",
     });
   }
@@ -451,6 +454,8 @@ export function ParagraphGrid({
                 annotation={row.parId === selectedParagraph ? annotation : null}
                 sentenceIds={(isSwapped ? session.alignment.src : session.alignment.tgt).sentIds}
                 previewSentence={previewSentence}
+                display={isSwapped ? row.display : undefined}
+                align={row.display?.align}
                 words={targetSlice.words}
                 spaces={targetSlice.spaces}
                 indexOffset={targetSlice.offset}
@@ -469,6 +474,8 @@ export function ParagraphGrid({
             );
             help = (
               <HoverText
+                display={!isSwapped ? row.display : undefined}
+                align={row.display?.align}
                 words={sourceSlice.words}
                 previewSentence={previewSentence}
                 spaces={sourceSlice.spaces}
@@ -510,7 +517,8 @@ export function ParagraphGrid({
                   readerFonts[readerFont].className, "whitespace-pre-wrap text-left",
                   isHelp ? referenceTextClass : blockStyle.textClassName,
                   isHelp && hideHelp && ["select-none", layout.blurredText],
-                )}>{value}</p>
+                )} style={{ textAlign: row.display?.align }}><PreviewRuns text={value}
+                  display={isHelp !== isSwapped ? row.display : undefined} /></p>
               );
             };
             study = renderText(isSwapped ? paragraph.original : paragraph.translated, false);
@@ -520,11 +528,11 @@ export function ParagraphGrid({
           return (
             <div key={row.key} data-reading-row data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
               <div className={layout.cell} inert={expandedPane === "help"}>
-                <div className={blockStyle.wrapperClassName}>{study}</div>
+                <div className={cn(blockStyle.wrapperClassName, row.display?.verse && "px-[5%]")}>{study}</div>
               </div>
 
               <div className={layout.cell} inert={expandedPane === "study"}>
-                <div className={blockStyle.wrapperClassName}>{help}</div>
+                <div className={cn(blockStyle.wrapperClassName, row.display?.verse && "px-[5%]")}>{help}</div>
               </div>
             </div>
           );

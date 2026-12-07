@@ -14,6 +14,7 @@ class EpubBlock:
     # -- image
     image_key: Optional[str] = None
     alt: Optional[str] = None
+    display: dict | None = None
 
 @dataclass(frozen=True)
 class EpubImage:

@@ -108,7 +108,7 @@ def new_pages(db, doc, pages, layout, out):
         rows.append(page)
         for i, b in enumerate(blocks):
             db.add(DocumentPageBlock(document_page_id=page.id, block_index=i, block_type=b["type"],
-                                     tag=b.get("tag"), text=b.get("text"), alt=b.get("alt"),
+                                     display=b.get("display"), tag=b.get("tag"), text=b.get("text"), alt=b.get("alt"),
                                      document_image_id=images.get(b.get("image_key"))))
     for key, section in sections.items():
         parent = sections.get(tree.get(key, {}).get("parent_key"))

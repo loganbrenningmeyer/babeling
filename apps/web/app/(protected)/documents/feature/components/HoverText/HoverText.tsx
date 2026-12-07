@@ -1,3 +1,5 @@
+import { tokenPresentation, runStyle, indentStyle } from "../Reader/epubDisplay";
+import type { EpubDisplay } from "../../types/document";
 import { definitionSelectionClass } from "@/lib/appearance";
 import React from "react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -26,6 +28,8 @@ type BlurConfig = {
 };
 
 type HoverTextProps = {
+  display?: EpubDisplay | null;
+  align?: EpubDisplay["align"];
   words: string[];
   spaces: string[];
   indexOffset?: number;
@@ -68,6 +72,7 @@ function blurIndexAtPointer(event: React.MouseEvent<HTMLElement>) {
 }
 
 export function HoverText({
+  display, align,
   words,
   spaces,
   indexOffset = 0,
@@ -88,7 +93,9 @@ export function HoverText({
 }: HoverTextProps) {
   const { spoken, observePassage } = useSpokenPassage();
   const { readerFont } = useUserPreferences();
-  const clusters = useMemo(() => buildClusters(words, spaces), [words, spaces]);
+  const presentation = useMemo(() => tokenPresentation(words, spaces, display?.runs), [words, spaces, display]);
+  const visualSpaces = presentation?.displaySpaces ?? spaces;
+  const clusters = useMemo(() => buildClusters(words, visualSpaces), [words, visualSpaces]);
 
   const passage = useRef<HTMLDivElement>(null);
   const [lineEnd, setLineEnd] = useState<number | null>(null);
@@ -285,6 +292,7 @@ export function HoverText({
     return (
       <span key={baseIndex} data-hover-cluster="" data-blur-index={areaBlur ? baseIndex : undefined} className="inline">
         <span
+          style={{ ...runStyle(presentation?.styles[c.anchorLocalIndex]), ...indentStyle(presentation?.indents[c.start]) }}
           data-speaking={speaking || undefined}
           data-study-sentence={sentenceIds?.[baseIndex]}
           data-preview-underline={(!isBlurred && isPreviewed(c.anchorLocalIndex)) || undefined}
@@ -335,7 +343,7 @@ export function HoverText({
   }
 
   return (
-    <div ref={passage} role={hasNote ? undefined : "paragraph"}
+    <div ref={passage} style={{ textAlign: align }} role={hasNote ? undefined : "paragraph"}
       onClick={areaBlur && (event => {
         if (event.target instanceof Element && event.target.closest("[data-blur-word]")) return;
         if (window.getSelection()?.isCollapsed === false) return;
@@ -360,7 +368,7 @@ export function HoverText({
       )}
     >
       {listen ? (
-        <ListenText clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
+        <ListenText presentation={presentation} clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
           isPreviewed={isPreviewed} highlightClassName={highlightClassName} />
       ) : tokens}
       {listen && annotationRow}

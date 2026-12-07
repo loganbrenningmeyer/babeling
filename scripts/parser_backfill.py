@@ -85,12 +85,16 @@ def fresh_layout(row, seed):
     for new, saved in zip(
         doc.build_pages(max_chars=b.PAGE_CHARS), layout["pages"], strict=True
     ):
+        # Display hints do not change the text layout used to validate catalog donors.
+        blocks = [asdict(block) for block in new.blocks]
         require(
             new.section_key == saved["section_key"]
             and new.section_title == saved["section"]
-            and [asdict(block) for block in new.blocks] == saved["blocks"],
+            and [{k: v for k, v in b.items() if k != "display"} for b in blocks]
+            == [{k: v for k, v in b.items() if k != "display"} for b in saved["blocks"]],
             f"{row['id']}: corrected layout mismatch",
         )
+        saved["blocks"] = blocks
     layout["sections"] = b.epub_section_tree(doc)
     return layout
 

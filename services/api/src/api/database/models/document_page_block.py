@@ -4,6 +4,7 @@ from sqlalchemy import (
     BigInteger,
     DateTime,
     ForeignKey,
+    JSON,
     Integer,
     String,
     Text,
@@ -67,6 +68,7 @@ class DocumentPageBlock(Base):
         String(32),
         nullable=True,
     )
+    display: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     # -- Raw block text
     text: Mapped[str | None] = mapped_column(
         Text,

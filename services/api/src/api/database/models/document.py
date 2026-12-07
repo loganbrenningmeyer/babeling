@@ -91,6 +91,7 @@ class Document(Base):
         Text,
         nullable=False,
     )
+    epub_display_version: Mapped[int | None] = mapped_column(nullable=True)
     epub_images_complete: Mapped[bool | None] = mapped_column(nullable=True)
     total_pages: Mapped[int] = mapped_column(
         Integer,

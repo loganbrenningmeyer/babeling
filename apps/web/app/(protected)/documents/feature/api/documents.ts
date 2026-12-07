@@ -42,6 +42,7 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
     sectionPageIndex: p.section_page_index ?? null,
     blocks: (p.blocks ?? []).map((block) => ({
       id: block.id,
+      display: block.display,
       blockIndex: block.block_index,
       blockType: block.block_type,
       tag: block.tag ?? null,

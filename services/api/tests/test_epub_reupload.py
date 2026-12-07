@@ -4,7 +4,7 @@ from io import BytesIO
 from unittest.mock import patch
 
 from ebooklib import epub
-from fastapi import UploadFile
+from fastapi import HTTPException, UploadFile
 
 from sqlalchemy import Integer, JSON, MetaData, create_engine
 from sqlalchemy.orm import Session
@@ -32,6 +32,7 @@ class EpubReuploadTests(unittest.TestCase):
         CatalogEdition.__table__.to_metadata(schema)
         EditorialCover.__table__.to_metadata(schema)
         schema.create_all(engine)
+        self.catalog_books = schema.tables["catalog_books"]
         db = Session(engine)
         self.addCleanup(db.close)
         user = AppUser(clerk_user_id="reader")
@@ -68,6 +69,65 @@ class EpubReuploadTests(unittest.TestCase):
             self.assertEqual(upload(), original)
             rebuild.assert_not_called()
         self.assertEqual(parent.title, "Part One")
+
+    def test_exact_reupload_restores_legacy_display_only_on_matching_layout(self):
+        book = epub.EpubBook()
+        book.set_identifier("poem")
+        book.set_title("Verse")
+        book.set_language("en")
+        chapter = epub.EpubHtml(uid="story", file_name="story.xhtml", title="Story")
+        sheet = epub.EpubItem(uid="sheet", file_name="style.css", media_type="text/css",
+                             content=b".center {text-align:center}.poem .i2 {margin-left:2em;display:block}")
+        book.add_item(sheet)
+        chapter.add_link(href="style.css", rel="stylesheet", type="text/css")
+        chapter.content = ('<p class="center">Moral</p>'
+                           '<div class="poem"><i><span>First line</span><br/>'
+                           '<span class="i2">Second line</span></i></div>')
+        book.add_item(chapter)
+        book.add_item(epub.EpubNcx())
+        book.spine = [chapter]
+        book.toc = [chapter]
+        data = BytesIO()
+        epub.write_epub(data, book)
+
+        def upload():
+            return create_document_with_file("Verse", "en", UploadFile(BytesIO(data.getvalue()),
+                                             filename="verse.epub"), self.db, self.user)
+
+        imported = upload()
+        document = self.db.get(Document, imported.document_id)
+        rows = self.db.query(DocumentPageBlock).order_by(DocumentPageBlock.block_index).all()
+        self.assertEqual(rows[0].display, {"align": "center"})
+        self.assertEqual(rows[1].display["runs"][1], {
+            "text": "Second line", "italic": True, "breaks": 1, "indent": 2,
+        })
+        document.epub_display_version = None
+        for row in rows:
+            row.display = None
+        rows[1].text = "Legacy extraction"
+        self.db.commit()
+        with self.assertRaises(HTTPException) as failed:
+            upload()
+        self.assertEqual(failed.exception.status_code, 409)
+        self.assertIsNone(rows[0].display)
+        rows[1].text = "First line Second line"
+        self.db.commit()
+        self.assertEqual(upload(), imported)
+        self.assertEqual(document.epub_display_version, 1)
+
+        # A published edition may point to a previously uploaded document.
+        # Its formatting must stay under the catalog publication workflow.
+        self.db.execute(self.catalog_books.insert().values(
+            book_id="verse", title="Verse", author="Poet", original_lang="en", genres=[], build_signature="release",
+        ))
+        self.db.add(CatalogEdition(book_id="verse", lang="en", document_id=document.id, display_title="Verse"))
+        document.epub_display_version = None
+        rows[1].display = None
+        self.db.commit()
+        with patch("api.routes.documents.EpubParser.build_document") as rebuild:
+            self.assertEqual(upload().document_id, document.id)
+            rebuild.assert_not_called()
+        self.assertIsNone(rows[1].display)
 
     def test_exact_reupload_fills_image_gaps_once(self):
         db, user = self.db, self.user

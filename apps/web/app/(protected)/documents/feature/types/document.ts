@@ -11,10 +11,24 @@ export type SavedPage = {
 };
 
 // Plain text can render from srcText. Imported pages also retain ordered text / image blocks.
+export type EpubRun = {
+  text: string;
+  italic?: boolean;
+  bold?: boolean;
+  breaks?: number;
+  indent?: number;
+};
+export type EpubDisplay = {
+  verse?: boolean;
+  align?: "left" | "right" | "center" | "justify";
+  runs?: EpubRun[];
+};
+
 export type SavedPageBlock = {
   id: number;
   blockIndex: number;
   blockType: "text" | "image";
+  display?: EpubDisplay | null;
   tag: string | null;
   text: string | null;
   documentImageId: number | null;
@@ -71,6 +85,7 @@ export type SavedPageBlockDTO = {
   id: number;
   block_index: number;
   block_type: "text" | "image";
+  display?: EpubDisplay | null;
   tag: string | null;
   text: string | null;
   document_image_id: number | null;

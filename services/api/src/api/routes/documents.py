@@ -317,6 +317,34 @@ def _epub_image_row(document_id: int, img: EpubImage) -> DocumentImage:
     )
 
 
+def _restore_epub_display(db: Session, doc: Document, pages: list[EpubPage]) -> None:
+    """Attach display hints only after checking every existing text block and page."""
+    db.execute(select(Document.id).where(Document.id == doc.id).with_for_update()).one()
+    saved = db.scalars(select(DocumentPage).where(DocumentPage.document_id == doc.id)
+                       .order_by(DocumentPage.page_number)).all()
+    rows = db.scalars(select(DocumentPageBlock).join(DocumentPage)
+                      .where(DocumentPage.document_id == doc.id, DocumentPageBlock.block_type == "text")).all()
+    positions = {(row.document_page_id, row.block_index): row for row in rows}
+    updates = []
+    mismatch = HTTPException(409, "This EPUB now parses into different text or pages. The existing reading was preserved.")
+    if len(saved) != len(pages):
+        raise mismatch
+    for number, (page, parsed) in enumerate(zip(saved, pages), start=1):
+        if page.page_number != number or page.src_text != parsed.get_page_text():
+            raise mismatch
+        for index, block in enumerate(parsed.blocks):
+            if block.type == "text":
+                row = positions.pop((page.id, index), None)
+                if row is None or row.text != block.text:
+                    raise mismatch
+                updates.append((row, block.display))
+    if positions:
+        raise mismatch
+    for row, display in updates:
+        row.display = display
+    doc.epub_display_version = 1
+
+
 def _restore_epub_image_blocks(
     db: Session, document_id: int, epub_doc: EpubDocument, pages: list[EpubPage]
 ) -> bool:
@@ -482,6 +510,10 @@ def _save_epub_document(
         if existing_doc is not None:
             if existing_doc.source_file_hash == source_file_hash:
                 _repair_epub_section_titles(db, existing_doc.id, file_bytes)
+                if existing_doc.epub_display_version != 1 and not db.scalar(
+                    select(CatalogEdition.document_id).where(CatalogEdition.document_id == existing_doc.id).limit(1)
+                ):
+                    _restore_epub_display(db, existing_doc, epub_pages)
                 if not existing_doc.epub_images_complete:
                     existing_doc.epub_images_complete = _restore_epub_image_blocks(
                         db, existing_doc.id, epub_doc, epub_pages
@@ -594,6 +626,7 @@ def _save_epub_document(
         # -------------------------
         block_rows: list[DocumentPageBlock] = []
 
+        doc.epub_display_version = 1
         doc.epub_images_complete = True
         for page_i, page in enumerate(epub_pages):
             page_row = page_rows[page_i]
@@ -606,6 +639,7 @@ def _save_epub_document(
                             document_page_id=page_row.id,
                             block_index=block_i,
                             block_type="text",
+                            display=block.display,
                             tag=block.tag,
                             text=block.text,
                             document_image_id=None,
@@ -643,6 +677,10 @@ def _save_epub_document(
         document_id = _update_document_membership(doc, db, user.id)
         return _reader_start(db, user, document_id)
     
+    except HTTPException:
+        db.rollback()
+        raise
+
     except IntegrityError as e:
         db.rollback()
 
@@ -1034,7 +1072,10 @@ def create_document_with_file(
                 Document.source_kind == suffix[1:], Document.source_file_hash == file_hash
             )
             if suffix == ".epub":
-                known_file = known_file.where(Document.epub_images_complete.is_(True))
+                known_file = known_file.where(Document.epub_images_complete.is_(True), or_(
+                    Document.epub_display_version == 1,
+                    select(CatalogEdition.document_id).where(CatalogEdition.document_id == Document.id).exists(),
+                ))
             existing = db.scalar(known_file)
             if existing is not None:
                 if suffix == ".epub":
@@ -1233,6 +1274,7 @@ def load_document(
                         id=b.id,
                         block_index=b.block_index,
                         block_type=b.block_type,
+                        display=b.display,
                         tag=b.tag,
                         text=b.text,
                         document_image_id=b.document_image_id,

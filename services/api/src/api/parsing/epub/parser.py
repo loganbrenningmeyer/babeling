@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 from bs4 import BeautifulSoup, Tag
 from urllib.parse import unquote
 
+from .display import block_display, document_styles
 from .document import EpubBlock, EpubImage, EpubSection, EpubDocument
 
 
@@ -188,6 +189,7 @@ class EpubParser:
                             type="text",
                             tag=b["tag"],
                             text=text,
+                            display=b.get("display"),
                         )
                     )
 
@@ -528,6 +530,8 @@ class EpubParser:
         # -- Create BeautifulSoup xml parser
         soup = BeautifulSoup(doc.get_body_content(), "lxml")
 
+        styles = document_styles(book, doc, soup, resolve_src)
+
         for hidden in soup.select("[hidden], [style]"):
             if hidden.parent is not None and (hidden.has_attr("hidden") or re.search(
                 r"(?:^|;)\s*(?:visibility\s*:\s*hidden|display\s*:\s*none)\s*(?:!important\s*)?(?:;|$)",
@@ -615,7 +619,8 @@ class EpubParser:
                 text = norm_text_block(el.get_text(" ", strip=True))
 
                 if text:
-                    blocks.append({"type": "text", "tag": el.name, "text": text})
+                    blocks.append({"type": "text", "tag": el.name, "text": text,
+                                   "display": block_display(el, text, styles)})
                 continue
 
             # -------------------------
@@ -624,7 +629,8 @@ class EpubParser:
             if is_texty_leaf_div(el):
                 text = norm_text_block(el.get_text(" ", strip=True))
 
-                blocks.append({"type": "text", "tag": "div", "text": text})
+                blocks.append({"type": "text", "tag": "div", "text": text,
+                               "display": block_display(el, text, styles)})
                 continue
 
         return blocks, images
