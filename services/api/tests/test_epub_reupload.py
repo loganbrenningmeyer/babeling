@@ -13,6 +13,7 @@ from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, Document, DocumentImage, DocumentPage, DocumentPageBlock,
     DocumentSection, EditorialCover, PageTranslation, UserDocuments,
 )
+from api.database.models.catalog import CatalogPreviousEdition
 from api.parsing.epub import EpubBlock, EpubDocument, EpubImage, EpubSection
 from api.routes.documents import create_document_with_file, load_document, load_image
 
@@ -30,6 +31,7 @@ class EpubReuploadTests(unittest.TestCase):
         schema.tables["page_translations"].c.alignment_data.type = JSON()
         CatalogBook.__table__.to_metadata(schema).c.genres.type = JSON()
         CatalogEdition.__table__.to_metadata(schema)
+        CatalogPreviousEdition.__table__.to_metadata(schema)
         EditorialCover.__table__.to_metadata(schema)
         schema.create_all(engine)
         self.catalog_books = schema.tables["catalog_books"]
