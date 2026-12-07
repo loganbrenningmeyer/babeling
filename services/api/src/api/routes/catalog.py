@@ -1,7 +1,7 @@
 """Browse published editions and open one through the normal library membership."""
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
-from sqlalchemy import or_, case, select, func
+from sqlalchemy import or_, case, select, func, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -19,26 +19,42 @@ router = APIRouter(prefix="/catalog", tags=["catalog"])
 @router.get("")
 def catalog(db: Session = Depends(get_db)):
     editions = db.execute(
-        select(CatalogBook, CatalogEdition, CatalogLanguagePair.reference_lang,
-               Document.cover_image_id, Document.editorial_cover_id, Document.total_pages)
+        select(CatalogBook.book_id, CatalogBook.author, CatalogBook.original_lang, CatalogBook.genres,
+               CatalogBook.cover_path, CatalogEdition.lang, CatalogEdition.display_title,
+               CatalogLanguagePair.reference_lang, Document.cover_image_id, Document.editorial_cover_id,
+               Document.total_pages)
+        .select_from(CatalogBook)
         .join(CatalogEdition, CatalogEdition.book_id == CatalogBook.book_id)
         .join(Document, Document.id == CatalogEdition.document_id)
         .join(CatalogLanguagePair, (CatalogLanguagePair.book_id == CatalogEdition.book_id)
               & (CatalogLanguagePair.reading_lang == CatalogEdition.lang))
+        .where(CatalogBook.catalog_release.is_(None))
         .order_by(CatalogBook.book_id, CatalogEdition.lang, CatalogLanguagePair.reference_lang)
-    )
+    ).all()
+    if db.scalar(select(CatalogBook.book_id).where(CatalogBook.catalog_release.is_not(None)).limit(1)):
+        # The listing lives beside the published EPUB content. Local identities
+        # pin the specific book revisions that can be opened by this application.
+        editions.extend(db.execute(text("""
+            SELECT r.book_id,r.author,r.original_lang,r.genres,r.cover_path,r.lang,r.display_title,
+                   r.reference_lang,d.cover_image_id,r.editorial_cover_id,r.total_pages
+              FROM catalog_payload.reader_listing r
+              JOIN catalog_books b ON b.book_id=r.book_id AND b.build_signature=r.build_signature
+              JOIN catalog_editions e ON e.book_id=b.book_id AND e.lang=r.lang
+              JOIN documents d ON d.id=e.document_id AND d.src_text_hash=r.edition_hash
+             WHERE b.catalog_release IS NOT NULL
+             ORDER BY r.book_id,r.lang,r.reference_lang
+        """)).all())
     cards = {}
-    for book, edition, reference, cover_image_id, editorial_cover_id, total_pages in editions:
-        card = cards.setdefault(book.book_id, dict(
-            id=book.book_id, author=book.author, original=book.original_lang,
-            genres=book.genres, cover=book.cover_path, editions={},
+    for book_id, author, original, genres, cover, lang, title, reference, image_id, editorial_id, pages in editions:
+        card = cards.setdefault(book_id, dict(
+            id=book_id, author=author, original=original, genres=genres, cover=cover, editions={},
         ))
-        if edition.lang == book.original_lang:
-            if editorial_cover_id:
-                card["cover"] = EditorialCover.url(editorial_cover_id)
-            elif cover_image_id is not None:
-                card["cover"] = f"/api/catalog/{book.book_id}/cover"
-        available = card["editions"].setdefault(edition.lang, dict(title=edition.display_title, totalPages=total_pages, references=[]))
+        if lang == original:
+            if editorial_id:
+                card["cover"] = EditorialCover.url(editorial_id)
+            elif image_id is not None:
+                card["cover"] = f"/api/catalog/{book_id}/cover"
+        available = card["editions"].setdefault(lang, dict(title=title, totalPages=pages, references=[]))
         available["references"].append(reference)
     return list(cards.values())
 

@@ -7,3 +7,4 @@ CREATE TABLE IF NOT EXISTS catalog_previous_editions (
     book_id text NOT NULL REFERENCES catalog_books(book_id),
     lang text NOT NULL
 );
+ALTER TABLE catalog_books ADD COLUMN IF NOT EXISTS catalog_release text;

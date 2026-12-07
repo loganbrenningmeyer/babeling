@@ -19,6 +19,7 @@ class CatalogBook(Base):
     cover_path: Mapped[str | None] = mapped_column(Text)
     source_url: Mapped[str | None] = mapped_column(Text)
     build_signature: Mapped[str] = mapped_column(Text)
+    catalog_release: Mapped[str | None] = mapped_column(Text)
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
