@@ -3,7 +3,7 @@
 import { type CSSProperties, useState, useMemo, useCallback, useEffect, useLayoutEffect, useSyncExternalStore, useRef } from "react";
 import { List } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 import { Toaster } from "@/components/ui/sonner";
 import layout from "../feature/components/Reader/ReaderLayout.module.css";
@@ -26,12 +26,10 @@ import {
   getSectionParent,
 } from "../feature/lib/sections";
 import { useMessages } from "@/app/hooks/useMessages";
-import { readsOriginalByDefault } from "@/lib/langs";
+import { readsOriginalByDefault, readerTargetLanguage } from "@/lib/langs";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import { useReaderInteraction } from "../feature/hooks/useReaderInteraction";
 
-// Search Params type
-type SP = Record<string, string | string[] | undefined>;
 type DirectionChoice = { override: boolean | null };
 
 const phoneQuery = "(width < 48rem)";
@@ -43,15 +41,13 @@ function subscribeToViewport(update: () => void) {
 
 export default function ReaderPageClient({
   documentId,
-  searchParams,
 }: {
   documentId: string;
-  searchParams: SP;
 }) {
   // -------------------------
   // Setup router / use UI language messages
   // -------------------------
-  const router = useRouter();
+  const searchParams = useSearchParams();
   const m = useMessages();
   const { pageStyle, preference: pageStylePreference, choosePageStyle } = useReaderPageStyle();
   const [typeSize, setTypeSize] = useState(defaultTypeSize);
@@ -85,18 +81,16 @@ export default function ReaderPageClient({
     return Number.isFinite(n) ? n : null;
   }, [documentId]);
 
-  const tgtLang =
-    (typeof searchParams.tgt === "string" ? searchParams.tgt : null) ??
-    prefTgtLang ??
-    "es";
-
-  const requestedPageNumber =
-    typeof searchParams.page === "string" ? Number(searchParams.page) : 1;
+  const requestedPageNumber = Number(searchParams.get("page") ?? 1);
   
   const requestedPage = Number.isFinite(requestedPageNumber)
     ? Math.max(1, Math.min(Math.floor(requestedPageNumber), Number.MAX_SAFE_INTEGER))
     : 1;
-  const { document, loadNextPage, error: documentError, retry: retryDocument } = useDocumentLoader(docId, requestedPage);
+  const { document, userId, loadNextPage, error: documentError, retry: retryDocument } = useDocumentLoader(docId, requestedPage);
+  const tgtLang = readerTargetLanguage(
+    document, searchParams.get("tgt") ?? undefined,
+    prefSrcLang, prefTgtLang, prefsLoading,
+  );
   const documentTitle = document ? document.title ?? m.reader.toc.untitledDocument : undefined;
   const pageCount = document?.totalPages ?? 0;
   const pageIndex = Math.max(0, Math.min(requestedPage, pageCount) - 1);
@@ -121,7 +115,9 @@ export default function ReaderPageClient({
     failed,
     retry,
     updateCachedUi,
-  } = usePageSession(currentPage, document?.srcLang, prefsLoading && !searchParams.tgt ? "" : tgtLang, loadNextPage);
+  } = usePageSession(currentPage, document?.srcLang, tgtLang, loadNextPage, document?.catalogBookId, userId);
+  const passageLoadingStage = !failed && !session && (stage === "translating" || stage === "aligning")
+    ? stage : null;
 
   // -------------------------
   // Reader UI toggles
@@ -277,9 +273,10 @@ export default function ReaderPageClient({
       const sp = new URLSearchParams();
       sp.set("page", String(nextIndex + 1));
       sp.set("tgt", tgtLang);
-      router.replace(`/documents/${docId}?${sp.toString()}`);
+      // The document is already open. Let the local cache supply the new passage.
+      window.history.replaceState(null, "", `?${sp.toString()}`);
     },
-    [router, docId, tgtLang]
+    [tgtLang]
   );
 
   const onPrevPage = useCallback(() => {
@@ -333,11 +330,10 @@ export default function ReaderPageClient({
 
     const currentPageNumber = pageIndex + 1;  // DB pages are 1-indexed
 
-    if (prefsLoading && !searchParams.tgt) return;
     progressQueue.current = progressQueue.current.then(async () => {
       await saveReadProgress({ documentId: document.documentId, tgtLang, currentPageNumber });
     }).catch(err => console.error("Failed to save read progress", err));
-  }, [document?.documentId, pageIndex, pageCount, tgtLang, currentPage, prefsLoading, searchParams.tgt]);
+  }, [document?.documentId, pageIndex, pageCount, tgtLang, currentPage]);
 
 
   // -------------------------
@@ -443,7 +439,7 @@ export default function ReaderPageClient({
             <div className="mx-auto h-full w-full max-w-[90rem] overflow-hidden">
               <ReaderShell
                 srcLang={document?.srcLang ?? prefSrcLang ?? "en"}
-                srcLangReady={document != null && !prefsLoading}
+                srcLangReady={document != null && !!tgtLang && !prefsLoading}
                 tgtLang={tgtLang}
                 langLabels={m.langs}
                 isSwapped={isSwapped}
@@ -457,8 +453,7 @@ export default function ReaderPageClient({
                 translation={translation}
                 loading={prefsLoading || !currentPage}
                 checkingSaved={!failed && !session && !translation && (stage === "loading" || stage === "idle" || stage === "refreshing")}
-                aligning={!failed && !session && stage === "aligning"}
-                translating={!failed && stage === "translating"}
+                loadingStage={passageLoadingStage}
                 pageIndex={pageIndex}
                 pageCount={pageCount}
                 onSelectPage={setPage}

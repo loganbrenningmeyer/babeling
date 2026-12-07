@@ -1,6 +1,5 @@
 "use client";
 
-import { PassageIndicator } from "./PassageLoading";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +14,9 @@ import type { BlurMode } from "../../types/blur";
 import type { LoadedDocumentImage, SavedPageBlock } from "../../types/document";
 import type { ReaderSession } from "../../types/readerSession";
 import layout from "./ReaderLayout.module.css";
+import { TypingIndicator } from "./PassageLoading";
 import { firstLineStyle, PreviewRuns } from "./epubDisplay";
+import { projectAlignedDisplay, projectSentenceDisplay } from "./projectEpubDisplay";
 import { getBlockStyle } from "./blockStyle";
 
 export type ReaderPane = "study" | "help";
@@ -23,7 +24,7 @@ export type ReaderPane = "study" | "help";
 type ParagraphGridProps = {
   session: ReaderSession | null;
   translation: TranslateResponse | null;
-  translationStatus: string | null;
+  translating: boolean;
   sourceText: string;
   hideHelp: boolean;
   documentId: number;
@@ -226,7 +227,7 @@ function buildRows(
 export function ParagraphGrid({
   session,
   translation,
-  translationStatus,
+  translating,
   sourceText,
   hideHelp,
   documentId,
@@ -372,6 +373,19 @@ export function ParagraphGrid({
     () => buildRows(pageBlocks, orderedParIds),
     [pageBlocks, orderedParIds]
   );
+  const translatedDisplays = useMemo(() => {
+    const displays = new Map<number, SavedPageBlock["display"]>();
+    const sentences = new Map(translation?.paragraphs.map(p => [p.parId, p.sentences]));
+    for (const row of rows) {
+      if (row.kind !== "text" || !row.display?.runs?.length) continue;
+      const runs = row.display.runs;
+      const display = alignment
+        ? projectAlignedDisplay(runs, alignment, alignment.src.parToWordIds[row.parId] ?? [], tgtParToWordIds[row.parId] ?? [])
+        : projectSentenceDisplay(runs, sentences.get(row.parId) ?? []);
+      if (display) displays.set(row.parId, display);
+    }
+    return displays;
+  }, [rows, alignment, translation, tgtParToWordIds]);
   return (
     <div
       data-reader-scroll
@@ -417,6 +431,7 @@ export function ParagraphGrid({
           // -- Render the next aligned source/target paragraph pair
           // -------------------------
           const blockStyle = getBlockStyle(row.tag);
+          const translatedDisplay = translatedDisplays.get(row.parId);
           const referenceTextClass = cn(blockStyle.textClassName, "text-foreground/65");
 
           let study: React.ReactNode;
@@ -454,7 +469,7 @@ export function ParagraphGrid({
                 annotation={row.parId === selectedParagraph ? annotation : null}
                 sentenceIds={(isSwapped ? session.alignment.src : session.alignment.tgt).sentIds}
                 previewSentence={previewSentence}
-                display={isSwapped ? row.display : undefined}
+                display={isSwapped ? row.display : translatedDisplay}
                 align={row.display?.align}
                 paragraphIndent={row.display?.verse && !isSwapped ? undefined : row.display?.paragraph?.indent}
                 words={targetSlice.words}
@@ -475,7 +490,7 @@ export function ParagraphGrid({
             );
             help = (
               <HoverText
-                display={!isSwapped ? row.display : undefined}
+                display={!isSwapped ? row.display : translatedDisplay}
                 align={row.display?.align}
                 paragraphIndent={row.display?.verse && isSwapped ? undefined : row.display?.paragraph?.indent}
                 words={sourceSlice.words}
@@ -509,11 +524,7 @@ export function ParagraphGrid({
             const paragraph = preview.get(row.parId);
             if (!paragraph) return null;
             const renderText = (value: string | null, isHelp: boolean) => {
-              if (value === null) {
-                return translationStatus && row.parId === orderedParIds[0]
-                  ? <PassageIndicator kind="typing" label={translationStatus} />
-                  : null;
-              }
+              if (value === null) return null;
               return (
                 <p className={cn(
                   readerFonts[readerFont].className, "whitespace-pre-wrap text-left",
@@ -521,7 +532,7 @@ export function ParagraphGrid({
                   isHelp && hideHelp && ["select-none", layout.blurredText],
                 )} style={{ textAlign: row.display?.align, ...firstLineStyle(
                   row.display?.verse && isHelp === isSwapped ? undefined : row.display?.paragraph?.indent) }}><PreviewRuns text={value}
-                  display={isHelp !== isSwapped ? row.display : undefined} /></p>
+                  display={isHelp !== isSwapped ? row.display : translatedDisplay} /></p>
               );
             };
             study = renderText(isSwapped ? paragraph.original : paragraph.translated, false);
@@ -534,7 +545,10 @@ export function ParagraphGrid({
               data-gap-after={row.display?.paragraph?.after} data-heading={/^h[1-6]$/.test(row.tag ?? "") || undefined}
               data-flush={row.display?.paragraph?.indent === "0" || undefined} data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
               <div className={layout.cell} inert={expandedPane === "help"}>
-                <div className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>{study}</div>
+                <div className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>
+                  {study}
+                  {translating && row.parId === orderedParIds[0] && <TypingIndicator />}
+                </div>
               </div>
 
               <div className={layout.cell} inert={expandedPane === "study"}>

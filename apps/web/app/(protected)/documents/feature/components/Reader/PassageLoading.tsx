@@ -1,33 +1,40 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./PassageLoading.module.css";
 
-export function PassageIndicator({ kind, label }: {
-  kind: "page" | "typing" | "alignment";
-  label: string;
-}) {
+function useLoadingDelay() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setVisible(true), 250);
     return () => window.clearTimeout(timer);
   }, []);
-  if (!visible) return null;
+  return visible;
+}
+
+export function TypingIndicator({ label }: { label?: string }) {
+  if (!useLoadingDelay()) return null;
   return (
-    <div role="status" className={styles[kind]}>
-      {kind === "typing" ? (
-        <span aria-hidden="true" className={styles.dots}><i /><i /><i /></span>
-      ) : <span aria-hidden="true" className={styles.ring} />}
-      <span className={kind === "alignment" ? undefined : "sr-only"}>{label}</span>
+    <div role={label ? "status" : undefined} aria-hidden={label ? undefined : true} className={styles.typing}>
+      <span aria-hidden="true" className={styles.dots}><i /><i /><i /></span>
+      {label && <span className="sr-only">{label}</span>}
+    </div>
+  );
+}
+
+function PassageStatus({ label }: { label: string }) {
+  const visible = useLoadingDelay();
+  return (
+    <div role="status" className={visible ? styles.status : undefined}>
+      {visible && <><span aria-hidden="true" className={styles.ring} /><span>{label}</span></>}
     </div>
   );
 }
 
 // Keep the real spread mounted so visible artwork can decode during the saved-page lookup.
-export function PassageReveal({ loading, checkingSaved, aligning, pageLabel, alignmentLabel, children }: {
+export function PassageReveal({ loading, checkingSaved, loadingLabel, pageLabel, children }: {
   loading: boolean;
   checkingSaved: boolean;
-  aligning: boolean;
+  loadingLabel: string | null;
   pageLabel: string;
-  alignmentLabel: string;
   children: ReactNode;
 }) {
   const content = useRef<HTMLDivElement>(null);
@@ -51,13 +58,13 @@ export function PassageReveal({ loading, checkingSaved, aligning, pageLabel, ali
   }, [loading]);
 
   const waiting = loading || checkingSaved || (!imagesReady && !imageGraceElapsed);
+  const label = loadingLabel ?? (waiting ? pageLabel : null);
   return (
     <>
       <div ref={content} className="h-full" style={{ visibility: waiting ? "hidden" : undefined }} inert={waiting}>
         {children}
       </div>
-      {waiting && <PassageIndicator kind="page" label={pageLabel} />}
-      {!waiting && aligning && <PassageIndicator kind="alignment" label={alignmentLabel} />}
+      {label && <PassageStatus label={label} />}
     </>
   );
 }

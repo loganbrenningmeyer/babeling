@@ -3,14 +3,9 @@
 import { useState, useTransition } from "react";
 import useSWR from "swr";
 import { useRouter } from "next/navigation";
-import { SignedOut, SignInButton, useAuth } from "@clerk/nextjs";
+import { useAuth } from "@clerk/nextjs";
 import Image from "next/image";
 import { BookOpen, Check, ChevronDown } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TRANSLATION_LANGS } from "@/types/langs";
 import { ReadingViewSwitch } from "@/app/components/ReadingViewSwitch";
@@ -30,7 +25,7 @@ import type { InputSelection } from "./feature/components/TabbedInputCard";
 import { ReadingSelectionWidget } from "./ReadingSelectionWidget";
 import { ReadingLanguagePicker } from "./ReadingLanguagePicker";
 import { ReadingInput } from "./ReadingInput";
-import { defaultReadingLanguage } from "./readingLanguage";
+import { defaultReadingLanguage, resolveReferenceLanguage } from "./readingLanguage";
 import { compareAuthors } from "@/lib/compareAuthors";
 import { coverFraming } from "@/lib/coverFraming";
 import { openEdition } from "./open";
@@ -67,11 +62,6 @@ function CatalogFilter({ label, pressed, disabled, onClick }: {
   );
 }
 
-const field =
-  "min-h-10 cursor-pointer border-b border-border-strong bg-background px-1 text-sm text-foreground scheme-light dark:scheme-dark focus-visible:outline-index-blue";
-const button =
-  "inline-flex min-h-10 items-center justify-center border border-current px-3 text-sm font-semibold cursor-pointer";
-
 export default function Catalog({ books }: { books: Book[] }) {
   const { isSignedIn, userId } = useAuth();
   const { data: library, isLoading: libraryLoading } = useSWR(userId ? ["catalog-library", userId] : null, fetchCatalogLibrary);
@@ -97,7 +87,6 @@ export default function Catalog({ books }: { books: Book[] }) {
   const [libraryFilterUser, setLibraryFilterUser] = useState<string | null>(null);
   const hideSaved = Boolean(isSignedIn && userId && libraryFilterUser === userId);
   const [originals, setOriginals] = useState(false);
-  const [reading, setReading] = useState("");
   const [list, setList] = useState(false);
   const groupOptions = ["none", "language", "genre"] as const;
   type Grouping = typeof groupOptions[number];
@@ -127,8 +116,6 @@ export default function Catalog({ books }: { books: Book[] }) {
   function isConfirmedEdition(book: Book, language: string) {
     return confirmed?.type === "catalog" && confirmed.book.id === book.id && confirmed.reading === language;
   }
-  const [selected, select] = useState<Book | null>(null);
-  const [reference, setReference] = useState("");
   const [requesting, setOpening] = useState(false);
   const [navigating, startNavigation] = useTransition();
   const opening = requesting || navigating;
@@ -162,6 +149,10 @@ export default function Catalog({ books }: { books: Book[] }) {
     if (!language) return [];
     return [{ book, language, title: book.editions[language].title }];
   }).sort(compareEntries(active.length === 1 ? active[0] : locale));
+  const hiddenMatches = Boolean(normalizedQuery && !filtered.length && matchingBooks.some(book => Object.keys(book.editions).length));
+  const otherLanguages = hiddenMatches
+    ? languages.filter(code => !active.includes(code) && matchingBooks.some(book => hasReadingEdition(book, code)))
+    : [];
   const originalHeading = (languageNames: string) => copy.originals.replace("{language}", languageNames);
   const singleLanguage = active.length === 1 ? active[0] : "";
   type Shelf = { key: string; heading: string; language: string; entries: typeof filtered };
@@ -194,35 +185,19 @@ export default function Catalog({ books }: { books: Book[] }) {
     }
     shelves = [{ key: "all", heading, language: singleLanguage, entries: filtered }];
   }
-  function preferredReference(book: Book, reading: string) {
-    const saved = library?.[book.id]?.[reading]?.reference;
-    return saved && book.editions[reading].references.includes(saved) ? saved : prefs.srcLang;
-  }
   function resolveReference(book: Book, reading: string, current?: string) {
-    const refs = book.editions[reading].references;
-    if (current && refs.includes(current)) return current;
-    const preferred = preferredReference(book, reading) || "en";
-    return refs.includes(preferred) ? preferred : refs[0];
-  }
-  function preview(book: Book, reading: string) {
-    setReading(reading);
-    setReference(resolveReference(book, reading));
-    select(book);
-    setError("");
+    return resolveReferenceLanguage(
+      book.editions[reading].references,
+      library?.[book.id]?.[reading]?.reference,
+      prefs.srcLang,
+      current,
+    );
   }
   function chooseBook(book: Book, language: string) {
-    if (isConfirmedEdition(book, language)) {
-      confirm(null);
-      setError("");
-      return;
-    }
-    const reference = preferredReference(book, language);
-    if (isSignedIn && reference && book.editions[language].references.includes(reference)) {
-      confirm({ type: "catalog", book, reading: language, reference });
-      setError("");
-      return;
-    }
-    preview(book, language);
+    confirm(isConfirmedEdition(book, language) ? null : {
+      type: "catalog", book, reading: language, reference: resolveReference(book, language),
+    });
+    setError("");
   }
   async function open() {
     if (opening || confirmed?.type !== "catalog") return;
@@ -242,7 +217,10 @@ export default function Catalog({ books }: { books: Book[] }) {
   return (
     <article className={`${style.page} ${style.catalog} ${readingGrid.pageGutter}`}>
       <header className={`${readingGrid.masthead} ${readingGrid.pageContent}`}>
-        <h1>{copy.heading}</h1>
+        <div>
+          <h1>{copy.heading}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{copy.introduction}</p>
+        </div>
         <AddTextPicker initial={confirmed?.type === "catalog" ? undefined : confirmed ?? undefined}
           onConfirm={selection => {
             confirm(selection);
@@ -450,8 +428,28 @@ export default function Catalog({ books }: { books: Book[] }) {
         ))}
         {!filtered.length && (
           <div className="py-6">
-            <p role="status">{normalizedQuery ? copy.noSearchResults : hideSaved ? copy.emptyLibraryFilter : copy.empty}</p>
-            {hideSaved && (
+            <p role="status">{otherLanguages.length
+              ? copy.availableIn.replace("{languages}", new Intl.ListFormat(locale).format(otherLanguages.map(code => names.of(code) ?? code)))
+              : hiddenMatches ? copy.hiddenSearchMatches : normalizedQuery ? copy.noSearchResults : hideSaved ? copy.emptyLibraryFilter : copy.empty}</p>
+            {otherLanguages.length > 0 ? (
+              <div className="mt-2 flex flex-wrap gap-x-4">
+                {otherLanguages.map(code => (
+                  <button key={code} type="button" className="min-h-9 cursor-pointer text-sm text-index-blue underline underline-offset-4"
+                    onClick={() => setOverride([...active, code])}>
+                    {copy.showEdition.replace("{language}", names.of(code) ?? code)}
+                  </button>
+                ))}
+              </div>
+            ) : hiddenMatches ? (
+              <button type="button" className="mt-2 min-h-9 cursor-pointer text-sm text-index-blue underline underline-offset-4"
+                onClick={() => {
+                  setOverride([]);
+                  setOriginals(false);
+                  setLibraryFilterUser(null);
+                }}>
+                {copy.showAllMatches}
+              </button>
+            ) : hideSaved && !normalizedQuery && (
               <button type="button" className="mt-2 min-h-9 cursor-pointer font-ui text-sm text-index-blue underline underline-offset-4"
                 onClick={() => setLibraryFilterUser(null)}>
                 {copy.includeLibraryBooks}
@@ -460,56 +458,6 @@ export default function Catalog({ books }: { books: Book[] }) {
           </div>
         )}
       </section>
-      <Dialog
-        open={!!selected}
-        onOpenChange={(v) => {
-          if (!v && selected) {
-            if (isSignedIn) confirm({ type: "catalog", book: selected, reading, reference });
-            select(null);
-          }
-        }}
-      >
-        {selected && (
-          <DialogContent closeLabel={m.library.close} aria-describedby={undefined} className="rounded-none">
-            <DialogTitle className="mr-6 font-reading text-3xl">
-              {selected.editions[reading].title}
-            </DialogTitle>
-            <p>{selected.author}</p>
-            <p className="text-sm">
-              {copy.edition
-                .replace("{language}", names.of(reading) ?? reading)
-                .replace("{original}", names.of(selected.original) ?? selected.original)}
-            </p>
-            {matchingLanguages(selected).length > 1 && (
-              <label>{copy.readingIn}{" "}
-                <select className={field} value={reading} onChange={event => preview(selected, event.target.value)}>
-                  {matchingLanguages(selected).map(code => <option key={code} value={code}>{names.of(code)}</option>)}
-                </select>
-              </label>
-            )}
-            <label>
-              {copy.reference}{" "}
-              <select
-                className={field}
-                value={reference}
-                onChange={(e) => setReference(e.target.value)}
-              >
-                {selected.editions[reading].references.map((l) => (
-                  <option key={l} value={l}>
-                    {names.of(l)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <SignedOut>
-              <SignInButton mode="modal">
-                <button className={button}>{copy.signInToRead}</button>
-              </SignInButton>
-            </SignedOut>
-
-          </DialogContent>
-        )}
-      </Dialog>
     </article>
   );
 }

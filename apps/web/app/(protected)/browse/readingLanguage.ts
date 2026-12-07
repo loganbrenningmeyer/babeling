@@ -11,3 +11,16 @@ export function defaultReadingLanguage(
   if (target && choices.includes(target)) return target;
   return choices.includes(original) ? original : choices[0];
 }
+
+/** Resolve the reference for a catalog edition, which always has at least one published pair. */
+export function resolveReferenceLanguage(
+  references: readonly string[],
+  saved: string | null | undefined,
+  preferred: string | null,
+  current?: string,
+): string {
+  if (current && references.includes(current)) return current;
+  if (saved && references.includes(saved)) return saved;
+  const defaultReference = preferred || "en";
+  return references.includes(defaultReference) ? defaultReference : references[0];
+}

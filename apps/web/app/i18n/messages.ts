@@ -41,8 +41,11 @@ type MessagesSchema = {
   // -------------------------
   browse: {
     heading: string;
-    readingIn: string;
-    edition: string;
+    introduction: string;
+    availableIn: string;
+    showEdition: string;
+    hiddenSearchMatches: string;
+    showAllMatches: string;
     addText: string;
     signInToAdd: string;
     booksLabel: string;
@@ -80,7 +83,6 @@ type MessagesSchema = {
     viewAll: string;
     reference: string;
     opening: string;
-    signInToRead: string;
     signInRequired: string;
     unavailable: string;
     openFailed: string;
@@ -416,8 +418,11 @@ export const en = {
   // -------------------------
   browse: {
     heading: "Browse the catalog",
-    readingIn: "Reading in",
-    edition: "Reading in {language} · Originally in {original}",
+    introduction: "Read a book in one language with another alongside it.",
+    availableIn: "Matching editions are available in {languages}.",
+    showEdition: "Show editions in {language}",
+    hiddenSearchMatches: "Your filters are hiding matching books.",
+    showAllMatches: "Show all matches",
     addText: "Add your own text",
     signInToAdd: "Sign in to add text",
     booksLabel: "Catalog books",
@@ -455,7 +460,6 @@ export const en = {
     viewAll: "View all",
     reference: "Reference language",
     opening: "Opening…",
-    signInToRead: "Sign in to read",
     signInRequired: "Sign in to start reading.",
     unavailable: "The reader is unavailable.",
     openFailed: "Could not open this edition.",
@@ -630,7 +634,7 @@ export const en = {
       closePanel: "Close panel",
       showStudy: "Show study text",
       hideStudy: "Hide study text",
-      loadingPage: "Loading page",
+      loadingPage: "Loading page…",
       showReference: "Show reference text",
       hideReference: "Hide reference text",
       page: "Page",
@@ -747,7 +751,7 @@ export const en = {
     wordAZ: "Word (A-Z)",
     languageAZ: "Language (A-Z)",
     documentTitleAZ: "Document title (A-Z)",
-    empty: "Books and documents you save will appear here.",
+    empty: "Start a book from the catalog or add your own text. You can pick up where you left off here.",
     noSearchResults: "No documents match your search.",
     oneDocument: "{count} document",
     manyDocuments: "{count} documents",
@@ -819,8 +823,11 @@ export const es = {
   // -------------------------
   browse: {
     heading: "Explora el catálogo",
-    readingIn: "Lectura en",
-    edition: "Lectura en {language} · Idioma original: {original}",
+    introduction: "Lee un libro en un idioma con otro idioma al lado.",
+    availableIn: "Hay ediciones que coinciden con tu búsqueda en {languages}.",
+    showEdition: "Ver ediciones en {language}",
+    hiddenSearchMatches: "Tus filtros ocultan libros que coinciden con tu búsqueda.",
+    showAllMatches: "Ver todas las coincidencias",
     addText: "Añade tu propio texto",
     signInToAdd: "Inicia sesión para añadir texto",
     booksLabel: "Libros del catálogo",
@@ -858,7 +865,6 @@ export const es = {
     viewAll: "Ver todos",
     reference: "Idioma de referencia",
     opening: "Abriendo…",
-    signInToRead: "Inicia sesión para leer",
     signInRequired: "Inicia sesión para empezar a leer.",
     unavailable: "El lector no está disponible.",
     openFailed: "No se pudo abrir esta edición.",
@@ -1033,7 +1039,7 @@ export const es = {
       closePanel: "Cerrar panel",
       showStudy: "Mostrar texto de estudio",
       hideStudy: "Ocultar texto de estudio",
-      loadingPage: "Cargando la página",
+      loadingPage: "Cargando la página…",
       showReference: "Mostrar texto de referencia",
       hideReference: "Ocultar texto de referencia",
       page: "Página",
@@ -1150,7 +1156,7 @@ export const es = {
     wordAZ: "Palabra (A-Z)",
     languageAZ: "Idioma (A-Z)",
     documentTitleAZ: "Título del texto (A-Z)",
-    empty: "Los libros y documentos que guardes aparecerán aquí.",
+    empty: "Empieza un libro del catálogo o añade tu propio texto. Aquí podrás retomar la lectura donde la dejaste.",
     noSearchResults: "Ningún documento coincide con tu búsqueda.",
     oneDocument: "{count} documento",
     manyDocuments: "{count} documentos",
@@ -1222,8 +1228,11 @@ export const fr = {
   // -------------------------
   browse: {
     heading: "Parcourez le catalogue",
-    readingIn: "Lecture en",
-    edition: "Lecture en {language} · Langue originale : {original}",
+    introduction: "Lisez un livre avec sa traduction en regard.",
+    availableIn: "Des éditions correspondent à votre recherche en {languages}.",
+    showEdition: "Voir les éditions en {language}",
+    hiddenSearchMatches: "Vos filtres masquent des livres correspondant à votre recherche.",
+    showAllMatches: "Afficher tous les résultats",
     addText: "Ajouter votre propre texte",
     signInToAdd: "Connectez-vous pour ajouter un texte",
     booksLabel: "Livres du catalogue",
@@ -1261,7 +1270,6 @@ export const fr = {
     viewAll: "Tout afficher",
     reference: "Langue de référence",
     opening: "Ouverture…",
-    signInToRead: "Connectez-vous pour lire",
     signInRequired: "Connectez-vous pour commencer à lire.",
     unavailable: "La liseuse est indisponible.",
     openFailed: "Impossible d’ouvrir cette édition.",
@@ -1436,7 +1444,7 @@ export const fr = {
       closePanel: "Fermer le volet",
       showStudy: "Afficher le texte étudié",
       hideStudy: "Masquer le texte étudié",
-      loadingPage: "Chargement de la page",
+      loadingPage: "Chargement de la page…",
       showReference: "Afficher le texte de référence",
       hideReference: "Masquer le texte de référence",
       page: "Page",
@@ -1553,7 +1561,7 @@ export const fr = {
     wordAZ: "Mot (A-Z)",
     languageAZ: "Langue (A-Z)",
     documentTitleAZ: "Titre du texte (A-Z)",
-    empty: "Les livres et les documents que vous enregistrez apparaîtront ici.",
+    empty: "Commencez un livre du catalogue ou ajoutez votre propre texte. Vous pourrez reprendre votre lecture ici.",
     noSearchResults: "Aucun document ne correspond à votre recherche.",
     oneDocument: "{count} document",
     manyDocuments: "{count} documents",
@@ -1625,8 +1633,11 @@ export const de = {
   // -------------------------
   browse: {
     heading: "Stöbere im Katalog",
-    readingIn: "Lesen auf",
-    edition: "Lesen auf {language} · Originalsprache: {original}",
+    introduction: "Lies ein Buch mit der Übersetzung direkt daneben.",
+    availableIn: "Passende Ausgaben gibt es in diesen Sprachen: {languages}.",
+    showEdition: "Ausgaben anzeigen ({language})",
+    hiddenSearchMatches: "Deine Filter blenden passende Bücher aus.",
+    showAllMatches: "Alle Treffer anzeigen",
     addText: "Eigenen Text hinzufügen",
     signInToAdd: "Anmelden, um Text hinzuzufügen",
     booksLabel: "Bücher im Katalog",
@@ -1664,7 +1675,6 @@ export const de = {
     viewAll: "Alle anzeigen",
     reference: "Referenzsprache",
     opening: "Wird geöffnet…",
-    signInToRead: "Zum Lesen anmelden",
     signInRequired: "Melde dich an, um mit dem Lesen zu beginnen.",
     unavailable: "Die Leseansicht ist nicht verfügbar.",
     openFailed: "Diese Ausgabe konnte nicht geöffnet werden.",
@@ -1839,7 +1849,7 @@ export const de = {
       closePanel: "Bereich schließen",
       showStudy: "Lerntext anzeigen",
       hideStudy: "Lerntext ausblenden",
-      loadingPage: "Seite wird geladen",
+      loadingPage: "Seite wird geladen…",
       showReference: "Referenztext anzeigen",
       hideReference: "Referenztext ausblenden",
       page: "Seite",
@@ -1956,7 +1966,7 @@ export const de = {
     wordAZ: "Wort (A-Z)",
     languageAZ: "Sprache (A-Z)",
     documentTitleAZ: "Dokumenttitel (A-Z)",
-    empty: "Hier erscheinen die Bücher und Dokumente, die du speicherst.",
+    empty: "Beginne ein Buch aus dem Katalog oder füge deinen eigenen Text hinzu. Hier kannst du später weiterlesen.",
     noSearchResults: "Keine Dokumente entsprechen deiner Suche.",
     oneDocument: "{count} Dokument",
     manyDocuments: "{count} Dokumente",
@@ -2028,8 +2038,11 @@ export const it = {
   // -------------------------
   browse: {
     heading: "Sfoglia il catalogo",
-    readingIn: "Lettura in",
-    edition: "Lettura in {language} · Lingua originale: {original}",
+    introduction: "Leggi un libro con la traduzione a fianco.",
+    availableIn: "Ci sono edizioni corrispondenti in {languages}.",
+    showEdition: "Mostra le edizioni in {language}",
+    hiddenSearchMatches: "I filtri nascondono libri che corrispondono alla ricerca.",
+    showAllMatches: "Mostra tutti i risultati",
     addText: "Aggiungi un tuo testo",
     signInToAdd: "Accedi per aggiungere un testo",
     booksLabel: "Libri del catalogo",
@@ -2067,7 +2080,6 @@ export const it = {
     viewAll: "Mostra tutti",
     reference: "Lingua di riferimento",
     opening: "Apertura…",
-    signInToRead: "Accedi per leggere",
     signInRequired: "Accedi per iniziare a leggere.",
     unavailable: "Il lettore non è disponibile.",
     openFailed: "Impossibile aprire questa edizione.",
@@ -2242,7 +2254,7 @@ export const it = {
       closePanel: "Chiudi pannello",
       showStudy: "Mostra il testo di studio",
       hideStudy: "Nascondi il testo di studio",
-      loadingPage: "Caricamento della pagina",
+      loadingPage: "Caricamento della pagina…",
       showReference: "Mostra il testo di riferimento",
       hideReference: "Nascondi il testo di riferimento",
       page: "Pagina",
@@ -2359,7 +2371,7 @@ export const it = {
     wordAZ: "Parola (A-Z)",
     languageAZ: "Lingua (A-Z)",
     documentTitleAZ: "Titolo del testo (A-Z)",
-    empty: "Qui troverai i libri e i documenti che salvi.",
+    empty: "Inizia un libro dal catalogo o aggiungi un tuo testo. Qui potrai riprendere la lettura da dove eri rimasto.",
     noSearchResults: "Nessun documento corrisponde alla ricerca.",
     oneDocument: "{count} documento",
     manyDocuments: "{count} documenti",

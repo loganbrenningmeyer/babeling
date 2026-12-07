@@ -3,6 +3,18 @@
   --spread-max-width: 1220px;
 }
 
+@property --reader-focus-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --reader-reference-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .contentsLayout {
   --contents-width: min(18rem, 80vw);
   --contents-visible-width: 0px;
@@ -46,11 +58,23 @@
 .titleFrame,
 .reader {
   /* Match the centered 1220px Margin Index spread and its 3vw page margins. */
-  --split-padding: calc(3vw + max(0px, (100cqw - var(--spread-max-width)) / 2));
+  --split-padding: max(var(--minimum-split-padding, 0px), calc(3vw + max(0px, (100cqw - var(--spread-max-width)) / 2)));
   --split-gap: clamp(26px, 4vw, 62px);
-  --expanded-padding: var(--split-padding);
-  --slide: 320ms ease-in-out;
   container-type: inline-size;
+}
+
+.readerFrame {
+  --reader-focus-progress: 0;
+  --reader-reference-progress: 0;
+}
+
+.row,
+.footer {
+  --split-content-width: calc(100cqw - 2 * var(--split-padding) - var(--split-gap));
+  /* 620px at the default type size, with at least one split column's width. */
+  --focused-measure: max(calc(31 * var(--reader-type-size, 1.25rem)), calc(var(--split-content-width) / 2));
+  --focused-padding: max(var(--split-padding), calc((100cqw - var(--focused-measure)) / 2));
+  --focused-width: calc(100cqw - 2 * var(--focused-padding));
 }
 
 .titleBar {
@@ -104,24 +128,45 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: var(--split-gap);
-  padding-inline: var(--split-padding);
-  /* The rail already animates the available width. Its responsive margins must follow each frame. */
-  transition: grid-template-columns var(--slide), column-gap var(--slide);
 }
 
-.reader[data-expanded] .row {
-  column-gap: 0;
-  padding-inline: var(--expanded-padding);
-}
+@media (width >= 48rem) {
+  @media (prefers-reduced-motion: no-preference) {
+    .readerFrame {
+      transition: --reader-focus-progress 320ms ease-in-out, --reader-reference-progress 320ms ease-in-out;
+    }
+  }
 
-.reader[data-expanded="study"] .row {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 0fr);
-}
+  .readerFrame[data-expanded] {
+    --reader-focus-progress: 1;
+  }
 
-.reader[data-expanded="help"] .row {
-  grid-template-columns: minmax(0, 0fr) minmax(0, 2fr);
+  .readerFrame[data-expanded="help"] {
+    --reader-reference-progress: 1;
+  }
+
+  .row,
+  .footer {
+    /* Every edge uses the same progress while responsive widths follow the Contents rail. */
+    --split-progress: calc(1 - var(--reader-focus-progress));
+    --reading-padding: calc(var(--split-padding) * var(--split-progress) + var(--focused-padding) * var(--reader-focus-progress));
+  }
+
+  .row {
+    /* Clamp the reference contribution if the reader reverses a pane switch mid-slide. */
+    --reference-progress: min(var(--reader-reference-progress), var(--reader-focus-progress));
+    --study-progress: calc(var(--reader-focus-progress) - var(--reference-progress));
+    --split-width: calc(var(--split-content-width) * var(--split-progress));
+    grid-template-columns:
+      minmax(0, calc(var(--split-width) * var(--study-share, .5) + var(--focused-width) * var(--study-progress)))
+      minmax(0, calc(var(--split-width) * var(--help-share, .5) + var(--focused-width) * var(--reference-progress)));
+    column-gap: calc(var(--split-gap) * var(--split-progress));
+    padding-inline: var(--reading-padding);
+  }
+
+  .footer {
+    margin-inline: var(--reading-padding);
+  }
 }
 
 .blurredText {
@@ -180,7 +225,7 @@
 /* Clip the outgoing paragraph at its split width so it can't wrap to one word per line. */
 .cell > * {
   width: 100%;
-  min-width: calc(50cqw - var(--split-padding) - var(--split-gap) / 2);
+  min-width: calc(var(--split-content-width) / 2);
 }
 
 .cell[inert] {
@@ -195,8 +240,10 @@
 .paneButton[data-edge="study"] { left: max(0px, calc(var(--split-padding) - 2.25rem)); }
 .paneButton[data-edge="help"] { right: max(0px, calc(var(--split-padding) - 2.25rem)); }
 @media (width >= 48rem) {
-  .header.row { padding-inline: max(2.25rem, var(--split-padding)); }
-  .titleBar { padding-inline-start: max(2.25rem, var(--split-padding)); }
+  .titleFrame,
+  .reader {
+    --minimum-split-padding: 2.25rem;
+  }
   [data-reading-row] > .cell { grid-row: 1; }
 }
 
@@ -246,8 +293,8 @@
   translate: -50% -50%;
 }
 
-.reader[data-expanded] .header > .flip {
-  left: calc(100% - max(2.25rem, var(--expanded-padding)) - 1rem);
+.readerFrame[data-expanded] .header > .flip {
+  left: calc(100% - var(--focused-padding) - 1rem);
 }
 
 @media (width >= 48rem) and (prefers-reduced-motion: no-preference) {
@@ -275,12 +322,6 @@ button[aria-expanded="true"] > .disclosureChevron {
   .disclosureChevron { transition: transform 220ms ease-in-out; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reader {
-    --slide: 0s;
-  }
-}
-
 @media (max-width: 650px) {
   .titleFrame,
   .reader {
@@ -290,7 +331,7 @@ button[aria-expanded="true"] > .disclosureChevron {
 }
 
 @media (width < 48rem) {
-  .reader .row, .reader[data-expanded] .row {
+  .reader .row {
     grid-template-columns: minmax(0, 1fr);
     padding-inline: var(--split-padding);
     row-gap: .5rem;
@@ -321,7 +362,7 @@ button[aria-expanded="true"] > .disclosureChevron {
     max-width: 100%;
   }
   .header > .flip,
-  .reader[data-expanded] .header > .flip {
+  .readerFrame[data-expanded] .header > .flip {
     position: relative;
     inset: auto;
     translate: none;
@@ -380,22 +421,16 @@ button[aria-expanded="true"] > .disclosureChevron {
 [data-reader-study="modernist"] .columnRules > span:first-child {
   border-top: 2px solid var(--index-blue);
 }
-@media (width >= 48rem) {
-  [data-reader-study="modernist"] :is(.reader, .titleFrame) {
-    --split-padding: max(2.25rem, calc(3vw + max(0px, (100cqw - var(--spread-max-width)) / 2)));
-  }
-}
 
 [data-reader-study="poster"] .columnRules > :first-child { border-top: 4px solid var(--index-blue); }
 [data-reader-study="poster"] .columnRules > :last-child { border-top: 1px solid var(--foreground); }
 @media (width >= 48rem) {
-  [data-reader-study="poster"] .reader:not([data-expanded]) {
+  [data-reader-study="poster"] :is(.reader, .titleFrame) {
+    --study-share: .6;
+    --help-share: .4;
     --split-padding: max(2.5rem, 3vw);
   }
-  [data-reader-study="poster"] .reader:not([data-expanded]) .row {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
-  [data-reader-study="poster"] .reader:not([data-expanded]) .flip {
+  [data-reader-study="poster"] .readerFrame:not([data-expanded]) .flip {
     left: calc(60% - .2 * var(--split-padding) - .1 * var(--split-gap));
   }
   [data-reader-study="poster"] .cell > * { min-width: 0; }

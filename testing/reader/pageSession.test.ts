@@ -1,7 +1,11 @@
 import { strict as assert } from "node:assert";
 import { test, type TestContext } from "node:test";
 import { PageSession, ReaderAlignmentQueue } from "../../apps/web/app/(protected)/documents/feature/lib/pageSession";
+import { ReaderDocumentCache } from "../../apps/web/app/(protected)/documents/feature/lib/readerDocumentCache";
 import { makeEmptyReaderSession } from "../../apps/web/app/(protected)/documents/feature/lib/session";
+
+import { readerTargetLanguage } from "../../apps/web/lib/langs";
+import { readingHref } from "../../apps/web/app/(protected)/library/feature/utils/translations";
 
 const page = { documentPageId: 1, srcLang: "en", tgtLang: "es" };
 const translation = {
@@ -312,4 +316,102 @@ test("abandoned queued alignment retains its translation across a failed predece
   entry.subscribe(() => {});
   await entry.load();
   assert.deepEqual(calls.slice(2), ["/api/align", "/api/page_translations"]);
+});
+
+test("a catalog page uses the published alignment, including on retry after a missing row", async t => {
+  const entry = new PageSession({ ...page, srcLang: "fr", tgtLang: "en" }, "Conte.", undefined, "contes-de-perrault");
+  entry.subscribe(() => {});
+  const requests: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    requests.push(String(init.method) + " " + url);
+    const row = { translated_text: "Tale.", alignment_data: { ...alignment, readerAlignmentVersion: 0 } };
+    return Response.json({ page_translation: requests.length === 1 ? null : row });
+  });
+  await entry.load();
+  assert.equal(entry.snapshot().failed, true);
+  await entry.load();
+  await entry.load();
+  assert.equal(entry.snapshot().session?.tgtText, "Tale.");
+  assert.deepEqual(requests, Array(2).fill("GET /api/page_translations?document_page_id=1&src_lang=fr&tgt_lang=en"));
+});
+
+const original = { srcLang: "fr", originalLang: "fr", catalogBookId: "contes-de-perrault" };
+const translated = { ...original, srcLang: "de" };
+
+test("a fresh Library link and an old same-language bookmark both select English for Perrault", () => {
+  const links = [readingHref(745), readingHref(745, { currentPageNumber: 16, tgtLang: "fr" })];
+  for (const href of links) {
+    const target = new URL(href, "https://example.org").searchParams.get("tgt") ?? undefined;
+    assert.equal(readerTargetLanguage(null, target, null, null, true), "");
+    assert.equal(readerTargetLanguage(original, target, null, null, true), "");
+    assert.equal(readerTargetLanguage(original, target, "en", "fr", false), "en");
+  }
+});
+
+test("resume preserves explicit pairs and translated editions default to the original", () => {
+  assert.equal(readerTargetLanguage(original, "de", null, null, true), "de");
+  assert.equal(readerTargetLanguage(translated, undefined, "en", "de", false), "fr");
+  assert.equal(readerTargetLanguage(original, undefined, "fr", "it", false), "it");
+  assert.equal(readerTargetLanguage(original, "xx", null, null, false), "en");
+  const uploaded = { ...original, catalogBookId: null, srcLang: "en", originalLang: "en" };
+  assert.equal(readerTargetLanguage(uploaded, undefined, null, null, false), "es");
+});
+
+function deferredResponse() {
+  let resolve!: (response: Response) => void;
+  const promise = new Promise<Response>(release => { resolve = release; });
+  return { promise, resolve };
+}
+
+function documentResponse(pageNumber: number) {
+  return Response.json({
+    document_id: 70, title: "Reader fixture", src_lang: "en", total_pages: 3,
+    pages: [{ id: 100 + pageNumber, page_number: pageNumber, src_text: `Page ${pageNumber}` }],
+  });
+}
+
+test("a page turn joins the source prefetch and can immediately read the warmed page", async t => {
+  const cache = new ReaderDocumentCache("reader", 70);
+  const next = deferredResponse();
+  const fetch = t.mock.method(globalThis, "fetch", (url: string) =>
+    url.endsWith("page_number=2") ? next.promise : Promise.resolve(documentResponse(1)));
+
+  await cache.load(1);
+  const prefetch = cache.load(2);
+  const pageTurn = cache.load(2);
+  assert.equal(fetch.mock.callCount(), 2);
+  assert.equal(cache.snapshot(2)?.pages[0].pageNumber, 1);
+
+  next.resolve(documentResponse(2));
+  assert.equal(await prefetch, await pageTurn);
+  assert.equal(cache.snapshot(2)?.pages[0].pageNumber, 2);
+  assert.equal(cache.snapshot(1)?.pages[0].pageNumber, 1);
+  assert.equal(await cache.load(2), cache.snapshot(2));
+  assert.equal(fetch.mock.callCount(), 2);
+});
+
+test("a failed source prefetch can be retried on a page turn", async t => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  const cache = new ReaderDocumentCache("reader", 70);
+  await assert.rejects(cache.load(2), /Failed to load document/);
+
+  fetch.mock.mockImplementation(async () => documentResponse(2));
+  assert.equal((await cache.load(2)).pages[0].pageNumber, 2);
+  assert.equal(fetch.mock.callCount(), 2);
+});
+
+test("leaving a reader scope aborts pending source fetches", async t => {
+  const pending = deferredResponse();
+  let signal: AbortSignal | undefined;
+  t.mock.method(globalThis, "fetch", (_url: string, init: RequestInit) => {
+    signal = init.signal ?? undefined;
+    return pending.promise;
+  });
+  const cache = new ReaderDocumentCache("reader", 70);
+  const first = cache.load(2);
+  cache.cancelPending();
+  assert.equal(signal?.aborted, true);
+  pending.resolve(documentResponse(2));
+  await assert.rejects(first, { name: "AbortError" });
+  assert.equal(cache.snapshot(2), null);
 });

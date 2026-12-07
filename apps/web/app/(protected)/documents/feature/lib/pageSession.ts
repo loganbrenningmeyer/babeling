@@ -40,6 +40,7 @@ export class PageSession {
     private page: { documentPageId: number; srcLang: string; tgtLang: string },
     private sourceText: string,
     private alignments = new ReaderAlignmentQueue(),
+    private catalogBookId?: string | null,
   ) {}
 
   snapshot = () => this.state;
@@ -145,12 +146,14 @@ export class PageSession {
             srcText: this.sourceText, tgtText: saved.translatedText, alignment: saved.alignmentData,
           });
           this.refreshMode = null;
-          this.upgradeOnOpen = !saved.alignmentData.readerAlignmentVersion && srcLang !== tgtLang &&
+          this.upgradeOnOpen = !this.catalogBookId && !saved.alignmentData.readerAlignmentVersion && srcLang !== tgtLang &&
             (srcLang === "en" || tgtLang === "en");
           this.publish({ stage: "ready", session });
           await this.upgradeVisibleAlignment();
           return;
         }
+        // A published page must load its reviewed translation and word links.
+        if (this.catalogBookId) throw new Error("Published page unavailable");
         // A fast page turn may finish the cache lookup after the reader leaves.
         if (!this.isWanted()) {
           this.refreshMode = null;

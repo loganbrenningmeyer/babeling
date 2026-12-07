@@ -13,19 +13,21 @@ export function usePageSession(
   srcLang: string | undefined,
   tgtLang: string,
   loadNextPage: (signal: AbortSignal) => Promise<SavedPage | null>,
+  catalogBookId: string | null | undefined,
+  userId: string | null | undefined,
 ) {
-  const [cache] = useState(() => new Map<string, PageSession>());
+  const cache = useMemo(() => userId ? new Map<string, PageSession>() : null, [userId]);
   const [alignments] = useState(() => new ReaderAlignmentQueue());
   const getEntry = useCallback((page: SavedPage) => {
-    if (!srcLang || !tgtLang) return null;
+    if (!cache || !srcLang || !tgtLang) return null;
     const key = `${page.id}|${srcLang}|${tgtLang}`;
     let current = cache.get(key);
     if (!current) {
-      current = new PageSession({ documentPageId: page.id, srcLang, tgtLang }, page.srcText, alignments);
+      current = new PageSession({ documentPageId: page.id, srcLang, tgtLang }, page.srcText, alignments, catalogBookId);
       cache.set(key, current);
     }
     return current;
-  }, [cache, alignments, srcLang, tgtLang]);
+  }, [cache, alignments, srcLang, tgtLang, catalogBookId]);
   const entry = useMemo(() => page && getEntry(page), [page, getEntry]);
   const state = useSyncExternalStore(
     entry?.subscribe ?? emptySubscribe, entry?.snapshot ?? emptySnapshot, emptySnapshot,

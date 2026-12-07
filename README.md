@@ -15,6 +15,12 @@ For a new machine:
 
 When the database URL points at that local port, the API launcher opens the Postgres tunnel or reuses an existing one and waits for a successful database query before starting Uvicorn. If another process holds that port and the database check fails, the launcher opens a fresh tunnel on an available port and passes its URL to the API.
 
+### Gutenberg book search
+
+Find a Book reads a SQLite index of Gutenberg’s bulk RDF catalog. Build the local index with `python3 scripts/build_gutenberg_search.py`. The default development file is `services/api/.local/gutenberg.sqlite`. Set `GUTENBERG_CATALOG_PATH` to an absolute path to use a different file for both the builder and the API.
+
+The Railway API image defaults to `/mnt/data/gutenberg.sqlite` on the existing volume. Its entrypoint checks at startup and hourly while running. A missing or week-old catalog triggers a background build. The builder locks the refresh, checks free space and validates the staged database before publishing it. Search continues using the previous snapshot during refresh. On a first deployment, wait for `/gutenberg-catalog?search=monde%20verne&languages=fr` to return book 800 before switching the web client. To force a refresh inside the deployed container, run `python /app/scripts/build_gutenberg_search.py`.
+
 ### Speechify pronunciation trial
 
 Install `ffmpeg` for local dictionary-word playback. The API uses a localized “The word:” lead-in and extracts the selected word using Speechify’s timestamps. Export `SPEECHIFY_API_KEY` in the shell that starts the Python API. Run `npm run dev:speechify` and open <http://localhost:3100/library>. The preview API runs on port 8101 and accepts browser requests from port 3100. In the reader, use Listen on a sentence to hear Simba 3.5 with word highlighting, or play a word from the definition card. Voice IDs and locales are in `services/api/src/api/config.py`.
@@ -33,7 +39,7 @@ The student scores full sentence pairs through 512 combined subwords, including 
 
 Once the current page has a translation, the reader starts preparing the following page. It can translate that page while the current page aligns. Each reader schedules one alignment at a time. Turning the page reuses work in progress or the saved result.
 
-To update the Modal worker, activate the Babeling Python environment and run `sh scripts/modal_deploy.sh` from a checkout with the checkpoint.
+To update the Modal worker, activate the Babeling Python environment and run `sh scripts/modal_deploy.sh` from a checkout with the checkpoint. The deploy script uses the distilled word-pair student by default and checks its architecture before uploading. To select another student checkpoint for deployment, set `BABELING_DEPLOY_CHECKPOINT`.
 
 ### Build an offline catalog book
 
@@ -75,7 +81,7 @@ import without calling translation or alignment providers.
 
 The launch selection in [scripts/launch_catalog.json](scripts/launch_catalog.json) lists the source edition and requested target languages for each of the 20 books. Each original–target pair produces links for reading in either direction. The coordinator writes reader bundles locally; importing them into the database is a separate step.
 
-From the repository root, place the named source files under `work/launch-inputs/` or supply `--inputs DIR`. The staged Perrault text contains the eight French prose tales from Gutenberg 33931, and the Grimm text uses the selected German collection in Gutenberg 77905. Use this offline command to paginate, validate the selection, prepare the source editions and see the remaining workload:
+From the repository root, place the named source files under `work/launch-inputs/` or supply `--inputs DIR`. New curated builds use EPUBs. Record an `epub_unavailable_reason` in the selection for a title that needs another format. Existing TXT bundles resume and import with their recorded `legacy_file`. Prepare EPUB replacements in a separate output directory. The Perrault EPUB should contain the selected eight French prose tales from Gutenberg 33931. The Grimm edition is Gutenberg 77905. Use this offline command to paginate, validate the selection, prepare the source editions and see the remaining workload:
 
 ```sh
 python scripts/parallel_catalog.py
@@ -87,11 +93,32 @@ For a paid run after selecting the student, deploy it on T4 under a **distinct v
 python scripts/parallel_catalog.py --run --modal-app "$STUDENT_MODAL_APP" --workers 4
 ```
 
-The run needs an OpenAI API key and an authenticated Modal profile. Use `--modal-environment` to select a different environment. Translation batches contain at most 100 page translations. The coordinator submits chunks across books, polls completion, and sends each translated book's missing page-pairs to the shared worker pool. Modal decides how many containers serve those calls. The default queue budget of 18 million uses the serialized request size in UTF-8 bytes as a conservative input-token estimate; lower it when other jobs share the organization's quota. Files under `--output` (default `work/launch-catalog`) preserve active Batch IDs, completed editions and pair results. Rerun the same command after interruption. Use a fresh output directory for another alignment deployment.
+The run needs an OpenAI API key and an authenticated Modal profile. Use `--modal-environment` to select a different environment. Translation batches contain at most 100 page translations. The coordinator submits chunks across books and starts alignment as soon as a page pair is ready. It retries individual invalid pages while other batches run. Modal serves up to `--workers` concurrent calls from this coordinator. The default `--queue-tokens 18000000` estimates one input token per three serialized UTF-8 bytes, allowing headroom against the launch pilot's measured average of about 4.4 bytes per token. Lower the budget when other jobs share the quota. The older `--queue-budget` option still takes bytes. If OpenAI rejects work because the token queue is full, the coordinator keeps collecting accepted batches and probes for room with one batch after backoff or a completion. Files under `--output` (default `work/launch-catalog`) preserve active Batch IDs, completed editions and pair results. Rerun the same command after interruption. Use a fresh output directory for another alignment deployment.
 
 The terminal shows elapsed time for the current invocation, completed books, and translated and aligned page-pairs for each title. Counts include files saved by previous runs. The active batch column shows how many submitted requests OpenAI reports completed at the last poll. Translations count toward the saved total after the runner downloads and validates them. The display refreshes every second in a full-height terminal. Short terminals and redirected logs receive snapshots every 30 seconds and at exit.
 
 A finished book has a `complete.json` marker. To import that book, use the single-book builder's `--import-only` option with its original file, language, and bundle directory.
+
+To publish a shared catalog listing, apply `services/api/migrations/006_curated_catalog.sql` to an existing reader database, or initialize a new database with the SQLAlchemy models. Add the title, author and genres to the book's launch catalog entry. Optional `titles` maps edition language codes to localized titles, and `cover_path` identifies a catalog thumbnail. Use the same import command with `--catalog-id` and the stable launch-list ID:
+
+```sh
+python scripts/build_catalog.py work/launch-inputs/cuentos-de-la-selva.epub --source es --output work/launch-catalog/cuentos-de-la-selva --import-only --catalog-id cuentos-de-la-selva
+```
+
+The transaction publishes the catalog record, edition document IDs and supported language directions together. Omit `--user-id` when seeding the shared catalog.
+
+
+### Shared editorial covers
+
+Apply `services/api/migrations/008_pair_study_direction.sql` to existing reader databases before starting the API with per-reading orientation support. Existing bookmarks are resolved by their last-read time.
+
+Apply `services/api/migrations/007_editorial_covers.sql` to an existing database before starting the updated API. From the repository root in the API environment, backfill already published editions with:
+
+```sh
+PYTHONPATH=services/api/src python scripts/editorial_covers.py
+```
+
+The backfill reads the approved WebPs in `apps/web/public/catalog-covers`. Each distinct image is stored once in `editorial_covers`, keyed by its SHA-256. All published language editions of a selected book receive that ID in `documents.editorial_cover_id`. Future catalog imports assign it during publication. Rerunning the backfill is safe. The imported image remains in `documents.cover_image_id` as the fallback when the editorial ID is null. Editorial assets are public.
 
 ### Audit and repair a catalog build
 

@@ -17,6 +17,7 @@ export function groupLibraryWorks(documents: LibraryDocument[]) {
       .sort((a, b) => Date.parse(b.lastReadAt) - Date.parse(a.lastReadAt));
     const seen = new Set<string>();
     const readings = positions.filter(({ document, tgtLang }) => {
+      if (document.catalogBookId && tgtLang === document.srcLang) return false;
       const pair = [document.srcLang, tgtLang].sort().join("/");
       if (seen.has(pair)) return false;
       seen.add(pair);

@@ -5,7 +5,7 @@ import { useMessages } from "@/app/hooks/useMessages";
 import { EntrySection } from "@/app/components/EntrySection";
 import { Button } from "@/components/ui/button";
 import layout from "../Reader/ReaderLayout.module.css";
-import { PassageIndicator } from "../Reader/PassageLoading";
+import { TypingIndicator } from "../Reader/PassageLoading";
 import { useAnnotationSpeech } from "./useAnnotationSpeech";
 import { UsageDetails, WordMetadata, type DefineEntry, type ExplainEntry } from "./AnnotateCard";
 
@@ -57,7 +57,7 @@ export function InlineAnnotation({ anchor, loading, defineData, explainData, tgt
           {!loading && <WordMetadata observe={headword.observe} entry={defineData} form={form} tgtLang={tgtLang} audioFallback={labels.pronounceWord} />}
           {loading ? (
             <div className="mt-1 min-h-[1.55rem]">
-              <PassageIndicator kind="typing" label={labels.lookingUp} />
+              <TypingIndicator label={labels.lookingUp} />
             </div>
           ) : (
             <p aria-live="polite" className="mt-1 max-w-[50ch] text-lg font-medium leading-snug">

@@ -1,23 +1,15 @@
-.page, .typing, .alignment {
-  color: var(--muted-foreground);
-  pointer-events: none;
-}
-.page {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
 .ring {
-  display: inline-block;
+  flex: none;
   width: 1em;
   height: 1em;
+  color: var(--index-blue);
   border: 1.5px solid currentColor;
   border-inline-end-color: transparent;
   border-radius: 50%;
 }
-.page .ring { font-size: 21px; }
 .typing {
+  color: var(--muted-foreground);
+  pointer-events: none;
   line-height: 1.65;
   text-align: center;
 }
@@ -28,18 +20,22 @@
   border-radius: 50%;
   background: currentColor;
 }
-.alignment {
+.status {
   position: absolute;
-  right: var(--split-padding);
+  inset-inline-end: var(--split-padding);
   bottom: 6px;
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
+  gap: 8px;
+  max-inline-size: calc(100% - 2 * var(--split-padding));
+  padding: 5px 8px;
   background: var(--background);
+  color: var(--foreground);
   border: 1px solid var(--border);
-  font: 12px/1.4 var(--font-sans);
+  border-inline-start: 2px solid var(--index-blue);
+  font: 12px/1.4 var(--font-mono);
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .ring { animation: rotate 1s linear infinite; }

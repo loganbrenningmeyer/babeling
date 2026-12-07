@@ -64,6 +64,7 @@ export type LoadedDocument = {
   title: string;
   author: string | null;
   sourceKind: string;
+  catalogBookId: string | null;
   coverImageSrc: string | null;
   originalLang: string | null;
   srcLang: string;

@@ -54,9 +54,8 @@ type ReaderShellProps = {
 
   session: ReaderSession | null;
   loading: boolean;
-  translating: boolean;
   checkingSaved: boolean;
-  aligning: boolean;
+  loadingStage: "translating" | "aligning" | null;
   translation: TranslateResponse | null;
 
   pageIndex: number;
@@ -120,9 +119,8 @@ export function ReaderShell({
   documentImages,
   session,
   translation,
-  translating,
   checkingSaved,
-  aligning,
+  loadingStage,
   loading,
   pageIndex,
   pageCount,
@@ -160,11 +158,11 @@ export function ReaderShell({
   const mobileReader = useSyncExternalStore(subscribeToViewport, isMobileReader, () => false);
 
   const [referenceCollapsed, setReferenceCollapsed] = useState(false);
-  const passageRef = useRef<HTMLDivElement>(null);
+  const readerRef = useRef<HTMLDivElement>(null);
   const scrollAnchor = useRef<{ scroller: HTMLElement; row: HTMLElement; offset: number } | null>(null);
 
   function rememberPassage(collapsingReference: boolean) {
-    const scroller = passageRef.current?.querySelector<HTMLElement>("[data-reader-scroll]");
+    const scroller = readerRef.current?.querySelector<HTMLElement>("[data-reader-scroll]");
     if (scroller && scroller.scrollTop > 0) {
       const top = scroller.getBoundingClientRect().top;
       for (const row of scroller.querySelectorAll<HTMLElement>("[data-reading-row]")) {
@@ -185,17 +183,42 @@ export function ReaderShell({
     setReferenceCollapsed(collapsed => !collapsed);
   }
 
+  function changeExpandedPane(pane: ReaderPane | null) {
+    rememberPassage(false);
+    interaction.onPopoverOpenChange(false);
+    setExpandedPane(pane);
+  }
+
   useLayoutEffect(() => {
     const anchor = scrollAnchor.current;
     if (!anchor) return;
     scrollAnchor.current = null;
     const { scroller, row, offset } = anchor;
-    if (row.isConnected) {
-      // Keep the same aligned paragraph visible even if the newly studied text is shorter.
+    if (!row.isConnected) return;
+
+    function restore() {
       const bounds = row.getBoundingClientRect();
       scroller.scrollTop += bounds.top - scroller.getBoundingClientRect().top - Math.max(offset, 1 - bounds.height);
     }
-  }, [referenceCollapsed, isSwapped]);
+    restore();
+
+    // Earlier paragraphs can rewrap on every frame while the pane changes width.
+    const slides = readerRef.current?.getAnimations();
+    if (!slides?.length) return;
+    let tracking = true;
+    const observer = new ResizeObserver(() => { if (tracking) restore(); });
+    observer.observe(row);
+    for (const cell of row.children) observer.observe(cell);
+    const disconnect = () => {
+      tracking = false;
+      observer.disconnect();
+    };
+    void Promise.allSettled(slides.map(slide => slide.finished)).then(() => {
+      if (tracking) restore();
+      disconnect();
+    });
+    return disconnect;
+  }, [expandedPane, referenceCollapsed, isSwapped, pageIndex]);
 
   const [definitionIndex, setDefinitionIndex] = useState<number>();
   const [listenEnabled, setListenEnabled] = useState(false);
@@ -259,8 +282,7 @@ export function ReaderShell({
       type="button"
       onClick={() => {
         if (expandedPane) {
-          interaction.onPopoverOpenChange(false);
-          setExpandedPane(expandedPane === "study" ? "help" : "study");
+          changeExpandedPane(expandedPane === "study" ? "help" : "study");
         } else {
           rememberPassage(false);
           onSwapSides();
@@ -285,10 +307,7 @@ export function ReaderShell({
       <button data-edge={side}
         type="button" title={label} aria-label={label} aria-expanded={!closed}
         className={`${layout.paneButton} ${layout.underlineControl} absolute hidden size-8 cursor-pointer place-items-center text-muted-foreground md:grid`}
-        onClick={() => {
-          interaction.onPopoverOpenChange(false);
-          setExpandedPane(closed ? null : side === "study" ? "help" : "study");
-        }}>
+        onClick={() => changeExpandedPane(closed ? null : side === "study" ? "help" : "study")}>
         <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.5} />
       </button>
     );
@@ -354,11 +373,10 @@ export function ReaderShell({
   const pageLabel = msgs.general.page;
 
   const reader = (
-    <div className="h-full flex flex-col overflow-hidden">
+    <div ref={readerRef} data-expanded={expandedPane ?? undefined} className={`${layout.readerFrame} h-full flex flex-col overflow-hidden`}>
       <TextSurface className={`${layout.titleFrame} flex-1 min-h-0 flex flex-col overflow-hidden`}>
         <div
           data-reference-collapsed={referenceCollapsed || undefined}
-          data-expanded={expandedPane ?? undefined}
           className={`${layout.reader} relative flex-1 min-h-0 flex flex-col overflow-hidden`}
         >
           {/* -------------------------
@@ -381,10 +399,10 @@ export function ReaderShell({
            * [Source] | [Target] ParagraphGrid
            * ------------------------- */}
           <div className="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
-            <div ref={passageRef} className="min-h-0 flex-1">
+            <div className="min-h-0 flex-1">
               <PassageReveal key={`${pageIndex}|${tgtLang}`}
-                loading={loading} checkingSaved={checkingSaved} aligning={aligning}
-                pageLabel={msgs.general.loadingPage} alignmentLabel={msgs.footer.aligning}>
+                loading={loading} checkingSaved={checkingSaved}
+                pageLabel={msgs.general.loadingPage} loadingLabel={loadingStage && msgs.footer[loadingStage]}>
                 {!loading && (
                   <ParagraphGrid
                     className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
@@ -393,7 +411,7 @@ export function ReaderShell({
                     sourceText={currentPage?.srcText ?? ""}
                     hideHelp={blurHelp}
                     translation={translation}
-                    translationStatus={translating ? msgs.footer.translating : null}
+                    translating={loadingStage === "translating"}
                     documentId={documentId ?? 0}
                     pageBlocks={currentPage?.blocks ?? []}
                     documentImages={documentImages}
