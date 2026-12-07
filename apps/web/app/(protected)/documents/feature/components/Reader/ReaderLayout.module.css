@@ -377,15 +377,14 @@ button[aria-expanded="true"] > .disclosureChevron {
 
 .typeFamilies {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25em), 1fr));
-  gap: .5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr));
+  row-gap: .5rem;
   padding-top: .75rem;
   container-type: inline-size;
 }
 @container (min-width: 15em) {
   .typeFamily + .typeFamily {
     border-inline-start: 1px solid var(--border);
-    padding-inline-start: .375rem;
   }
 }
 

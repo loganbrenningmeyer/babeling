@@ -53,6 +53,7 @@ type MessagesSchema = {
     searchHint: string;
     allBooks: string;
     allBooksIn: string;
+    catalogLanguageFilter: string;
     readingLanguage: string;
     pages: string;
     hideLibraryBooks: string;
@@ -434,6 +435,7 @@ export const en = {
     searchHint: "Title, author, or genre",
     allBooks: "All books",
     allBooksIn: "All books in",
+    catalogLanguageFilter: "Available in",
     readingLanguage: "Reading language",
     pages: "Pages",
     hideLibraryBooks: "Hide books in my library",
@@ -843,6 +845,7 @@ export const es = {
     searchHint: "Título, autor o género",
     allBooks: "Todos los libros",
     allBooksIn: "Todos los libros en",
+    catalogLanguageFilter: "Disponible en",
     readingLanguage: "Idioma de lectura",
     pages: "Páginas",
     hideLibraryBooks: "Ocultar libros de mi biblioteca",
@@ -1252,6 +1255,7 @@ export const fr = {
     searchHint: "Titre, auteur ou genre",
     allBooks: "Tous les livres",
     allBooksIn: "Tous les livres en",
+    catalogLanguageFilter: "Disponible en",
     readingLanguage: "Langue de lecture",
     pages: "Pages",
     hideLibraryBooks: "Masquer les livres de ma bibliothèque",
@@ -1661,6 +1665,7 @@ export const de = {
     searchHint: "Titel, Autor oder Genre",
     allBooks: "Alle Bücher",
     allBooksIn: "Alle Bücher auf",
+    catalogLanguageFilter: "Verfügbar auf",
     readingLanguage: "Lesesprache",
     pages: "Seiten",
     hideLibraryBooks: "Bücher in meiner Bibliothek ausblenden",
@@ -2070,6 +2075,7 @@ export const it = {
     searchHint: "Titolo, autore o genere",
     allBooks: "Tutti i libri",
     allBooksIn: "Tutti i libri in",
+    catalogLanguageFilter: "Disponibile in",
     readingLanguage: "Lingua di lettura",
     pages: "Pagine",
     hideLibraryBooks: "Nascondi i libri della mia biblioteca",

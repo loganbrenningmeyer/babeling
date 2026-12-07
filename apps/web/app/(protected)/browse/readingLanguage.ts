@@ -1,14 +1,15 @@
-/** Choose among reading editions that already satisfy the active browse filters. */
+/** Choose among the editions available for this selection. */
 export function defaultReadingLanguage(
   editions: Record<string, { references: string[] }>,
-  matches: string[],
-  source: string | null,
-  target: string | null,
+  languages: string[],
+  preferredReference: string | null,
+  preferredReading: string | null,
   original: string,
 ): string | undefined {
-  const withReference = matches.filter(code => editions[code].references.includes(source ?? "en"));
-  const choices = withReference.length ? withReference : matches;
-  if (target && choices.includes(target)) return target;
+  const withReference = languages.filter(code => editions[code].references.includes(preferredReference ?? "en"));
+  const choices = withReference.length ? withReference : languages;
+  const readingChoices = preferredReference ? choices : languages;
+  if (preferredReading && readingChoices.includes(preferredReading)) return preferredReading;
   return choices.includes(original) ? original : choices[0];
 }
 
@@ -20,7 +21,7 @@ export function resolveReferenceLanguage(
   current?: string,
 ): string {
   if (current && references.includes(current)) return current;
+  if (preferred && references.includes(preferred)) return preferred;
   if (saved && references.includes(saved)) return saved;
-  const defaultReference = preferred || "en";
-  return references.includes(defaultReference) ? defaultReference : references[0];
+  return references.includes("en") ? "en" : references[0];
 }

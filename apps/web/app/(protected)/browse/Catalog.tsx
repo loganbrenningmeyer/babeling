@@ -99,16 +99,16 @@ export default function Catalog({ books }: { books: Book[] }) {
     };
   }
   const [expandedShelf, expandShelf] = useState("");
-  const [confirmed, confirm] = useState<InputSelection | { type: "catalog"; book: Book; reading: string; reference: string } | null>(null);
-  function isConfirmedEdition(book: Book, language: string) {
-    return confirmed?.type === "catalog" && confirmed.book.id === book.id && confirmed.reading === language;
+  const [confirmed, confirm] = useState<InputSelection | { type: "catalog"; book: Book; cardLanguage: string; reading: string; reference: string } | null>(null);
+  function isConfirmedCard(book: Book, language: string) {
+    return confirmed?.type === "catalog" && confirmed.book.id === book.id && confirmed.cardLanguage === language;
   }
   const [requesting, setOpening] = useState(false);
   const [navigating, startNavigation] = useTransition();
   const opening = requesting || navigating;
   const [error, setError] = useState<"signInRequired" | "unavailable" | "openFailed" | "requestFailed" | "">("");
   const languageOptions = (
-    <LanguageOptions label={copy.readingLanguage} languages={languages} selected={active}
+    <LanguageOptions label={copy.catalogLanguageFilter} languages={languages} selected={active}
       name={code => names.of(code) ?? code}
       onToggle={code => setOverride(active.includes(code) ? active.filter(lang => lang !== code) : [...active, code])}
       className="flex w-fit max-w-full flex-wrap [&>button]:px-3" />
@@ -116,13 +116,16 @@ export default function Catalog({ books }: { books: Book[] }) {
   function isHiddenEdition(book: Book, code: string) {
     return hideSaved && Boolean(library?.[book.id]?.[code]);
   }
-  function hasReadingEdition(book: Book, code: string) {
+  function readingLanguages(book: Book) {
+    return Object.keys(book.editions).filter(code => !isHiddenEdition(book, code));
+  }
+  function hasShelfEdition(book: Book, code: string) {
     return book.editions[code] && (!originals || book.original === code)
       && !isHiddenEdition(book, code);
   }
   function matchingLanguages(book: Book) {
     const candidates = active.length ? active : Object.keys(book.editions);
-    return candidates.filter(code => hasReadingEdition(book, code));
+    return candidates.filter(code => hasShelfEdition(book, code));
   }
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -138,7 +141,7 @@ export default function Catalog({ books }: { books: Book[] }) {
   }).sort(compareEntries(active.length === 1 ? active[0] : locale));
   const hiddenMatches = Boolean(normalizedQuery && !filtered.length && matchingBooks.some(book => Object.keys(book.editions).length));
   const otherLanguages = hiddenMatches
-    ? languages.filter(code => !active.includes(code) && matchingBooks.some(book => hasReadingEdition(book, code)))
+    ? languages.filter(code => !active.includes(code) && matchingBooks.some(book => hasShelfEdition(book, code)))
     : [];
   const originalHeading = (languageNames: string) => copy.originals.replace("{language}", languageNames);
   const singleLanguage = active.length === 1 ? active[0] : "";
@@ -149,7 +152,7 @@ export default function Catalog({ books }: { books: Book[] }) {
     shelves = shelfLanguages.flatMap(code => {
       const entries = matchingBooks.flatMap(book => {
         const edition = book.editions[code];
-        if (!hasReadingEdition(book, code)) return [];
+        if (!hasShelfEdition(book, code)) return [];
         return [{ book, language: code, title: edition.title }];
       }).sort(compareEntries(code));
       if (!entries.length && code !== singleLanguage) return [];
@@ -180,11 +183,17 @@ export default function Catalog({ books }: { books: Book[] }) {
       current,
     );
   }
-  function chooseBook(book: Book, language: string) {
-    confirm(isConfirmedEdition(book, language) ? null : {
-      type: "catalog", book, reading: language, reference: resolveReference(book, language),
-    });
+  function chooseBook(book: Book, cardLanguage: string) {
     setError("");
+    if (isConfirmedCard(book, cardLanguage)) {
+      confirm(null);
+      return;
+    }
+    // The language chips and Originals only choose which books appear on the shelves.
+    const reading = defaultReadingLanguage(book.editions, readingLanguages(book), prefs.srcLang, prefs.tgtLang, book.original);
+    if (reading) {
+      confirm({ type: "catalog", book, cardLanguage, reading, reference: resolveReference(book, reading) });
+    }
   }
   async function open() {
     if (opening || confirmed?.type !== "catalog") return;
@@ -223,7 +232,7 @@ export default function Catalog({ books }: { books: Book[] }) {
             <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={code => names.of(code) ?? code}
               source={{
                 label: copy.readingLanguage,
-                languages: Object.keys(confirmed.book.editions).filter(code => !isHiddenEdition(confirmed.book, code)).sort(compareLanguageNames),
+                languages: readingLanguages(confirmed.book).sort(compareLanguageNames),
                 value: confirmed.reading,
                 onChange: code => {
                   confirm({ ...confirmed, reading: code, reference: resolveReference(confirmed.book, code, confirmed.reference) });
@@ -253,13 +262,13 @@ export default function Catalog({ books }: { books: Book[] }) {
       <section aria-label={copy.booksLabel} className={`${readingGrid.pageContent} ${confirmed ? "pb-48" : ""}`}>
         <div className={style.languageFilter}>
           <div className={style.languageRow}>
-            <span className="font-folio text-xs text-muted-foreground">{copy.readingLanguage}</span>
+            <span className="font-folio text-xs text-muted-foreground">{copy.catalogLanguageFilter}</span>
             {languageOptions}
           </div>
           <div className={style.languageDisclosure}>
             <Popover>
               <PopoverTrigger className="group cursor-pointer focus-visible:outline-2 focus-visible:outline-ring inline-flex min-h-10 max-w-full items-center gap-3 border-b border-border-strong text-sm">
-                <span className="decoration-1 underline-offset-4 group-hover:underline">{copy.readingLanguage}</span>
+                <span className="decoration-1 underline-offset-4 group-hover:underline">{copy.catalogLanguageFilter}</span>
                 <span className="font-folio text-index-blue">{languageSummary}</span>
                 <ChevronDown aria-hidden="true" size={15} className="group-aria-expanded:rotate-180 motion-safe:transition-transform" />
               </PopoverTrigger>
@@ -327,7 +336,7 @@ export default function Catalog({ books }: { books: Book[] }) {
                 return (
                   <li key={b.id}>
                     <button
-                      aria-pressed={isConfirmedEdition(b, language)}
+                      aria-pressed={isConfirmedCard(b, language)}
                       className={`${style.catalogEntry} ${
                         list
                           ? style.listRow
@@ -401,7 +410,7 @@ export default function Catalog({ books }: { books: Book[] }) {
                           ) : <span key={code} className={style.emptySlot} aria-hidden="true" />)}
                         </span>
                       )}
-                      {!list && isConfirmedEdition(b, language) && (
+                      {!list && isConfirmedCard(b, language) && (
                         <span className="absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full border border-white bg-paper-index-blue text-white">
                           <Check aria-hidden="true" size={16} strokeWidth={3} />
                         </span>
