@@ -49,6 +49,7 @@ from api.parsing.pdf import PdfDocument, PdfParser, PdfPage
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 logger = logging.getLogger(__name__)
+EPUB_DISPLAY_VERSION = 2
 
 
 def _normalize_text_for_hash(text: str) -> str:
@@ -342,7 +343,7 @@ def _restore_epub_display(db: Session, doc: Document, pages: list[EpubPage]) -> 
         raise mismatch
     for row, display in updates:
         row.display = display
-    doc.epub_display_version = 1
+    doc.epub_display_version = EPUB_DISPLAY_VERSION
 
 
 def _restore_epub_image_blocks(
@@ -510,7 +511,7 @@ def _save_epub_document(
         if existing_doc is not None:
             if existing_doc.source_file_hash == source_file_hash:
                 _repair_epub_section_titles(db, existing_doc.id, file_bytes)
-                if existing_doc.epub_display_version != 1 and not db.scalar(
+                if existing_doc.epub_display_version != EPUB_DISPLAY_VERSION and not db.scalar(
                     select(CatalogEdition.document_id).where(CatalogEdition.document_id == existing_doc.id).limit(1)
                 ):
                     _restore_epub_display(db, existing_doc, epub_pages)
@@ -626,7 +627,7 @@ def _save_epub_document(
         # -------------------------
         block_rows: list[DocumentPageBlock] = []
 
-        doc.epub_display_version = 1
+        doc.epub_display_version = EPUB_DISPLAY_VERSION
         doc.epub_images_complete = True
         for page_i, page in enumerate(epub_pages):
             page_row = page_rows[page_i]
@@ -1073,7 +1074,7 @@ def create_document_with_file(
             )
             if suffix == ".epub":
                 known_file = known_file.where(Document.epub_images_complete.is_(True), or_(
-                    Document.epub_display_version == 1,
+                    Document.epub_display_version == EPUB_DISPLAY_VERSION,
                     select(CatalogEdition.document_id).where(CatalogEdition.document_id == Document.id).exists(),
                 ))
             existing = db.scalar(known_file)

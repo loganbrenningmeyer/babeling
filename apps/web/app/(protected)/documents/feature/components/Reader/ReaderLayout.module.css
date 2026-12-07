@@ -81,6 +81,22 @@
   margin-block-start: 1.25rem;
 }
 
+.passageRows > [data-gap-after="tight"] + [data-paragraph-layout]:not([data-gap-before="spaced"]),
+.passageRows > [data-reading-row]:not([data-gap-after="spaced"], [data-illustration]) + [data-gap-before="tight"],
+.passageRows > [data-heading] + [data-flush]:not([data-gap-before="spaced"]) {
+  margin-block-start: 0;
+}
+
+/* Use the same pane width to cap both halves of a hanging indent. */
+.epubMeasure {
+  container-type: inline-size;
+}
+
+/* Inline-block word targets must not indent their own contents a second time. */
+.formattedText > *, .formattedText [data-epub-token] {
+  text-indent: 0;
+}
+
 .passageRows > [data-illustration] + *,
 .passageRows > * + [data-illustration] {
   margin-block-start: 1.75rem;

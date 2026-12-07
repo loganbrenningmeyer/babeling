@@ -15,7 +15,7 @@ import type { BlurMode } from "../../types/blur";
 import type { LoadedDocumentImage, SavedPageBlock } from "../../types/document";
 import type { ReaderSession } from "../../types/readerSession";
 import layout from "./ReaderLayout.module.css";
-import { PreviewRuns } from "./epubDisplay";
+import { firstLineStyle, PreviewRuns } from "./epubDisplay";
 import { getBlockStyle } from "./blockStyle";
 
 export type ReaderPane = "study" | "help";
@@ -456,6 +456,7 @@ export function ParagraphGrid({
                 previewSentence={previewSentence}
                 display={isSwapped ? row.display : undefined}
                 align={row.display?.align}
+                paragraphIndent={row.display?.verse && !isSwapped ? undefined : row.display?.paragraph?.indent}
                 words={targetSlice.words}
                 spaces={targetSlice.spaces}
                 indexOffset={targetSlice.offset}
@@ -476,6 +477,7 @@ export function ParagraphGrid({
               <HoverText
                 display={!isSwapped ? row.display : undefined}
                 align={row.display?.align}
+                paragraphIndent={row.display?.verse && isSwapped ? undefined : row.display?.paragraph?.indent}
                 words={sourceSlice.words}
                 previewSentence={previewSentence}
                 spaces={sourceSlice.spaces}
@@ -517,7 +519,8 @@ export function ParagraphGrid({
                   readerFonts[readerFont].className, "whitespace-pre-wrap text-left",
                   isHelp ? referenceTextClass : blockStyle.textClassName,
                   isHelp && hideHelp && ["select-none", layout.blurredText],
-                )} style={{ textAlign: row.display?.align }}><PreviewRuns text={value}
+                )} style={{ textAlign: row.display?.align, ...firstLineStyle(
+                  row.display?.verse && isHelp === isSwapped ? undefined : row.display?.paragraph?.indent) }}><PreviewRuns text={value}
                   display={isHelp !== isSwapped ? row.display : undefined} /></p>
               );
             };
@@ -526,13 +529,16 @@ export function ParagraphGrid({
           }
 
           return (
-            <div key={row.key} data-reading-row data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
+            <div key={row.key} data-reading-row data-paragraph-layout={row.display?.paragraph ? true : undefined}
+              data-gap-before={row.display?.paragraph?.before}
+              data-gap-after={row.display?.paragraph?.after} data-heading={/^h[1-6]$/.test(row.tag ?? "") || undefined}
+              data-flush={row.display?.paragraph?.indent === "0" || undefined} data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
               <div className={layout.cell} inert={expandedPane === "help"}>
-                <div className={cn(blockStyle.wrapperClassName, row.display?.verse && "px-[5%]")}>{study}</div>
+                <div className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>{study}</div>
               </div>
 
               <div className={layout.cell} inert={expandedPane === "study"}>
-                <div className={cn(blockStyle.wrapperClassName, row.display?.verse && "px-[5%]")}>{help}</div>
+                <div className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>{help}</div>
               </div>
             </div>
           );

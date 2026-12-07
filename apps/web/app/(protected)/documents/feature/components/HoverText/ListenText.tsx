@@ -1,4 +1,4 @@
-import { indentStyle, runStyle, type tokenPresentation } from "../Reader/epubDisplay";
+import { type clusterLines, renderLines, indentStyle, runStyle, type tokenPresentation } from "../Reader/epubDisplay";
 import { Fragment, useState } from "react";
 import type { ObservePronunciation } from "@/app/hooks/usePronunciation";
 import { useSpokenPassage } from "./useSpokenPassage";
@@ -13,7 +13,8 @@ export type ListenSelection = {
   onPlay: (text: string, observe: ObservePronunciation) => void;
 };
 
-export function ListenText({ presentation, clusters, words, spaces, offset, listen, isPreviewed, highlightClassName }: {
+export function ListenText({ lines, presentation, clusters, words, spaces, offset, listen, isPreviewed, highlightClassName }: {
+  lines?: ReturnType<typeof clusterLines>;
   presentation?: ReturnType<typeof tokenPresentation>;
   clusters: Cluster[];
   words: string[];
@@ -28,7 +29,7 @@ export function ListenText({ presentation, clusters, words, spaces, offset, list
   const cue = spoken?.cue;
 
   function afterSpace(cluster: Cluster, next?: Cluster) {
-    if (!cluster.afterSpace) return null;
+    if (!cluster.afterSpace || (lines && presentation?.lineStarts?.has(cluster.end + 1))) return null;
     return (
       <span className={cn(styles.ink, cue && cluster.wordText && next?.wordText
         && !cluster.afterWord && !next.beforeWord && cluster.start >= cue.first
@@ -53,8 +54,10 @@ export function ListenText({ presentation, clusters, words, spaces, offset, list
     previousId = id;
   }
 
-  return groups.map(group => {
+  // A sentence or paragraph can cross visual verse lines. Each fragment plays its full saved group.
+  function renderGroup(group: Cluster[], fragment: Cluster[]) {
     const start = group[0].start;
+    const fragmentEnd = fragment[fragment.length - 1];
     const last = group[group.length - 1];
     const resumePreview = () => {
       if (finishedStart === start) setFinishedStart(null);
@@ -65,7 +68,7 @@ export function ListenText({ presentation, clusters, words, spaces, offset, list
       if (text) listen.onPlay(text, observePassage(group, () => setFinishedStart(start)));
     };
     return (
-      <Fragment key={start}>
+      <Fragment key={fragment[0].start}>
         <span
           role="button" tabIndex={0}
           className={cn(styles.passage, "cursor-pointer")}
@@ -80,9 +83,9 @@ export function ListenText({ presentation, clusters, words, spaces, offset, list
             }
           }}
         >
-          {group.map((cluster, i) => (
+          {fragment.map((cluster, i) => (
             <Fragment key={cluster.start}>
-              <span style={{ ...runStyle(presentation?.styles[cluster.anchorLocalIndex]), ...indentStyle(presentation?.indents[cluster.start]) }}
+              <span data-epub-token="" style={{ ...runStyle(presentation?.styles[cluster.anchorLocalIndex]), ...indentStyle(lines ? undefined : presentation?.indents[cluster.start]) }}
                 data-preview-underline={isPreviewed(cluster.anchorLocalIndex) || undefined}
                 className={cn("inline-block", styles.ink)}
                 data-speaking={spoken && cluster.start >= spoken.start && cluster.end <= spoken.end || undefined}>
@@ -92,12 +95,26 @@ export function ListenText({ presentation, clusters, words, spaces, offset, list
                   : cluster.wordText}
                 {cluster.afterWord}
               </span>
-              {cluster !== last && afterSpace(cluster, group[i + 1])}
+              {cluster !== fragmentEnd && afterSpace(cluster, fragment[i + 1])}
             </Fragment>
           ))}
         </span>
-        {afterSpace(last)}
+        {afterSpace(fragmentEnd)}
       </Fragment>
     );
+  }
+
+  if (!lines) return groups.map(group => renderGroup(group, group));
+  const groupAt = groups.flatMap(group => group.map(() => group));
+  return renderLines(lines, clusters.length, (start, end) => {
+    const fragments = [];
+    while (start < end) {
+      const group = groupAt[start];
+      let next = start + 1;
+      while (next < end && groupAt[next] === group) next++;
+      fragments.push(renderGroup(group, clusters.slice(start, next)));
+      start = next;
+    }
+    return fragments;
   });
 }

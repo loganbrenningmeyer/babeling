@@ -1,4 +1,4 @@
-import { tokenPresentation, runStyle, indentStyle } from "../Reader/epubDisplay";
+import { clusterLines, firstLineStyle, renderLines, tokenPresentation, runStyle, indentStyle } from "../Reader/epubDisplay";
 import type { EpubDisplay } from "../../types/document";
 import { definitionSelectionClass } from "@/lib/appearance";
 import React from "react";
@@ -30,6 +30,7 @@ type BlurConfig = {
 type HoverTextProps = {
   display?: EpubDisplay | null;
   align?: EpubDisplay["align"];
+  paragraphIndent?: string;
   words: string[];
   spaces: string[];
   indexOffset?: number;
@@ -72,7 +73,7 @@ function blurIndexAtPointer(event: React.MouseEvent<HTMLElement>) {
 }
 
 export function HoverText({
-  display, align,
+  display, align, paragraphIndent,
   words,
   spaces,
   indexOffset = 0,
@@ -97,6 +98,7 @@ export function HoverText({
   const visualSpaces = presentation?.displaySpaces ?? spaces;
   const clusters = useMemo(() => buildClusters(words, visualSpaces), [words, visualSpaces]);
 
+  const lines = useMemo(() => clusterLines(clusters, presentation), [clusters, presentation]);
   const passage = useRef<HTMLDivElement>(null);
   const [lineEnd, setLineEnd] = useState<number | null>(null);
   const selectedWord = selectedIndices[0];
@@ -105,23 +107,23 @@ export function HoverText({
   useLayoutEffect(() => {
     const root = passage.current;
     if (!root || !hasNote || listen || selectedCluster < 0) return;
-    const renderedClusters = root.querySelectorAll<HTMLElement>(":scope > [data-hover-cluster]");
+    const renderedClusters = root.querySelectorAll<HTMLElement>("[data-hover-cluster]");
     const selected = renderedClusters[selectedCluster]?.firstElementChild;
     if (!selected) return;
 
     function measure() {
       if (!root) return;
       // Measure uninterrupted text without changing the live pane's scroll height.
-      const copy = root.cloneNode(false) as HTMLElement;
+      const copy = root.cloneNode(true) as HTMLElement;
       Object.assign(copy.style, {
         position: "fixed", top: "0", left: "0", width: getComputedStyle(root).width,
         height: "0", overflow: "hidden", visibility: "hidden", pointerEvents: "none",
       });
       copy.inert = true;
-      for (const cluster of renderedClusters) copy.appendChild(cluster.cloneNode(true));
+      copy.querySelector("[data-annotation]")?.remove();
       root.after(copy);
       try {
-        const tokens = copy.children;
+        const tokens = copy.querySelectorAll<HTMLElement>("[data-hover-cluster]");
         const top = tokens[selectedCluster].firstElementChild!.getBoundingClientRect().top;
         let end = selectedCluster;
         while (end + 1 < tokens.length &&
@@ -149,7 +151,7 @@ export function HoverText({
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", measure);
     };
-  }, [hasNote, selectedCluster, readerFont, listen, words.length, indexOffset]);
+  }, [hasNote, selectedCluster, readerFont, listen, words.length, indexOffset, paragraphIndent, lines]);
 
   // Toggle blur/unblur (initially all blurred source)
   const [internalBlurred, internalSetBlurred] = useState<Set<number>>(() =>
@@ -292,7 +294,8 @@ export function HoverText({
     return (
       <span key={baseIndex} data-hover-cluster="" data-blur-index={areaBlur ? baseIndex : undefined} className="inline">
         <span
-          style={{ ...runStyle(presentation?.styles[c.anchorLocalIndex]), ...indentStyle(presentation?.indents[c.start]) }}
+          data-epub-token=""
+          style={{ ...runStyle(presentation?.styles[c.anchorLocalIndex]), ...indentStyle(lines ? undefined : presentation?.indents[c.start]) }}
           data-speaking={speaking || undefined}
           data-study-sentence={sentenceIds?.[baseIndex]}
           data-preview-underline={(!isBlurred && isPreviewed(c.anchorLocalIndex)) || undefined}
@@ -326,24 +329,26 @@ export function HoverText({
           data-preview-underline={(!isBlurred && !isConcealed(position + 1) && position + 1 < clusters.length
             && isPreviewed(c.end) && isPreviewed(c.end + 1)) || undefined}
           className={cn("select-none whitespace-pre-wrap", sentenceIds && listenStyles.ink, joinNext && markClass)}>
-          {renderSpace(c.afterSpace)}
+          {renderSpace(lines && presentation?.lineStarts?.has(c.end + 1) ? "" : c.afterSpace)}
         </span>
       </span>
     );
   });
   // The text line already contributes half its leading at the edge facing the card.
   const annotationRow = annotation && (
-    <div key="definition" className="flow-root py-[calc(0.5lh_-_0.5em)] whitespace-normal font-ui font-normal not-italic tracking-normal">
+    <div data-annotation="" key="definition" className="flow-root py-[calc(0.5lh_-_0.5em)] whitespace-normal font-ui font-normal not-italic tracking-normal">
       {annotation}
     </div>
   );
-  if (annotationRow && !listen) {
-    const insertion = Math.min((lineEnd ?? tokens.length - 1) + 1, tokens.length);
-    tokens.splice(insertion, 0, annotationRow);
-  }
+  const renderTokens = (start: number, end: number) => {
+    const result = tokens.slice(start, end);
+    const insertion = (lineEnd ?? tokens.length - 1) + 1;
+    if (annotationRow && start < insertion && insertion <= end) result.splice(insertion - start, 0, annotationRow);
+    return result;
+  };
 
   return (
-    <div ref={passage} style={{ textAlign: align }} role={hasNote ? undefined : "paragraph"}
+    <div ref={passage} style={{ textAlign: align, ...firstLineStyle(paragraphIndent) }} role={hasNote ? undefined : "paragraph"}
       onClick={areaBlur && (event => {
         if (event.target instanceof Element && event.target.closest("[data-blur-word]")) return;
         if (window.getSelection()?.isCollapsed === false) return;
@@ -362,15 +367,16 @@ export function HoverText({
       className={cn(
         readerFonts[readerFont].className,
         "whitespace-pre-wrap text-left",
+        (paragraphIndent || lines) && layout.formattedText,
         areaBlur && "cursor-pointer",
         disabled ? "pointer-events-none" : "",  
         className
       )}
     >
       {listen ? (
-        <ListenText presentation={presentation} clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
+        <ListenText lines={lines} presentation={presentation} clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
           isPreviewed={isPreviewed} highlightClassName={highlightClassName} />
-      ) : tokens}
+      ) : renderLines(lines, tokens.length, renderTokens)}
       {listen && annotationRow}
     </div>
   )

@@ -77,12 +77,16 @@ class EpubReuploadTests(unittest.TestCase):
         book.set_language("en")
         chapter = epub.EpubHtml(uid="story", file_name="story.xhtml", title="Story")
         sheet = epub.EpubItem(uid="sheet", file_name="style.css", media_type="text/css",
-                             content=b".center {text-align:center}.poem .i2 {margin-left:2em;display:block}")
+                             content=(b".center {text-align:center}.poem .i2 {margin-left:2em;display:block}"
+                                      b".chapter {text-indent:4em}.chapter > p {margin:0}"
+                                      b".chapter > h2+p {text-indent:0}"))
         book.add_item(sheet)
         chapter.add_link(href="style.css", rel="stylesheet", type="text/css")
         chapter.content = ('<p class="center">Moral</p>'
                            '<div class="poem"><i><span>First line</span><br/>'
-                           '<span class="i2">Second line</span></i></div>')
+                           '<span class="i2">Second line</span></i></div>'
+                           '<div class="chapter"><h2>Chapter one</h2><p>The opener.</p>'
+                           '<p>Second paragraph.</p><p>Third paragraph.</p></div>')
         book.add_item(chapter)
         book.add_item(epub.EpubNcx())
         book.spine = [chapter]
@@ -113,7 +117,19 @@ class EpubReuploadTests(unittest.TestCase):
         rows[1].text = "First line Second line"
         self.db.commit()
         self.assertEqual(upload(), imported)
-        self.assertEqual(document.epub_display_version, 1)
+        self.assertEqual(document.epub_display_version, 2)
+
+        # Re-upload the same bytes over a version-one library entry.
+        document.epub_display_version = 1
+        for row in rows[3:]:
+            row.display = None
+        self.db.commit()
+        self.assertEqual(upload(), imported)
+        self.assertEqual([row.display["paragraph"] for row in rows[3:]], [
+            {"indent": indent, "before": "tight", "after": "tight"}
+            for indent in ("0", "1.25em", "1.25em")
+        ])
+        self.assertEqual(document.epub_display_version, 2)
 
         # A published edition may point to a previously uploaded document.
         # Its formatting must stay under the catalog publication workflow.

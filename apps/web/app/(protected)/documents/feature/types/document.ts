@@ -16,10 +16,16 @@ export type EpubRun = {
   italic?: boolean;
   bold?: boolean;
   breaks?: number;
-  indent?: number;
+  indent?: number | string;
+  lineIndent?: string;
 };
 export type EpubDisplay = {
   verse?: boolean;
+  paragraph?: {
+    indent?: string;
+    before?: "tight" | "spaced";
+    after?: "tight" | "spaced";
+  };
   align?: "left" | "right" | "center" | "justify";
   runs?: EpubRun[];
 };

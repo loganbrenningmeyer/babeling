@@ -32,6 +32,34 @@ class EpubTocTests(unittest.TestCase):
             ("Chapter One", ["Chapter One", "Chapter text."]),
         ])
 
+    def test_prose_spacing_hanging_and_verse_exceptions(self):
+        book = epub.EpubBook()
+        doc = epub.EpubHtml(uid="style", file_name="style.xhtml")
+        doc.content = """<html><head><style>
+            .chapter {text-indent:2em}
+            .chapter p:first-of-type {text-indent:0 !important}
+            .spaced {margin-block:1em 2em; text-indent:0}
+            .hanging {text-indent:-1.5em; margin:0 .5em}
+            .poem p {text-indent:3em}
+            .poem span {display:block; text-indent:-2em}
+        </style></head><body>
+            <div class="chapter"><p style="text-indent:3em">Open</p><p>Continue</p>
+            <p class="spaced">Space</p><p class="hanging">Hang</p></div>
+            <div class="poem"><p>Verse</p><div><span>One</span><span>Two</span></div></div>
+            <p>Plain</p></body></html>"""
+        book.add_item(doc)
+        book.spine = [("style", "yes")]
+        book.toc = [epub.Link("style.xhtml", "Style")]
+        sections, _ = EpubParser().get_sections(book)
+        display = {b["text"]: b["display"] for b in sections[0]["blocks"]}
+        self.assertEqual(display["Open"]["paragraph"], {"indent": "0"})
+        self.assertEqual(display["Continue"]["paragraph"], {"indent": "1.25em", "before": "tight", "after": "tight"})
+        self.assertEqual(display["Space"]["paragraph"], {"indent": "0", "before": "spaced", "after": "spaced"})
+        self.assertEqual(display["Hang"]["paragraph"], {"indent": "-1.5em", "before": "tight", "after": "tight"})
+        self.assertEqual(display["Verse"]["paragraph"], {"indent": "3em"})
+        self.assertEqual([r["lineIndent"] for r in display["One Two"]["runs"]], ["-2em", "-2em"])
+        self.assertIsNone(display["Plain"])
+
     def test_verse_container_and_hidden_indent_are_not_reader_lines(self):
         book = epub.EpubBook()
         doc = epub.EpubHtml(uid="verse", file_name="verse.xhtml")
