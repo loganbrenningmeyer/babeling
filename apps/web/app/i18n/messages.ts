@@ -338,6 +338,8 @@ type MessagesSchema = {
     continueIn: string;
     loading: string;
     searchLibrary: string;
+    personalOnly: string;
+    noPersonalTexts: string;
     noSearchResults: string;
     oneDocument: string;
     manyDocuments: string;
@@ -743,6 +745,8 @@ export const en = {
     continueIn: "Continue in",
     loading: "Loading",
     searchLibrary: "Search library...",
+    personalOnly: "My texts only",
+    noPersonalTexts: "No personal texts in your library yet.",
     sortBy: "Sort by",
     sortGlossary: "Sort vocabulary",
     recentlyRead: "Recently read",
@@ -1148,6 +1152,8 @@ export const es = {
     continueIn: "Continuar en",
     loading: "Cargando",
     searchLibrary: "Buscar en la biblioteca...",
+    personalOnly: "Solo mis textos",
+    noPersonalTexts: "Todavía no tienes textos propios en tu biblioteca.",
     sortBy: "Ordenar por",
     sortGlossary: "Ordenar vocabulario",
     recentlyRead: "Leídos recientemente",
@@ -1553,6 +1559,8 @@ export const fr = {
     continueIn: "Continuer en",
     loading: "Chargement",
     searchLibrary: "Rechercher dans la bibliothèque...",
+    personalOnly: "Mes textes uniquement",
+    noPersonalTexts: "Votre bibliothèque ne contient pas encore de textes personnels.",
     sortBy: "Trier par",
     sortGlossary: "Trier le vocabulaire",
     recentlyRead: "Récemment lus",
@@ -1958,6 +1966,8 @@ export const de = {
     continueIn: "Weiter auf",
     loading: "Wird geladen",
     searchLibrary: "Bibliothek durchsuchen...",
+    personalOnly: "Nur meine Texte",
+    noPersonalTexts: "Du hast noch keine eigenen Texte in deiner Bibliothek.",
     sortBy: "Sortieren nach",
     sortGlossary: "Wortschatz sortieren",
     recentlyRead: "Zuletzt gelesen",
@@ -2363,6 +2373,8 @@ export const it = {
     continueIn: "Continua in",
     loading: "Caricamento",
     searchLibrary: "Cerca nella biblioteca...",
+    personalOnly: "Solo i miei testi",
+    noPersonalTexts: "Non hai ancora testi personali nella tua biblioteca.",
     sortBy: "Ordina per",
     sortGlossary: "Ordina vocabolario",
     recentlyRead: "Letti di recente",

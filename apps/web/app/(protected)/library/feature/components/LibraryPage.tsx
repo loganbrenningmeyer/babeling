@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { compareAuthors } from "@/lib/compareAuthors";
 import { BookSearch } from "@/app/components/BookSearch";
+import { ReadingFilterToggle } from "@/app/components/ReadingFilterToggle";
 import { ReadingViewSwitch } from "@/app/components/ReadingViewSwitch";
 import readingGrid from "@/app/components/ReadingGrid.module.css";
 import { ReadingShelf } from "@/app/components/ReadingShelf";
@@ -24,23 +25,27 @@ export function LibraryPage({ works }: { works: LibraryWork[] }) {
   const [grouping, setGrouping] = useState<typeof groupOptions[number]>("none");
   const [list, setList] = useState(false);
   const [query, setQuery] = useState("");
+  const [personalOnly, setPersonalOnly] = useState(false);
   const normalizedQuery = query.trim().toLocaleLowerCase();
 
+  const filteredWorks = useMemo(() => personalOnly
+    ? works.filter(work => !work.recent.catalogBookId)
+    : works, [works, personalOnly]);
   const recentWorks = useMemo(() => {
     const lastRead = (work: LibraryWork) => Date.parse(work.readings[0]?.lastReadAt ?? work.recent.lastOpenedAt ?? "") || 0;
-    return [...works].sort((a, b) => lastRead(b) - lastRead(a));
-  }, [works]);
+    return [...filteredWorks].sort((a, b) => lastRead(b) - lastRead(a));
+  }, [filteredWorks]);
   const resumeWork = recentWorks.find(work => work.readings.length > 0);
 
   const sortedDocuments = useMemo(() => {
     if (documentSort === "recent") return recentWorks;
     const collator = new Intl.Collator(toUiLang(uiLang), { sensitivity: "base" });
 
-    return [...works].sort((a, b) => {
+    return [...filteredWorks].sort((a, b) => {
       const byAuthor = documentSort === "author" ? compareAuthors(a.authorSortName, b.authorSortName, collator) : 0;
       return byAuthor || collator.compare(a.title ?? "", b.title ?? "");
     });
-  }, [works, recentWorks, documentSort, uiLang]);
+  }, [filteredWorks, recentWorks, documentSort, uiLang]);
 
   const visibleWorks = normalizedQuery ? sortedDocuments.filter(work =>
     [work.title, work.author, work.authorSortName, ...work.editions.map(edition => edition.title)]
@@ -64,6 +69,7 @@ export function LibraryPage({ works }: { works: LibraryWork[] }) {
       {!normalizedQuery && resumeWork && <ContinueReadingBanner work={resumeWork} />}
       <div className={`${readingGrid.toolbarGap} flex flex-wrap items-center justify-between gap-3 ${sections.length ? "" : "border-b border-border-strong"}`}>
         <BookSearch query={query} onChange={setQuery} label={m.library.searchLibrary} />
+        <ReadingFilterToggle label={m.library.personalOnly} pressed={personalOnly} onClick={() => setPersonalOnly(value => !value)} />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <ArrangeBy
             sort={{ label: m.library.sortBy, triggerLabel: m.browse.sort, options: sortOptions, selected: documentSort,
@@ -80,7 +86,11 @@ export function LibraryPage({ works }: { works: LibraryWork[] }) {
         </ReadingShelf>
       )) : visibleWorks.length > 0 ? (
         <div className={list ? undefined : "pt-3"}><LibraryEntries works={visibleWorks} list={list} /></div>
-      ) : <p role="status" className="border-b border-border py-4 text-sm text-muted-foreground">{m.library.noSearchResults}</p>}
+      ) : (
+        <p role="status" className="border-b border-border py-4 text-sm text-muted-foreground">
+          {filteredWorks.length ? m.library.noSearchResults : m.library.noPersonalTexts}
+        </p>
+      )}
     </div>
   );
 }

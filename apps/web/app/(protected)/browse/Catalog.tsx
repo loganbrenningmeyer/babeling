@@ -8,6 +8,7 @@ import Image from "next/image";
 import { BookOpen, Check, ChevronDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TRANSLATION_LANGS } from "@/types/langs";
+import { ReadingFilterToggle } from "@/app/components/ReadingFilterToggle";
 import { ReadingViewSwitch } from "@/app/components/ReadingViewSwitch";
 import caption from "@/app/components/ReadingCaption.module.css";
 import readingGrid from "@/app/components/ReadingGrid.module.css";
@@ -46,20 +47,6 @@ async function fetchCatalogLibrary(): Promise<CatalogLibrary> {
   const res = await fetch("/api/catalog/library", { cache: "no-store" });
   if (!res.ok) throw new Error("Could not load catalog library status.");
   return res.json();
-}
-
-function CatalogFilter({ label, pressed, disabled, onClick }: {
-  label: string; pressed: boolean; disabled?: boolean; onClick: () => void;
-}) {
-  return (
-    <button type="button" aria-pressed={pressed} disabled={disabled}
-      className={style.originalsButton} onClick={onClick}>
-      <span aria-hidden="true" className={style.originalsIndicator}>
-        {pressed && <Check size={12} strokeWidth={2.5} />}
-      </span>
-      <span>{label}</span>
-    </button>
-  );
 }
 
 export default function Catalog({ books }: { books: Book[] }) {
@@ -285,9 +272,9 @@ export default function Catalog({ books }: { books: Book[] }) {
         <div className={`${readingGrid.toolbarGap} mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}>
           <BookSearch query={query} onChange={setQuery} label={copy.searchCatalog} />
           <div className="flex flex-wrap items-center gap-2">
-            <CatalogFilter label={copy.originalsOnly} pressed={originals} onClick={() => setOriginals(!originals)} />
+            <ReadingFilterToggle label={copy.originalsOnly} pressed={originals} onClick={() => setOriginals(!originals)} />
             {isSignedIn && (
-              <CatalogFilter label={copy.hideLibraryBooks} pressed={hideSaved} disabled={!library}
+              <ReadingFilterToggle label={copy.hideLibraryBooks} pressed={hideSaved} disabled={!library}
                 onClick={() => {
                   setLibraryFilterUser(hideSaved ? null : userId ?? null);
                   if (!hideSaved && confirmed?.type === "catalog" && library?.[confirmed.book.id]?.[confirmed.reading]) {

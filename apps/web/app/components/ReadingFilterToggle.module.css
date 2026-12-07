@@ -1,0 +1,28 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-inline: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: 400 13px/1.25 var(--font-mono);
+  cursor: pointer;
+}
+
+.indicator {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentColor;
+}
+
+@media (hover: hover) {
+  .button:hover { text-decoration: underline; text-underline-offset: .25rem; }
+}
+
+.button[aria-pressed="true"] { color: var(--index-blue); }
+.button:focus-visible { outline: 2px solid var(--index-blue); outline-offset: 3px; }
