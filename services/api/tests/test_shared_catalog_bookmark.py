@@ -7,6 +7,7 @@ from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, CatalogLanguagePair, Document, DocumentImage,
     DocumentReadProgress, EditorialCover, UserDocuments,
 )
+from api.database.models.catalog import CatalogPreviousEdition
 from api.routes.catalog import OpenEdition, catalog_library, open_edition
 from api.routes.documents import save_study_direction
 from api.schemas.documents import DocumentStudyDirection
@@ -18,7 +19,7 @@ class SharedCatalogBookmarkTest(unittest.TestCase):
         self.addCleanup(engine.dispose)
         schema = MetaData()
         for model in (AppUser, Document, DocumentImage, UserDocuments, DocumentReadProgress,
-                      CatalogBook, CatalogEdition, CatalogLanguagePair, EditorialCover):
+                      CatalogBook, CatalogEdition, CatalogPreviousEdition, CatalogLanguagePair, EditorialCover):
             table = model.__table__.to_metadata(schema)
             if "id" in table.c and model is not EditorialCover:
                 table.c.id.type = Integer()
@@ -55,3 +56,15 @@ class SharedCatalogBookmarkTest(unittest.TestCase):
             self.assertEqual(db.scalars(select(UserDocuments)).one().study_directions, {"en": False, "de": True})
             self.assertEqual(sorted((r.tgt_lang, r.current_page_number) for r in db.scalars(select(DocumentReadProgress))),
                              [("de", 1), ("en", 37)])
+
+            # Repagination publishes a new French document, but the saved page
+            # still belongs to the old one in either reading orientation.
+            replacement = Document(title="Contes", src_text="new", src_text_hash="new", src_lang="fr",
+                                   source_kind="txt", total_pages=53)
+            db.add(replacement)
+            db.flush()
+            db.get(CatalogEdition, ("perrault", "fr")).document_id = replacement.id
+            db.add(CatalogPreviousEdition(book_id="perrault", lang="fr", document_id=docs["fr"]))
+            db.commit()
+            self.assertEqual(open_pair("en", "fr"), {"documentId": docs["fr"], "page": 37, "target": "en"})
+            self.assertEqual(catalog_library(db, user)["perrault"]["en"]["page"], 37)

@@ -27,19 +27,20 @@ from api.schemas.read_progress import SaveReadProgressRequest
 from api.schemas.translate import TranslateResponse
 from api.services.personal_translations import progress_for_page, generate_page, generate_page_steps
 from api.services.translation_pipeline import TranslationFailedError
+from api.services.catalog_payloads import catalog_alignment
 from api.services.aligner import saved_reader_alignment, upgrade_saved_alignment
 
 router = APIRouter(prefix="/page_translations", tags=["page_translations"])
 
 
-def _serialize_page_translation(row: PageTranslation) -> PageTranslationOut:
+def _serialize_page_translation(row: PageTranslation, alignment) -> PageTranslationOut:
     return PageTranslationOut(
         id=row.id,
         document_page_id=row.document_page_id,
         src_lang=row.src_lang,
         tgt_lang=row.tgt_lang,
         translated_text=row.translated_text,
-        alignment_data=saved_reader_alignment(row.alignment_data, row.src_lang, row.tgt_lang),
+        alignment_data=saved_reader_alignment(alignment, row.src_lang, row.tgt_lang),
         created_at=row.created_at.isoformat() if row.created_at else None,
     )
 
@@ -168,10 +169,11 @@ def load_page_translation(
     ).scalars().first()
 
     # Refresh older highlights on request. Only replace the payload we scored.
+    alignment = catalog_alignment(db, row) if row is not None else None
     if row is not None and request.method == "PATCH":
         previous = row.alignment_data
-        upgraded = upgrade_saved_alignment(previous, src_lang, tgt_lang)
-        if upgraded is not previous:
+        upgraded = upgrade_saved_alignment(alignment, src_lang, tgt_lang)
+        if upgraded is not alignment:
             db.execute(
                 update(PageTranslation)
                 .where(PageTranslation.id == row.id, PageTranslation.alignment_data == previous)
@@ -180,8 +182,9 @@ def load_page_translation(
             )
             db.commit()
             db.refresh(row)
+            alignment = catalog_alignment(db, row)
     return PageTranslationResponse(
-        page_translation=_serialize_page_translation(row) if row else None, refresh_personal=refresh_personal
+        page_translation=_serialize_page_translation(row, alignment) if row else None, refresh_personal=refresh_personal
     )
 
 # -------------------------
@@ -226,13 +229,13 @@ def save_page_translation(
             db.commit()
             db.refresh(row)
 
-            return PageTranslationResponse(page_translation=_serialize_page_translation(row))
+            return PageTranslationResponse(page_translation=_serialize_page_translation(row, catalog_alignment(db, row)))
         
         # -------------------------
         # Return existing page translation
         # -------------------------
         else:
-            return PageTranslationResponse(page_translation=_serialize_page_translation(row))
+            return PageTranslationResponse(page_translation=_serialize_page_translation(row, catalog_alignment(db, row)))
 
     except SQLAlchemyError as e:
         db.rollback()

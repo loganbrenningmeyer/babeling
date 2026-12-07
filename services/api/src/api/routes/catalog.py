@@ -1,12 +1,13 @@
 """Browse published editions and open one through the normal library membership."""
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
-from sqlalchemy import or_, case, select, func
+from sqlalchemy import or_, case, select, func, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from api.auth.users import get_current_app_user
 from api.database.db import get_db
+from api.database.models.catalog import reader_catalog_editions
 from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, CatalogLanguagePair, Document, DocumentImage,
     DocumentReadProgress, EditorialCover, UserDocuments,
@@ -18,26 +19,42 @@ router = APIRouter(prefix="/catalog", tags=["catalog"])
 @router.get("")
 def catalog(db: Session = Depends(get_db)):
     editions = db.execute(
-        select(CatalogBook, CatalogEdition, CatalogLanguagePair.reference_lang,
-               Document.cover_image_id, Document.editorial_cover_id, Document.total_pages)
+        select(CatalogBook.book_id, CatalogBook.author, CatalogBook.original_lang, CatalogBook.genres,
+               CatalogBook.cover_path, CatalogEdition.lang, CatalogEdition.display_title,
+               CatalogLanguagePair.reference_lang, Document.cover_image_id, Document.editorial_cover_id,
+               Document.total_pages)
+        .select_from(CatalogBook)
         .join(CatalogEdition, CatalogEdition.book_id == CatalogBook.book_id)
         .join(Document, Document.id == CatalogEdition.document_id)
         .join(CatalogLanguagePair, (CatalogLanguagePair.book_id == CatalogEdition.book_id)
               & (CatalogLanguagePair.reading_lang == CatalogEdition.lang))
+        .where(CatalogBook.catalog_release.is_(None))
         .order_by(CatalogBook.book_id, CatalogEdition.lang, CatalogLanguagePair.reference_lang)
-    )
+    ).all()
+    if db.scalar(select(CatalogBook.book_id).where(CatalogBook.catalog_release.is_not(None)).limit(1)):
+        # The listing lives beside the published EPUB content. Local identities
+        # pin the specific book revisions that can be opened by this application.
+        editions.extend(db.execute(text("""
+            SELECT r.book_id,r.author,r.original_lang,r.genres,r.cover_path,r.lang,r.display_title,
+                   r.reference_lang,d.cover_image_id,r.editorial_cover_id,r.total_pages
+              FROM catalog_payload.reader_listing r
+              JOIN catalog_books b ON b.book_id=r.book_id AND b.build_signature=r.build_signature
+              JOIN catalog_editions e ON e.book_id=b.book_id AND e.lang=r.lang
+              JOIN documents d ON d.id=e.document_id AND d.src_text_hash=r.edition_hash
+             WHERE b.catalog_release IS NOT NULL
+             ORDER BY r.book_id,r.lang,r.reference_lang
+        """)).all())
     cards = {}
-    for book, edition, reference, cover_image_id, editorial_cover_id, total_pages in editions:
-        card = cards.setdefault(book.book_id, dict(
-            id=book.book_id, author=book.author, original=book.original_lang,
-            genres=book.genres, cover=book.cover_path, editions={},
+    for book_id, author, original, genres, cover, lang, title, reference, image_id, editorial_id, pages in editions:
+        card = cards.setdefault(book_id, dict(
+            id=book_id, author=author, original=original, genres=genres, cover=cover, editions={},
         ))
-        if edition.lang == book.original_lang:
-            if editorial_cover_id:
-                card["cover"] = EditorialCover.url(editorial_cover_id)
-            elif cover_image_id is not None:
-                card["cover"] = f"/api/catalog/{book.book_id}/cover"
-        available = card["editions"].setdefault(edition.lang, dict(title=edition.display_title, totalPages=total_pages, references=[]))
+        if lang == original:
+            if editorial_id:
+                card["cover"] = EditorialCover.url(editorial_id)
+            elif image_id is not None:
+                card["cover"] = f"/api/catalog/{book_id}/cover"
+        available = card["editions"].setdefault(lang, dict(title=title, totalPages=pages, references=[]))
         available["references"].append(reference)
     return list(cards.values())
 
@@ -45,17 +62,18 @@ def catalog(db: Session = Depends(get_db)):
 @router.get("/library")
 def catalog_library(db: Session = Depends(get_db), user: AppUser = Depends(get_current_app_user)):
     # Include memberships without progress and ignore references no longer offered for this edition.
+    ed = reader_catalog_editions()
     matching_pair = select(CatalogLanguagePair.book_id).where(
-        CatalogLanguagePair.book_id == CatalogEdition.book_id,
-        CatalogLanguagePair.reading_lang == CatalogEdition.lang,
+        CatalogLanguagePair.book_id == ed.c.book_id,
+        CatalogLanguagePair.reading_lang == ed.c.lang,
         CatalogLanguagePair.reference_lang == DocumentReadProgress.tgt_lang,
-    ).correlate(CatalogEdition, DocumentReadProgress).exists()
+    ).correlate(ed, DocumentReadProgress).exists()
     rows = db.execute(
-        select(CatalogEdition.book_id, CatalogEdition.lang, DocumentReadProgress.tgt_lang,
+        select(ed.c.book_id, ed.c.lang, DocumentReadProgress.tgt_lang,
                DocumentReadProgress.current_page_number)
-        .select_from(CatalogEdition)
-        .join(UserDocuments, UserDocuments.document_id == CatalogEdition.document_id)
-        .outerjoin(DocumentReadProgress, (DocumentReadProgress.document_id == CatalogEdition.document_id)
+        .select_from(ed)
+        .join(UserDocuments, UserDocuments.document_id == ed.c.document_id)
+        .outerjoin(DocumentReadProgress, (DocumentReadProgress.document_id == ed.c.document_id)
                    & (DocumentReadProgress.user_id == UserDocuments.user_id) & matching_pair)
         .where(UserDocuments.user_id == user.id)
         .order_by(DocumentReadProgress.last_read_at.desc().nulls_last(), DocumentReadProgress.id.desc())
@@ -129,11 +147,14 @@ def open_edition(book_id: str, choice: OpenEdition, db: Session = Depends(get_db
     # Serialize first opens so simultaneous opposite choices adopt the same edition.
     db.scalar(select(AppUser.id).where(AppUser.id == user.id).with_for_update())
     partners = {choice.reading: choice.reference, choice.reference: choice.reading}
-    candidates = [(DocumentReadProgress.document_id == doc_id)
-                  & (DocumentReadProgress.tgt_lang == partners[lang]) for lang, doc_id in editions.items()]
-    saved = db.scalar(select(DocumentReadProgress).where(
-        DocumentReadProgress.user_id == user.id, or_(*candidates),
-    ).order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()).limit(1))
+    ed = reader_catalog_editions()
+    saved_row = db.execute(select(DocumentReadProgress, ed.c.lang)
+        .join(ed, ed.c.document_id == DocumentReadProgress.document_id)
+        .where(DocumentReadProgress.user_id == user.id, ed.c.book_id == book_id,
+               or_(*[(ed.c.lang == lang) & (DocumentReadProgress.tgt_lang == partners[lang])
+                     for lang in editions]))
+        .order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()).limit(1)).first()
+    saved, document_lang = saved_row if saved_row else (None, choice.reading)
     doc_id = saved.document_id if saved else editions[choice.reading]
     target = saved.tgt_lang if saved else choice.reference
     db.execute(insert(UserDocuments).values(user_id=user.id, document_id=doc_id)
@@ -141,7 +162,7 @@ def open_edition(book_id: str, choice: OpenEdition, db: Session = Depends(get_db
                                       set_={"last_opened_at": func.now()}))
     membership = db.scalar(select(UserDocuments).where(
         UserDocuments.user_id == user.id, UserDocuments.document_id == doc_id))
-    membership.study_directions = {**(membership.study_directions or {}), target: doc_id == editions[choice.reading]}
+    membership.study_directions = {**(membership.study_directions or {}), target: document_lang == choice.reading}
     if saved is None:
         db.execute(insert(DocumentReadProgress).values(user_id=user.id, document_id=doc_id, tgt_lang=target)
                    .on_conflict_do_nothing(index_elements=["user_id", "document_id", "tgt_lang"]))
