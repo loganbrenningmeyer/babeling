@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from api.auth.users import get_current_app_user
 from api.database.db import get_db
+from api.database.models.catalog import reader_catalog_editions
 from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, CatalogLanguagePair, Document, DocumentImage,
     DocumentReadProgress, EditorialCover, UserDocuments,
@@ -45,17 +46,18 @@ def catalog(db: Session = Depends(get_db)):
 @router.get("/library")
 def catalog_library(db: Session = Depends(get_db), user: AppUser = Depends(get_current_app_user)):
     # Include memberships without progress and ignore references no longer offered for this edition.
+    ed = reader_catalog_editions()
     matching_pair = select(CatalogLanguagePair.book_id).where(
-        CatalogLanguagePair.book_id == CatalogEdition.book_id,
-        CatalogLanguagePair.reading_lang == CatalogEdition.lang,
+        CatalogLanguagePair.book_id == ed.c.book_id,
+        CatalogLanguagePair.reading_lang == ed.c.lang,
         CatalogLanguagePair.reference_lang == DocumentReadProgress.tgt_lang,
-    ).correlate(CatalogEdition, DocumentReadProgress).exists()
+    ).correlate(ed, DocumentReadProgress).exists()
     rows = db.execute(
-        select(CatalogEdition.book_id, CatalogEdition.lang, DocumentReadProgress.tgt_lang,
+        select(ed.c.book_id, ed.c.lang, DocumentReadProgress.tgt_lang,
                DocumentReadProgress.current_page_number)
-        .select_from(CatalogEdition)
-        .join(UserDocuments, UserDocuments.document_id == CatalogEdition.document_id)
-        .outerjoin(DocumentReadProgress, (DocumentReadProgress.document_id == CatalogEdition.document_id)
+        .select_from(ed)
+        .join(UserDocuments, UserDocuments.document_id == ed.c.document_id)
+        .outerjoin(DocumentReadProgress, (DocumentReadProgress.document_id == ed.c.document_id)
                    & (DocumentReadProgress.user_id == UserDocuments.user_id) & matching_pair)
         .where(UserDocuments.user_id == user.id)
         .order_by(DocumentReadProgress.last_read_at.desc().nulls_last(), DocumentReadProgress.id.desc())
@@ -129,11 +131,14 @@ def open_edition(book_id: str, choice: OpenEdition, db: Session = Depends(get_db
     # Serialize first opens so simultaneous opposite choices adopt the same edition.
     db.scalar(select(AppUser.id).where(AppUser.id == user.id).with_for_update())
     partners = {choice.reading: choice.reference, choice.reference: choice.reading}
-    candidates = [(DocumentReadProgress.document_id == doc_id)
-                  & (DocumentReadProgress.tgt_lang == partners[lang]) for lang, doc_id in editions.items()]
-    saved = db.scalar(select(DocumentReadProgress).where(
-        DocumentReadProgress.user_id == user.id, or_(*candidates),
-    ).order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()).limit(1))
+    ed = reader_catalog_editions()
+    saved_row = db.execute(select(DocumentReadProgress, ed.c.lang)
+        .join(ed, ed.c.document_id == DocumentReadProgress.document_id)
+        .where(DocumentReadProgress.user_id == user.id, ed.c.book_id == book_id,
+               or_(*[(ed.c.lang == lang) & (DocumentReadProgress.tgt_lang == partners[lang])
+                     for lang in editions]))
+        .order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()).limit(1)).first()
+    saved, document_lang = saved_row if saved_row else (None, choice.reading)
     doc_id = saved.document_id if saved else editions[choice.reading]
     target = saved.tgt_lang if saved else choice.reference
     db.execute(insert(UserDocuments).values(user_id=user.id, document_id=doc_id)
@@ -141,7 +146,7 @@ def open_edition(book_id: str, choice: OpenEdition, db: Session = Depends(get_db
                                       set_={"last_opened_at": func.now()}))
     membership = db.scalar(select(UserDocuments).where(
         UserDocuments.user_id == user.id, UserDocuments.document_id == doc_id))
-    membership.study_directions = {**(membership.study_directions or {}), target: doc_id == editions[choice.reading]}
+    membership.study_directions = {**(membership.study_directions or {}), target: document_lang == choice.reading}
     if saved is None:
         db.execute(insert(DocumentReadProgress).values(user_id=user.id, document_id=doc_id, tgt_lang=target)
                    .on_conflict_do_nothing(index_elements=["user_id", "document_id", "tgt_lang"]))

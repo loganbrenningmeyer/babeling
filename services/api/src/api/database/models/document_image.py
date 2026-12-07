@@ -66,6 +66,8 @@ class DocumentImage(Base):
         nullable=False,
     )
 
+    catalog_payload_id: Mapped[int | None] = mapped_column(BigInteger)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

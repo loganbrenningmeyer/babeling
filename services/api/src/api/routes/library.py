@@ -7,6 +7,7 @@ from fastapi import BackgroundTasks, APIRouter, Depends, HTTPException, Response
 from sqlalchemy import delete, select, func, and_, update
 from sqlalchemy.orm import Session
 
+from api.database.models.catalog import reader_catalog_editions
 from api.database.db import get_db
 from api.auth.users import get_current_app_user
 from api.database.models import (
@@ -64,11 +65,12 @@ def get_library_documents(
     # -------------------------
     # Load library membership + shared document
     # -------------------------
+    ed = reader_catalog_editions()
     catalog_book_id = (
-        select(CatalogEdition.book_id)
-        .where(CatalogEdition.document_id == Document.id)
+        select(ed.c.book_id)
+        .where(ed.c.document_id == Document.id)
         .correlate(Document)
-        .order_by(CatalogEdition.book_id)
+        .order_by(ed.c.book_id)
         .limit(1)
         .scalar_subquery()
     )

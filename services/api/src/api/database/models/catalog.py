@@ -1,7 +1,7 @@
 """Published catalog metadata for shared reader documents."""
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Text, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Text, func, select
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -42,3 +42,18 @@ class CatalogLanguagePair(Base):
     book_id: Mapped[str] = mapped_column(Text, primary_key=True)
     reading_lang: Mapped[str] = mapped_column(Text, primary_key=True)
     reference_lang: Mapped[str] = mapped_column(Text, primary_key=True)
+
+
+class CatalogPreviousEdition(Base):
+    """Previously published document IDs retained for saved readers and their bookmarks."""
+    __tablename__ = "catalog_previous_editions"
+
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"), primary_key=True)
+    book_id: Mapped[str] = mapped_column(ForeignKey("catalog_books.book_id"))
+    lang: Mapped[str] = mapped_column(Text)
+
+
+def reader_catalog_editions():
+    return select(CatalogEdition.book_id, CatalogEdition.lang, CatalogEdition.document_id).union(
+        select(CatalogPreviousEdition.book_id, CatalogPreviousEdition.lang, CatalogPreviousEdition.document_id)
+    ).subquery()

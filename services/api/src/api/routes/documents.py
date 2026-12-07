@@ -16,6 +16,8 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, defer
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from api.services.catalog_payloads import catalog_image
+from api.database.models.catalog import reader_catalog_editions
 from api.database.db import get_db
 from api.auth.users import get_current_app_user
 from api.database.models import (
@@ -1117,11 +1119,12 @@ def load_document(
     # -------------------------
     # Authorize via user_documents ownership
     # -------------------------
+    ed = reader_catalog_editions()
     catalog_book_id = (
-        select(CatalogEdition.book_id)
-        .where(CatalogEdition.document_id == Document.id)
+        select(ed.c.book_id)
+        .where(ed.c.document_id == Document.id)
         .correlate(Document)
-        .order_by(CatalogEdition.book_id)
+        .order_by(ed.c.book_id)
         .limit(1)
         .scalar_subquery()
     )
@@ -1319,7 +1322,7 @@ def load_image(
         raise HTTPException(404, "Image not found")
     
     return Response(
-        content=row.data,
+        content=catalog_image(db, row),
         media_type=row.media_type or "application/octet-stream",
         headers={
             "Content-Length": str(row.byte_length),

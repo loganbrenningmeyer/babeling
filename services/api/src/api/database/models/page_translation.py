@@ -50,6 +50,8 @@ class PageTranslation(Base):
         nullable=False,
     )
 
+    catalog_payload_id: Mapped[int | None] = mapped_column(BigInteger)
+
     # -------------------------
     # Translation Save Time
     # -------------------------
