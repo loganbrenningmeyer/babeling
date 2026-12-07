@@ -5,24 +5,14 @@ import { X } from "lucide-react";
 import { OriginalLanguageCode } from "@/app/components/OriginalLanguageCode";
 import Image from "next/image";
 import layout from "../Reader/ReaderLayout.module.css";
+import styles from "./TOCSheet.module.css";
 
-import { LoadedSection } from "../../types/document"
-import {
-  getCurrentDisplaySectionId,
-  getCurrentDisplaySectionIds,
-} from "../../lib/sections";
+import type { LoadedSection } from "../../types/document";
+import { getCurrentDisplaySectionId } from "../../lib/sections";
 
 import type { UiLang, messages } from "@/app/i18n/messages";
 
 type TOCMsgs = (typeof messages)[UiLang]["reader"];
-
-
-function isCurrentSection(
-  currentSectionIds: Set<number>,
-  section: LoadedSection,
-): boolean {
-  return currentSectionIds.has(section.id);
-}
 
 export function TOCSheet({
   open,
@@ -54,9 +44,8 @@ export function TOCSheet({
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const currentSectionRef = useRef<HTMLButtonElement | null>(null);
-  // Highlight every containing section / use one current row as the scroll target.
   const currentDisplaySectionId = getCurrentDisplaySectionId(currentPageNumber, sections);
-  const currentSectionIds = getCurrentDisplaySectionIds(currentPageNumber, sections);
+  const parentIds = new Set(sections.map((section) => section.parentSectionId));
 
   useEffect(() => {
     if (!open) return;
@@ -112,26 +101,41 @@ export function TOCSheet({
             </div>
           )}
 
-          {sections.map((section) => {
-            const current = section.id === currentDisplaySectionId;
-            return (
-              <button
-                key={section.id}
-                ref={current ? currentSectionRef : undefined}
-                aria-current={current ? "location" : undefined}
-                onClick={() => onSelectSection(section)}
-                className={`grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-baseline gap-2 border-t border-border px-1 py-2.5 text-left text-xs hover:bg-muted focus-visible:outline-offset-[-2px] ${isCurrentSection(currentSectionIds, section) ? "bg-index-blue/5 font-semibold text-index-blue" : ""}`}
-                style={{ paddingInlineStart: `${4 + Math.min(section.depth, 5) * 8}px` }}
-              >
-                <span className="font-folio text-[11px] tabular-nums">
-                  {section.firstPageNumber === section.lastPageNumber
-                    ? section.firstPageNumber
-                    : `${section.firstPageNumber}–${section.lastPageNumber}`}
-                </span>
-                <span className="wrap-anywhere">{section.title}</span>
-              </button>
-            );
-          })}
+          {sections.length > 0 && (
+            <ul className={styles.entries} role="list">
+              {sections.map((section, index) => {
+                const current = section.id === currentDisplaySectionId;
+                const parent = parentIds.has(section.id);
+                const startsGroup = index > 0 && section.depth === 0 &&
+                  (parent || sections[index - 1].depth > 0);
+
+                return (
+                  <li key={section.id} data-group-start={startsGroup || undefined}>
+                    <button
+                      ref={current ? currentSectionRef : undefined}
+                      type="button"
+                      aria-current={current ? "location" : undefined}
+                      data-indent-guide={section.depth >= 2 || undefined}
+                      onClick={() => onSelectSection(section)}
+                      className={`${styles.entry} text-start text-xs focus-visible:outline-offset-[-2px] ${parent || current ? "font-semibold" : ""}`}
+                    >
+                      <span
+                        className="wrap-anywhere"
+                        style={{ paddingInlineStart: `calc(${Math.min(section.depth, 5)} * var(--toc-indent))` }}
+                      >
+                        {section.title}
+                      </span>
+                      <span className={`${styles.folio} font-folio text-[11px] font-normal tabular-nums`}>
+                        {section.firstPageNumber === section.lastPageNumber
+                          ? section.firstPageNumber
+                          : `${section.firstPageNumber}–${section.lastPageNumber}`}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       </div>
     </aside>

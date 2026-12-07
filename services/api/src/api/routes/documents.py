@@ -32,6 +32,7 @@ from api.database.models import (
     PageTranslation,
     UserDocuments,
 )
+from api.services.epub_navigation import reader_sections
 from api.services.segmenter import get_segmenter
 from api.schemas.documents import (
     DocumentStudyDirection,
@@ -40,7 +41,6 @@ from api.schemas.documents import (
     DocumentPageOut,
     DocumentPageBlockOut,
     DocumentSaveResponse, 
-    DocumentSectionOut,
     DocumentTextSaveRequest,
 )
 from api.utils import strip_control_chars
@@ -1252,6 +1252,7 @@ def load_document(
             .limit(1)
         ).scalar_one_or_none()
 
+    navigation, owners = reader_sections(db, doc, sections)
     return DocumentLoadResponse(
         study_original=membership.study_original,
         study_directions=membership.study_directions,
@@ -1271,8 +1272,10 @@ def load_document(
                 id=p.id,
                 page_number=p.page_number,
                 src_text=p.src_text,
-                section_id=p.section_id,
-                section_page_index=p.section_page_index,
+                section_id=owners[p.section_id].id if p.section_id in owners else p.section_id,
+                section_page_index=(p.page_number - owners[p.section_id].first_page_number
+                                    if p.section_id in owners and owners[p.section_id].id != p.section_id
+                                    else p.section_page_index),
                 blocks=[
                     DocumentPageBlockOut(
                         id=b.id,
@@ -1289,18 +1292,7 @@ def load_document(
             )
             for p in pages
         ],
-        sections=[
-            DocumentSectionOut(
-                id=s.id,
-                title=s.title,
-                depth=s.depth,
-                parent_section_id=s.parent_section_id,
-                order_index=s.order_index,
-                first_page_number=s.first_page_number,
-                last_page_number=s.last_page_number,
-            )
-            for s in sections
-        ],
+        sections=navigation,
         images=[
             DocumentImageOut(
                 id=img.id,

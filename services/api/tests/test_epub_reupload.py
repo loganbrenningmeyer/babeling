@@ -41,6 +41,36 @@ class EpubReuploadTests(unittest.TestCase):
 
         self.db, self.user = db, user
 
+    def test_reader_groups_split_files_and_recovers_introduction_heading(self):
+        def section(number, title, blocks, fragment=None):
+            return EpubSection(title, f"index_split_{number:03}.html", fragment, str(number),
+                               tuple(EpubBlock(type="text", tag=t, text=v) for t, v in blocks))
+
+        book = EpubDocument("Sample", "Author", "en", sections=[
+            section(0, "Introduction by Author", [("p", "Author"), ("p", "Sample")], "missing"),
+            section(1, "index split 001", [("p", "Contents")]),
+            section(2, "index split 002", [("h2", "Introduction"), ("h3", "Author")]),
+            section(3, "index split 003", [("p", "More introduction.")]),
+            section(4, "Book One", [("h2", "Book One")]),
+            section(5, "index split 005", [("p", "A continuation.")]),
+            section(7, "index split 007", [("p", "Unlabelled material.")]),
+        ])
+        with patch("api.routes.documents.EpubParser.build_document", return_value=book):
+            imported = create_document_with_file("Sample", "en", UploadFile(BytesIO(b"split"), filename="test.epub"),
+                                                 self.db, self.user)
+        full = load_document(imported.document_id, self.db, self.user)
+        self.assertEqual([(s.title, s.first_page_number, s.last_page_number) for s in full.sections], [
+            ("Sample", 1, 1), ("Contents", 2, 2), ("Introduction by Author", 3, 4),
+            ("Book One", 5, 6), ("Page 7", 7, 7),
+        ])
+        saved = self.db.query(DocumentPage).filter_by(page_number=6).one()
+        single = load_document(imported.document_id, self.db, self.user, page_number=6)
+        self.assertEqual(single.sections, full.sections)
+        self.assertEqual(single.pages, [full.pages[5]])
+        self.assertEqual((single.pages[0].id, single.pages[0].section_id, single.pages[0].section_page_index),
+                         (saved.id, full.sections[3].id, 1))
+        self.assertNotEqual(saved.section_id, full.sections[3].id)
+
     def test_exact_reupload_repairs_linked_part_title_in_place(self):
         book = epub.EpubBook()
         book.set_identifier("test-parts")
