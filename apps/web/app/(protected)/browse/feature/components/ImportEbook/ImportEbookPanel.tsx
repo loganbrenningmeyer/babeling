@@ -3,16 +3,14 @@
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-import { ChevronDown, Loader2, Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 
 import { PageTurns } from "@/app/components/PageTurns";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
 import { TRANSLATION_LANGS } from "@/types/langs";
-import { LanguageOptions } from "../LanguageOptions";
-import { getLangColors } from "@/lib/langs";
+import { FittingLanguageOptions } from "../FittingLanguageOptions";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 import styles from "./ImportEbookPanel.module.css";
 import { BookRow } from "./BookRow";
@@ -75,15 +73,10 @@ export function ImportEbookPanel({
   const languages = [...TRANSLATION_LANGS].sort((a, b) => langLabels[a].localeCompare(langLabels[b], locale));
   const pageLabel = useMessages().reader.general.page;
 
-  const languageOptions = (
-    <LanguageOptions label={msgs.language} languages={languages} selected={selectedLanguages}
-      name={code => langLabels[toUiLang(code)]} onToggle={toggleLanguage} className="grid grid-cols-5" />
-  );
-
   return (
     <form
       data-book-search={hasSearched ? "active" : "idle"}
-      className={cn(styles.panel, "flex min-h-0 min-w-0 flex-1 flex-col bg-background")}
+      className="flex min-h-0 min-w-0 flex-1 flex-col bg-background"
       onSubmit={(event) => {
         event.preventDefault();
         setSearch(searchDraft.trim());
@@ -107,23 +100,9 @@ export function ImportEbookPanel({
             <Search aria-hidden="true" className="size-4" />
           </button>
         </div>
-        <div className={cn(styles.expandedFilter, "flex flex-col gap-1")}>
-          <span className="font-folio text-xs text-muted-foreground">{msgs.language}</span>
-          {languageOptions}
-        </div>
-        <div className={styles.compactFilter}>
-          <Popover>
-            <PopoverTrigger className="group cursor-pointer focus-visible:outline-2 focus-visible:outline-ring flex min-h-8 w-full items-center justify-between gap-2 font-ui text-sm focus-visible:outline-index-blue">
-              <span className="decoration-1 underline-offset-4 group-hover:underline">{msgs.language}</span>
-              <span className="flex items-center gap-2 font-folio text-xs uppercase text-index-blue">
-                {languages.filter(code => selectedLanguages.includes(code)).map(code => <span key={code} className={getLangColors(code)?.text}>{code}</span>)}
-                <ChevronDown aria-hidden="true" className="size-4" />
-              </span>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-[min(22rem,calc(100vw-3rem))] rounded-none border-0 p-0">
-              {languageOptions}
-            </PopoverContent>
-          </Popover>
+        <div className={styles.filter}>
+          <FittingLanguageOptions label={msgs.language} languages={languages} selected={selectedLanguages}
+            name={code => langLabels[toUiLang(code)]} onToggle={toggleLanguage} />
         </div>
       </div>
 

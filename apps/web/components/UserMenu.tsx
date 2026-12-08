@@ -38,7 +38,7 @@ export function UserMenu() {
   const ThemeIcon = isDark ? Sun : Moon;
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-3">
       <SignedOut>
         <SignInButton mode="modal">
           <Button size="sm" className="h-9 px-4">
@@ -51,13 +51,13 @@ export function UserMenu() {
         <Popover>
           <PopoverTrigger asChild>
             <button type="button" disabled={loading} aria-label={languageSummary}
-              className={`${languageStyles.trigger} group inline-flex min-h-9 max-w-[calc(100vw-4.5rem)] cursor-pointer items-center gap-2 border border-border bg-background px-2 py-1 text-left font-folio text-xs disabled:opacity-50`}>
-              <span className={`inline-flex items-center gap-1.5 ${reading ? getLangColors(reading)?.text ?? "" : ""}`}>
+              className={`${languageStyles.trigger} group inline-flex min-h-9 min-w-0 max-w-[calc(100vw-4.5rem)] cursor-pointer items-center gap-2 border border-border bg-background px-2 py-1 text-left font-folio text-xs disabled:opacity-50`}>
+              <span className={`inline-flex min-w-0 items-center gap-1.5 ${reading ? getLangColors(reading)?.text ?? "" : ""}`}>
                 <BookOpen aria-hidden="true" className="size-3.5 shrink-0" />
-                <span data-language-name="">{reading ? m.langs[reading] : m.browse.readingLanguage}</span>
+                <span data-language-name="" className="truncate">{reading ? m.langs[reading] : m.browse.readingLanguage}</span>
               </span>
               <span aria-hidden="true" className="h-3 border-l border-border-strong" />
-              <span data-language-name="" className={reference ? getLangColors(reference)?.text : "text-muted-foreground"}>
+              <span data-language-name="" className={`truncate ${reference ? getLangColors(reference)?.text ?? "" : "text-muted-foreground"}`}>
                 {reference ? m.langs[reference] : m.browse.reference}
               </span>
               <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 group-data-[state=open]:rotate-180" />

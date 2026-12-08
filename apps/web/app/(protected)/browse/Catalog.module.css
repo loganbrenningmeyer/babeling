@@ -64,11 +64,38 @@
   border: 1px solid var(--border);
   padding: .5rem .75rem;
 }
-.languageRow { display: none; flex-direction: column; align-items: flex-start; gap: .25rem; }
+.languageRow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .25rem;
+  width: 100%;
+  overflow: clip;
+}
+.fullLanguageNames { width: max-content; }
+.fullLanguageNames[data-hidden] { position: absolute; visibility: hidden; }
+.languageDisclosure { display: none; }
+
+@container reading-filter (width < 40rem) {
+  .languageFilter { padding: .25rem; }
+  .languageFilter:has(> button) { padding-bottom: 0; }
+  .languageFilter > button { min-height: 24px; width: 100%; }
+  .fullLanguageNames { min-width: 100%; }
+  .languageRow [role="group"] { width: 100%; }
+  .languageRow button { flex-grow: 1; }
+  .fullLanguageNames button { padding-inline: .25rem; }
+  .languageRow > [role="group"] button { padding-inline: .5rem; }
+}
+@container reading-filter (width < 12rem) {
+  .languageRow { display: none; }
+  .languageDisclosure { display: block; max-width: 100%; }
+}
 @container reading-filter (min-width: 40rem) {
   .languageFilter { width: fit-content; max-width: 100%; align-items: end; }
-  .languageRow { display: flex; }
-  .languageDisclosure { display: none; }
+  .languageRow { width: auto; }
+  .fullLanguageNames[data-hidden] { position: static; visibility: visible; }
+  .languageRow > [role="group"] { display: none; }
 }
 .bookList { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
 .libraryRibbon {

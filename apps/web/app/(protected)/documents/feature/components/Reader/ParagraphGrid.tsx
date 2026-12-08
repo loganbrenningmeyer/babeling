@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { getLangColors } from "@/lib/langs";
 import { cn } from "@/lib/utils";
 
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
@@ -259,6 +260,8 @@ export function ParagraphGrid({
   // -------------------------
   // Derived render helpers
   // -------------------------
+  const studyBorder = passageLanguages && getLangColors(passageLanguages.study)?.border;
+  const referenceBorder = passageLanguages && getLangColors(passageLanguages.reference)?.border;
   const { readerFont } = useUserPreferences();
   const alignment = session?.alignment;
   const reference = isSwapped ? alignment?.tgt : alignment?.src;
@@ -420,7 +423,7 @@ export function ParagraphGrid({
           // -------------------------
           const blockStyle = getBlockStyle(row.tag);
           const translatedDisplay = translatedDisplays.get(row.parId);
-          const referenceTextClass = cn(blockStyle.textClassName, "text-foreground/65");
+          const referenceTextClass = cn(blockStyle.textClassName, "text-foreground/65", expandedPane === "help" && "max-md:text-foreground");
 
           let study: React.ReactNode;
           let help: React.ReactNode;
@@ -539,13 +542,13 @@ export function ParagraphGrid({
               data-gap-before={row.display?.paragraph?.before}
               data-gap-after={row.display?.paragraph?.after} data-heading={/^h[1-6]$/.test(row.tag ?? "") || undefined}
               data-flush={row.display?.paragraph?.indent === "0" || undefined} data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
-              <div className={layout.cell} inert={expandedPane === "help"}>
+              <div className={cn(layout.cell, studyBorder)} inert={expandedPane === "help"}>
                 <div className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>
                   {study}
                 </div>
               </div>
 
-              <div className={layout.cell} inert={expandedPane === "study"}>
+              <div className={cn(layout.cell, referenceBorder)} inert={expandedPane === "study"}>
                 <div className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>{help}</div>
               </div>
             </div>

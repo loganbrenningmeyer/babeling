@@ -333,6 +333,26 @@ button[aria-expanded="true"] > .disclosureChevron {
     row-gap: .5rem;
   }
   .cell > * { min-width: 0; overflow-wrap: anywhere; }
+
+  /* Hang the rules in the existing page margins to preserve paragraph wrapping. */
+  .readerFrame:not([data-expanded]) .reader:not([data-mobile-focus]) .row:not([data-heading]) > .cell {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: .3em;
+      left: -9px;
+      border-left: 3px solid;
+      border-color: inherit;
+      pointer-events: none;
+    }
+    & + .cell::after {
+      left: auto;
+      right: -9px;
+      opacity: .75;
+    }
+  }
+
   .cell ~ .cell {
     margin-inline-start: clamp(1.5rem, 8%, 3rem);
   }
@@ -363,8 +383,7 @@ button[aria-expanded="true"] > .disclosureChevron {
     inset: auto;
     translate: none;
   }
-  .header .tagSlot > .referenceLabel,
-  .reader[data-reference-collapsed] .cell ~ .cell { display: none; }
+  .reader[data-mobile-focus="help"] .cell ~ .cell { margin-inline-start: 0; }
   .footer { padding-bottom: max(.25rem, env(safe-area-inset-bottom)); }
 }
 

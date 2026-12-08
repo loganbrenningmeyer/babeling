@@ -6,7 +6,7 @@ export function VocabularySkeleton({ label, gridClassName }: { label: string; gr
         <div className="my-4 h-9 w-64 max-w-full bg-muted" />
         <div className={gridClassName}>
           {["block", "hidden md:block", "hidden xl:block"].map(display => (
-            <div key={display} className={`${display} h-32 bg-muted`} />
+            <div key={display} className={`${display} h-40 bg-muted md:h-32`} />
           ))}
         </div>
       </div>

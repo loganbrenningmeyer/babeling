@@ -28,6 +28,7 @@ type MessagesSchema = {
   // Navigation Bar
   // -------------------------
   nav: {
+    home: string;
     anyLanguage: string;
     browse: string;
     library: string;
@@ -428,6 +429,7 @@ export const en = {
   // Navigation Bar
   // -------------------------
   nav: {
+    home: "Home",
     anyLanguage: "Any",
     browse: "Browse",
     library: "Library",
@@ -856,6 +858,7 @@ export const es = {
   // Navigation Bar
   // -------------------------
   nav: {
+    home: "Inicio",
     anyLanguage: "Cualquiera",
     browse: "Explorar",
     library: "Biblioteca",
@@ -1284,6 +1287,7 @@ export const fr = {
   // Navigation Bar
   // -------------------------
   nav: {
+    home: "Accueil",
     anyLanguage: "Au choix",
     browse: "Parcourir",
     library: "Bibliothèque",
@@ -1712,6 +1716,7 @@ export const de = {
   // Navigation Bar
   // -------------------------
   nav: {
+    home: "Startseite",
     anyLanguage: "Beliebig",
     browse: "Stöbern",
     library: "Bibliothek",
@@ -2140,6 +2145,7 @@ export const it = {
   // Navigation Bar
   // -------------------------
   nav: {
+    home: "Home",
     anyLanguage: "Qualsiasi",
     browse: "Sfoglia",
     library: "Biblioteca",

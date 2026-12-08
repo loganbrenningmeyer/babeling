@@ -142,10 +142,6 @@ export function ReaderShell({
   const studyPane = isSwapped ? originalPane : translatedPane;
   const helpPane = isSwapped ? translatedPane : originalPane;
   const annotateTgtLang = studyPane.lang;
-  const listenPane = expandedPane ?? "study";
-  const spokenPane = listenPane === "help" ? helpPane : studyPane;
-  const blurHelp = sourceBlurEnabled && expandedPane !== "help";
-
   const subscribeToViewport = useCallback((notify: () => void) => {
     const mobile = window.matchMedia(mobileReaderQuery);
     const restorePairedView = () => {
@@ -157,34 +153,45 @@ export function ReaderShell({
   }, [setExpandedPane]);
   const mobileReader = useSyncExternalStore(subscribeToViewport, isMobileReader, () => false);
 
-  const [referenceCollapsed, setReferenceCollapsed] = useState(false);
+  const [mobileFocus, setMobileFocus] = useState<ReaderPane | null>(null);
+  const focusedPane = mobileReader ? mobileFocus : expandedPane;
+  const listenPane = focusedPane ?? "study";
+  const spokenPane = listenPane === "help" ? helpPane : studyPane;
+  const blurHelp = sourceBlurEnabled && focusedPane !== "help";
   const readerRef = useRef<HTMLDivElement>(null);
   const scrollAnchor = useRef<{ scroller: HTMLElement; row: HTMLElement; offset: number } | null>(null);
 
-  function rememberPassage(collapsingReference: boolean) {
+  function rememberPassage(nextFocus?: ReaderPane | null) {
     const scroller = readerRef.current?.querySelector<HTMLElement>("[data-reader-scroll]");
-    if (scroller && scroller.scrollTop > 0) {
-      const top = scroller.getBoundingClientRect().top;
-      for (const row of scroller.querySelectorAll<HTMLElement>("[data-reading-row]")) {
-        const bounds = row.getBoundingClientRect();
-        if (bounds.bottom <= top) continue;
-        // If the reference fills the viewport, bring its matching study paragraph into view.
-        const study = row.firstElementChild?.getBoundingClientRect();
-        const offset = collapsingReference && study && study.bottom <= top ? 0 : bounds.top - top;
-        scrollAnchor.current = { scroller, row, offset };
-        break;
+    if (!scroller || scroller.scrollTop === 0) return;
+    const top = scroller.getBoundingClientRect().top;
+    for (const row of scroller.querySelectorAll<HTMLElement>("[data-reading-row]")) {
+      if (row.getBoundingClientRect().bottom <= top) continue;
+      let anchor = row;
+      let offset = row.getBoundingClientRect().top - top;
+      if (mobileReader && nextFocus !== undefined && !row.hasAttribute("data-illustration")) {
+        const [study, help] = row.children;
+        const visible = [study, help].find(cell => cell.getBoundingClientRect().bottom > top && !cell.hasAttribute("inert"));
+        if (visible) {
+          anchor = (nextFocus === null ? visible : nextFocus === "study" ? study : help) as HTMLElement;
+          offset = anchor === visible ? visible.getBoundingClientRect().top - top : Math.max(0, offset);
+        }
       }
+      scrollAnchor.current = { scroller, row: anchor, offset };
+      break;
     }
   }
 
-  function toggleReference() {
-    rememberPassage(!referenceCollapsed);
+  function toggleMobilePane(side: ReaderPane) {
+    const other = side === "study" ? "help" : "study";
+    const next = mobileFocus === other ? null : other;
+    rememberPassage(next);
     interaction.onPopoverOpenChange(false);
-    setReferenceCollapsed(collapsed => !collapsed);
+    setMobileFocus(next);
   }
 
   function changeExpandedPane(pane: ReaderPane | null) {
-    rememberPassage(false);
+    rememberPassage();
     interaction.onPopoverOpenChange(false);
     setExpandedPane(pane);
   }
@@ -218,7 +225,7 @@ export function ReaderShell({
       disconnect();
     });
     return disconnect;
-  }, [expandedPane, referenceCollapsed, isSwapped, pageIndex]);
+  }, [focusedPane, isSwapped, pageIndex]);
 
   const [definitionIndex, setDefinitionIndex] = useState<number>();
   const [listenEnabled, setListenEnabled] = useState(false);
@@ -234,7 +241,7 @@ export function ReaderShell({
   const { play, stop, loading: audioLoading, error: audioError } = player;
   useEffect(() => {
     stop();
-  }, [documentId, currentPage?.id, annotateTgtLang, expandedPane, loading, stop]);
+  }, [documentId, currentPage?.id, annotateTgtLang, focusedPane, loading, stop]);
 
   function changeListenScope(scope: BlurMode) {
     if (listenEnabled) stop();
@@ -284,7 +291,7 @@ export function ReaderShell({
         if (expandedPane) {
           changeExpandedPane(expandedPane === "study" ? "help" : "study");
         } else {
-          rememberPassage(false);
+          rememberPassage();
           onSwapSides();
         }
       }}
@@ -316,30 +323,32 @@ export function ReaderShell({
   function renderTag(side: ReaderPane) {
     const pane = side === "study" ? studyPane : helpPane;
     const tagClassName = `py-1 font-folio text-[13px] font-semibold uppercase leading-[1.4] tracking-[0.055em] ${side === "help" ? "text-muted-foreground" : pane.colors.text}`;
-    const referenceAction = referenceCollapsed ? msgs.general.showReference : msgs.general.hideReference;
+    const visible = mobileFocus === null || mobileFocus === side;
+    const { showStudy, hideStudy, showReference, hideReference } = msgs.general;
+    const action = side === "study" ? (visible ? hideStudy : showStudy) : (visible ? hideReference : showReference);
     return (
       <div className={layout.tagSlot} data-pane={side} inert={expandedPane !== null && expandedPane !== side}>
         {srcLangReady ? (
-          <span className={`truncate ${tagClassName} ${side === "help" ? layout.referenceLabel : ""}`}>
+          <span className={`hidden truncate md:inline ${tagClassName}`}>
             {pane.label}
           </span>
         ) : (
           <span aria-hidden="true" className="h-[30px] w-16 max-w-full" />
         )}
-        {side === "help" && srcLangReady && (
+        {srcLangReady && (
           <button
             type="button"
-            aria-expanded={!referenceCollapsed}
-            aria-label={`${referenceAction} · ${pane.label}`}
-            title={referenceAction}
-            onClick={toggleReference}
-            className={`hidden min-w-0 cursor-pointer items-center gap-1 focus-visible:outline-2 focus-visible:outline-ring max-md:inline-flex pointer-events-auto ${tagClassName}`}
+            aria-expanded={visible}
+            aria-label={`${action} · ${pane.label}`}
+            title={action}
+            onClick={() => toggleMobilePane(side)}
+            className={`hidden min-w-0 cursor-pointer items-center gap-1 focus-visible:outline-2 focus-visible:outline-ring max-md:inline-flex pointer-events-auto ${side === "study" ? "flex-row-reverse" : ""} ${tagClassName}`}
           >
             <span className="truncate">{pane.label}</span>
             <ChevronDown aria-hidden="true" className={`${layout.disclosureChevron} size-3.5 shrink-0`} />
           </button>
         )}
-        {side === "help" && expandedPane !== "help" && (
+        {side === "help" && focusedPane === null && (
           <ScopeControl
             mirrorOnMobile
             scopes={blurScopes}
@@ -376,7 +385,7 @@ export function ReaderShell({
     <div ref={readerRef} data-expanded={expandedPane ?? undefined} className={`${layout.readerFrame} h-full flex flex-col overflow-hidden`}>
       <TextSurface className={`${layout.titleFrame} flex-1 min-h-0 flex flex-col overflow-hidden`}>
         <div
-          data-reference-collapsed={referenceCollapsed || undefined}
+          data-mobile-focus={mobileFocus ?? undefined}
           className={`${layout.reader} relative flex-1 min-h-0 flex flex-col overflow-hidden`}
         >
           {/* -------------------------
@@ -408,6 +417,7 @@ export function ReaderShell({
                     className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
                     key={`${currentPage?.id}|${tgtLang}`}
                     session={session}
+                    passageLanguages={{ study: studyPane.lang, reference: helpPane.lang }}
                     sourceText={currentPage?.srcText ?? ""}
                     hideHelp={blurHelp}
                     translation={translation}
@@ -448,7 +458,7 @@ export function ReaderShell({
                     selectedSourceIndices={interaction.selectedSourceIndices}
                     listenScope={listenEnabled ? listenScope : null}
                     onListen={(text, observe) => { void play(text, spokenPane.lang, observe); }}
-                    expandedPane={expandedPane}
+                    expandedPane={focusedPane}
                   />
                 )}
               </PassageReveal>

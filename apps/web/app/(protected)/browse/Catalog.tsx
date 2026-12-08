@@ -5,8 +5,7 @@ import useSWR from "swr";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import Image from "next/image";
-import { BookOpen, Check, ChevronDown } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { BookOpen, Check } from "lucide-react";
 import { TRANSLATION_LANGS } from "@/types/langs";
 import { ReadingFilterToggle } from "@/app/components/ReadingFilterToggle";
 import { ReadingViewSwitch } from "@/app/components/ReadingViewSwitch";
@@ -18,7 +17,7 @@ import { ArrangeBy } from "@/app/components/ArrangeBy";
 import { LanguagePair } from "@/app/components/LanguagePair";
 import { OriginalLanguageCode } from "@/app/components/OriginalLanguageCode";
 import { getLangColors } from "@/lib/langs";
-import { LanguageOptions } from "./feature/components/LanguageOptions";
+import { FittingLanguageOptions } from "./feature/components/FittingLanguageOptions";
 import { useMessages } from "@/app/hooks/useMessages";
 import { useSortDirection } from "@/app/hooks/useSortDirection";
 import { toUiLang } from "@/app/i18n/messages";
@@ -116,12 +115,6 @@ export default function Catalog({ books }: { books: Book[] }) {
   const [navigating, startNavigation] = useTransition();
   const opening = requesting || navigating;
   const [error, setError] = useState<"signInRequired" | "unavailable" | "openFailed" | "requestFailed" | "">("");
-  const languageOptions = (
-    <LanguageOptions label={copy.catalogLanguageFilter} languages={languages} selected={active}
-      name={code => names.of(code) ?? code}
-      onToggle={code => setOverride(active.includes(code) ? active.filter(lang => lang !== code) : [...active, code])}
-      className="flex w-fit max-w-full flex-wrap [&>button]:px-3" />
-  );
   function isHiddenEdition(book: Book, code: string) {
     return hideSaved && Boolean(library?.[book.id]?.[code]);
   }
@@ -274,22 +267,9 @@ export default function Catalog({ books }: { books: Book[] }) {
       <section aria-label={copy.booksLabel} className={`${readingGrid.pageContent} ${confirmed ? "pb-48" : ""}`}>
         <div className={style.languageFilterContainer}>
           <div role="group" aria-label={copy.languageFilters} className={style.languageFilter}>
-            <div className={style.languageRow}>
-              <span className="font-folio text-xs text-muted-foreground">{copy.catalogLanguageFilter}</span>
-              {languageOptions}
-            </div>
-            <div className={style.languageDisclosure}>
-              <Popover>
-                <PopoverTrigger className="group cursor-pointer focus-visible:outline-2 focus-visible:outline-ring inline-flex min-h-10 max-w-full items-center gap-3 border-b border-border-strong text-sm">
-                  <span className="decoration-1 underline-offset-4 group-hover:underline">{copy.catalogLanguageFilter}</span>
-                  <span className="font-folio text-index-blue">{languageSummary}</span>
-                  <ChevronDown aria-hidden="true" size={15} className="group-aria-expanded:rotate-180 motion-safe:transition-transform" />
-                </PopoverTrigger>
-                <PopoverContent align="start" className="w-fit max-w-[calc(100vw-2rem)] rounded-none border-0 p-0">
-                  {languageOptions}
-                </PopoverContent>
-              </Popover>
-            </div>
+            <FittingLanguageOptions label={copy.catalogLanguageFilter} languages={languages} selected={active}
+              name={code => names.of(code) ?? code} summary={languageSummary}
+              onToggle={code => setOverride(active.includes(code) ? active.filter(lang => lang !== code) : [...active, code])} />
             {preferredReference && (
               <ReadingFilterToggle label={copy.withReference.replace("{language}", referenceName)} pressed={referenceFilter}
                 onClick={() => {

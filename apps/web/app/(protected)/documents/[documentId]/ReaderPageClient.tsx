@@ -420,13 +420,13 @@ export default function ReaderPageClient({
               </Button>
               <div className="flex min-w-0 flex-1 items-baseline gap-2">
                 {documentTitle !== undefined && (
-                  <span className="min-w-0 truncate font-reading text-xl italic" title={documentTitle}>
+                  <span className={`min-w-0 truncate font-reading text-xl italic ${chapterTitle ? "max-md:hidden" : ""}`} title={documentTitle}>
                     {documentTitle}
                   </span>
                 )}
                 {chapterTitle && (
                   <>
-                    <span aria-hidden="true" className="text-muted-foreground">·</span>
+                    <span aria-hidden="true" className="hidden text-muted-foreground md:inline">·</span>
                     <span className="min-w-0 truncate font-ui text-sm text-muted-foreground" title={chapterTitle}>
                       {chapterTitle}
                     </span>
