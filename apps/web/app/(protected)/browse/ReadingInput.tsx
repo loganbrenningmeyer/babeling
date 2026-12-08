@@ -7,7 +7,7 @@ import { rememberUpload } from "../documents/feature/lib/uploadHandoff";
 import { useRouter } from "next/navigation";
 import { documentUploadTitle, useUploadPreview } from "@/app/hooks/useUploadPreview";
 import { rankedLanguages } from "./readingLanguage";
-import { FittingLanguageOptions } from "./feature/components/FittingLanguageOptions";
+import { ReadingLanguagePicker } from "./ReadingLanguagePicker";
 import { ReadingSelectionWidget } from "./ReadingSelectionWidget";
 
 import { createFileDocument, createTextDocument } from "./feature/api/documents";
@@ -17,7 +17,8 @@ import { createFileDocument, createTextDocument } from "./feature/api/documents"
 // =========================
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
-import { getLangLabel } from "@/app/i18n/messages";
+import { readsOriginalByDefault } from "@/lib/langs";
+import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 
 import type { InputSelection } from "./feature/components/TabbedInputCard";
 import { TRANSLATION_LANGS } from "@/types/langs";
@@ -34,6 +35,7 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
 
   const {
     browserLang,
+    uiLang,
     srcLang: prefSrcLang,
     tgtLang: prefTgtLang,
   } = useUserPreferences();
@@ -196,13 +198,22 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
         title={title}
         author={book?.authors.map(displayGutenbergAuthor).join(" · ")}
         languagePicker={
-          <fieldset disabled={!!activeStage} className="relative z-10 mt-1 grid min-w-0 gap-1 [container:reading-filter/inline-size]">
-            <FittingLanguageOptions label={m.upload.textLanguage} name={name} selected={[srcLang]}
-              languages={bookLanguages.length ? bookLanguages : languages}
-              onToggle={bookLanguages.length === 1 ? undefined : source => changeLanguages(source)} />
-            <FittingLanguageOptions label={m.upload.translateTo} name={name} selected={[tgtLang]}
-              languages={targets} onToggle={target => changeLanguages(srcLang, target)} />
-          </fieldset>
+          <ReadingLanguagePicker disabled={!!activeStage} name={name}
+            readingIsSource={readsOriginalByDefault(srcLang, tgtLang, toUiLang(uiLang))}
+            source={{
+              label: m.upload.textLanguage,
+              languages: bookLanguages.length ? bookLanguages : languages,
+              value: srcLang,
+              onChange: bookLanguages.length === 1
+                ? undefined
+                : source => changeLanguages(source),
+            }}
+            target={{
+              label: m.upload.translateTo,
+              languages: targets,
+              value: tgtLang,
+              onChange: target => changeLanguages(srcLang, target),
+            }} />
         }
         coverUrl={book?.coverUrl ?? preview.coverUrl}
         busy={!!activeStage}
