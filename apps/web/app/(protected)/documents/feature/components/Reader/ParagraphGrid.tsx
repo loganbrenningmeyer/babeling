@@ -526,8 +526,12 @@ export function ParagraphGrid({
                   display={isHelp !== isSwapped ? row.display : translatedDisplay} /></p>
               );
             };
-            study = renderText(isSwapped ? paragraph.original : paragraph.translated, false);
-            help = renderText(isSwapped ? paragraph.translated : paragraph.original, true);
+            const original = renderText(paragraph.original, !isSwapped);
+            const translated = translating && row.parId === orderedParIds[0]
+              ? <TypingIndicator />
+              : renderText(paragraph.translated, isSwapped);
+            study = isSwapped ? original : translated;
+            help = isSwapped ? translated : original;
           }
 
           return (
@@ -538,7 +542,6 @@ export function ParagraphGrid({
               <div className={layout.cell} inert={expandedPane === "help"}>
                 <div className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>
                   {study}
-                  {translating && row.parId === orderedParIds[0] && <TypingIndicator />}
                 </div>
               </div>
 
