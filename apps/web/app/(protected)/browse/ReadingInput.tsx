@@ -6,6 +6,7 @@ import { useAuth, useClerk } from "@clerk/nextjs";
 import { rememberUpload } from "../documents/feature/lib/uploadHandoff";
 import { useRouter } from "next/navigation";
 import { documentUploadTitle, useUploadPreview } from "@/app/hooks/useUploadPreview";
+import { rankedLanguages } from "./readingLanguage";
 import { ReadingLanguagePicker } from "./ReadingLanguagePicker";
 import { ReadingSelectionWidget } from "./ReadingSelectionWidget";
 
@@ -68,8 +69,8 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
   const book = selection.type === "book" ? selection.book : null;
   const preview = useUploadPreview(srcFile, true);
   const title = book?.title ?? preview.title ?? srcText.trim().split(/\r?\n/, 1)[0];
-  const readingLanguage = supportedLanguage(prefSrcLang);
-  const referenceLanguage = supportedLanguage(prefTgtLang);
+  const readingLanguage = supportedLanguage(prefTgtLang);
+  const referenceLanguage = supportedLanguage(prefSrcLang);
   const browserSource = supportedLanguage(browserLang);
   const bookLanguages = [...new Set(book?.languages.map(supportedLanguage).filter(language => language !== undefined))];
   const detectedSource = detected?.selection === selection ? detected.language : undefined;
@@ -78,10 +79,11 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
     ?? (referenceLanguage === "en" ? "es" : "en");
   const localPair = languageOverride?.selection === selection ? languageOverride : undefined;
   const srcLang = localPair?.source ?? defaultSource;
-  const suggestedTarget = srcLang === referenceLanguage ? readingLanguage : referenceLanguage;
+  const targets = rankedLanguages(TRANSLATION_LANGS.filter(language => language !== srcLang));
+  const suggestedTarget = srcLang === referenceLanguage ? readingLanguage : referenceLanguage ?? readingLanguage;
   const defaultTarget = suggestedTarget && suggestedTarget !== srcLang
     ? suggestedTarget
-    : (srcLang === "es" ? "en" : "es");
+    : targets[0];
   const tgtLang = localPair?.target ?? defaultTarget;
   const name = (code: string) => getLangLabel(code, m.langs);
   const languages = [...TRANSLATION_LANGS].sort((a, b) => name(a).localeCompare(name(b)));
@@ -208,7 +210,7 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
             }}
             target={{
               label: m.upload.translateTo,
-              languages: languages.filter(language => language !== srcLang),
+              languages: targets,
               value: tgtLang,
               onChange: target => changeLanguages(srcLang, target),
             }} />

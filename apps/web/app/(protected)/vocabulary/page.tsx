@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { EmptyCollection } from "@/app/components/EmptyCollection";
 import { useState } from "react";
 import { ArrangeBy } from "@/app/components/ArrangeBy";
 import { BookSearch } from "@/app/components/BookSearch";
@@ -14,6 +14,7 @@ import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { LanguageOptions } from "../browse/feature/components/LanguageOptions";
 import { displayGutenbergAuthor } from "../browse/feature/types/gutendex";
+import { useRecentDocuments } from "../library/feature/hooks/useRecentDocuments";
 import { useRecentGlossaryItems } from "../library/feature/hooks/useRecentGlossaryItems";
 import type { LibraryGlossaryItem } from "../library/feature/types/glossaryItem";
 
@@ -96,7 +97,9 @@ export default function Review() {
         <header className={readingGrid.masthead}>
           <h1 id="vocabulary-heading">{m.library.glossary}</h1>
         </header>
-        {waiting ? <VocabularySkeleton label={m.vocabulary.loading} gridClassName={vocabularyGridClass} /> : (
+        {waiting ? <VocabularySkeleton label={m.vocabulary.loading} gridClassName={vocabularyGridClass} /> : !error && glossaryItems.length === 0 ? (
+          <EmptyVocabulary />
+        ) : (
           <>
             {options.length > 0 && (
               <div className="mb-8 flex flex-col items-start gap-1">
@@ -135,16 +138,27 @@ export default function Review() {
                   <VocabularyGrid items={sortEntries(visible, sort, locale, alphabetical.direction)} showLanguage={showLanguage} />
                 </div>
                 : <div role="status" className="space-y-2 border-b border-border py-5 text-sm">
-                  <p>{glossaryItems.length ? m.vocabulary.noMatches : m.vocabulary.empty}</p>
-                  {glossaryItems.length
-                    ? <button type="button" className="underline" onClick={() => { setQuery(""); setSelectedLanguages([]); }}>{m.vocabulary.clearFilters}</button>
-                    : <Link className="underline" href="/library">{m.nav.library}</Link>}
+                  <p>{m.vocabulary.noMatches}</p>
+                  <button type="button" className="underline" onClick={() => { setQuery(""); setSelectedLanguages([]); }}>{m.vocabulary.clearFilters}</button>
                 </div>}
             </section>
           </>
         )}
       </div>
     </div>
+  );
+}
+
+function EmptyVocabulary() {
+  const m = useMessages();
+  const { documents, loading, error } = useRecentDocuments({ limit: 1 });
+  if (loading) return <VocabularySkeleton label={m.vocabulary.loading} gridClassName={vocabularyGridClass} />;
+
+  const browseCatalog = !error && documents.length === 0;
+  return (
+    <EmptyCollection message={m.vocabulary.empty}
+      href={browseCatalog ? "/browse" : "/library"}
+      action={browseCatalog ? m.browse.browseCatalog : m.nav.library} />
   );
 }
 

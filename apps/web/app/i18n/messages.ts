@@ -41,6 +41,7 @@ type MessagesSchema = {
   // -------------------------
   browse: {
     heading: string;
+    browseCatalog: string;
     introduction: string;
     availableIn: string;
     showEdition: string;
@@ -440,6 +441,7 @@ export const en = {
   // -------------------------
   browse: {
     heading: "Browse the catalog",
+    browseCatalog: "Browse the catalog",
     introduction: "Read a book in one language with another alongside it.",
     availableIn: "Matching editions are available in {languages}.",
     showEdition: "Show editions in {language}",
@@ -867,6 +869,7 @@ export const es = {
   // -------------------------
   browse: {
     heading: "Explora el catálogo",
+    browseCatalog: "Explorar el catálogo",
     introduction: "Lee un libro en un idioma con otro idioma al lado.",
     availableIn: "Hay ediciones que coinciden con tu búsqueda en {languages}.",
     showEdition: "Ver ediciones en {language}",
@@ -1294,6 +1297,7 @@ export const fr = {
   // -------------------------
   browse: {
     heading: "Parcourez le catalogue",
+    browseCatalog: "Parcourir le catalogue",
     introduction: "Lisez un livre avec sa traduction en regard.",
     availableIn: "Des éditions correspondent à votre recherche en {languages}.",
     showEdition: "Voir les éditions en {language}",
@@ -1721,6 +1725,7 @@ export const de = {
   // -------------------------
   browse: {
     heading: "Stöbere im Katalog",
+    browseCatalog: "Katalog durchsuchen",
     introduction: "Lies ein Buch mit der Übersetzung direkt daneben.",
     availableIn: "Passende Ausgaben gibt es in diesen Sprachen: {languages}.",
     showEdition: "Ausgaben anzeigen ({language})",
@@ -2148,6 +2153,7 @@ export const it = {
   // -------------------------
   browse: {
     heading: "Sfoglia il catalogo",
+    browseCatalog: "Sfoglia il catalogo",
     introduction: "Leggi un libro con la traduzione a fianco.",
     availableIn: "Ci sono edizioni corrispondenti in {languages}.",
     showEdition: "Mostra le edizioni in {language}",

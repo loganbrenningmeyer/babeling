@@ -28,7 +28,7 @@ import type { InputSelection } from "./feature/components/TabbedInputCard";
 import { ReadingSelectionWidget } from "./ReadingSelectionWidget";
 import { ReadingLanguagePicker } from "./ReadingLanguagePicker";
 import { ReadingInput } from "./ReadingInput";
-import { defaultReadingLanguage, resolveReferenceLanguage } from "./readingLanguage";
+import { defaultReadingLanguage, rankedLanguages, resolveReferenceLanguage } from "./readingLanguage";
 import { compareAuthors } from "@/lib/compareAuthors";
 import { coverFraming } from "@/lib/coverFraming";
 import { openEdition } from "./open";
@@ -244,7 +244,7 @@ export default function Catalog({ books }: { books: Book[] }) {
             <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={code => names.of(code) ?? code}
               source={{
                 label: copy.readingLanguage,
-                languages: readingLanguages(confirmed.book).sort(compareLanguageNames),
+                languages: rankedLanguages(readingLanguages(confirmed.book)),
                 value: confirmed.reading,
                 onChange: code => {
                   confirm({ ...confirmed, reading: code, reference: resolveReference(confirmed.book, code, confirmed.reference) });
@@ -253,7 +253,7 @@ export default function Catalog({ books }: { books: Book[] }) {
               }}
               target={{
                 label: copy.reference,
-                languages: [...confirmed.book.editions[confirmed.reading].references].sort(compareLanguageNames),
+                languages: rankedLanguages(confirmed.book.editions[confirmed.reading].references),
                 value: confirmed.reference,
                 onChange: code => {
                   confirm({ ...confirmed, reference: code });

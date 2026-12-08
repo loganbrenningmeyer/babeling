@@ -1,24 +1,18 @@
 "use client";
 
-import Link from "next/link";
+import { EmptyCollection } from "@/app/components/EmptyCollection";
 import { useState, type ReactNode } from "react";
 import { AddTextPicker } from "../browse/AddTextPicker";
 import { ReadingInput } from "../browse/ReadingInput";
 import type { InputSelection } from "../browse/feature/components/TabbedInputCard";
 import readingGrid from "@/app/components/ReadingGrid.module.css";
-import { Button } from "@/components/ui/button";
 
 import { useMessages } from "@/app/hooks/useMessages";
 
 export function EmptyLibrary() {
   const m = useMessages();
   return (
-    <div className="space-y-4 border-b border-border-strong pb-6">
-      <p className="text-sm text-muted-foreground">{m.library.empty}</p>
-      <Button asChild className="rounded-none">
-        <Link href="/browse">{m.browse.heading}</Link>
-      </Button>
-    </div>
+    <EmptyCollection message={m.library.empty} href="/browse" action={m.browse.browseCatalog} />
   );
 }
 

@@ -13,7 +13,7 @@ export function useRecentDocuments(args?: { limit?: number | null }) {
   const limit = args?.limit ?? null;
 
   const [documents, setDocuments] = useState<LibraryDocument[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Prevent older requests from winning
@@ -30,11 +30,11 @@ export function useRecentDocuments(args?: { limit?: number | null }) {
       if (requestIdRef.current !== reqId) return;
       setDocuments(res.documents);
 
-    } catch (e: any) {
+    } catch (error) {
       if (requestIdRef.current !== reqId) return;
 
       setDocuments([]);
-      setError(e?.message ?? "Failed to load recent documents");
+      setError(error instanceof Error ? error.message : "Failed to load recent documents");
 
     } finally {
       if (requestIdRef.current === reqId) {
