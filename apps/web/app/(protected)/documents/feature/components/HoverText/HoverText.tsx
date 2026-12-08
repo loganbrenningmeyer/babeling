@@ -44,6 +44,8 @@ type HoverTextProps = {
   onHover?: (index: number | null) => void;
   onBlurPreview?: (id: number | null) => void;
   onWordClick?: (index: number, el: HTMLElement, detail: number, observe: ObserveDefinitionPassage) => void;
+  keyboardWords?: boolean;
+  wordLanguage?: string;
   blur?: BlurConfig;
   listen?: ListenSelection;
   disabled?: boolean;
@@ -87,6 +89,8 @@ export function HoverText({
   onHover,
   onBlurPreview,
   onWordClick,
+  keyboardWords = false,
+  wordLanguage,
   blur,
   listen,
   disabled,
@@ -279,7 +283,7 @@ export function HoverText({
     && previewIds?.[indexOffset + localIndex] === previewSentence;
   const areaBlur = !listen && blur?.mode !== "word" ? blur : undefined;
   const previewScope = onBlurPreview ? areaBlur : undefined;
-
+  const keyboardInteractive = keyboardWords && Boolean(onWordClick);
 
   const tokens = listen ? [] : clusters.map((c, position) => {
     // The cluster keeps punctuation attached for wrapping. Only the word receives the mark.
@@ -290,6 +294,9 @@ export function HoverText({
       && !c.afterWord && !clusters[position + 1]?.beforeWord && !/[\r\n]/.test(c.afterSpace);
     const isBlurred = isConcealed(position);
     const glyphClass = isBlurred ? cn("inline-block", layout.blurredText) : undefined;
+    const previewWord = !isBlurred && isPreviewed(c.anchorLocalIndex);
+    const previewSpace = !isBlurred && !isConcealed(position + 1) && position + 1 < clusters.length
+      && isPreviewed(c.end) && isPreviewed(c.end + 1);
 
     return (
       <span key={baseIndex} data-hover-cluster="" data-blur-index={areaBlur ? baseIndex : undefined} className="inline">
@@ -298,12 +305,22 @@ export function HoverText({
           style={{ ...runStyle(presentation?.styles[c.anchorLocalIndex]), ...indentStyle(lines ? undefined : presentation?.indents[c.start]) }}
           data-speaking={speaking || undefined}
           data-study-sentence={sentenceIds?.[baseIndex]}
-          data-preview-underline={(!isBlurred && isPreviewed(c.anchorLocalIndex)) || undefined}
-          className={cn("inline-block", sentenceIds && listenStyles.ink)}
+          data-preview-underline={previewWord || undefined}
+          className={cn("inline-block", (sentenceIds || previewWord) && listenStyles.ink)}
         >
           {c.beforeWord && <span className={glyphClass}>{c.beforeWord}</span>}
           {c.wordText && (
             <span
+              lang={wordLanguage}
+              role={keyboardInteractive ? "button" : undefined}
+              tabIndex={keyboardInteractive ? 0 : undefined}
+              onFocus={keyboardInteractive ? () => onHover?.(baseIndex) : undefined}
+              onBlur={keyboardInteractive ? () => onHover?.(null) : undefined}
+              onKeyDown={keyboardInteractive ? event => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                event.currentTarget.click();
+              } : undefined}
               data-held-word={markClass === selectionMark || undefined}
               data-blur-word={areaBlur ? "" : undefined}
               onPointerEnter={event => {
@@ -317,7 +334,7 @@ export function HoverText({
                 if (event.button === 0 && event.detail === 2) event.preventDefault();
               } : undefined}
               onClick={event => handleClick(baseIndex, event)}
-              className={cn("cursor-pointer touch-manipulation", markClass)}
+              className={cn("cursor-pointer touch-manipulation", keyboardInteractive && "focus-visible:outline-2 focus-visible:outline-index-blue", markClass)}
             >
               <span className={glyphClass}>{c.wordText}</span>
             </span>
@@ -326,9 +343,8 @@ export function HoverText({
         </span>
 
         <span aria-hidden data-held-word={(joinNext && markClass === selectionMark) || undefined} data-speaking={(speaking && c.end < spoken.end) || undefined}
-          data-preview-underline={(!isBlurred && !isConcealed(position + 1) && position + 1 < clusters.length
-            && isPreviewed(c.end) && isPreviewed(c.end + 1)) || undefined}
-          className={cn("select-none whitespace-pre-wrap", sentenceIds && listenStyles.ink, joinNext && markClass)}>
+          data-preview-underline={previewSpace || undefined}
+          className={cn("select-none whitespace-pre-wrap", (sentenceIds || previewSpace) && listenStyles.ink, joinNext && markClass)}>
           {renderSpace(lines && presentation?.lineStarts?.has(c.end + 1) ? "" : c.afterSpace)}
         </span>
       </span>

@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 
 const isProtectedRoute = createRouteMatcher([
   "/browse(.*)",
+  "/reading-setup",
   "/library(.*)",
+  "/vocabulary",
   "/preferences(.*)",
   "/documents(.*)",
 ]);

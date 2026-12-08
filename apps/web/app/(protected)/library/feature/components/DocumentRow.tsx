@@ -1,12 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { SplitControl } from "@/components/ScopeControl/SplitControl";
 import caption from "@/app/components/ReadingCaption.module.css";
 import { OriginalLanguageCode } from "@/app/components/OriginalLanguageCode";
-import styles from "@/components/ScopeControl/ScopeControl.module.css";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getLangLabel } from "@/app/i18n/messages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
@@ -14,6 +11,7 @@ import { readingLanguages, type LibraryWork } from "../utils/works";
 import { readingHref } from "../utils/translations";
 import { LanguagePair } from "@/app/components/LanguagePair";
 import { BookJacket, Folio } from "./LibraryBook";
+import { LibraryReadingMenu } from "./LibraryReadingMenu";
 import { TileTitle } from "./TileTitle";
 
 const columns = "grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 px-3 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] min-[651px]:gap-x-[14px] md:grid-cols-[2.5rem_minmax(0,1fr)_6rem_7rem]";
@@ -67,10 +65,6 @@ export function DocumentRow({ work }: { work: LibraryWork }) {
   const { browse, langs } = useMessages();
   const document = work.recent;
   const recent = work.readings[0];
-  const { tgtLang: defaultReading, srcLang: defaultReference, uiLang, loading: preferencesLoading } = useUserPreferences();
-  const { reading, reference } = readingLanguages(document, recent, uiLang);
-  const showReference = Boolean(reference && reference !== defaultReference);
-  const showReading = recent && !preferencesLoading && (reading !== defaultReading || showReference);
   const originalLabel = browse.originalLanguage.replace("{language}", getLangLabel(work.original, langs));
   return (
     <li className="group/row relative isolate border-b border-border hover:bg-muted/50 has-[button[aria-expanded=true]]:z-30">
@@ -87,17 +81,13 @@ export function DocumentRow({ work }: { work: LibraryWork }) {
             {work.author && <>{work.author}<span aria-hidden="true"> · </span></>}
             <OriginalLanguageCode code={work.original} label={originalLabel} />
           </p>
-          {showReading && (
-            <div className="mt-1">
-              <LanguagePair reading={reading} reference={!preferencesLoading && showReference ? reference : undefined} />
-            </div>
-          )}
         </div>
         <div className="col-start-2 justify-self-end md:col-auto">
           <Folio page={recent?.currentPageNumber ?? 1} total={document.totalPages} />
         </div>
-        <div className="pointer-events-none relative z-20 justify-self-end">
-          <SavedReadings work={work} />
+        <div className="pointer-events-none relative z-20 flex items-center gap-2 justify-self-end">
+          <LibraryReadingMenu work={work} />
+          <ArrowRight aria-hidden="true" size={16} className="text-muted-foreground" />
         </div>
       </div>
     </li>
@@ -105,34 +95,13 @@ export function DocumentRow({ work }: { work: LibraryWork }) {
 }
 
 export function DocumentTile({ work }: { work: LibraryWork }) {
-  const { library: m, browse, langs } = useMessages();
-  const originalLabel = browse.originalLanguage.replace("{language}", getLangLabel(work.original, langs));
   const reading = work.readings[0];
 
   return (
     <li className="relative isolate min-w-0">
       <div className="relative">
         <BookJacket document={work.recent} size="grid" />
-        <div className="pointer-events-none absolute end-0 top-full z-20 mt-[10px] h-5 w-12">
-          {work.readings.length > 1 ? (
-            <Popover>
-              <PopoverTrigger type="button" title={`${m.otherReadings} · ${originalLabel}`}
-                aria-label={`${m.otherReadings} · ${work.title} · ${originalLabel}`}
-                className={`${caption.languageTag} ${caption.languageTrigger} inline-flex items-center gap-0.5 focus-visible:outline-2 focus-visible:outline-index-blue`}>
-                <ChevronDown size={14} aria-hidden="true" className="text-muted-foreground" />
-                <OriginalLanguageCode code={work.original} label={originalLabel} />
-              </PopoverTrigger>
-              <PopoverContent align="end" collisionPadding={8} aria-label={m.otherReadings}
-                className={`dropdown-surface w-40 max-w-[calc(100vw-1rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-1.5 font-ui ${styles.menuText}`}>
-                <SavedReadingOptions work={work} />
-              </PopoverContent>
-            </Popover>
-          ) : (
-            <span className={`${caption.languageTag} inline-flex items-center`}>
-              <OriginalLanguageCode code={work.original} label={originalLabel} />
-            </span>
-          )}
-        </div>
+        <LibraryReadingMenu work={work} cover />
       </div>
       <h3 className={caption.title}>
         <Link prefetch={false} href={readingHref(work.recent.id, reading)} aria-label={work.title}
@@ -143,40 +112,5 @@ export function DocumentTile({ work }: { work: LibraryWork }) {
       </h3>
       {work.author && <p className={`${caption.author} line-clamp-2`} title={work.author}>{work.author}</p>}
     </li>
-  );
-}
-
-function SavedReadings({ work }: { work: LibraryWork }) {
-  const { library: m } = useMessages();
-  const hasAlternatives = work.readings.length > 1;
-  return (
-    <SplitControl mirrored wide decorativeAction showSettings={hasAlternatives}
-      icon={<ArrowRight aria-hidden="true" size={16} />} settingsLabel={`${m.otherReadings} · ${work.title}`}>
-      <SavedReadingOptions work={work} />
-    </SplitControl>
-  );
-}
-
-function SavedReadingOptions({ work }: { work: LibraryWork }) {
-  const { library: m } = useMessages();
-  return (
-    <fieldset className={styles.choices}>
-      <legend className="font-folio"><span className={styles.headingTint}>{m.otherReadings}</span></legend>
-      {work.readings.slice(1).map(t => <AlternateReading key={t.document.id + "/" + t.tgtLang} reading={t} />)}
-    </fieldset>
-  );
-}
-
-function AlternateReading({ reading: t }: { reading: LibraryWork["readings"][number] }) {
-  const { library: m } = useMessages();
-  const document = t.document;
-  const { uiLang } = useUserPreferences();
-  const { reading, reference } = readingLanguages(document, t, uiLang);
-  return (
-      <Link key={t.tgtLang} href={readingHref(document.id, t)} prefetch={false}
-        className="flex min-h-9 items-center gap-1 border-b border-border px-2 font-folio text-xs hover:bg-muted focus-visible:bg-muted">
-        <LanguagePair compact reading={reading} reference={reference} />
-        <span className="ml-auto">{m.pageAbbrev} {t.currentPageNumber}</span>
-      </Link>
   );
 }

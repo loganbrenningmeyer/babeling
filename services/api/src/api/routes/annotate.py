@@ -59,7 +59,6 @@ def annotate(req: AnnotateRequest):
 
     res = generate_card(
         src_lang=req.src_lang,
-        ui_lang=req.ui_lang,
         candidates=candidates,
         tgt_word=tgt_word,
         tgt_lang=req.tgt_lang,

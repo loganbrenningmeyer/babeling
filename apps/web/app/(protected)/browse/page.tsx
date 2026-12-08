@@ -12,7 +12,7 @@ export async function generateMetadata() {
     ? prefs.uiLang
     : browserUiLanguage(requestHeaders.get("accept-language"));
 
-  return { title: `${messages[locale].nav.browse} · Babeling` };
+  return { title: messages[locale].nav.browse };
 }
 
 export default async function Page() {

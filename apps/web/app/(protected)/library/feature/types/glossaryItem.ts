@@ -9,6 +9,8 @@ import {
 export type LibraryGlossaryItem = {
   glossaryItemId: number;
   documentTitle: string;
+  documentAuthor?: string | null;
+  documentOriginalLang?: string;
   srcLang: string;
   tgtLang: string;
   // Share definition / usage with the reader so the library retains the original context.
@@ -24,6 +26,8 @@ export type LibraryGlossaryItemsResponse = {
 export type LibraryGlossaryItemDTO = {
   glossary_item_id: number;
   document_title: string;
+  document_author?: string | null;
+  document_original_lang?: string;
   src_lang: string;
   tgt_lang: string;
   definition: GlossaryItemDefinitionDTO;
@@ -41,6 +45,8 @@ export function fromLibraryGlossaryItemDTO(
   return {
     glossaryItemId: dto.glossary_item_id,
     documentTitle: dto.document_title,
+    documentAuthor: dto.document_author,
+    documentOriginalLang: dto.document_original_lang,
     srcLang: dto.src_lang,
     tgtLang: dto.tgt_lang,
     definition: {

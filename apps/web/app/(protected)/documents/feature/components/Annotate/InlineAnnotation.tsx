@@ -9,12 +9,13 @@ import { TypingIndicator } from "../Reader/PassageLoading";
 import { useAnnotationSpeech } from "./useAnnotationSpeech";
 import { UsageDetails, WordMetadata, type DefineEntry, type ExplainEntry } from "./AnnotateCard";
 
-export function InlineAnnotation({ anchor, loading, defineData, explainData, tgtLang, isBookmarked, onToggleBookmark, onOpenChange }: {
+export function InlineAnnotation({ anchor, loading, defineData, explainData, tgtLang, referenceLang, isBookmarked, onToggleBookmark, onOpenChange }: {
   anchor: HTMLElement;
   loading: boolean;
   defineData: DefineEntry | null;
   explainData: ExplainEntry | null;
   tgtLang: string;
+  referenceLang: string;
   isBookmarked: boolean;
   onToggleBookmark: () => void;
   onOpenChange: (open: boolean) => void;
@@ -54,7 +55,7 @@ export function InlineAnnotation({ anchor, loading, defineData, explainData, tgt
               <Star className={isBookmarked ? "fill-amber-400" : "fill-none"} />
             </Button>
           </div>
-          {!loading && <WordMetadata observe={headword.observe} entry={defineData} form={form} tgtLang={tgtLang} audioFallback={labels.pronounceWord} />}
+          {!loading && <WordMetadata referenceLang={referenceLang} observe={headword.observe} entry={defineData} form={form} tgtLang={tgtLang} audioFallback={labels.pronounceWord} />}
           {loading ? (
             <div className="mt-1 min-h-[1.55rem]">
               <TypingIndicator label={labels.lookingUp} />

@@ -438,6 +438,7 @@ export function ReaderShell({
                         defineData={interaction.defineData}
                         explainData={interaction.explainData}
                         tgtLang={annotateTgtLang}
+                        referenceLang={helpPane.lang}
                         isBookmarked={interaction.isBookmarked}
                         onToggleBookmark={interaction.onToggleBookmark}
                         onOpenChange={interaction.onPopoverOpenChange}

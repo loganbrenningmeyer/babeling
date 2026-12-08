@@ -50,7 +50,6 @@ type UseReaderInteractionArgs = {
   // for /api/annotate
   srcLang: string;
   tgtLang: string;
-  uiLang: string;
 
   // blur behavior
   sourceBlurEnabled: boolean;
@@ -74,7 +73,6 @@ export function useReaderInteraction({
   pageId,
   srcLang,
   tgtLang,
-  uiLang,
   sourceBlurEnabled,
   blurredSource,
   setBlurredSource,
@@ -133,7 +131,6 @@ export function useReaderInteraction({
     isSwapped,
     srcLang,
     tgtLang,
-    uiLang,
   });
 
   // -------------------------

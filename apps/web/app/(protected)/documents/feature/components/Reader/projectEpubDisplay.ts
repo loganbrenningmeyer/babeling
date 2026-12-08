@@ -100,9 +100,9 @@ function translatedCut(data: AlignmentPayload, cut: number, targetFirst: number,
     } else if (crossings === minCrossings) best.push(j);
   }
   if (best.length === 1) return best[0];
-  const punctuation = src.words[cut - 1];
-  if ([",", ";", ":", ".", "!", "?"].includes(punctuation)) {
-    const matched = best.filter(j => tgt.words[j - 1] === punctuation);
+  const punctuation = src.words[cut - 1].match(/[,;:.!?]$/u)?.[0];
+  if (punctuation) {
+    const matched = best.filter(j => tgt.words[j - 1].endsWith(punctuation));
     if (matched.length === 1) return matched[0];
   }
 }

@@ -28,10 +28,10 @@ type MessagesSchema = {
   // Navigation Bar
   // -------------------------
   nav: {
-    chooseLanguage: string;
+    anyLanguage: string;
     browse: string;
     library: string;
-    review: string;
+    reader: string;
     preferences: string;
     signIn: string;
   },
@@ -54,6 +54,11 @@ type MessagesSchema = {
     allBooks: string;
     allBooksIn: string;
     catalogLanguageFilter: string;
+    languageFilters: string;
+    withReference: string;
+    noReferenceMatches: string;
+    showAllEditionsIn: string;
+    showEditionsWithAnyReference: string;
     readingLanguage: string;
     pages: string;
     hideLibraryBooks: string;
@@ -69,8 +74,6 @@ type MessagesSchema = {
     originals: string;
     oneBook: string;
     manyBooks: string;
-    sort: string;
-    group: string;
     groupBy: string;
     noGrouping: string;
     originalLanguageGroup: string;
@@ -322,6 +325,14 @@ type MessagesSchema = {
     inContext: string;
     usage: string;
     search: string;
+    loading: string;
+    mostRecentlySaved: string;
+    leastRecentlySaved: string;
+    language: string;
+    word: string;
+    book: string;
+    oneWord: string;
+    manyWords: string;
     empty: string;
     noMatches: string;
     clearFilters: string;
@@ -333,6 +344,8 @@ type MessagesSchema = {
     texts: string;
     otherReadings: string;
     savedReadings: string;
+    readInAnotherLanguage: string;
+    startNewReading: string;
     translations: string;
     glossary: string;
     heading: string;
@@ -347,8 +360,12 @@ type MessagesSchema = {
     oneDocument: string;
     manyDocuments: string;
     sortBy: string;
+    alphabeticalAscending: string;
+    alphabeticalDescending: string;
+    flipAlphabeticalOrder: string;
     sortGlossary: string;
-    recentlyRead: string;
+    mostRecentlyRead: string;
+    leastRecentlyRead: string;
     originalLanguage: string;
     recentlyAdded: string;
     wordAZ: string;
@@ -410,10 +427,10 @@ export const en = {
   // Navigation Bar
   // -------------------------
   nav: {
-    chooseLanguage: "Choose a language",
+    anyLanguage: "Any",
     browse: "Browse",
     library: "Library",
-    review: "Review",
+    reader: "Reader",
     preferences: "Preferences",
     signIn: "Sign In",
   },
@@ -436,6 +453,11 @@ export const en = {
     allBooks: "All books",
     allBooksIn: "All books in",
     catalogLanguageFilter: "Available in",
+    languageFilters: "Language filters",
+    withReference: "With {language} reference",
+    noReferenceMatches: "No matching editions pair with {language}.",
+    showAllEditionsIn: "Show all {languages} editions",
+    showEditionsWithAnyReference: "Show editions with any reference",
     readingLanguage: "Reading language",
     pages: "Pages",
     hideLibraryBooks: "Hide books in my library",
@@ -451,8 +473,6 @@ export const en = {
     originals: "{language} originals",
     oneBook: "{count} book",
     manyBooks: "{count} books",
-    sort: "Sort",
-    group: "Group",
     groupBy: "Group by",
     noGrouping: "None",
     originalLanguageGroup: "Original language",
@@ -732,6 +752,14 @@ export const en = {
     inContext: "In context",
     usage: "Usage",
     search: "Search vocabulary",
+    loading: "Loading saved words",
+    mostRecentlySaved: "Most recently saved",
+    leastRecentlySaved: "Least recently saved",
+    language: "Language",
+    word: "Word",
+    book: "Book",
+    oneWord: "{count} saved word",
+    manyWords: "{count} saved words",
     empty: "Star a word in the reader to save it here.",
     noMatches: "No saved words match these filters.",
     clearFilters: "Clear filters",
@@ -743,6 +771,8 @@ export const en = {
     texts: "Texts",
     otherReadings: "Other saved readings",
     savedReadings: "Saved readings",
+    readInAnotherLanguage: "Read in another language",
+    startNewReading: "Start a new reading",
     translations: "Translations",
     glossary: "Vocabulary",
     heading: "Your library",
@@ -754,8 +784,12 @@ export const en = {
     personalOnly: "My texts only",
     noPersonalTexts: "No personal texts in your library yet.",
     sortBy: "Sort by",
+    alphabeticalAscending: "A to Z",
+    alphabeticalDescending: "Z to A",
+    flipAlphabeticalOrder: "Flip to {direction}",
     sortGlossary: "Sort vocabulary",
-    recentlyRead: "Recently read",
+    mostRecentlyRead: "Most recently read",
+    leastRecentlyRead: "Least recently read",
     originalLanguage: "Original language",
     recentlyAdded: "Recently added",
     wordAZ: "Word (A-Z)",
@@ -820,10 +854,10 @@ export const es = {
   // Navigation Bar
   // -------------------------
   nav: {
-    chooseLanguage: "Elige un idioma",
+    anyLanguage: "Cualquiera",
     browse: "Explorar",
     library: "Biblioteca",
-    review: "Repasar",
+    reader: "Lector",
     preferences: "Preferencias",
     signIn: "Iniciar sesión",
   },
@@ -846,6 +880,11 @@ export const es = {
     allBooks: "Todos los libros",
     allBooksIn: "Todos los libros en",
     catalogLanguageFilter: "Disponible en",
+    languageFilters: "Filtros de idioma",
+    withReference: "Con referencia en {language}",
+    noReferenceMatches: "Ninguna de estas ediciones tiene una referencia en {language}.",
+    showAllEditionsIn: "Ver todas las ediciones en {languages}",
+    showEditionsWithAnyReference: "Ver ediciones con cualquier idioma de referencia",
     readingLanguage: "Idioma de lectura",
     pages: "Páginas",
     hideLibraryBooks: "Ocultar libros de mi biblioteca",
@@ -861,8 +900,6 @@ export const es = {
     originals: "Originales en {language}",
     oneBook: "{count} libro",
     manyBooks: "{count} libros",
-    sort: "Ordenar",
-    group: "Agrupar",
     groupBy: "Agrupar por",
     noGrouping: "Sin agrupar",
     originalLanguageGroup: "Idioma original",
@@ -1142,6 +1179,14 @@ export const es = {
     inContext: "En contexto",
     usage: "Uso",
     search: "Buscar vocabulario",
+    loading: "Cargando palabras guardadas",
+    mostRecentlySaved: "Guardadas más recientemente",
+    leastRecentlySaved: "Guardadas menos recientemente",
+    language: "Idioma",
+    word: "Palabra",
+    book: "Libro",
+    oneWord: "{count} palabra guardada",
+    manyWords: "{count} palabras guardadas",
     empty: "Marca una palabra con la estrella en el lector para guardarla aquí.",
     noMatches: "Ninguna palabra guardada coincide con estos filtros.",
     clearFilters: "Borrar filtros",
@@ -1153,6 +1198,8 @@ export const es = {
     texts: "Textos",
     otherReadings: "Otras lecturas guardadas",
     savedReadings: "Lecturas guardadas",
+    readInAnotherLanguage: "Leer en otro idioma",
+    startNewReading: "Empezar una nueva lectura",
     translations: "Traducciones",
     glossary: "Vocabulario",
     heading: "Tu biblioteca",
@@ -1164,8 +1211,12 @@ export const es = {
     personalOnly: "Solo mis textos",
     noPersonalTexts: "Todavía no tienes textos propios en tu biblioteca.",
     sortBy: "Ordenar por",
+    alphabeticalAscending: "de la A a la Z",
+    alphabeticalDescending: "de la Z a la A",
+    flipAlphabeticalOrder: "Ordenar {direction}",
     sortGlossary: "Ordenar vocabulario",
-    recentlyRead: "Leídos recientemente",
+    mostRecentlyRead: "Leídos más recientemente",
+    leastRecentlyRead: "Leídos menos recientemente",
     originalLanguage: "Idioma original",
     recentlyAdded: "Añadidos recientemente",
     wordAZ: "Palabra (A-Z)",
@@ -1230,10 +1281,10 @@ export const fr = {
   // Navigation Bar
   // -------------------------
   nav: {
-    chooseLanguage: "Choisissez une langue",
+    anyLanguage: "Au choix",
     browse: "Parcourir",
     library: "Bibliothèque",
-    review: "Révision",
+    reader: "Lecture",
     preferences: "Préférences",
     signIn: "Se connecter",
   },
@@ -1256,6 +1307,11 @@ export const fr = {
     allBooks: "Tous les livres",
     allBooksIn: "Tous les livres en",
     catalogLanguageFilter: "Disponible en",
+    languageFilters: "Filtres de langue",
+    withReference: "Avec une référence en {language}",
+    noReferenceMatches: "Aucune de ces éditions ne propose de référence en {language}.",
+    showAllEditionsIn: "Voir toutes les éditions en {languages}",
+    showEditionsWithAnyReference: "Voir les éditions dans toutes les langues de référence",
     readingLanguage: "Langue de lecture",
     pages: "Pages",
     hideLibraryBooks: "Masquer les livres de ma bibliothèque",
@@ -1271,8 +1327,6 @@ export const fr = {
     originals: "Œuvres originales en {language}",
     oneBook: "{count} livre",
     manyBooks: "{count} livres",
-    sort: "Trier",
-    group: "Grouper",
     groupBy: "Grouper par",
     noGrouping: "Aucun",
     originalLanguageGroup: "Langue originale",
@@ -1552,6 +1606,14 @@ export const fr = {
     inContext: "En contexte",
     usage: "Emploi",
     search: "Rechercher dans le vocabulaire",
+    loading: "Chargement des mots enregistrés",
+    mostRecentlySaved: "Enregistrés le plus récemment",
+    leastRecentlySaved: "Enregistrés le moins récemment",
+    language: "Langue",
+    word: "Mot",
+    book: "Livre",
+    oneWord: "{count} mot enregistré",
+    manyWords: "{count} mots enregistrés",
     empty: "Dans le lecteur, sélectionnez l’étoile d’un mot pour le retrouver ici.",
     noMatches: "Aucun mot enregistré ne correspond à ces filtres.",
     clearFilters: "Effacer les filtres",
@@ -1563,6 +1625,8 @@ export const fr = {
     texts: "Textes",
     otherReadings: "Autres lectures enregistrées",
     savedReadings: "Lectures enregistrées",
+    readInAnotherLanguage: "Lire dans une autre langue",
+    startNewReading: "Commencer une nouvelle lecture",
     translations: "Traductions",
     glossary: "Vocabulaire",
     heading: "Votre bibliothèque",
@@ -1574,8 +1638,12 @@ export const fr = {
     personalOnly: "Mes textes uniquement",
     noPersonalTexts: "Votre bibliothèque ne contient pas encore de textes personnels.",
     sortBy: "Trier par",
+    alphabeticalAscending: "de A à Z",
+    alphabeticalDescending: "de Z à A",
+    flipAlphabeticalOrder: "Trier {direction}",
     sortGlossary: "Trier le vocabulaire",
-    recentlyRead: "Récemment lus",
+    mostRecentlyRead: "Lus le plus récemment",
+    leastRecentlyRead: "Lus le moins récemment",
     originalLanguage: "Langue d'origine",
     recentlyAdded: "Ajoutés récemment",
     wordAZ: "Mot (A-Z)",
@@ -1640,10 +1708,10 @@ export const de = {
   // Navigation Bar
   // -------------------------
   nav: {
-    chooseLanguage: "Sprache wählen",
+    anyLanguage: "Beliebig",
     browse: "Stöbern",
     library: "Bibliothek",
-    review: "Wiederholen",
+    reader: "Lesen",
     preferences: "Einstellungen",
     signIn: "Anmelden",
   },
@@ -1666,6 +1734,11 @@ export const de = {
     allBooks: "Alle Bücher",
     allBooksIn: "Alle Bücher auf",
     catalogLanguageFilter: "Verfügbar auf",
+    languageFilters: "Sprachfilter",
+    withReference: "Mit Referenz auf {language}",
+    noReferenceMatches: "Keine dieser Ausgaben bietet eine Referenz auf {language}.",
+    showAllEditionsIn: "Alle Ausgaben auf {languages} anzeigen",
+    showEditionsWithAnyReference: "Ausgaben mit beliebiger Referenzsprache anzeigen",
     readingLanguage: "Lesesprache",
     pages: "Seiten",
     hideLibraryBooks: "Bücher in meiner Bibliothek ausblenden",
@@ -1681,8 +1754,6 @@ export const de = {
     originals: "Originale auf {language}",
     oneBook: "{count} Buch",
     manyBooks: "{count} Bücher",
-    sort: "Sortieren",
-    group: "Gruppieren",
     groupBy: "Gruppieren nach",
     noGrouping: "Keine Gruppierung",
     originalLanguageGroup: "Originalsprache",
@@ -1962,6 +2033,14 @@ export const de = {
     inContext: "Im Kontext",
     usage: "Gebrauch",
     search: "Wortschatz durchsuchen",
+    loading: "Gespeicherte Wörter werden geladen",
+    mostRecentlySaved: "Neueste Speicherungen zuerst",
+    leastRecentlySaved: "Älteste Speicherungen zuerst",
+    language: "Sprache",
+    word: "Wort",
+    book: "Buch",
+    oneWord: "{count} gespeichertes Wort",
+    manyWords: "{count} gespeicherte Wörter",
     empty: "Markiere ein Wort beim Lesen mit einem Stern, um es hier zu speichern.",
     noMatches: "Kein gespeichertes Wort entspricht diesen Filtern.",
     clearFilters: "Filter zurücksetzen",
@@ -1973,6 +2052,8 @@ export const de = {
     texts: "Texte",
     otherReadings: "Weitere gespeicherte Lektüren",
     savedReadings: "Gespeicherte Lektüren",
+    readInAnotherLanguage: "In einer anderen Sprache lesen",
+    startNewReading: "Eine neue Lektüre beginnen",
     translations: "Übersetzungen",
     glossary: "Wortschatz",
     heading: "Deine Bibliothek",
@@ -1984,8 +2065,12 @@ export const de = {
     personalOnly: "Nur meine Texte",
     noPersonalTexts: "Du hast noch keine eigenen Texte in deiner Bibliothek.",
     sortBy: "Sortieren nach",
+    alphabeticalAscending: "A bis Z",
+    alphabeticalDescending: "Z bis A",
+    flipAlphabeticalOrder: "{direction} sortieren",
     sortGlossary: "Wortschatz sortieren",
-    recentlyRead: "Zuletzt gelesen",
+    mostRecentlyRead: "Neueste Lektüren zuerst",
+    leastRecentlyRead: "Älteste Lektüren zuerst",
     originalLanguage: "Originalsprache",
     recentlyAdded: "Zuletzt hinzugefügt",
     wordAZ: "Wort (A-Z)",
@@ -2050,10 +2135,10 @@ export const it = {
   // Navigation Bar
   // -------------------------
   nav: {
-    chooseLanguage: "Scegli una lingua",
+    anyLanguage: "Qualsiasi",
     browse: "Sfoglia",
     library: "Biblioteca",
-    review: "Ripasso",
+    reader: "Lettura",
     preferences: "Preferenze",
     signIn: "Accedi",
   },
@@ -2076,6 +2161,11 @@ export const it = {
     allBooks: "Tutti i libri",
     allBooksIn: "Tutti i libri in",
     catalogLanguageFilter: "Disponibile in",
+    languageFilters: "Filtri per lingua",
+    withReference: "Con riferimento in {language}",
+    noReferenceMatches: "Nessuna di queste edizioni offre un riferimento in {language}.",
+    showAllEditionsIn: "Mostra tutte le edizioni in {languages}",
+    showEditionsWithAnyReference: "Mostra le edizioni con qualsiasi lingua di riferimento",
     readingLanguage: "Lingua di lettura",
     pages: "Pagine",
     hideLibraryBooks: "Nascondi i libri della mia biblioteca",
@@ -2091,8 +2181,6 @@ export const it = {
     originals: "Originali in {language}",
     oneBook: "{count} libro",
     manyBooks: "{count} libri",
-    sort: "Ordina",
-    group: "Raggruppa",
     groupBy: "Raggruppa per",
     noGrouping: "Nessun gruppo",
     originalLanguageGroup: "Lingua originale",
@@ -2372,6 +2460,14 @@ export const it = {
     inContext: "Nel contesto",
     usage: "Uso",
     search: "Cerca nel vocabolario",
+    loading: "Caricamento delle parole salvate",
+    mostRecentlySaved: "Salvate più di recente",
+    leastRecentlySaved: "Salvate meno di recente",
+    language: "Lingua",
+    word: "Parola",
+    book: "Libro",
+    oneWord: "{count} parola salvata",
+    manyWords: "{count} parole salvate",
     empty: "Durante la lettura, seleziona la stella accanto a una parola per salvarla qui.",
     noMatches: "Nessuna parola salvata corrisponde a questi filtri.",
     clearFilters: "Cancella filtri",
@@ -2383,6 +2479,8 @@ export const it = {
     texts: "Testi",
     otherReadings: "Altre letture salvate",
     savedReadings: "Letture salvate",
+    readInAnotherLanguage: "Leggi in un’altra lingua",
+    startNewReading: "Inizia una nuova lettura",
     translations: "Traduzioni",
     glossary: "Vocabolario",
     heading: "La tua biblioteca",
@@ -2394,8 +2492,12 @@ export const it = {
     personalOnly: "Solo i miei testi",
     noPersonalTexts: "Non hai ancora testi personali nella tua biblioteca.",
     sortBy: "Ordina per",
+    alphabeticalAscending: "dalla A alla Z",
+    alphabeticalDescending: "dalla Z alla A",
+    flipAlphabeticalOrder: "Ordina {direction}",
     sortGlossary: "Ordina vocabolario",
-    recentlyRead: "Letti di recente",
+    mostRecentlyRead: "Letti più di recente",
+    leastRecentlyRead: "Letti meno di recente",
     originalLanguage: "Lingua originale",
     recentlyAdded: "Aggiunti di recente",
     wordAZ: "Parola (A-Z)",

@@ -11,6 +11,8 @@ import { ArrangeBy } from "@/app/components/ArrangeBy";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
+import { useSortDirection } from "@/app/hooks/useSortDirection";
+import { useChronologicalSort } from "@/app/hooks/useChronologicalSort";
 import { ContinueReadingBanner, DocumentRow, DocumentTile, LibraryListHeader } from "./DocumentRow";
 import type { LibraryWork } from "../utils/works";
 
@@ -18,10 +20,16 @@ const sortOptions = ["recent", "title", "author"] as const;
 const groupOptions = ["none", "original"] as const;
 type DocumentSortKey = typeof sortOptions[number];
 
+function lastReadAt(work: LibraryWork) {
+  return work.readings[0]?.lastReadAt ?? work.recent.lastOpenedAt;
+}
+
 export function LibraryPage({ works }: { works: LibraryWork[] }) {
   const m = useMessages();
   const { uiLang } = useUserPreferences();
   const [documentSort, setDocumentSort] = useState<DocumentSortKey>("recent");
+  const { direction, label: alphabeticalLabel, flip } = useSortDirection(m.library);
+  const { label: recentLabel, flip: flipRecent, order: orderRecent } = useChronologicalSort(m.library.mostRecentlyRead, m.library.leastRecentlyRead, flip);
   const [grouping, setGrouping] = useState<typeof groupOptions[number]>("none");
   const [list, setList] = useState(false);
   const [query, setQuery] = useState("");
@@ -32,20 +40,20 @@ export function LibraryPage({ works }: { works: LibraryWork[] }) {
     ? works.filter(work => !work.recent.catalogBookId)
     : works, [works, personalOnly]);
   const recentWorks = useMemo(() => {
-    const lastRead = (work: LibraryWork) => Date.parse(work.readings[0]?.lastReadAt ?? work.recent.lastOpenedAt ?? "") || 0;
+    const lastRead = (work: LibraryWork) => Date.parse(lastReadAt(work) ?? "") || 0;
     return [...filteredWorks].sort((a, b) => lastRead(b) - lastRead(a));
   }, [filteredWorks]);
   const resumeWork = recentWorks.find(work => work.readings.length > 0);
 
   const sortedDocuments = useMemo(() => {
-    if (documentSort === "recent") return recentWorks;
+    if (documentSort === "recent") return orderRecent(recentWorks, lastReadAt);
     const collator = new Intl.Collator(toUiLang(uiLang), { sensitivity: "base" });
 
     return [...filteredWorks].sort((a, b) => {
-      const byAuthor = documentSort === "author" ? compareAuthors(a.authorSortName, b.authorSortName, collator) : 0;
-      return byAuthor || collator.compare(a.title ?? "", b.title ?? "");
+      const byAuthor = documentSort === "author" ? compareAuthors(a.authorSortName, b.authorSortName, collator, direction) : 0;
+      return byAuthor || direction * collator.compare(a.title ?? "", b.title ?? "");
     });
-  }, [filteredWorks, recentWorks, documentSort, uiLang]);
+  }, [filteredWorks, recentWorks, documentSort, direction, orderRecent, uiLang]);
 
   const visibleWorks = normalizedQuery ? sortedDocuments.filter(work =>
     [work.title, work.author, work.authorSortName, ...work.editions.map(edition => edition.title)]
@@ -70,11 +78,13 @@ export function LibraryPage({ works }: { works: LibraryWork[] }) {
       <div className={`${readingGrid.toolbarGap} flex flex-wrap items-center justify-between gap-3 ${sections.length ? "" : "border-b border-border-strong"}`}>
         <BookSearch query={query} onChange={setQuery} label={m.library.searchLibrary} />
         <ReadingFilterToggle label={m.library.personalOnly} pressed={personalOnly} onClick={() => setPersonalOnly(value => !value)} />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <ArrangeBy
-            sort={{ label: m.library.sortBy, triggerLabel: m.browse.sort, options: sortOptions, selected: documentSort,
-              labels: { recent: m.library.recentlyRead, title: m.library.title, author: m.library.author }, onChange: setDocumentSort }}
-            group={{ label: m.browse.groupBy, triggerLabel: m.browse.group, options: groupOptions, selected: grouping,
+            flipOrder={documentSort === "recent" ? flipRecent : flip}
+            sort={{ label: m.library.sortBy, options: sortOptions, selected: documentSort,
+              labels: { recent: recentLabel, title: alphabeticalLabel(m.library.title), author: alphabeticalLabel(m.library.author) },
+              onChange: setDocumentSort }}
+            group={{ label: m.browse.groupBy, options: groupOptions, selected: grouping,
               labels: { none: m.browse.noGrouping, original: m.library.originalLanguage }, onChange: setGrouping }} />
           <ReadingViewSwitch list={list} setList={setList} />
         </div>

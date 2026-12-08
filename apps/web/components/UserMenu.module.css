@@ -1,5 +1,18 @@
+.groups > .options + .options {
+  margin-top: 0;
+}
+
 .options label input:checked + span {
   text-decoration: none;
+}
+
+.options label:has(input:disabled) {
+  background: transparent;
+  opacity: .45;
+}
+
+.options input:disabled {
+  cursor: default;
 }
 
 .trigger:enabled:hover [data-language-name] {

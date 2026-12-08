@@ -28,7 +28,6 @@ export async function annotate(args: AnnotateArgs): Promise<AnnotateResponse> {
   const body: AnnotateRequestDTO = {
     src_lang: args.srcLang,
     tgt_lang: args.tgtLang,
-    ui_lang: args.uiLang,
     src: toDomainDTO(args.src),
     tgt: toDomainDTO(args.tgt),
     tgt_to_src: args.tgtToSrc,

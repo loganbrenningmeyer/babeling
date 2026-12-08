@@ -62,6 +62,7 @@ export default async function RootLayout({
       <body className="font-ui min-h-screen antialiased">
         <ClerkProvider
           afterSignOutUrl="/"
+          signUpForceRedirectUrl="/reading-setup"
         >
           <UserPreferencesProvider key={themeKey} themeKey={themeKey} hasInitialTheme={isTheme(localTheme) || !!prefs}
             initialPageStyle={savedReaderStyle ? readPageStyle(savedReaderStyle) : undefined} browserLang={browserLang} initialUiLang={initialUiLang} initialTheme={initialTheme}>

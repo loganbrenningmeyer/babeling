@@ -75,7 +75,8 @@ def _assert_page_access(
 def _personal_response(entry, src_lang, tgt_lang):
     return PageTranslationOut(
         id=-entry.page_id, document_page_id=entry.page_id, src_lang=src_lang, tgt_lang=tgt_lang,
-        translated_text=entry.translated_text, alignment_data=entry.alignment_data, created_at=None,
+        translated_text=entry.translated_text,
+        alignment_data=saved_reader_alignment(entry.alignment_data, src_lang, tgt_lang), created_at=None,
     )
 
 

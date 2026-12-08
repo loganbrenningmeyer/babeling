@@ -55,9 +55,18 @@
 :global(.dark) .catalog :is(.book, .listRow) .author,
 :global([data-page-style="dark"]) .catalog :is(.book, .listRow) .author { color: var(--muted-foreground); }
 .cover img { object-fit: cover; }
-.languageFilter { container: reading-filter / inline-size; margin-bottom: .5rem; }
+.languageFilterContainer { container: reading-filter / inline-size; margin-bottom: .75rem; }
+.languageFilter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  border: 1px solid var(--border);
+  padding: .5rem .75rem;
+}
 .languageRow { display: none; flex-direction: column; align-items: flex-start; gap: .25rem; }
 @container reading-filter (min-width: 40rem) {
+  .languageFilter { width: fit-content; max-width: 100%; align-items: end; }
   .languageRow { display: flex; }
   .languageDisclosure { display: none; }
 }

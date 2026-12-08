@@ -1,14 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLoadingDelay } from "@/app/hooks/useLoadingDelay";
 import styles from "./PassageLoading.module.css";
-
-function useLoadingDelay() {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setVisible(true), 250);
-    return () => window.clearTimeout(timer);
-  }, []);
-  return visible;
-}
 
 export function TypingIndicator({ label }: { label?: string }) {
   if (!useLoadingDelay()) return null;

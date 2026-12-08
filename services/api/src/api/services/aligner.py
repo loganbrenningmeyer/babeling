@@ -5,6 +5,7 @@ import sqlite3
 
 import modal
 from babeling_nlp.define import DB_PATH
+from babeling_nlp.word_links import prune_cross_links
 from babeling_nlp.phrase_alignment import (
     english_phrase_parser,
     fill_phrase_links,
@@ -46,8 +47,14 @@ def apply_reader_phrase_links(
     )
 
 
-# 0 / missing: legacy links. 1: accepted reverse links. 2: reciprocal reader links.
-READER_ALIGNMENT_VERSION = 2
+# 0 / missing: legacy. 1: reverse fill. 2: reciprocal links. 3: exact-match cleanup.
+READER_ALIGNMENT_VERSION = 3
+
+
+def _prune_cross_links(alignment: AlignResponse) -> bool:
+    return prune_cross_links(
+        alignment.src, alignment.tgt, alignment.align.src_to_tgt, alignment.align.tgt_to_src
+    )
 
 
 def complete_reciprocal_links(alignment: AlignResponse) -> bool:
@@ -101,11 +108,12 @@ def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
     if alignment.reader_alignment_version == 0:
         # Keep unversioned pages eligible for rescoring even after this repair.
         changed = apply_reader_phrase_links(alignment, src_lang, tgt_lang)
-    reciprocal_change = complete_reciprocal_links(alignment)
-    if alignment.reader_alignment_version == 1:
-        # Version 1 already contains every accepted reverse candidate.
+    if alignment.reader_alignment_version < 2:
+        changed |= complete_reciprocal_links(alignment)
+    changed |= _prune_cross_links(alignment)
+    if alignment.reader_alignment_version in (1, 2):
         alignment.reader_alignment_version = READER_ALIGNMENT_VERSION
-    elif not changed and not reciprocal_change:
+    elif not changed:
         return data
     return _saved_payload(data, alignment)
 
@@ -136,6 +144,7 @@ def reader_alignment(req: AlignRequest, model: ModelAlignment) -> AlignResponse:
         and apply_selective_reverse(result, model.reverse_candidates, req.tgt_lang)
     ):
         result.reader_alignment_version = READER_ALIGNMENT_VERSION
+    _prune_cross_links(result)
     return result
 
 
@@ -188,8 +197,8 @@ def apply_selective_reverse(
 # Rescore saved pages using their original sentence boundaries
 # -------------------------
 def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
-    """Upgrade version 1 from its maps, or score older pages at their saved boundaries."""
-    if data.get("readerAlignmentVersion", data.get("reader_alignment_version")) == 1:
+    """Repair versioned maps from saved links, or rescore legacy sentence pairs."""
+    if data.get("readerAlignmentVersion", data.get("reader_alignment_version")) in (1, 2):
         return saved_reader_alignment(data, src_lang, tgt_lang)
     # Rescore only unversioned pairs with English on one side and another language on the other.
     if (
@@ -249,5 +258,6 @@ def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
             if not old.get(i):
                 old[i] = links
     complete_reciprocal_links(saved)
+    _prune_cross_links(saved)
     saved.reader_alignment_version = fresh.reader_alignment_version
     return _saved_payload(data, saved)

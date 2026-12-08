@@ -35,7 +35,6 @@ class AnnotateUsageData(BaseModel):
 class AnnotateRequest(BaseModel):
     src_lang: str
     tgt_lang: str
-    ui_lang: str
     src: AnnotateDomainData
     tgt: AnnotateDomainData
     # Source / target refer to the current study direction, which may swap the stored panes.

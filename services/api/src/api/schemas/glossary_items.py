@@ -79,8 +79,13 @@ class GlossaryLoadResponse(BaseModel):
 # -------------------------
 # GET: /api/glossary_items
 # -------------------------
+class GlossaryListEntry(GlossaryLoadResponse):
+    document_author: str | None
+    document_original_lang: str
+
+
 class GlossaryItemsLoadResponse(BaseModel):
-    glossary_items: list[GlossaryLoadResponse]
+    glossary_items: list[GlossaryListEntry]
 
 # -------------------------
 # DELETE: /api/glossary

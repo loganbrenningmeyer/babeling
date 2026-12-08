@@ -54,7 +54,6 @@ type UseAnnotatePopoverArgs = {
   // annotate() API data
   srcLang: string;
   tgtLang: string;
-  uiLang: string;
 };
 
 // -------------------------
@@ -73,7 +72,6 @@ export function useAnnotatePopover({
   isSwapped,
   srcLang,
   tgtLang,
-  uiLang,
 }: UseAnnotatePopoverArgs): AnnotatePopoverController {
   const savedMessage = useMessages().reader.annotationCard.savedToGlossary;
   const { readerFont } = useUserPreferences();
@@ -199,7 +197,7 @@ export function useAnnotatePopover({
   // A selection and its pending lookup belong to one page and reading direction.
   useLayoutEffect(() => {
     return () => onPopoverOpenChange(false);
-  }, [documentId, pageId, logicalTgtLang, uiLang, session?.tgtText, onPopoverOpenChange]);
+  }, [documentId, pageId, logicalTgtLang, logicalSrcLang, session?.tgtText, onPopoverOpenChange]);
 
   /**************************
    * `buildCurrentGlossaryItemSaveRequest()`
@@ -312,7 +310,8 @@ export function useAnnotatePopover({
 
       setIsBookmarked(pendingBookmarks.current.get(key)?.desired ?? savedGlossaryKeysRef.current.has(key));
 
-      const cached = annotationCacheRef.current.get(key);
+      const contentKey = JSON.stringify([logicalSrcLang, key]);
+      const cached = annotationCacheRef.current.get(contentKey);
       if (cached) {
         setDefineData(cached.defineData);
         setExplainData(cached.explainData);
@@ -326,7 +325,7 @@ export function useAnnotatePopover({
       // -------------------------
       try {
         const res = await annotate(
-          makeAnnotateArgs({ session, srcLang, tgtLang, uiLang, tgtIdx, isSwapped })
+          makeAnnotateArgs({ session, srcLang, tgtLang, tgtIdx, isSwapped })
         );
 
         if (annotateReqIdRef.current !== reqId) return;
@@ -334,7 +333,7 @@ export function useAnnotatePopover({
         const { explainData, defineData } = toAnnotateEntries(res);
         
         // Cache annotation
-        annotationCacheRef.current.set(key, {
+        annotationCacheRef.current.set(contentKey, {
           defineData,
           explainData,
         });
@@ -358,10 +357,10 @@ export function useAnnotatePopover({
       lockedTargetIndex,
       srcLang,
       tgtLang,
-      uiLang,
       isSwapped,
       pageWordKey,
       logicalTargetToSource,
+      logicalSrcLang,
       logicalTgtLang,
     ]
   );

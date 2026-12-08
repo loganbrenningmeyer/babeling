@@ -63,6 +63,8 @@ export function UserPreferencesProvider({
   const [readerStyle, setReaderStyleState] = useState<ReaderPageStylePreference>(initialPageStyle ?? "followApp");
   const themeChosen = useRef(hasInitialTheme);
   const themeSave = useRef(Promise.resolve());
+  const languageSave = useRef(Promise.resolve());
+  const savedLanguages = useRef<{ src: string | null; tgt: string | null }>({ src: null, tgt: null });
 
   useLayoutEffect(() => {
     if (initialPageStyle !== undefined) return;
@@ -121,8 +123,9 @@ export function UserPreferencesProvider({
         if (!themeChosen.current && isTheme(data.theme)) setThemeState(data.theme);
         if (isReaderFont(data.reader_font)) setReaderFontState(data.reader_font);
         // Nullable in DB
-        setSrcLangState(data.preferred_src_lang ?? null);
-        setTgtLangState(data.preferred_tgt_lang ?? null);
+        savedLanguages.current = { src: data.preferred_src_lang ?? null, tgt: data.preferred_tgt_lang ?? null };
+        setSrcLangState(savedLanguages.current.src);
+        setTgtLangState(savedLanguages.current.tgt);
       } catch {
         // keep defaults
       } finally {
@@ -181,16 +184,32 @@ export function UserPreferencesProvider({
     patchPrefs({ preferred_ui_lang: next });
   };
 
+  function saveLanguage(partial: Pick<UserPrefsPatch, "preferred_src_lang" | "preferred_tgt_lang">) {
+    // Both preferences must stay distinct, so persist changes in interaction order.
+    const save = languageSave.current.then(async () => {
+      const res = await patchPrefs(partial);
+      if (!res.ok) return;
+      const data = await res.json();
+      savedLanguages.current = { src: data.preferred_src_lang, tgt: data.preferred_tgt_lang };
+    });
+    const queued = save.catch(() => {}).then(() => {
+      if (languageSave.current !== queued) return;
+      setSrcLangState(savedLanguages.current.src);
+      setTgtLangState(savedLanguages.current.tgt);
+    });
+    languageSave.current = queued;
+  }
+
   const setSrcLang = (next: string | null) => {
     // Update src lang in browser immediately
     setSrcLangState(next);
-    patchPrefs({ preferred_src_lang: next });
+    saveLanguage({ preferred_src_lang: next });
   };
 
   const setTgtLang = (next: string | null) => {
     // Update tgt lang in browser immediately
     setTgtLangState(next);
-    patchPrefs({ preferred_tgt_lang: next });
+    saveLanguage({ preferred_tgt_lang: next });
   };
 
   const setReaderStyle = (style: ReaderPageStylePreference) => {
@@ -240,11 +259,11 @@ export function UserPreferencesProvider({
 }
 
 // Let the design reference exercise the reader's font controls without saving account preferences.
-export function ReaderFontPreviewProvider({ children }: { children: React.ReactNode }) {
+export function ReaderFontPreviewProvider({ children, uiLang }: { children: React.ReactNode; uiLang?: string }) {
   const preferences = useUserPreferences();
   const [readerFont, setFont] = useState<ReaderFont>("lora");
   return (
-    <UserPrefsContext.Provider value={{ ...preferences, readerFont, loading: false, setReaderFont: async font => setFont(font) }}>
+    <UserPrefsContext.Provider value={{ ...preferences, uiLang: uiLang ?? preferences.uiLang, readerFont, loading: false, setReaderFont: async font => setFont(font) }}>
       {children}
     </UserPrefsContext.Provider>
   );

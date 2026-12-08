@@ -7,6 +7,8 @@ import { ArrowRight } from "lucide-react";
 import { AuthModalLauncher } from "@/app/components/AuthModalLauncher";
 import { Button } from "@/components/ui/button";
 
+export const metadata = { title: "Home" };
+
 export default async function Home({
   searchParams,
 }: {
@@ -85,7 +87,6 @@ export default async function Home({
             ) : (
               <SignUpButton
                 mode="modal"
-                forceRedirectUrl="/browse"
                 signInForceRedirectUrl="/browse"
               >
                 <Button

@@ -1,0 +1,47 @@
+Babeling reading setup audio
+
+The preview uses the first two paragraphs of Chapter I of Alice's Adventures
+in Wonderland (1865) by Lewis Carroll. The English text is from Project
+Gutenberg ebook 11. The other editions come from Babeling's prepared Alice in Wonderland
+catalog bundle, page 1, paragraphs 7 and 8. The Usage examples are original
+practice sentences written for this preview.
+https://www.gutenberg.org/ebooks/11
+
+The clips were synthesized with Piper 1.9.0 and encoded as MP3. Word timings
+use the phoneme durations from the same synthesis run as the recordings.
+See the Piper voice model cards for the training and dataset details.
+
+English — ljspeech (medium)
+Voice trained by Bryce Beattie. The LJ Speech Dataset by Keith Ito and
+Linda Johnson is in the public domain. https://keithito.com/LJ-Speech-Dataset/
+https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD
+
+French — siwis (medium)
+The SIWIS French Speech Synthesis Database by Junichi Yamagishi,
+Pierre-Edouard Honnet, Philip Garner, and Alexandros Lazaridis. University
+of Edinburgh, 2017. CC BY 4.0. https://doi.org/10.7488/ds/1705
+The base voice was trained on Hi-Fi TTS reader 92, Cori Samuel. See Hi-Fi TTS
+credit below. https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD
+
+German — thorsten (medium)
+Thorsten-Voice by Thorsten Müller, CC0. Trained from the rdh base (CC0).
+https://github.com/thorstenMueller/Thorsten-Voice
+https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD
+
+Italian — paola (medium)
+OHF Voice Datasets, CC0. The base voice was trained on Hi-Fi TTS reader 92,
+Cori Samuel. See Hi-Fi TTS credit below.
+https://github.com/OHF-Voice/voice-datasets
+https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD
+
+Spanish — davefx (medium)
+OHF Voice Datasets, CC0. Trained from the rdh base (CC0).
+https://github.com/OHF-Voice/voice-datasets
+https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_ES/davefx/medium/MODEL_CARD
+
+Hi-Fi Multi-Speaker English TTS Dataset by Evelina Bakhturina, Vitaly
+Lavrukhin, Boris Ginsburg, and Yang Zhang, 2021. CC BY 4.0.
+https://www.openslr.org/109/
+
+CC BY 4.0 license: https://creativecommons.org/licenses/by/4.0/
+CC0 public domain dedication: https://creativecommons.org/publicdomain/zero/1.0/

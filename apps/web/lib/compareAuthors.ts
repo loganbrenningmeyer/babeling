@@ -21,9 +21,9 @@ function authorHeading(author: string | null) {
   return surname + ", " + words.join(" ");
 }
 
-export function compareAuthors(a: string | null, b: string | null, collator: Intl.Collator) {
+export function compareAuthors(a: string | null, b: string | null, collator: Intl.Collator, direction: 1 | -1 = 1) {
   const left = authorHeading(a);
   const right = authorHeading(b);
   if (!left || !right) return Number(!left) - Number(!right);
-  return collator.compare(left, right);
+  return direction * collator.compare(left, right);
 }

@@ -62,3 +62,13 @@ test("aligned punctuation ranks candidate breaks and matching punctuation resolv
   assert.deepEqual(starts([]), ["surtout"]);
   assert.deepEqual(starts([3]), ["filles"]);
 });
+
+test("Candide's chapter heading breaks after an unlinked numeral with attached punctuation", () => {
+  const src = block(["CHAPITRE", "I.", "Comment", "Candide"]);
+  const tgt = block(["CHAPTER", "I.", "How", "Candide"]);
+  const runs = [{ text: "CHAPITRE I." }, { text: "Comment Candide", breaks: 1 }];
+  const links = { 0: [0], 2: [2], 3: [3] };
+  const result = projectAlignedDisplay(runs, { src, tgt, align: { srcToTgt: links, tgtToSrc: links } },
+    src.parToWordIds[0], tgt.parToWordIds[0]);
+  assert.deepEqual(result?.runs?.filter(run => run.breaks), [{ text: "How", breaks: 1 }]);
+});

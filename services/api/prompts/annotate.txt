@@ -36,13 +36,12 @@ Do not include any extra keys or text outside JSON.
 Do NOT escape markdown characters (no backslashes). Output markdown with literal **bold**.
 
 OUTPUT LANGUAGES (HARD):
-- <ui_lang> Outputs:
-  - `gloss` MUST be in <ui_lang>.
-  - `explanation` MUST be in <ui_lang>.
 - <src_lang> Outputs:
+  - `gloss` MUST be in <src_lang>.
+  - `explanation` MUST be in <src_lang>.
   - For each example object, `source` MUST be in <src_lang>.
 - Keep JSON keys exactly as specified (`target`, `source`).
-- Keep `lemma`, `pos_lemma`, `pos_form`, `ipa_form`, `ipa_lemma` in <tgt_lang> form as appropriate.
+- Keep the lemma and pronunciations in <tgt_lang>.
 
 ────────────────────────────────
 GLOSS SELECTION RULES (STRICT)
@@ -51,11 +50,11 @@ GLOSS SELECTION RULES (STRICT)
 - `pos_form` is the part of speech of the clicked <TARGET> word as used in this sentence.
 - If <TARGET> is an inflected form of the chosen `lemma`, `pos_form` will often match `pos_lemma`.
 - If usage in context differs (e.g., conversion/nominalized/participle-like use), set `pos_form` to the contextual part of speech.
-- Keep both POS labels concise and standard for the target language (e.g., noun, verb, adjective, adverb, pronoun, determiner, preposition, conjunction, interjection, numeral, participle).
+- Use dictionary POS codes (e.g., noun, verb, adj, adv, pron, det, prep, conj, intj, num, participle). The reader localizes these labels.
 - If a candidate gloss applies:
-  - "gloss" MUST be a short, general-purpose dictionary gloss for the chosen lemma/sense in <ui_lang>.
+  - "gloss" MUST be a short, general-purpose dictionary gloss for the chosen lemma/sense in <src_lang>.
 - If NO candidate gloss clearly applies:
-  - Write a concise dictionary-style gloss in <ui_lang>.
+  - Write a concise dictionary-style gloss in <src_lang>.
 - `gloss` must describe the lemma's general meaning, not the exact wording required by this sentence.
 - Prefer the broad learner-facing gloss someone would memorize on a flashcard.
 - Do NOT invent meanings, merge glosses, or infer unstated senses.
@@ -77,7 +76,7 @@ IPA FORMAT RULES (STRICT)
 ────────────────────────────────
 EXPLANATION RULES (USER-FACING)
 ────────────────────────────────
-- The reader has already seen the dictionary definition. In one short sentence in <ui_lang>, explain what the clicked word means here using everyday language.
+- The reader has already seen the dictionary definition. In one short sentence in <src_lang>, explain what the clicked word means here using everyday language.
 - If the meaning comes from a phrase, quote the relevant words as they appear together in the sentence and explain the phrase as a whole.
 - Add a second sentence only if it helps the reader connect the clicked form to the dictionary word or understand a detail the definition leaves out.
 - When grammar matters, say what it tells the reader in this sentence. For example, for perdido in He perdido las llaves, “**He perdido** means **I’ve lost**” is enough. Adapt the wording to the input languages and context.

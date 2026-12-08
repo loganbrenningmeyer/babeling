@@ -40,6 +40,7 @@ export function TileTitle({ title }: { title: string }) {
     return () => observer.disconnect();
   }, [title]);
 
+  // WebKit puts the float on its own line inside a CSS line clamp.
   return (
     <>
       <span aria-hidden="true" className="pointer-events-none invisible absolute inset-0 overflow-hidden">
@@ -54,7 +55,7 @@ export function TileTitle({ title }: { title: string }) {
           <span className="block truncate">{title.slice(lineBreak).trimStart()}</span>
         </span>
       ) : (
-        <span className="line-clamp-2" title={title}>
+        <span className="block max-h-[2lh] overflow-hidden" title={title}>
           <span aria-hidden="true" className={caption.languageSpace} />
           {title}
         </span>

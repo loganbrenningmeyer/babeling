@@ -84,7 +84,6 @@ export type AnnotateResponseDTO = {
 export type AnnotateRequestDTO = {
   src_lang: string;
   tgt_lang: string;
-  ui_lang: string;
 
   src: AnnotateDomainDataDTO;
   tgt: AnnotateDomainDataDTO;
@@ -102,7 +101,6 @@ export type AnnotateRequestDTO = {
 export type AnnotateArgs = {
   srcLang: string;
   tgtLang: string;
-  uiLang: string;
 
   src: AnnotateDomainData;
   tgt: AnnotateDomainData;
@@ -115,11 +113,10 @@ export function makeAnnotateArgs(args: {
   session: ReaderSession;
   srcLang: string;
   tgtLang: string;
-  uiLang: string;
   tgtIdx: number;
   isSwapped: boolean;
 }): AnnotateArgs {
-  const { session, srcLang, tgtLang, uiLang, tgtIdx, isSwapped } = args;
+  const { session, srcLang, tgtLang, tgtIdx, isSwapped } = args;
 
   const srcBlock = isSwapped ? session.alignment.tgt : session.alignment.src;
   const tgtBlock = isSwapped ? session.alignment.src : session.alignment.tgt;
@@ -130,7 +127,6 @@ export function makeAnnotateArgs(args: {
   return {
     srcLang: isSwapped ? tgtLang : srcLang,
     tgtLang: isSwapped ? srcLang : tgtLang,
-    uiLang,
     src: {
       words: srcBlock.words,
       spaces: srcBlock.spaces,

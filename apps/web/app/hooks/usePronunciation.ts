@@ -27,7 +27,10 @@ function waitForRetry(header: string | null, signal: AbortSignal) {
 
 type PronunciationError = "busy" | "unavailable";
 
-export function usePronunciation() {
+type LocalClip = { url: string; timings?: WordTiming[] };
+type ResolveLocalClip = (text: string, language?: string) => LocalClip | undefined;
+
+export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed?: PlaybackSpeed) {
   const requestRef = useRef<AbortController | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fixedRateRef = useRef<PlaybackSpeed | undefined>(undefined);
@@ -37,7 +40,8 @@ export function usePronunciation() {
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<PronunciationError | null>(null);
 
-  const speed = usePlaybackSpeed();
+  const savedSpeed = usePlaybackSpeed();
+  const speed = localSpeed ?? savedSpeed;
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = fixedRateRef.current ?? speed;
   }, [speed]);
@@ -82,40 +86,51 @@ export function usePronunciation() {
     };
 
     try {
-      const fetchAudio = () => fetch("/api/pronounce", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, tgt_lang: tgtLang, include_word_timings: observe ? true : undefined }),
-        signal: request.signal,
-      });
-      let res = await fetchAudio();
-      if (res.status === 429) {
-        await waitForRetry(res.headers.get("Retry-After"), request.signal);
-        request.signal.throwIfAborted();
-        res = await fetchAudio();
-      }
-      if (!res.ok) {
-        fail(res.status === 429 ? "busy" : "unavailable");
-        return;
-      }
-
-      let blob: Blob;
+      let url: string;
       let timings: WordTiming[] = [];
-      if (res.headers.get("content-type")?.includes("application/json")) {
-        const data: { audioContent: string; wordTimings: WordTiming[] } = await res.json();
-        const bytes = Uint8Array.from(atob(data.audioContent), char => char.charCodeAt(0));
-        blob = new Blob([bytes], { type: "audio/mpeg" });
-        timings = data.wordTimings;
+      if (resolveLocalClip) {
+        const clip = resolveLocalClip(text, tgtLang);
+        if (!clip) {
+          fail("unavailable");
+          return;
+        }
+        url = clip.url;
+        timings = clip.timings ?? [];
       } else {
-        blob = await res.blob();
+        const fetchAudio = () => fetch("/api/pronounce", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, tgt_lang: tgtLang, include_word_timings: observe ? true : undefined }),
+          signal: request.signal,
+        });
+        let res = await fetchAudio();
+        if (res.status === 429) {
+          await waitForRetry(res.headers.get("Retry-After"), request.signal);
+          request.signal.throwIfAborted();
+          res = await fetchAudio();
+        }
+        if (!res.ok) {
+          fail(res.status === 429 ? "busy" : "unavailable");
+          return;
+        }
+
+        let blob: Blob;
+        if (res.headers.get("content-type")?.includes("application/json")) {
+          const data: { audioContent: string; wordTimings: WordTiming[] } = await res.json();
+          const bytes = Uint8Array.from(atob(data.audioContent), char => char.charCodeAt(0));
+          blob = new Blob([bytes], { type: "audio/mpeg" });
+          timings = data.wordTimings;
+        } else {
+          blob = await res.blob();
+        }
+        if (request.signal.aborted) return;
+        url = URL.createObjectURL(blob);
+        urlRef.current = url;
       }
-      if (request.signal.aborted) return;
-      const url = URL.createObjectURL(blob);
-      urlRef.current = url;
       const audio = new Audio(url);
       audioRef.current = audio;
       fixedRateRef.current = fixedRate;
-      audio.playbackRate = fixedRate ?? getPlaybackSpeed();
+      audio.playbackRate = fixedRate ?? localSpeed ?? getPlaybackSpeed();
       audio.onplaying = () => {
         audio.onplaying = null;
         onPlaying?.(audio, timings);
@@ -128,7 +143,7 @@ export function usePronunciation() {
     } catch {
       fail("unavailable");
     }
-  }, [stop]);
+  }, [localSpeed, resolveLocalClip, stop]);
 
   return { speed, play, stop, activeKey, loading, playing, error };
 }

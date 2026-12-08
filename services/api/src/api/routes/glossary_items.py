@@ -7,17 +7,20 @@ from api.database.db import get_db
 from api.auth.users import get_current_app_user
 from api.database.models import (
     AppUser,
+    CatalogBook,
     Document,
     DocumentPage,
     GlossaryItem,
     UserDocuments,
 )
+from api.database.models.catalog import reader_catalog_editions
 from api.schemas.glossary_items import (
     GlossaryDefinitionData,
     GlossaryUsageData,
     GlossarySaveRequest,
     GlossarySaveResponse,
     GlossaryLoadResponse,
+    GlossaryListEntry,
     GlossaryItemsLoadResponse,
     GlossaryDeleteResponse,
 )
@@ -159,13 +162,26 @@ def load_glossary(
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
 ) -> GlossaryItemsLoadResponse:
-    # -------------------------
-    # Get all GlossaryItems for user ID / document titles
-    # -------------------------
+    editions = reader_catalog_editions()
+    catalog_book_id = (
+        select(editions.c.book_id)
+        .where(editions.c.document_id == Document.id)
+        .correlate(Document)
+        .order_by(editions.c.book_id)
+        .limit(1)
+        .scalar_subquery()
+    )
     rows = (
         db.execute(
-            select(GlossaryItem, Document.title.label("document_title"))
+            select(
+                GlossaryItem,
+                Document.title,
+                func.coalesce(func.nullif(CatalogBook.author, ""), Document.source_file_author),
+                func.coalesce(CatalogBook.original_lang, Document.src_lang),
+            )
+            .select_from(GlossaryItem)
             .join(Document, Document.id == GlossaryItem.document_id)
+            .outerjoin(CatalogBook, CatalogBook.book_id == catalog_book_id)
             .where(GlossaryItem.user_id == user.id)
             .order_by(GlossaryItem.created_at.desc())
         )
@@ -174,9 +190,11 @@ def load_glossary(
 
     return GlossaryItemsLoadResponse(
         glossary_items=[
-            GlossaryLoadResponse(
+            GlossaryListEntry(
                 glossary_item_id=item.id,
                 document_title=document_title,
+                document_author=document_author,
+                document_original_lang=document_original_lang,
                 src_lang=item.src_lang,
                 tgt_lang=item.tgt_lang,
                 definition=GlossaryDefinitionData(
@@ -204,7 +222,7 @@ def load_glossary(
                 ),
                 created_at=item.created_at.isoformat(),
             )
-            for item, document_title in rows
+            for item, document_title, document_author, document_original_lang in rows
         ]
     )
 

@@ -146,6 +146,11 @@ export default function ReaderPageClient({
   const [directionOverride, setDirectionOverride] = useState<boolean | null | undefined>();
   const savedDirection = directionOverride === undefined ? (document?.studyDirections?.[tgtLang] ?? document?.studyOriginal) : directionOverride;
   const isSwapped = savedDirection ?? studyOriginalByDefault;
+  const tabTitle = documentTitle?.trim() || (document ? m.reader.toc.untitledDocument : m.nav.reader);
+  const languagePair = document?.srcLang && tgtLang
+    ? (isSwapped ? [document.srcLang, tgtLang] : [tgtLang, document.srcLang]).join(" / ").toUpperCase()
+    : "";
+  const browserTitle = languagePair ? `${tabTitle} · ${languagePair}` : tabTitle;
   const pendingDirection = useRef<DirectionChoice | null>(null);
   const [directionSaveFailed, setDirectionSaveFailed] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -178,7 +183,6 @@ export default function ReaderPageClient({
     pageId: currentPage?.id ?? null,
     srcLang: document?.srcLang ?? "en",
     tgtLang,
-    uiLang,
     sourceBlurEnabled,
     blurredSource,
     setBlurredSource,
@@ -373,6 +377,7 @@ export default function ReaderPageClient({
   // -------------------------
   if (documentError) return (
     <div inert={phone && contentsOpen} role="alert" className="flex items-center gap-3 p-4 text-sm">
+      <title>{browserTitle}</title>
       {documentError}
       <button type="button" onClick={retryDocument} className="underline">{m.reader.footer.retry}</button>
     </div>
@@ -380,6 +385,7 @@ export default function ReaderPageClient({
 
   return (
     <div data-page-style={pageStyle} data-reader-maximized={maximized || undefined} className="h-full min-h-0 overflow-hidden">
+      <title>{browserTitle}</title>
       <div
         onKeyDown={e => { if (contentsOpen && e.key === "Escape" && !e.defaultPrevented && !interaction.popoverOpen) closeContents(); }}
         data-contents-open={contentsOpen || undefined}

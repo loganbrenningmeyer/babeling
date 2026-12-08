@@ -105,7 +105,6 @@ export function usePagePracticeItems(args: {
   pageId: number | null;
   srcLang: string;
   tgtLang: string;
-  uiLang: string;
   isSwapped: boolean;
   maxNewItems?: number;
 }) {
@@ -117,7 +116,6 @@ export function usePagePracticeItems(args: {
     pageId,
     srcLang,
     tgtLang,
-    uiLang,
     isSwapped,
     maxNewItems = 8,
   } = args;
@@ -216,7 +214,6 @@ export function usePagePracticeItems(args: {
                 session,
                 srcLang,
                 tgtLang,
-                uiLang,
                 tgtIdx,
                 isSwapped,
               })
@@ -292,7 +289,6 @@ export function usePagePracticeItems(args: {
     pageId,
     srcLang,
     tgtLang,
-    uiLang,
     isSwapped,
     maxNewItems,
     reloadNonce,

@@ -1,9 +1,14 @@
 .ink {
   text-decoration-line: underline;
-  text-decoration-color: var(--listen-underline, transparent);
+  text-decoration-color: var(--listen-underline, var(--preview-underline, transparent));
+  text-decoration-thickness: 1px;
   text-decoration-skip-ink: none;
   text-underline-offset: 0.25rem;
   transition: text-decoration-color 160ms ease-out;
+}
+
+.ink[data-preview-underline] {
+  --preview-underline: var(--muted-foreground);
 }
 
 @media (hover: hover) {

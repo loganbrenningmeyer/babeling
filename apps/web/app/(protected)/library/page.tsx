@@ -17,6 +17,7 @@ export default function Library() {
 
   return (
     <LibraryScreen>
+      <title>{m.nav.library}</title>
       {userLoading || docsLoading ? <LibrarySkeleton /> : userError || docsError ? (
         <p role="alert">{m.library.error}: {userError ?? docsError}</p>
       ) : works.length ? <LibraryPage works={works} /> : <EmptyLibrary />}

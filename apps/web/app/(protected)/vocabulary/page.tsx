@@ -1,0 +1,172 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { ArrangeBy } from "@/app/components/ArrangeBy";
+import { BookSearch } from "@/app/components/BookSearch";
+import { OriginalLanguageCode } from "@/app/components/OriginalLanguageCode";
+import { ReadingShelf } from "@/app/components/ReadingShelf";
+import readingGrid from "@/app/components/ReadingGrid.module.css";
+import { useMessages } from "@/app/hooks/useMessages";
+import { useSortDirection } from "@/app/hooks/useSortDirection";
+import { useChronologicalSort } from "@/app/hooks/useChronologicalSort";
+import { getLangLabel, toUiLang } from "@/app/i18n/messages";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { LanguageOptions } from "../browse/feature/components/LanguageOptions";
+import { displayGutenbergAuthor } from "../browse/feature/types/gutendex";
+import { useRecentGlossaryItems } from "../library/feature/hooks/useRecentGlossaryItems";
+import type { LibraryGlossaryItem } from "../library/feature/types/glossaryItem";
+
+import { VocabularyCard } from "./feature/components/VocabularyCard";
+import { VocabularySkeleton } from "./feature/components/VocabularySkeleton";
+
+const vocabularyGridClass = "grid gap-3 md:grid-cols-2 xl:grid-cols-3";
+const sortOptions = ["recent", "word", "book"] as const;
+const groupOptions = ["none", "language", "book"] as const;
+type VocabularySort = typeof sortOptions[number];
+type VocabularyGroup = typeof groupOptions[number];
+
+function searchable(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+function sortEntries(items: LibraryGlossaryItem[], sort: VocabularySort, locale: string, direction: 1 | -1) {
+  // Chronological ordering is applied before grouping.
+  if (sort === "recent") return items;
+
+  const { compare } = new Intl.Collator(locale, { sensitivity: "base" });
+  return [...items].sort((a, b) => direction * (
+    (sort === "book" ? compare(a.documentTitle, b.documentTitle) : 0) ||
+    compare(a.definition.form, b.definition.form)
+  ));
+}
+
+export default function Review() {
+  const m = useMessages();
+  const prefs = useUserPreferences();
+  const { glossaryItems, loading, error, reload } = useRecentGlossaryItems();
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<VocabularySort>("recent");
+  const alphabetical = useSortDirection(m.library);
+  const recent = useChronologicalSort(m.vocabulary.mostRecentlySaved, m.vocabulary.leastRecentlySaved, alphabetical.flip);
+  const [grouping, setGrouping] = useState<VocabularyGroup>("language");
+  const waiting = loading || prefs.loading;
+  const locale = toUiLang(prefs.uiLang);
+  const { compare } = new Intl.Collator(locale, { sensitivity: "base" });
+  const numbers = new Intl.NumberFormat(locale);
+  const languageName = (code: string) => getLangLabel(code, m.langs);
+  const options = [...new Set(glossaryItems.map(item => item.tgtLang))]
+    .sort((a, b) => compare(languageName(a), languageName(b)));
+  const term = searchable(query.trim());
+  const matchingItems = glossaryItems.filter(({ tgtLang, definition, documentTitle }) =>
+    (!selectedLanguages.length || selectedLanguages.includes(tgtLang)) &&
+    (!term || [definition.form, definition.lemma, definition.gloss, documentTitle]
+      .some(value => value && searchable(value).includes(term)))
+  );
+  const visible = sort === "recent" ? recent.order(matchingItems, item => item.createdAt) : matchingItems;
+
+  const groups = new Map<string | number, { label: string; language: string; items: LibraryGlossaryItem[] }>();
+  if (grouping !== "none") {
+    const byLanguage = grouping === "language";
+    for (const item of visible) {
+      const key = byLanguage ? item.tgtLang : item.definition.documentId;
+      const group = groups.get(key);
+      if (group) group.items.push(item);
+      else groups.set(key, {
+        label: byLanguage ? languageName(item.tgtLang) : item.documentTitle,
+        language: byLanguage ? item.tgtLang : "",
+        items: [item],
+      });
+    }
+  }
+  const sections = [...groups.entries()].sort(([, a], [, b]) => compare(a.label, b.label));
+  const showLanguage = grouping !== "language" && selectedLanguages.length !== 1;
+
+  function toggleLanguage(code: string) {
+    setSelectedLanguages(current => current.includes(code)
+      ? current.filter(language => language !== code)
+      : [...current, code]);
+  }
+
+  return (
+    <div className={`${readingGrid.pageGutter} min-h-screen pb-12 font-ui`}>
+      <title>{m.library.glossary}</title>
+      <div className={readingGrid.pageContent}>
+        <header className={readingGrid.masthead}>
+          <h1 id="vocabulary-heading">{m.library.glossary}</h1>
+        </header>
+        {waiting ? <VocabularySkeleton label={m.vocabulary.loading} gridClassName={vocabularyGridClass} /> : (
+          <>
+            {options.length > 0 && (
+              <div className="mb-8 flex flex-col items-start gap-1">
+                <span className="font-folio text-xs text-muted-foreground">{m.browse.readingLanguage}</span>
+                <LanguageOptions label={m.browse.readingLanguage} languages={options}
+                  selected={selectedLanguages} name={languageName} onToggle={toggleLanguage}
+                  className="flex max-w-full flex-wrap [&>button]:px-3" />
+              </div>
+            )}
+            <section aria-labelledby="vocabulary-heading">
+              <div className={`flex flex-wrap items-center justify-between gap-3 pb-3 ${sections.length ? "" : "border-b border-border-strong"}`}>
+                <BookSearch query={query} onChange={setQuery} label={m.vocabulary.search} />
+                <div className="ms-auto min-w-0 max-w-full">
+                  <ArrangeBy
+                    flipOrder={sort === "recent" ? recent.flip : alphabetical.flip}
+                    sort={{ label: m.library.sortBy, options: sortOptions, selected: sort, onChange: setSort,
+                      labels: { recent: recent.label, word: alphabetical.label(m.vocabulary.word), book: alphabetical.label(m.library.title) } }}
+                    group={{ label: m.browse.groupBy, options: groupOptions, selected: grouping, onChange: setGrouping,
+                      labels: { language: m.vocabulary.language, book: m.vocabulary.book, none: m.browse.noGrouping } }} />
+                </div>
+              </div>
+              {error ? <div role="alert" className="flex items-center gap-3 py-4">
+                  {m.vocabulary.loadError}
+                  <button type="button" onClick={reload} className="underline">{m.reader.footer.retry}</button>
+                </div>
+                : sections.length ? sections.map(([key, { label, language, items }]) => (
+                  <ReadingShelf key={`${grouping}-${key}`} heading={label} language={language} collapsible
+                    headingClassName={grouping === "book" ? "italic leading-tight" : undefined}
+                    headingDetails={grouping === "book" && <BookDetails item={items[0]} />}
+                    count={(items.length === 1 ? m.vocabulary.oneWord : m.vocabulary.manyWords).replace("{count}", numbers.format(items.length))}>
+                    <VocabularyGrid items={sortEntries(items, sort, sort === "word" && language ? toUiLang(language) : locale, alphabetical.direction)}
+                      showLanguage={showLanguage} />
+                  </ReadingShelf>
+                ))
+                : visible.length ? <div className="pt-4">
+                  <VocabularyGrid items={sortEntries(visible, sort, locale, alphabetical.direction)} showLanguage={showLanguage} />
+                </div>
+                : <div role="status" className="space-y-2 border-b border-border py-5 text-sm">
+                  <p>{glossaryItems.length ? m.vocabulary.noMatches : m.vocabulary.empty}</p>
+                  {glossaryItems.length
+                    ? <button type="button" className="underline" onClick={() => { setQuery(""); setSelectedLanguages([]); }}>{m.vocabulary.clearFilters}</button>
+                    : <Link className="underline" href="/library">{m.nav.library}</Link>}
+                </div>}
+            </section>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function BookDetails({ item }: { item: LibraryGlossaryItem }) {
+  const { browse, langs } = useMessages();
+  const author = item.documentAuthor && displayGutenbergAuthor(item.documentAuthor);
+  const original = item.documentOriginalLang;
+  if (!author && !original) return null;
+
+  return (
+    <span className="mt-1 block font-ui text-xs text-muted-foreground [overflow-wrap:anywhere]">
+      {author}
+      {author && original && <span aria-hidden="true"> · </span>}
+      {original && <OriginalLanguageCode code={original} label={browse.originalLanguage.replace("{language}", getLangLabel(original, langs))} />}
+    </span>
+  );
+}
+
+function VocabularyGrid({ items, showLanguage }: { items: LibraryGlossaryItem[]; showLanguage: boolean }) {
+  return (
+    <ul className={vocabularyGridClass}>
+      {items.map(item => <VocabularyCard key={item.glossaryItemId} item={item} showLanguage={showLanguage} />)}
+    </ul>
+  );
+}

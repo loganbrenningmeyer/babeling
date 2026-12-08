@@ -13,6 +13,9 @@ import ReactMarkdown from "react-markdown";
 import { PronounceButton } from "../Pronounce/PronounceButton";
 import { useMessages } from "@/app/hooks/useMessages";
 
+import { isUiLang } from "@/app/i18n/locales";
+import { partOfSpeechLabel } from "@/app/i18n/partOfSpeech";
+
 // Keep both the clicked form and the dictionary lemma for display and bookmark creation.
 export type DefineEntry = {
   form: string;
@@ -38,17 +41,19 @@ export type ExplainEntry = {
   examples: ExplainExample[];
 };
 
-export function WordMetadata({ entry, form, tgtLang, audioFallback, observe }: {
+export function WordMetadata({ referenceLang, entry, form, tgtLang, audioFallback, observe }: {
+  referenceLang: string;
   entry: DefineEntry | null;
   form: string;
   tgtLang: string;
   audioFallback?: string;
   observe?: ObservePronunciation;
 }) {
+  const part = entry && isUiLang(referenceLang) ? partOfSpeechLabel(entry.posForm, referenceLang) : "";
   return (
     <div className="flex flex-wrap items-center gap-x-2 font-ui text-muted-foreground">
-      {entry?.posForm && <i>{entry.posForm}</i>}
-      {entry?.posForm && entry.ipaForm && <span aria-hidden="true">·</span>}
+      {part && <i lang={referenceLang}>{part}</i>}
+      {part && entry?.ipaForm && <span aria-hidden="true">·</span>}
       {entry?.ipaForm && <span>{entry.ipaForm}</span>}
       {audioFallback && <PronounceButton text={form} tgtLang={tgtLang} label={audioFallback} observe={observe} iconOnly
         className="size-7 justify-center rounded-sm border-0 p-0" iconClassName="size-4" />}
@@ -77,21 +82,28 @@ function AnnotationExample({ example, tgtLang }: { example: ExplainExample; tgtL
       <Popover open={visible} onOpenChange={open => {
         if (!open) { setPreview(false); setPinned(false); }
       }}>
+        {/* The inline trigger wraps with the prose. Its end padding reserves the playback button’s space on the last line. */}
         <PopoverAnchor asChild>
-          <button type="button" aria-expanded={visible} aria-controls={visible ? translationId : undefined}
-            className="cursor-pointer text-start underline decoration-dotted decoration-muted-foreground/55 underline-offset-4"
+          <span role="button" tabIndex={0} aria-expanded={visible} aria-controls={visible ? translationId : undefined}
+            className="cursor-pointer pe-8 text-start underline decoration-dotted decoration-muted-foreground/55 underline-offset-4"
             onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(true); }}
             onPointerLeave={() => setPreview(false)}
             onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(true); }}
             onBlur={() => setPreview(false)}
+            onKeyDown={event => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if (!event.repeat) event.currentTarget.click();
+              }
+            }}
             onClick={() => { setPreview(false); setPinned(!pinned); }}>
             {content}
-          </button>
+          </span>
         </PopoverAnchor>
         <PopoverContent id={translationId} aria-label={example.target} side="top" collisionPadding={8}
           onOpenAutoFocus={event => event.preventDefault()} onCloseAutoFocus={event => event.preventDefault()}
           onInteractOutside={event => {
-            if (event.target instanceof Element && event.target.closest("button")?.getAttribute("aria-controls") === translationId) event.preventDefault();
+            if (event.target instanceof Element && event.target.closest("[aria-controls]")?.getAttribute("aria-controls") === translationId) event.preventDefault();
           }}
           className={cn(
             "w-fit max-w-[min(22rem,calc(100vw-1rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto border-0 bg-foreground px-3 py-1.5 font-ui text-sm text-background",
@@ -100,9 +112,9 @@ function AnnotationExample({ example, tgtLang }: { example: ExplainExample; tgtL
           )}>
           <ExampleText text={example.source} />
         </PopoverContent>
-      </Popover>{" "}
+      </Popover>
       <button type="button" title={audioLabel} aria-label={`${audioLabel} · ${sentence}`}
-        disabled={!sentence} className="inline-flex size-7 cursor-pointer items-center justify-center align-middle bg-transparent text-muted-foreground"
+        disabled={!sentence} className="relative -ms-7 inline-flex size-7 cursor-pointer items-center justify-center align-middle bg-transparent text-muted-foreground"
         onClick={() => active ? stop() : void player.play(sentence, tgtLang, observe, audioKey)}>
         <PronunciationIcon active={active} />
       </button>

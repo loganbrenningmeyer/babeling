@@ -54,6 +54,8 @@ type ParagraphGridProps = {
   onCloseAnnotation: () => void;
   selectedIndex: number | null;
   selectedSourceIndices: number[];
+  keyboardStudyWords?: boolean;
+  passageLanguages?: { study: string; reference: string };
   listenScope: BlurMode | null;
   onListen: ListenSelection["onPlay"];
 
@@ -80,8 +82,6 @@ type ReaderRow =
       imageId: number;
       alt: string | null;
     };
-
-const DOUBLE_TAP_MS = 350;
 
 // -------------------------
 // Slice words/spaces by word index range
@@ -250,6 +250,8 @@ export function ParagraphGrid({
   annotation,
   selectedIndex,
   selectedSourceIndices,
+  keyboardStudyWords,
+  passageLanguages,
   listenScope,
   onListen,
   className,
@@ -260,6 +262,7 @@ export function ParagraphGrid({
   const { readerFont } = useUserPreferences();
   const alignment = session?.alignment;
   const reference = isSwapped ? alignment?.tgt : alignment?.src;
+  const studyBlock = isSwapped ? alignment?.src : alignment?.tgt;
   const [blurPreview, setBlurPreview] = useState<{ reference: typeof reference; mode: BlurMode; id: number } | null>(null);
   const canPreviewBlur = previewBlur && hideHelp && blurMode !== "word";
   const previewId = canPreviewBlur && blurPreview?.reference === reference && blurPreview?.mode === blurMode
@@ -306,17 +309,14 @@ export function ParagraphGrid({
     () => new Set(documentImages.map((image) => image.id)),
     [documentImages]
   );
-  const lastTap = useRef<{ word: HTMLElement; time: number } | null>(null);
-  const [tap, setTap] = useState<{ index: number; word: HTMLElement } | null>(null);
+  const [studyTap, setStudyTap] = useState<{ index: number; word: HTMLElement; block: typeof studyBlock } | null>(null);
+  const tap = studyTap?.block === studyBlock ? studyTap : null;
   const tapMapping = isSwapped ? alignment?.align.srcToTgt : alignment?.align.tgtToSrc;
   const alignedTapIndices = tap ? tapMapping?.[tap.index] ?? [] : null;
 
   useEffect(() => {
     if (!tap) return;
-    const clearTap = () => {
-      lastTap.current = null;
-      setTap(null);
-    };
+    const clearTap = () => setStudyTap(null);
     const dismissOutside = (event: MouseEvent) => {
       if (event.target instanceof Node && !tap.word.contains(event.target)) clearTap();
     };
@@ -348,23 +348,16 @@ export function ParagraphGrid({
 
   function activateStudyWord(index: number, word: HTMLElement, detail: number, observe: ObserveDefinitionPassage) {
     if (annotation && index === selectedIndex) {
-      lastTap.current = null;
-      setTap(null);
+      setStudyTap(null);
       onCloseAnnotation();
       return;
     }
     // Keyboard and assistive activations have no pointer click count.
-    if (detail > 0 && window.matchMedia("(width < 48rem)").matches) {
-      const time = performance.now();
-      const previous = lastTap.current;
-      if (previous?.word !== word || time - previous.time > DOUBLE_TAP_MS) {
-        lastTap.current = { word, time };
-        setTap({ index, word });
-        return;
-      }
+    if (detail > 0 && window.matchMedia("(width < 48rem)").matches && tap?.word !== word) {
+      setStudyTap({ index, word, block: studyBlock });
+      return;
     }
-    lastTap.current = null;
-    setTap(null);
+    setStudyTap(null);
     pendingAnchor.current = { word, top: word.getBoundingClientRect().top };
     onTargetWordClick?.(index, word, observe);
   }
@@ -389,11 +382,6 @@ export function ParagraphGrid({
   return (
     <div
       data-reader-scroll
-      onPointerDownCapture={event => {
-        if (!lastTap.current?.word.contains(event.target as Node)) lastTap.current = null;
-      }}
-      onPointerCancel={() => { lastTap.current = null; }}
-      onScroll={() => { lastTap.current = null; }}
       className={cn(
         "relative h-full overflow-y-auto overscroll-y-contain no-scrollbar",
         className
@@ -485,6 +473,8 @@ export function ParagraphGrid({
                 selectedIndices={selectedIndex === null ? [] : [selectedIndex]}
                 highlightIndices={tap ? [tap.index] : targetHighlightIndices}
                 onWordClick={activateStudyWord}
+                keyboardWords={keyboardStudyWords}
+                wordLanguage={passageLanguages?.study}
                 className={blockStyle.textClassName}
               />
             );
@@ -503,6 +493,7 @@ export function ParagraphGrid({
                   onPlay: onListen,
                 } : undefined}
                 onHover={onSourceHover}
+                wordLanguage={passageLanguages?.reference}
                 onBlurPreview={canPreviewBlur ? onBlurPreview : undefined}
                 highlightClassName={sourceHighlightClassName}
                 highlightIndices={alignedTapIndices ?? sourceHighlightIndices}

@@ -6,12 +6,13 @@ type Props = {
   languages: readonly string[];
   selected: readonly string[];
   abbreviated?: boolean;
+  disabledLanguages?: readonly string[];
   name: (code: string) => string;
   onToggle?: (code: string) => void;
   className: string;
 };
 
-export function LanguageOptions({ label, languages, selected, name, abbreviated, onToggle, className }: Props) {
+export function LanguageOptions({ label, languages, selected, name, abbreviated, disabledLanguages, onToggle, className }: Props) {
   return (
     <div role="group" aria-label={label} className={cn("divide-x divide-foreground/30 border border-foreground/50", className)}>
       {languages.map(code => {
@@ -30,10 +31,10 @@ export function LanguageOptions({ label, languages, selected, name, abbreviated,
         }
         return (
           <button key={code} type="button" aria-label={abbreviated ? name(code) : undefined} title={abbreviated ? name(code) : undefined}
-            aria-pressed={pressed} onClick={() => onToggle(code)}
+            disabled={disabledLanguages?.includes(code)} aria-pressed={pressed} onClick={() => onToggle(code)}
             className={cn(
               optionClass,
-              "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue",
+              "cursor-pointer disabled:cursor-not-allowed disabled:line-through disabled:opacity-50 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue",
             )}>
             {abbreviated ? code.toUpperCase() : name(code)}
           </button>

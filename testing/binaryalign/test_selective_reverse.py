@@ -7,10 +7,12 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 import torch
-from api.schemas.align import AlignRequest, AlignResponse
+from api.schemas.align import AlignRequest, AlignResponse, ModelAlignment
 from api.services.aligner import (
+    READER_ALIGNMENT_VERSION,
     align_reader,
     apply_selective_reverse,
+    reader_alignment,
     saved_reader_alignment,
     upgrade_saved_alignment,
 )
@@ -20,12 +22,12 @@ from tokenizers import Tokenizer, models
 from transformers import PreTrainedTokenizerFast
 
 
-def page():
+def page(source=("was", "aware"), target=("savais", "bien")):
     # Use the serialized reader shape to exercise the same validation as saved pages.
     def block(words):
         ids = list(range(len(words)))
         return {
-            "words": words,
+            "words": list(words),
             "spaces": [" "] * (len(words) - 1) + [""],
             "sentIds": [0] * len(words),
             "parIds": [3] * len(words),
@@ -36,8 +38,8 @@ def page():
         }
 
     return {
-        "src": block(["was", "aware"]),
-        "tgt": block(["savais", "bien"]),
+        "src": block(source),
+        "tgt": block(target),
         "align": {"srcToTgt": {}, "tgtToSrc": {}},
     }
 
@@ -130,8 +132,6 @@ class SelectiveReverseTest(unittest.TestCase):
 
     @patch("api.services.aligner.ALIGN_BACKEND", "local")
     def test_local_alignment_skips_modal_and_applies_reader_links(self):
-        from api.schemas.align import ModelAlignment
-
         req = AlignRequest(paragraphs=[], src_lang="en", tgt_lang="fr")
         model = ModelAlignment.model_validate(dict(page(), reverse_candidates={0: {1: True}}))
         with (
@@ -142,7 +142,7 @@ class SelectiveReverseTest(unittest.TestCase):
         local.assert_called_once_with(req)
         lookup.assert_not_called()
         self.assertEqual(result.align.tgt_to_src, {0: [1]})
-        self.assertEqual(result.reader_alignment_version, 2)
+        self.assertEqual(result.reader_alignment_version, READER_ALIGNMENT_VERSION)
 
     @patch("api.services.aligner.ALIGN_BACKEND", "modal")
     def test_modal_contract_accepts_new_and_old_worker_outputs(self):
@@ -157,7 +157,7 @@ class SelectiveReverseTest(unittest.TestCase):
             lookup.assert_called_once_with("babeling-align-student-t4", "AlignService")
             remote.assert_called_once_with(req.model_dump())
             self.assertEqual(result.align.tgt_to_src, {0: [1]})
-            self.assertEqual(result.reader_alignment_version, 2)
+            self.assertEqual(result.reader_alignment_version, READER_ALIGNMENT_VERSION)
             self.assertEqual(result.align.src_to_tgt, {1: [0]})
             self.assertNotIn("reverse_candidates", result.model_dump())
             remote.return_value = payload
@@ -179,7 +179,7 @@ class SelectiveReverseTest(unittest.TestCase):
                 read = saved_reader_alignment(original, "en", "fr")
                 self.assertEqual(read["align"][forward], {0: [0], 1: [0, 1]})
                 self.assertEqual(read["align"][inverse], {0: [0, 1], 1: [1]})
-                self.assertEqual(read[version], 2)
+                self.assertEqual(read[version], READER_ALIGNMENT_VERSION)
                 self.assertEqual(upgrade_saved_alignment(original, "en", "fr"), read)
                 self.assertIs(saved_reader_alignment(read, "en", "fr"), read)
                 self.assertEqual(original, before)
@@ -189,7 +189,7 @@ class SelectiveReverseTest(unittest.TestCase):
         original = page()
         original["align"]["tgtToSrc"] = {"1": [0]}
         updated = AlignResponse.model_validate(page())
-        updated.reader_alignment_version = 2
+        updated.reader_alignment_version = READER_ALIGNMENT_VERSION
         updated.align.tgt_to_src = {0: [0, 1], 1: [1]}
         with patch("api.services.aligner.align_reader", return_value=updated) as infer:
             saved = upgrade_saved_alignment(original, "en", "fr")
@@ -203,3 +203,73 @@ class SelectiveReverseTest(unittest.TestCase):
             self.assertIs(upgrade_saved_alignment(stale, "en", "fr"), stale)
             infer.side_effect = OSError("offline")
             self.assertIs(upgrade_saved_alignment(original, "en", "fr"), original)
+
+
+def contribution_page():
+    data = page(
+        "contribution à la discussion — et glisser la bonne expression".split(),
+        "contribution to the discussion — and slip in the right expression".split(),
+    )
+    data["align"] = {
+        "srcToTgt": {0: [0, 10], 3: [3], 9: [10]},
+        "tgtToSrc": {0: [0], 3: [3], 10: [0, 9]},
+    }
+    return data
+
+
+class ExactMatchReaderTest(unittest.TestCase):
+    def test_all_four_hovers_on_fresh_and_saved_pages(self):
+        for swapped in (False, True):
+            data = contribution_page()
+            if swapped:
+                data["src"], data["tgt"] = data["tgt"], data["src"]
+                links = data["align"]
+                links["srcToTgt"], links["tgtToSrc"] = links["tgtToSrc"], links["srcToTgt"]
+            source_end, target_end = (10, 9) if swapped else (9, 10)
+            expected = {"srcToTgt": {0: [0], 3: [3], source_end: [target_end]},
+                        "tgtToSrc": {0: [0], 3: [3], target_end: [source_end]}}
+            src_lang, tgt_lang = ("en", "fr") if swapped else ("fr", "en")
+            req = AlignRequest(src_lang=src_lang, tgt_lang=tgt_lang, paragraphs=[])
+            with self.subTest(swapped=swapped), patch("api.services.aligner.apply_reader_phrase_links", return_value=False):
+                model = ModelAlignment.model_validate(dict(data, reverse_candidates={}))
+                fresh = reader_alignment(req, model)
+                self.assertEqual(fresh.align.model_dump(by_alias=True), expected)
+                for version in (0, 1, 2):
+                    original = dict(data, readerAlignmentVersion=version)
+                    before = deepcopy(original)
+                    fixed = saved_reader_alignment(original, src_lang, tgt_lang)
+                    self.assertEqual(fixed["align"], expected)
+                    self.assertIs(fixed["src"], original["src"])
+                    self.assertIs(fixed["tgt"], original["tgt"])
+                    self.assertEqual(fixed["readerAlignmentVersion"], READER_ALIGNMENT_VERSION if version else 0)
+                    self.assertEqual(original, before)
+                    self.assertIs(saved_reader_alignment(fixed, src_lang, tgt_lang), fixed)
+                with patch("api.services.aligner.align_reader", return_value=fresh):
+                    self.assertEqual(upgrade_saved_alignment(data, src_lang, tgt_lang)["align"], expected)
+                future = dict(data, readerAlignmentVersion=READER_ALIGNMENT_VERSION + 1)
+                self.assertIs(saved_reader_alignment(future, src_lang, tgt_lang), future)
+
+    def test_ambiguous_alignments_keep_every_link(self):
+        for case in ("repeated source", "repeated target", "different translation", "phrase",
+                     "no intervening word pair", "another sentence", "reordered"):
+            with self.subTest(case=case):
+                data = contribution_page()
+                if case == "repeated source":
+                    data["src"]["words"][5] = "Contribution"
+                elif case == "repeated target":
+                    data["tgt"]["words"][5] = "Expression"
+                elif case == "different translation":
+                    data["tgt"]["words"][10] = "phrase"
+                elif case == "phrase":
+                    data["align"]["srcToTgt"][8] = [10]
+                    data["align"]["tgtToSrc"][10].append(8)
+                elif case == "no intervening word pair":
+                    del data["align"]["srcToTgt"][3], data["align"]["tgtToSrc"][3]
+                elif case == "another sentence":
+                    data["src"]["sentIds"][9] = data["tgt"]["sentIds"][10] = 1
+                else:
+                    data["tgt"]["words"][0], data["tgt"]["words"][10] = "expression", "contribution"
+                    data["align"]["srcToTgt"][9] = [0]
+                    data["align"]["tgtToSrc"] = {0: [0, 9], 3: [3], 10: [0]}
+                original = dict(data, readerAlignmentVersion=2)
+                self.assertEqual(saved_reader_alignment(original, "fr", "en")["align"], data["align"])

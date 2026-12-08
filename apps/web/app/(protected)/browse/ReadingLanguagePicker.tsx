@@ -24,6 +24,7 @@ export function ReadingLanguagePicker({ source, target, readingIsSource, name, d
         <button type="button" disabled={disabled}
           className="group relative z-10 mt-auto flex min-h-7 w-fit cursor-pointer flex-wrap items-center gap-x-1 self-start font-folio text-xs underline-offset-4 hover:[&_[data-language-name]]:underline focus-visible:outline-2 focus-visible:outline-index-blue">
           <LanguagePair
+            colorReference
             reading={readingIsSource ? source.value : target.value}
             reference={readingIsSource ? target.value : source.value}
           />
