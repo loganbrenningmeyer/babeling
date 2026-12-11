@@ -51,7 +51,7 @@ export function UserMenu() {
         <Popover>
           <PopoverTrigger asChild>
             <button type="button" disabled={loading} aria-label={languageSummary}
-              className={`${languageStyles.trigger} group inline-flex min-h-9 min-w-0 max-w-[calc(100vw-4.5rem)] cursor-pointer items-center gap-2 border border-border bg-background px-2 py-1 text-left font-folio text-xs disabled:opacity-50`}>
+              className={`${languageStyles.trigger} group inline-flex min-h-9 min-w-0 max-w-[calc(100vw-4.5rem)] cursor-pointer items-center gap-2 border border-border bg-background px-2 py-1 text-left font-mono text-xs disabled:opacity-50`}>
               <span className={`inline-flex min-w-0 items-center gap-1.5 ${reading ? getLangColors(reading)?.text ?? "" : ""}`}>
                 <BookOpen aria-hidden="true" className="size-3.5 shrink-0" />
                 <span data-language-name="" className="truncate">{reading ? m.langs[reading] : m.browse.readingLanguage}</span>
@@ -67,11 +67,11 @@ export function UserMenu() {
             className={`${languageStyles.groups} dropdown-surface grid max-h-[var(--radix-popover-content-available-height)] w-80 max-w-[calc(100vw-1.5rem)] grid-cols-2 gap-2 overflow-y-auto rounded-none p-1.5 text-sm`}>
             {languageGroups.map(group => (
               <fieldset key={group.id} className={`${styles.choices} ${languageStyles.options} min-w-0`}>
-                <legend className="font-folio"><span className={styles.headingTint}>{group.label}</span></legend>
+                <legend className="font-mono"><span className={styles.headingTint}>{group.label}</span></legend>
                 <label className={styles.scopeRow}>
                   <input type="radio" name={`${groupId}-${group.id}`} value="" checked={!group.selected}
                     onChange={() => group.select(null)} />
-                  <span data-language-name="" className="font-folio">{m.nav.anyLanguage}</span>
+                  <span data-language-name="" className="font-mono">{m.nav.anyLanguage}</span>
                 </label>
                 {TRANSLATION_LANGS.map(code => (
                   <label key={code} className={styles.scopeRow}>

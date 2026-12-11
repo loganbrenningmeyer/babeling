@@ -1,0 +1,22 @@
+.opener { --plate-blue: var(--color-deep-blue); --plate-ochre: var(--color-ochre); --plate-red: var(--color-vermilion); --plate-ink: var(--color-ink); --plate-paper: var(--color-paper); }
+.strip { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--foreground); padding: .45rem clamp(1rem, 3vw, 3rem); font: 600 .7rem/1.4 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+.strip button { display: flex; align-items: center; gap: .35rem; padding: .3rem 0; font-weight: 400; cursor: pointer; }
+.strip button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.strip button[aria-expanded=true] svg { transform: rotate(180deg); }
+.print { display: grid; grid-template-columns: 58% 42%; min-height: clamp(11rem,20vw,16rem); }
+.print[hidden] { display: none; }
+.title { display: flex; flex-direction: column; justify-content: flex-end; align-items: start; padding: 1rem clamp(1rem, 3vw, 3rem); background: var(--plate-blue); color: var(--plate-paper); }
+.kicker { margin-bottom: auto; font: 500 .7rem/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+.title h2 { font: 650 clamp(3.1rem,9vw,7.8rem)/.95 var(--font-sans); letter-spacing: -.075em; }
+.title p { margin: .45rem 0 .15rem; font: italic clamp(1.15rem,2.3vw,2rem)/1.15 Georgia,serif; }
+.woodcut { background: var(--plate-ochre); position: relative; overflow: hidden; isolation: isolate; }
+.sun { position: absolute; left: 13%; top: -23%; height: 115%; aspect-ratio: 1; border-radius: 50%; background: var(--plate-red); }
+.line { position: absolute; left: -7%; width: 117%; height: 37%; background: var(--plate-ink); clip-path: polygon(0 75%, 23% 68%, 51% 20%, 69% 43%, 100% 0, 73% 62%, 53% 48%, 25% 99%, 0 94%); }
+.line:nth-child(2) { top: 18%; }
+.line:nth-child(3) { top: 43%; left: -20%; width: 120%; }
+.line:nth-child(4) { top: 70%; left: 15%; }
+.opener[data-rain=true] .title { background: var(--plate-ink); }
+.opener[data-rain=true] .woodcut { background: var(--plate-blue); }
+.opener[data-rain=true] .sun { background: var(--plate-paper); }
+.opener[data-rain=true] .line { background: var(--plate-ochre); transform: rotate(-38deg); }
+@media(max-width: 38rem) { .print { grid-template-columns: 62% 38%; min-height: 9rem; } }

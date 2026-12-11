@@ -31,8 +31,8 @@ export function AppNav() {
     { href: "/vocabulary", label: m.library.glossary },
   ];
   const publicDestinations = destinations.filter(item => item.href !== "/vocabulary");
-  const brandClass = "min-h-10 items-center font-ui text-[19px] font-[650] tracking-[-0.065em] text-foreground";
-  const itemClass = "inline-flex min-h-10 items-center font-navigation text-[13px] text-foreground hover:underline underline-offset-4";
+  const brandClass = "min-h-10 items-center font-sans text-[19px] font-[650] tracking-[-0.065em] text-foreground";
+  const itemClass = "inline-flex min-h-10 items-center font-sans text-[13px] text-foreground hover:underline underline-offset-4";
   const separator = <span aria-hidden="true" className="text-muted-foreground/70">/</span>;
 
   return (
@@ -58,7 +58,9 @@ export function AppNav() {
                 ))}
               </SignedIn>
               <SignedOut>
-                {publicDestinations.map(({ href, label }) => (
+                {publicDestinations.map(({ href, label }) => href === "/browse" ? (
+                  <DropdownMenuItem key={href} asChild><Link href={href}>{label}</Link></DropdownMenuItem>
+                ) : (
                   <SignUpButton key={href} mode="modal" signInForceRedirectUrl={href}>
                     <DropdownMenuItem className="min-h-10">{label}</DropdownMenuItem>
                   </SignUpButton>
@@ -88,9 +90,9 @@ export function AppNav() {
               {publicDestinations.map(({ href, label }) => (
                 <Fragment key={href}>
                   {separator}
-                  <SignUpButton mode="modal" signInForceRedirectUrl={href}>
+                  {href === "/browse" ? <Link href={href} className={itemClass}>{label}</Link> : <SignUpButton mode="modal" signInForceRedirectUrl={href}>
                     <button type="button" className={itemClass}>{label}</button>
-                  </SignUpButton>
+                  </SignUpButton>}
                 </Fragment>
               ))}
             </SignedOut>

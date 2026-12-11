@@ -96,10 +96,10 @@ export function DocumentFront({
           * Title / Author
           * ------------------------- */}
           <div className="flex min-w-0 flex-col">
-            <h2 className="line-clamp-2 font-reading text-sm font-semibold leading-tight sm:text-md">
+            <h2 className="line-clamp-2 font-serif text-sm font-semibold leading-tight sm:text-md">
               {document.title}
             </h2>
-            <h3 className="line-clamp-1 font-ui text-[11px] text-muted-foreground sm:text-xs">
+            <h3 className="line-clamp-1 font-sans text-[11px] text-muted-foreground sm:text-xs">
               {document.author}
             </h3>
             <LangBadge lang={document.srcLang} className="mt-auto w-fit border-current pt-1 text-[10px] dark:border-current" />
@@ -133,7 +133,7 @@ export function DocumentFront({
             <p
               className="
                 min-w-0 min-h-[2lh]
-                font-reading text-[11px] italic sm:text-xs
+                font-serif text-[11px] italic sm:text-xs
                 text-muted-foreground leading-relaxed 
                 line-clamp-2
               "

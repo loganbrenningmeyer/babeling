@@ -78,9 +78,9 @@ export function TOCSheet({
   return (
     <aside id="reader-contents" aria-label={msgs.toc.contents} inert={!open}
       className={`${layout.contentsRail} overflow-clip bg-background text-foreground`}>
-      <div className="absolute inset-y-0 right-0 flex w-[var(--contents-width)] flex-col border-r border-border px-4 pt-4 font-ui">
+      <div className="absolute inset-y-0 right-0 flex w-[var(--contents-width)] flex-col border-r border-border px-4 pt-4 font-sans">
         <header className="@container flex shrink-0 items-center justify-between border-t-[3px] border-index-blue pt-2">
-          <h2 ref={headingRef} tabIndex={-1} className="font-ui text-[24px] leading-none font-medium tracking-[-0.06em] text-foreground tabular-nums">{msgs.toc.contents}</h2>
+          <h2 ref={headingRef} tabIndex={-1} className="font-sans text-[24px] leading-none font-medium tracking-[-0.06em] text-foreground tabular-nums">{msgs.toc.contents}</h2>
           <button type="button" title={msgs.toc.closeContents} aria-label={msgs.toc.closeContents}
             onClick={onClose} className={`${layout.underlineControl} ${layout.closeUnderline} relative grid size-8 shrink-0 cursor-pointer place-items-center text-foreground`}>
             <X aria-hidden="true" className="size-4" />
@@ -94,7 +94,7 @@ export function TOCSheet({
                 <Image src={coverImageSrc} alt="" width={48} height={64} unoptimized className="h-16 w-12 shrink-0 self-start object-contain object-top" />
               )}
               <div className="flex min-w-0 flex-col wrap-anywhere">
-                <p className="font-reading text-xl italic leading-[1.1]">{documentTitle}</p>
+                <p className="font-serif text-xl italic leading-[1.1]">{documentTitle}</p>
                 {documentAuthor && <p className="mt-1 text-xs text-muted-foreground">{documentAuthor}</p>}
                 {originalLanguage && <div className="mt-auto pt-1 text-[11px] leading-none"><OriginalLanguageCode {...originalLanguage} /></div>}
               </div>
@@ -125,7 +125,7 @@ export function TOCSheet({
                       >
                         {section.title}
                       </span>
-                      <span className={`${styles.folio} font-folio text-[11px] font-normal tabular-nums`}>
+                      <span className={`${styles.folio} type-metadata tabular-nums`}>
                         {section.firstPageNumber === section.lastPageNumber
                           ? section.firstPageNumber
                           : `${section.firstPageNumber}–${section.lastPageNumber}`}

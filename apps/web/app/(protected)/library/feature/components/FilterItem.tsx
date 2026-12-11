@@ -80,7 +80,7 @@ export function FilterItem({
         <span
           className="
             rounded-full px-1.5 sm:px-2
-            font-ui text-[11px] font-bold sm:text-xs
+            font-sans text-[11px] font-bold sm:text-xs
             bg-black/[0.07] dark:bg-white/10
           "
         >

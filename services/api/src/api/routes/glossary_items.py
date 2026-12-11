@@ -44,6 +44,7 @@ def _get_accessible_document(
             Document.id == document_id,
             UserDocuments.user_id == user_id,
         )
+        .with_for_update(read=True, of=UserDocuments)
     ).scalar_one_or_none()
 
 
@@ -282,7 +283,7 @@ def load_glossary_item(
             explanation=item.explanation,
             examples=item.examples,
         ),
-        created_at=item.created_at,
+        created_at=item.created_at.isoformat(),
     )
 
 

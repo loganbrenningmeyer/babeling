@@ -2,6 +2,7 @@ import { ReadingSetupPreview } from "@/app/preview/reading-setup/ReadingSetupPre
 
 export const metadata = { title: "Reading setup · Babeling" };
 
-export default function ReadingSetupPage() {
-  return <ReadingSetupPreview onboarding />;
+export default async function ReadingSetupPage({ searchParams }: { searchParams: Promise<{ input?: string; book?: string }> }) {
+  const { input, book } = await searchParams;
+  return <ReadingSetupPreview onboarding initialInput={input === "paste" || input === "find" ? input : undefined} bookId={typeof book === "string" ? book : undefined} />;
 }

@@ -29,7 +29,7 @@ export type ReaderInteraction = {
   defineData: DefineEntry | null;
 
   // Glossary bookmarking
-  isBookmarked: boolean;
+  isBookmarked: boolean | null;
   onToggleBookmark: () => void;
 
   // Source reveal navigation

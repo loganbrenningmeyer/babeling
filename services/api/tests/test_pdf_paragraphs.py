@@ -68,3 +68,46 @@ class PdfParagraphTests(unittest.TestCase):
         )
         self.assertIn(blocks[1].image_key, parsed.images)
         self.assertEqual([b.block_index for b in blocks], list(range(len(blocks))))
+
+    def test_bold_lead_in_with_fragmented_regular_spans(self):
+        from api.parsing.pdf.paragraphs import paragraph_blocks
+        def line(words, baseline):
+            spans = [{"text": text, "font": font, "size": 10, "flags": 0,
+                      "origin": (20, baseline)} for text, font in words]
+            return {"spans": spans, "bbox": (20, baseline-8, 240, baseline+2), "dir": (1, 0)}
+        block = {"lines": [
+            line([("Zero-Initialized", "bold"), (" Layers", "bold"),
+                  (" are used", "regular"), (" by ControlNet", "regular"),
+                  (" for con-", "regular")], 30),
+            line([("necting network blocks.", "regular")], 42),
+        ]}
+        paragraph, = paragraph_blocks([block], 0)
+        self.assertIn("con-necting network blocks.", paragraph.text)
+
+    def test_run_in_heading_uses_regular_text_to_continue_paragraph(self):
+        from api.parsing.pdf.paragraphs import paragraph_blocks
+
+        def fragment(text, baseline, left, right, bold=False):
+            span = {"text": text, "font": "Bold" if bold else "Regular",
+                    "size": 10, "flags": 16 if bold else 0, "origin": (left, baseline)}
+            return {"spans": [span], "bbox": (left, baseline - 8, right, baseline + 2),
+                    "dir": (1, 0)}
+
+        lead = fragment("A long, bold run-in heading", 40, 20, 151, bold=True)
+        opening = fragment("The body begins", 40, 161, 240)
+        continuation = fragment("on this line and continues.", 51, 20, 212)
+        standalone = fragment("A separate heading", 72, 20, 120, bold=True)
+        regular_span = dict(opening["spans"][0], text=" The body begins")
+        mixed_line = dict(lead, spans=[*lead["spans"], regular_span], bbox=(20, 32, 240, 42))
+
+        for opening_lines in ([lead, opening], [mixed_line]):
+            with self.subTest(split_fragments=len(opening_lines) > 1):
+                paragraphs = list(paragraph_blocks(
+                    [{"lines": [*opening_lines, continuation, standalone]}], 0
+                ))
+                self.assertEqual(len(paragraphs), 2)
+                self.assertEqual(
+                    " ".join(paragraphs[0].text.split()),
+                    "A long, bold run-in heading The body begins on this line and continues.",
+                )
+                self.assertEqual(paragraphs[1].text, "A separate heading")

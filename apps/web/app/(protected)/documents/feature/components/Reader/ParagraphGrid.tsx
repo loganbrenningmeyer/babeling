@@ -1,6 +1,10 @@
 "use client";
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { PdfCellPair, PdfContext, PdfCrop, pdfViewBox } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
+import { createPortal } from "react-dom";
+import { PdfArtwork } from "./PdfArtwork";
+import pdfStyles from "./PdfLayout.module.css";
+import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getLangColors } from "@/lib/langs";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +33,7 @@ type ParagraphGridProps = {
   sourceText: string;
   hideHelp: boolean;
   documentId: number;
+  imageBase?: string;
   pageBlocks: SavedPageBlock[];
   documentImages: LoadedDocumentImage[];
   isSwapped: boolean;
@@ -231,7 +236,7 @@ export function ParagraphGrid({
   translating,
   sourceText,
   hideHelp,
-  documentId,
+  documentId, imageBase,
   pageBlocks,
   documentImages,
   isSwapped,
@@ -260,6 +265,14 @@ export function ParagraphGrid({
   // -------------------------
   // Derived render helpers
   // -------------------------
+  const pdf = useContext(PdfContext);
+  const positioned = pdf?.positioned;
+  const pdfEmphasis = !!pdf;
+  const viewBox = pdf && pdfViewBox(pdf.layout, pdf.trimMargins);
+  const [noteHost,setNoteHost]=useState<HTMLDivElement|null>(null);
+  const [studySheet,setStudySheet]=useState<HTMLDivElement|null>(null);
+  const [helpSheet,setHelpSheet]=useState<HTMLDivElement|null>(null);
+  const textRegions = useMemo(() => pdf?.layout.regions.filter(r => r.kind === "text"), [pdf?.layout]);
   const studyBorder = passageLanguages && getLangColors(passageLanguages.study)?.border;
   const referenceBorder = passageLanguages && getLangColors(passageLanguages.reference)?.border;
   const { readerFont } = useUserPreferences();
@@ -376,12 +389,12 @@ export function ParagraphGrid({
       if (row.kind !== "text" || !row.display?.runs?.length) continue;
       const runs = row.display.runs;
       const display = alignment
-        ? projectAlignedDisplay(runs, alignment, alignment.src.parToWordIds[row.parId] ?? [], tgtParToWordIds[row.parId] ?? [])
+        ? projectAlignedDisplay(runs, alignment, alignment.src.parToWordIds[row.parId] ?? [], tgtParToWordIds[row.parId] ?? [], pdfEmphasis)
         : projectSentenceDisplay(runs, sentences.get(row.parId) ?? []);
       if (display) displays.set(row.parId, display);
     }
     return displays;
-  }, [rows, alignment, translation, tgtParToWordIds]);
+  }, [rows, alignment, translation, tgtParToWordIds, pdfEmphasis]);
   return (
     <div
       data-reader-scroll
@@ -390,13 +403,32 @@ export function ParagraphGrid({
         className
       )}
     >
-      <div className={cn("min-h-full pt-4 pb-8", layout.passageRows)}>
+      <div className={positioned ? undefined : cn("min-h-full pt-4 pb-8", layout.passageRows)}>
+        {pdf && positioned && viewBox && <div className={cn(layout.row,pdfStyles.spread)}>
+          {(["study","help"] as const).map((pane,i)=>{
+            const hidden=!!expandedPane && expandedPane!==pane;
+            return <div key={pane} data-pdf-viewport={pane} inert={hidden}
+              className={pdfStyles.viewport}>
+              <div ref={i ? setHelpSheet : setStudySheet} className={pdfStyles.sheet}
+                style={{width:pdf.zoom+"%",aspectRatio:`${viewBox[2] - viewBox[0]}/${viewBox[3] - viewBox[1]}`}}>
+                <PdfArtwork layout={pdf.layout} viewBox={viewBox} selected={i || !annotation ? null : selectedIndex}
+                  mount={i ? undefined : setNoteHost} ready={!!(i ? helpSheet : studySheet)}/>
+              </div>
+            </div>;
+          })}
+        </div>}
         {rows.map((row) => {
           // -------------------------
           // Image row
           // -------------------------
           if (row.kind === "image") {
             // Skip stale references if the page points at an image that was not loaded
+            if (pdf) {
+              const region=pdf.layout.regions[row.imageId-1];
+              return positioned || !region ? null : <figure key={row.key} data-reading-row data-illustration className="mx-auto w-fit max-w-full">
+                <PdfCrop equation={region.kind==="formula"} layout={pdf.layout} box={region.box} alt={row.alt ?? "PDF illustration"} style={{maxWidth:"100%",width:region.box[2]-region.box[0]}}/>
+              </figure>;
+            }
             if (!imageIds.has(row.imageId)) return null;
 
             return (
@@ -407,7 +439,7 @@ export function ParagraphGrid({
                    * -- /api/documents/[documentId]/images/[imageId]
                    * ------------------------- */}
                   <img
-                    src={`/api/documents/${documentId}/images/${row.imageId}`}
+                    src={`${imageBase ?? `/api/documents/${documentId}/images`}/${row.imageId}`}
                     alt={row.alt ?? ""}
                     loading="lazy"
                     className="mx-auto block h-auto max-h-[40dvh] w-auto max-w-full dark:bg-stone-100"
@@ -457,7 +489,7 @@ export function ParagraphGrid({
             const targetSlice = isSwapped ? srcSlice : tgtSlice;
             study = (
               <HoverText
-                annotation={row.parId === selectedParagraph ? annotation : null}
+                annotation={row.parId === selectedParagraph ? (positioned && noteHost && annotation ? createPortal(annotation,noteHost) : annotation) : null}
                 sentenceIds={(isSwapped ? session.alignment.src : session.alignment.tgt).sentIds}
                 previewSentence={previewSentence}
                 display={isSwapped ? row.display : translatedDisplay}
@@ -537,13 +569,24 @@ export function ParagraphGrid({
             help = isSwapped ? translated : original;
           }
 
+          const region=textRegions?.[row.parId];
+          if (pdf && region) {
+            return <PdfCellPair key={row.key} className={positioned ? "contents" : layout.row}
+              cells={(["study", "help"] as const).map((side, i) => ({
+                className: cn(layout.cell, i ? referenceBorder : studyBorder),
+                hidden: !!expandedPane && expandedPane !== side,
+                region, translated: i ? isSwapped : !isSwapped, column: i, sheet: i ? helpSheet : studySheet,
+                paragraph: row.parId, note: !i && !!annotation && selectedParagraph === row.parId,
+                children: <div data-annotation-column={!i || undefined}>{i ? help : study}</div>,
+              }))} />;
+          }
           return (
             <div key={row.key} data-reading-row data-paragraph-layout={row.display?.paragraph ? true : undefined}
               data-gap-before={row.display?.paragraph?.before}
               data-gap-after={row.display?.paragraph?.after} data-heading={/^h[1-6]$/.test(row.tag ?? "") || undefined}
               data-flush={row.display?.paragraph?.indent === "0" || undefined} data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
               <div className={cn(layout.cell, studyBorder)} inert={expandedPane === "help"}>
-                <div className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>
+                <div data-annotation-column className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>
                   {study}
                 </div>
               </div>

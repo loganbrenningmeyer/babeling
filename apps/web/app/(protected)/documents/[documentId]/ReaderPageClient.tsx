@@ -11,6 +11,8 @@ import {
   ReaderTypeSettings, defaultTypeSize, minTypeSize, maxTypeSize, defaultPageWidth, minPageWidth, maxPageWidth,
 } from "../feature/components/Reader/ReaderTypeSettings";
 import { HelpPopover } from "../feature/components/HelpInfo/HelpPopover";
+import { PdfContext } from "../feature/components/Reader/PdfLayout";
+import { PdfSettings,useSavedPdf } from "../feature/components/Reader/SavedPdf";
 import { ReaderShell } from "../feature/components/ReaderShell";
 import type { ReaderPane } from "../feature/components/Reader/ParagraphGrid";
 import { TOCSheet } from "../feature/components/Navigation/TOCSheet";
@@ -32,6 +34,17 @@ import { readsOriginalByDefault, readerTargetLanguage } from "@/lib/langs";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import { useReaderInteraction } from "../feature/hooks/useReaderInteraction";
 
+import type { LoadedDocument } from "../feature/types/document";
+import type { ReaderSession } from "../feature/types/readerSession";
+import type { UiUpdate } from "../feature/lib/pageSession";
+
+export type PublishedReader = {
+  document: LoadedDocument;
+  session: ReaderSession | null;
+  reference: string;
+  setPage: (page: number) => void;
+  updateUi: (update: UiUpdate) => void;
+};
 type DirectionChoice = { override: boolean | null };
 
 const typeSizeKey = "babeling.readerTypeSize";
@@ -51,9 +64,9 @@ function subscribeToViewport(update: () => void) {
 }
 
 export default function ReaderPageClient({
-  documentId,
+  documentId, published,
 }: {
-  documentId: string;
+  documentId: string; published?: PublishedReader;
 }) {
   // -------------------------
   // Setup router / use UI language messages
@@ -100,15 +113,22 @@ export default function ReaderPageClient({
   const requestedPage = Number.isFinite(requestedPageNumber)
     ? Math.max(1, Math.min(Math.floor(requestedPageNumber), Number.MAX_SAFE_INTEGER))
     : 1;
-  const { document, userId, loadNextPage, error: documentError, retry: retryDocument } = useDocumentLoader(docId, requestedPage);
-  const tgtLang = readerTargetLanguage(
+  const { document: savedDocument, userId, loadNextPage, error: documentError, retry: retryDocument } = useDocumentLoader(published ? null : docId, requestedPage);
+  const document = published?.document ?? savedDocument;
+  const tgtLang = published?.reference ?? readerTargetLanguage(
     document, searchParams.get("tgt") ?? undefined,
     prefSrcLang, prefTgtLang, prefsLoading,
   );
   const documentTitle = document ? document.title ?? m.reader.toc.untitledDocument : undefined;
   const pageCount = document?.totalPages ?? 0;
-  const pageIndex = Math.max(0, Math.min(requestedPage, pageCount) - 1);
+  const pageIndex = Math.max(0, Math.min(published?.document.pages[0]?.pageNumber ?? requestedPage, pageCount) - 1);
   const currentPage = document?.pages.find(page => page.pageNumber === pageIndex + 1) ?? null;
+  const pdf = useSavedPdf(document?.documentId,currentPage);
+  const [pdfFixed,setPdfFixed]=useState(true);
+  const [pdfZoom,setPdfZoom]=useState(100);
+  const [trimPdfMargins, setTrimPdfMargins] = useState(true);
+  const canPositionPdf=!!pdf.layout && (!!pdf.layout.background || !currentPage?.srcText);
+
 
   const chapterTitle = useMemo(() => {
     if (!document) return null;
@@ -123,13 +143,15 @@ export default function ReaderPageClient({
   // Begin ReaderSession for the current document / pageIndex / tgtLang
   // -------------------------
   const {
-    session,
+    session: savedSession,
     translation,
     stage,
     failed,
     retry,
-    updateCachedUi,
-  } = usePageSession(currentPage, document?.srcLang, tgtLang, loadNextPage, document?.catalogBookId, userId);
+    updateCachedUi: updateSavedUi,
+  } = usePageSession(published ? null : currentPage, document?.srcLang, tgtLang, loadNextPage, document?.catalogBookId, userId);
+  const session = published ? published.session : savedSession;
+  const updateCachedUi = published?.updateUi ?? updateSavedUi;
   const passageLoadingStage = !failed && !session && (stage === "translating" || stage === "aligning")
     ? stage : null;
 
@@ -197,6 +219,7 @@ export default function ReaderPageClient({
     interaction.onPopoverOpenChange(false);
     setDirectionSaveFailed(false);
     setDirectionOverride(override);
+    if (published) return;
     pendingDirection.current = { override };
     if (pending) return;
 
@@ -306,13 +329,14 @@ export default function ReaderPageClient({
 
   const setPage = useCallback(
     (nextIndex: number) => {
+      if (published) { published.setPage(nextIndex + 1); return; }
       const sp = new URLSearchParams();
       sp.set("page", String(nextIndex + 1));
       sp.set("tgt", tgtLang);
       // The document is already open. Let the local cache supply the new passage.
       window.history.replaceState(null, "", `?${sp.toString()}`);
     },
-    [tgtLang]
+    [tgtLang, published]
   );
 
   const onPrevPage = useCallback(() => {
@@ -328,6 +352,7 @@ export default function ReaderPageClient({
   // -------------------------
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof Element && e.target.closest('[role="dialog"], .cl-modalContent')) return;
       if (contentsOpen && e.target instanceof Element && e.target.closest("#reader-contents")) return;
       if (e.target instanceof Element && e.target.closest("[data-reader-shortcuts]")) return;
       if (interaction.popoverOpen) return;
@@ -360,7 +385,7 @@ export default function ReaderPageClient({
   // -------------------------
   const progressQueue = useRef(Promise.resolve());
   useEffect(() => {
-    if (!document?.documentId) return;
+    if (published || !document?.documentId) return;
     if (!tgtLang) return;
     if (!currentPage || pageCount <= 0) return;
 
@@ -369,7 +394,7 @@ export default function ReaderPageClient({
     progressQueue.current = progressQueue.current.then(async () => {
       await saveReadProgress({ documentId: document.documentId, tgtLang, currentPageNumber });
     }).catch(err => console.error("Failed to save read progress", err));
-  }, [document?.documentId, pageIndex, pageCount, tgtLang, currentPage]);
+  }, [published, document?.documentId, pageIndex, pageCount, tgtLang, currentPage]);
 
 
   // -------------------------
@@ -420,14 +445,14 @@ export default function ReaderPageClient({
               </Button>
               <div className="flex min-w-0 flex-1 items-baseline gap-2">
                 {documentTitle !== undefined && (
-                  <span className={`min-w-0 truncate font-reading text-xl italic ${chapterTitle ? "max-md:hidden" : ""}`} title={documentTitle}>
+                  <span className={`min-w-0 truncate font-serif text-xl italic ${chapterTitle ? "max-md:hidden" : ""}`} title={documentTitle}>
                     {documentTitle}
                   </span>
                 )}
                 {chapterTitle && (
                   <>
                     <span aria-hidden="true" className="hidden text-muted-foreground md:inline">·</span>
-                    <span className="min-w-0 truncate font-ui text-sm text-muted-foreground" title={chapterTitle}>
+                    <span className="min-w-0 truncate font-sans text-sm text-muted-foreground" title={chapterTitle}>
                       {chapterTitle}
                     </span>
                   </>
@@ -437,6 +462,8 @@ export default function ReaderPageClient({
               <ReaderTypeSettings pageStyle={pageStyle} pageStylePreference={pageStylePreference} onPageStyleChange={choosePageStyle}
                 size={typeSize} onSizeChange={changeTypeSize} pageWidth={phone ? undefined : { value: pageWidth, onChange: changePageWidth }}
                 inert={phone && contentsOpen} />
+              {document?.sourceKind === "pdf" && <PdfSettings fixed={pdfFixed} zoom={pdfZoom} onFixed={setPdfFixed}
+                onZoom={setPdfZoom} trimMargins={trimPdfMargins} onTrimMargins={setTrimPdfMargins} inert={phone && contentsOpen} pageStyle={pageStyle} available={canPositionPdf}/>}
               <Button
                 type="button"
                 variant="ghost"
@@ -479,8 +506,10 @@ export default function ReaderPageClient({
           )}
 
           <div inert={phone && contentsOpen} className="min-h-0 flex-1 overflow-hidden">
-            <div className="mx-auto h-full w-full max-w-[90rem] overflow-hidden">
-              <ReaderShell
+            <div className={`mx-auto h-full w-full overflow-hidden ${pdfFixed && canPositionPdf ? "max-w-[110rem]" : "max-w-[90rem]"}`}>
+              {pdf.error && <p role="status">PDF artwork could not be loaded. <button className="underline" onClick={pdf.retry}>Retry</button></p>}
+              <PdfContext.Provider value={pdf.layout?{layout:pdf.layout,positioned:pdfFixed && canPositionPdf,zoom:pdfZoom,trimMargins:trimPdfMargins}:null}>
+              <ReaderShell key={document?.documentId}
                 srcLang={document?.srcLang ?? prefSrcLang ?? "en"}
                 srcLangReady={document != null && !!tgtLang && !prefsLoading}
                 tgtLang={tgtLang}
@@ -490,12 +519,12 @@ export default function ReaderPageClient({
                 setExpandedPane={setExpandedPane}
                 onSwapSides={swapStudyLanguage}
                 documentId={document?.documentId ?? null}
-                currentPage={currentPage}
+                currentPage={pdf.page}
                 documentImages={document?.images ?? []}
                 session={session}
                 translation={translation}
-                loading={prefsLoading || !currentPage}
-                checkingSaved={!failed && !session && !translation && (stage === "loading" || stage === "idle" || stage === "refreshing")}
+                loading={prefsLoading || !currentPage || pdf.pending}
+                checkingSaved={!published && !failed && !session && !translation && (stage === "loading" || stage === "idle" || stage === "refreshing")}
                 loadingStage={passageLoadingStage}
                 pageIndex={pageIndex}
                 pageCount={pageCount}
@@ -513,6 +542,7 @@ export default function ReaderPageClient({
                 }}
                 msgs={m.reader}
               />
+              </PdfContext.Provider>
             </div>
           </div>
 
@@ -525,7 +555,7 @@ export default function ReaderPageClient({
         visibleToasts={1}
         style={{ width: "min(22rem, calc(100vw - 2rem))", left: "auto", right: "1rem" }}
         toastOptions={{
-          className: "font-ui",
+          className: "font-sans",
           style: { width: "max-content", maxWidth: "100%", left: "auto", right: 0, borderRadius: 0 },
         }}
       />

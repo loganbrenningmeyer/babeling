@@ -1,0 +1,25 @@
+From ca639ecd29c02fd6f5e915341d1212b5f15b3ba1 Mon Sep 17 00:00:00 2001
+From: Logan Brenningmeyer <loganbrenningmeyer@gmail.com>
+Date: Fri, 11 Dec 2026 06:04:39 -0500
+Subject: [PATCH] Serialize saved vocabulary timestamps on detail reads
+
+---
+ services/api/src/api/routes/glossary_items.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/services/api/src/api/routes/glossary_items.py b/services/api/src/api/routes/glossary_items.py
+index acbf279..a1fe037 100644
+--- a/services/api/src/api/routes/glossary_items.py
++++ b/services/api/src/api/routes/glossary_items.py
+@@ -282,7 +282,7 @@ def load_glossary_item(
+             explanation=item.explanation,
+             examples=item.examples,
+         ),
+-        created_at=item.created_at,
++        created_at=item.created_at.isoformat(),
+     )
+ 
+ 
+-- 
+2.48.1
+

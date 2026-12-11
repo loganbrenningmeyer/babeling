@@ -48,7 +48,7 @@ export function GlossaryInfoOverlay({
             absolute right-5 top-5 z-10
             inline-flex h-7 w-7 items-center justify-center
             rounded-full border border-border/70 bg-background/80
-            font-ui text-sm font-semibold text-muted-foreground
+            font-sans text-sm font-semibold text-muted-foreground
             transition-colors duration-150
             hover:bg-background hover:text-foreground
           "

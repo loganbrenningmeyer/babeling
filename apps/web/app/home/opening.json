@@ -1,0 +1,1196 @@
+{
+  "fr": [
+    [
+      {
+        "id": 0,
+        "word": "«",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 1,
+        "word": "C’est",
+        "space": " ",
+        "links": [
+          1
+        ]
+      },
+      {
+        "id": 2,
+        "word": "la",
+        "space": " ",
+        "links": [
+          2
+        ]
+      },
+      {
+        "id": 3,
+        "word": "règle",
+        "space": " ",
+        "links": [
+          4
+        ]
+      },
+      {
+        "id": 4,
+        "word": "la",
+        "space": " ",
+        "links": [
+          3
+        ]
+      },
+      {
+        "id": 5,
+        "word": "plus",
+        "space": " ",
+        "links": [
+          3
+        ]
+      },
+      {
+        "id": 6,
+        "word": "ancienne",
+        "space": " ",
+        "links": [
+          3
+        ]
+      },
+      {
+        "id": 7,
+        "word": "qu’il",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 8,
+        "word": "y",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 9,
+        "word": "ait",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 10,
+        "word": "dans",
+        "space": " ",
+        "links": [
+          5
+        ]
+      },
+      {
+        "id": 11,
+        "word": "le",
+        "space": " ",
+        "links": [
+          6
+        ]
+      },
+      {
+        "id": 12,
+        "word": "livre",
+        "space": " ",
+        "links": [
+          7
+        ]
+      },
+      {
+        "id": 13,
+        "word": "»",
+        "space": "",
+        "links": []
+      },
+      {
+        "id": 14,
+        "word": ",",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 15,
+        "word": "dit",
+        "space": " ",
+        "links": [
+          10
+        ]
+      },
+      {
+        "id": 16,
+        "word": "le",
+        "space": " ",
+        "links": [
+          11
+        ]
+      },
+      {
+        "id": 17,
+        "word": "Roi",
+        "space": "",
+        "links": [
+          12
+        ]
+      },
+      {
+        "id": 18,
+        "word": ".",
+        "space": "",
+        "links": []
+      }
+    ],
+    [
+      {
+        "id": 19,
+        "word": "«",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 20,
+        "word": "Alors",
+        "space": " ",
+        "links": [
+          15
+        ]
+      },
+      {
+        "id": 21,
+        "word": "elle",
+        "space": " ",
+        "links": [
+          16
+        ]
+      },
+      {
+        "id": 22,
+        "word": "devrait",
+        "space": " ",
+        "links": [
+          17,
+          18
+        ]
+      },
+      {
+        "id": 23,
+        "word": "porter",
+        "space": " ",
+        "links": [
+          19
+        ]
+      },
+      {
+        "id": 24,
+        "word": "le",
+        "space": " ",
+        "links": [
+          20
+        ]
+      },
+      {
+        "id": 25,
+        "word": "numéro",
+        "space": " ",
+        "links": [
+          20
+        ]
+      },
+      {
+        "id": 26,
+        "word": "Un",
+        "space": "",
+        "links": [
+          21
+        ]
+      },
+      {
+        "id": 27,
+        "word": ".",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 28,
+        "word": "»",
+        "space": "",
+        "links": []
+      }
+    ],
+    [
+      {
+        "id": 29,
+        "word": "Le",
+        "space": " ",
+        "links": [
+          27
+        ]
+      },
+      {
+        "id": 30,
+        "word": "Roi",
+        "space": " ",
+        "links": [
+          28
+        ]
+      },
+      {
+        "id": 31,
+        "word": "devint",
+        "space": " ",
+        "links": [
+          29
+        ]
+      },
+      {
+        "id": 32,
+        "word": "pâle",
+        "space": " ",
+        "links": [
+          30
+        ]
+      },
+      {
+        "id": 33,
+        "word": "et",
+        "space": " ",
+        "links": [
+          32
+        ]
+      },
+      {
+        "id": 34,
+        "word": "ferma",
+        "space": " ",
+        "links": [
+          33
+        ]
+      },
+      {
+        "id": 35,
+        "word": "vivement",
+        "space": " ",
+        "links": [
+          36
+        ]
+      },
+      {
+        "id": 36,
+        "word": "son",
+        "space": " ",
+        "links": [
+          34
+        ]
+      },
+      {
+        "id": 37,
+        "word": "carnet",
+        "space": "",
+        "links": [
+          35
+        ]
+      },
+      {
+        "id": 38,
+        "word": ".",
+        "space": "",
+        "links": []
+      }
+    ]
+  ],
+  "en": [
+    [
+      {
+        "id": 0,
+        "word": "“",
+        "space": "",
+        "links": []
+      },
+      {
+        "id": 1,
+        "word": "It’s",
+        "space": " ",
+        "links": [
+          1
+        ]
+      },
+      {
+        "id": 2,
+        "word": "the",
+        "space": " ",
+        "links": [
+          2
+        ]
+      },
+      {
+        "id": 3,
+        "word": "oldest",
+        "space": " ",
+        "links": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "id": 4,
+        "word": "rule",
+        "space": " ",
+        "links": [
+          3
+        ]
+      },
+      {
+        "id": 5,
+        "word": "in",
+        "space": " ",
+        "links": [
+          10
+        ]
+      },
+      {
+        "id": 6,
+        "word": "the",
+        "space": " ",
+        "links": [
+          11
+        ]
+      },
+      {
+        "id": 7,
+        "word": "book",
+        "space": "",
+        "links": [
+          12
+        ]
+      },
+      {
+        "id": 8,
+        "word": ",",
+        "space": "",
+        "links": []
+      },
+      {
+        "id": 9,
+        "word": "”",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 10,
+        "word": "said",
+        "space": " ",
+        "links": [
+          15
+        ]
+      },
+      {
+        "id": 11,
+        "word": "the",
+        "space": " ",
+        "links": [
+          16
+        ]
+      },
+      {
+        "id": 12,
+        "word": "King",
+        "space": "",
+        "links": [
+          17
+        ]
+      },
+      {
+        "id": 13,
+        "word": ".",
+        "space": "",
+        "links": []
+      }
+    ],
+    [
+      {
+        "id": 14,
+        "word": "“",
+        "space": "",
+        "links": []
+      },
+      {
+        "id": 15,
+        "word": "Then",
+        "space": " ",
+        "links": [
+          20
+        ]
+      },
+      {
+        "id": 16,
+        "word": "it",
+        "space": " ",
+        "links": [
+          21
+        ]
+      },
+      {
+        "id": 17,
+        "word": "ought",
+        "space": " ",
+        "links": [
+          22
+        ]
+      },
+      {
+        "id": 18,
+        "word": "to",
+        "space": " ",
+        "links": [
+          22
+        ]
+      },
+      {
+        "id": 19,
+        "word": "be",
+        "space": " ",
+        "links": [
+          23
+        ]
+      },
+      {
+        "id": 20,
+        "word": "Number",
+        "space": " ",
+        "links": [
+          24,
+          25
+        ]
+      },
+      {
+        "id": 21,
+        "word": "One",
+        "space": "",
+        "links": [
+          26
+        ]
+      },
+      {
+        "id": 22,
+        "word": ",",
+        "space": "",
+        "links": []
+      },
+      {
+        "id": 23,
+        "word": "”",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 24,
+        "word": "said",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 25,
+        "word": "Alice",
+        "space": "",
+        "links": []
+      },
+      {
+        "id": 26,
+        "word": ".",
+        "space": "",
+        "links": []
+      }
+    ],
+    [
+      {
+        "id": 27,
+        "word": "The",
+        "space": " ",
+        "links": [
+          29
+        ]
+      },
+      {
+        "id": 28,
+        "word": "King",
+        "space": " ",
+        "links": [
+          30
+        ]
+      },
+      {
+        "id": 29,
+        "word": "turned",
+        "space": " ",
+        "links": [
+          31
+        ]
+      },
+      {
+        "id": 30,
+        "word": "pale",
+        "space": "",
+        "links": [
+          32
+        ]
+      },
+      {
+        "id": 31,
+        "word": ",",
+        "space": " ",
+        "links": []
+      },
+      {
+        "id": 32,
+        "word": "and",
+        "space": " ",
+        "links": [
+          33
+        ]
+      },
+      {
+        "id": 33,
+        "word": "shut",
+        "space": " ",
+        "links": [
+          34
+        ]
+      },
+      {
+        "id": 34,
+        "word": "his",
+        "space": " ",
+        "links": [
+          36
+        ]
+      },
+      {
+        "id": 35,
+        "word": "note-book",
+        "space": " ",
+        "links": [
+          37
+        ]
+      },
+      {
+        "id": 36,
+        "word": "hastily",
+        "space": "",
+        "links": [
+          35
+        ]
+      },
+      {
+        "id": 37,
+        "word": ".",
+        "space": "",
+        "links": []
+      }
+    ]
+  ],
+  "wordClips": {
+    "C’est": {
+      "url": "/home/alice/trial-c’est.mp3",
+      "timings": [
+        {
+          "word": "C’est",
+          "start": 0.0,
+          "end": 0.37
+        }
+      ]
+    },
+    "la": {
+      "url": "/reading-setup-audio/alice/fr/word-14.mp3",
+      "timings": [
+        {
+          "word": "la",
+          "start": 0.1974,
+          "end": 0.5108
+        }
+      ]
+    },
+    "règle": {
+      "url": "/home/alice/trial-règle.mp3",
+      "timings": [
+        {
+          "word": "règle",
+          "start": 0.0,
+          "end": 0.49
+        }
+      ]
+    },
+    "plus": {
+      "url": "/home/alice/trial-plus.mp3",
+      "timings": [
+        {
+          "word": "plus",
+          "start": 0.0,
+          "end": 0.5
+        }
+      ]
+    },
+    "ancienne": {
+      "url": "/home/alice/trial-ancienne.mp3",
+      "timings": [
+        {
+          "word": "ancienne",
+          "start": 0.0,
+          "end": 0.56
+        }
+      ]
+    },
+    "qu’il": {
+      "url": "/home/alice/trial-qu’il.mp3",
+      "timings": [
+        {
+          "word": "qu’il",
+          "start": 0.0,
+          "end": 0.4
+        }
+      ]
+    },
+    "y": {
+      "url": "/reading-setup-audio/alice/fr/word-47.mp3",
+      "timings": [
+        {
+          "word": "y",
+          "start": 0.1974,
+          "end": 0.7779
+        }
+      ]
+    },
+    "ait": {
+      "url": "/home/alice/trial-ait.mp3",
+      "timings": [
+        {
+          "word": "ait",
+          "start": 0.0,
+          "end": 0.48
+        }
+      ]
+    },
+    "dans": {
+      "url": "/reading-setup-audio/alice/fr/word-36.mp3",
+      "timings": [
+        {
+          "word": "dans",
+          "start": 0.2206,
+          "end": 0.4644
+        }
+      ]
+    },
+    "le": {
+      "url": "/reading-setup-audio/alice/fr/word-37.mp3",
+      "timings": [
+        {
+          "word": "le",
+          "start": 0.1858,
+          "end": 0.418
+        }
+      ]
+    },
+    "livre": {
+      "url": "/reading-setup-audio/alice/fr/word-38.mp3",
+      "timings": [
+        {
+          "word": "livre",
+          "start": 0.1974,
+          "end": 0.743
+        }
+      ]
+    },
+    "dit": {
+      "url": "/home/alice/trial-dit.mp3",
+      "timings": [
+        {
+          "word": "dit",
+          "start": 0.0,
+          "end": 0.36
+        }
+      ]
+    },
+    "Roi": {
+      "url": "/home/alice/trial-roi.mp3",
+      "timings": [
+        {
+          "word": "Roi",
+          "start": 0.0,
+          "end": 0.4
+        }
+      ]
+    },
+    "Alors": {
+      "url": "/home/alice/trial-alors.mp3",
+      "timings": [
+        {
+          "word": "Alors",
+          "start": 0.0,
+          "end": 0.38
+        }
+      ]
+    },
+    "elle": {
+      "url": "/reading-setup-audio/alice/fr/word-29.mp3",
+      "timings": [
+        {
+          "word": "elle",
+          "start": 0.3135,
+          "end": 0.6037
+        }
+      ]
+    },
+    "devrait": {
+      "url": "/home/alice/trial-devrait.mp3",
+      "timings": [
+        {
+          "word": "devrait",
+          "start": 0.0,
+          "end": 0.45
+        }
+      ]
+    },
+    "porter": {
+      "url": "/home/alice/trial-porter.mp3",
+      "timings": [
+        {
+          "word": "porter",
+          "start": 0.0,
+          "end": 0.55
+        }
+      ]
+    },
+    "numéro": {
+      "url": "/home/alice/trial-numéro.mp3",
+      "timings": [
+        {
+          "word": "numéro",
+          "start": 0.0,
+          "end": 0.49
+        }
+      ]
+    },
+    "Un": {
+      "url": "/reading-setup-audio/alice/fr/word-32.mp3",
+      "timings": [
+        {
+          "word": "un",
+          "start": 0.2902,
+          "end": 0.3831
+        }
+      ]
+    },
+    "Le": {
+      "url": "/reading-setup-audio/alice/fr/word-37.mp3",
+      "timings": [
+        {
+          "word": "le",
+          "start": 0.1858,
+          "end": 0.418
+        }
+      ]
+    },
+    "devint": {
+      "url": "/home/alice/trial-devint.mp3",
+      "timings": [
+        {
+          "word": "devint",
+          "start": 0.0,
+          "end": 0.45
+        }
+      ]
+    },
+    "pâle": {
+      "url": "/home/alice/trial-pâle.mp3",
+      "timings": [
+        {
+          "word": "pâle",
+          "start": 0.0,
+          "end": 0.37
+        }
+      ]
+    },
+    "et": {
+      "url": "/reading-setup-audio/alice/fr/word-16.mp3",
+      "timings": [
+        {
+          "word": "et",
+          "start": 0.3483,
+          "end": 0.4876
+        }
+      ]
+    },
+    "ferma": {
+      "url": "/home/alice/trial-ferma.mp3",
+      "timings": [
+        {
+          "word": "ferma",
+          "start": 0.0,
+          "end": 0.5
+        }
+      ]
+    },
+    "vivement": {
+      "url": "/home/alice/trial-vivement.mp3",
+      "timings": [
+        {
+          "word": "vivement",
+          "start": 0.0,
+          "end": 0.55
+        }
+      ]
+    },
+    "son": {
+      "url": "/home/alice/trial-son.mp3",
+      "timings": [
+        {
+          "word": "son",
+          "start": 0.0,
+          "end": 0.4
+        }
+      ]
+    },
+    "carnet": {
+      "url": "/home/alice/trial-carnet.mp3",
+      "timings": [
+        {
+          "word": "carnet",
+          "start": 0.0,
+          "end": 0.45
+        }
+      ]
+    }
+  },
+  "passageClip": {
+    "url": "/home/alice/trial-passage.mp3",
+    "timings": [
+      {
+        "word": "“C’est",
+        "start": 0.0,
+        "end": 0.193
+      },
+      {
+        "word": "la",
+        "start": 0.193,
+        "end": 0.279
+      },
+      {
+        "word": "règle",
+        "start": 0.279,
+        "end": 0.535
+      },
+      {
+        "word": "la",
+        "start": 0.535,
+        "end": 0.705
+      },
+      {
+        "word": "plus",
+        "start": 0.705,
+        "end": 0.791
+      },
+      {
+        "word": "ancienne",
+        "start": 0.791,
+        "end": 1.004
+      },
+      {
+        "word": "qu’il",
+        "start": 1.004,
+        "end": 1.217
+      },
+      {
+        "word": "y",
+        "start": 1.217,
+        "end": 1.345
+      },
+      {
+        "word": "ait",
+        "start": 1.345,
+        "end": 1.431
+      },
+      {
+        "word": "dans",
+        "start": 1.431,
+        "end": 1.559
+      },
+      {
+        "word": "le",
+        "start": 1.559,
+        "end": 1.687
+      },
+      {
+        "word": "livre,”",
+        "start": 1.687,
+        "end": 2.156
+      },
+      {
+        "word": "dit",
+        "start": 2.156,
+        "end": 2.284
+      },
+      {
+        "word": "le",
+        "start": 2.284,
+        "end": 2.369
+      },
+      {
+        "word": "Roi.",
+        "start": 2.369,
+        "end": 3.052
+      },
+      {
+        "word": "“Alors",
+        "start": 3.052,
+        "end": 3.308
+      },
+      {
+        "word": "elle",
+        "start": 3.308,
+        "end": 3.393
+      },
+      {
+        "word": "devrait",
+        "start": 3.393,
+        "end": 3.649
+      },
+      {
+        "word": "porter",
+        "start": 3.649,
+        "end": 3.905
+      },
+      {
+        "word": "le",
+        "start": 3.905,
+        "end": 3.991
+      },
+      {
+        "word": "numéro",
+        "start": 3.991,
+        "end": 4.375
+      },
+      {
+        "word": "Un.”",
+        "start": 4.375,
+        "end": 5.143
+      },
+      {
+        "word": "Le",
+        "start": 5.143,
+        "end": 5.228
+      },
+      {
+        "word": "Roi",
+        "start": 5.228,
+        "end": 5.399
+      },
+      {
+        "word": "devint",
+        "start": 5.399,
+        "end": 5.697
+      },
+      {
+        "word": "pâle",
+        "start": 5.697,
+        "end": 5.868
+      },
+      {
+        "word": "et",
+        "start": 5.868,
+        "end": 5.953
+      },
+      {
+        "word": "ferma",
+        "start": 5.953,
+        "end": 6.252
+      },
+      {
+        "word": "vivement",
+        "start": 6.252,
+        "end": 6.551
+      },
+      {
+        "word": "son",
+        "start": 6.551,
+        "end": 6.679
+      },
+      {
+        "word": "carnet.",
+        "start": 6.679,
+        "end": 7.148
+      }
+    ]
+  },
+  "sentenceClips": [
+    {
+      "url": "/home/alice/trial-sentence-1.mp3",
+      "timings": [
+        {
+          "word": "“C’est",
+          "start": 0.0,
+          "end": 0.193
+        },
+        {
+          "word": "la",
+          "start": 0.193,
+          "end": 0.279
+        },
+        {
+          "word": "règle",
+          "start": 0.279,
+          "end": 0.535
+        },
+        {
+          "word": "la",
+          "start": 0.535,
+          "end": 0.705
+        },
+        {
+          "word": "plus",
+          "start": 0.705,
+          "end": 0.791
+        },
+        {
+          "word": "ancienne",
+          "start": 0.791,
+          "end": 1.004
+        },
+        {
+          "word": "qu’il",
+          "start": 1.004,
+          "end": 1.217
+        },
+        {
+          "word": "y",
+          "start": 1.217,
+          "end": 1.345
+        },
+        {
+          "word": "ait",
+          "start": 1.345,
+          "end": 1.431
+        },
+        {
+          "word": "dans",
+          "start": 1.431,
+          "end": 1.559
+        },
+        {
+          "word": "le",
+          "start": 1.559,
+          "end": 1.687
+        },
+        {
+          "word": "livre,”",
+          "start": 1.687,
+          "end": 2.156
+        },
+        {
+          "word": "dit",
+          "start": 2.156,
+          "end": 2.284
+        },
+        {
+          "word": "le",
+          "start": 2.284,
+          "end": 2.369
+        },
+        {
+          "word": "Roi.",
+          "start": 2.369,
+          "end": 3.052
+        }
+      ]
+    },
+    {
+      "url": "/home/alice/trial-sentence-2.mp3",
+      "timings": [
+        {
+          "word": "“Alors",
+          "start": 0.0,
+          "end": 0.256
+        },
+        {
+          "word": "elle",
+          "start": 0.256,
+          "end": 0.341
+        },
+        {
+          "word": "devrait",
+          "start": 0.341,
+          "end": 0.597
+        },
+        {
+          "word": "porter",
+          "start": 0.597,
+          "end": 0.853
+        },
+        {
+          "word": "le",
+          "start": 0.853,
+          "end": 0.939
+        },
+        {
+          "word": "numéro",
+          "start": 0.939,
+          "end": 1.323
+        },
+        {
+          "word": "Un.”",
+          "start": 1.323,
+          "end": 2.091
+        }
+      ]
+    },
+    {
+      "url": "/home/alice/trial-sentence-3.mp3",
+      "timings": [
+        {
+          "word": "Le",
+          "start": 0.0,
+          "end": 0.085
+        },
+        {
+          "word": "Roi",
+          "start": 0.085,
+          "end": 0.256
+        },
+        {
+          "word": "devint",
+          "start": 0.256,
+          "end": 0.554
+        },
+        {
+          "word": "pâle",
+          "start": 0.554,
+          "end": 0.725
+        },
+        {
+          "word": "et",
+          "start": 0.725,
+          "end": 0.81
+        },
+        {
+          "word": "ferma",
+          "start": 0.81,
+          "end": 1.109
+        },
+        {
+          "word": "vivement",
+          "start": 1.109,
+          "end": 1.408
+        },
+        {
+          "word": "son",
+          "start": 1.408,
+          "end": 1.536
+        },
+        {
+          "word": "carnet.",
+          "start": 1.536,
+          "end": 2.005
+        }
+      ]
+    }
+  ]
+}

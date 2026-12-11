@@ -24,7 +24,9 @@ function lastReadAt(work: LibraryWork) {
   return work.readings[0]?.lastReadAt ?? work.recent.lastOpenedAt;
 }
 
-export function LibraryPage({ works }: { works: LibraryWork[] }) {
+type EntriesProps = { works: LibraryWork[]; onDeleted: (id: number) => void };
+
+export function LibraryPage({ works, onDeleted }: EntriesProps) {
   const m = useMessages();
   const { uiLang } = useUserPreferences();
   const [documentSort, setDocumentSort] = useState<DocumentSortKey>("recent");
@@ -92,10 +94,10 @@ export function LibraryPage({ works }: { works: LibraryWork[] }) {
       {sections.length > 0 ? sections.map(({ code, label, works }) => (
         <ReadingShelf key={code} heading={label} language={code} collapsible
           count={(works.length === 1 ? m.library.oneDocument : m.library.manyDocuments).replace("{count}", numbers.format(works.length))}>
-          <LibraryEntries works={works} list={list} />
+          <LibraryEntries works={works} list={list} onDeleted={onDeleted} />
         </ReadingShelf>
       )) : visibleWorks.length > 0 ? (
-        <div className={list ? undefined : "pt-3"}><LibraryEntries works={visibleWorks} list={list} /></div>
+        <div className={list ? undefined : "pt-3"}><LibraryEntries works={visibleWorks} list={list} onDeleted={onDeleted} /></div>
       ) : (
         <p role="status" className="border-b border-border py-4 text-sm text-muted-foreground">
           {filteredWorks.length ? m.library.noSearchResults : m.library.noPersonalTexts}
@@ -105,14 +107,14 @@ export function LibraryPage({ works }: { works: LibraryWork[] }) {
   );
 }
 
-function LibraryEntries({ works, list }: { works: LibraryWork[]; list: boolean }) {
+function LibraryEntries({ works, list, onDeleted }: EntriesProps & { list: boolean }) {
   if (!list) return (
     <ul className={readingGrid.grid}>
-      {works.map(work => <DocumentTile key={work.key} work={work} />)}
+      {works.map(work => <DocumentTile key={work.key} work={work} onDeleted={onDeleted} />)}
     </ul>
   );
   return <>
     <LibraryListHeader />
-    <ul>{works.map(work => <DocumentRow key={work.key} work={work} />)}</ul>
+    <ul>{works.map(work => <DocumentRow key={work.key} work={work} onDeleted={onDeleted} />)}</ul>
   </>;
 }

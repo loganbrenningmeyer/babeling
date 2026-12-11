@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design language · Babeling</title>
+</head>
+<body>
+  <p><a href="/design-language">Open the Babeling design reference</a></p>
+  <script>
+    const link = document.querySelector('a');
+    if (location.protocol === 'file:') link.href = 'http://localhost:3000/design-language';
+    location.replace(link.href);
+  </script>
+</body>
+</html>

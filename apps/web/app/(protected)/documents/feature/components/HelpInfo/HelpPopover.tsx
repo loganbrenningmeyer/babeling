@@ -18,7 +18,7 @@ function ShortcutRows({ rows }: { rows: { action: string; keys: string[] }[] }) 
             {keys.map(key => key === "+" ? (
               <span key={key} className="text-muted-foreground">{key}</span>
             ) : (
-              <kbd key={key} className="min-w-5 border border-border px-1 text-center font-folio text-xs leading-5">{key}</kbd>
+              <kbd key={key} className="min-w-5 border border-border px-1 text-center font-mono text-xs leading-5">{key}</kbd>
             ))}
           </dd>
         </Fragment>
@@ -40,16 +40,16 @@ export function HelpPopover({ pageStyle, inert }: { pageStyle?: ReaderPageStyle;
       </PopoverTrigger>
       <PopoverContent data-reader-shortcuts="" data-page-style={pageStyle} align="end"
         collisionPadding={8} aria-label={shortcutsLabel}
-        className="dropdown-surface w-[19rem] max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-none border-0 bg-background p-1.5 font-ui text-sm text-foreground shadow-none ring-1 ring-inset ring-border focus-visible:outline-2 focus-visible:outline-ring motion-reduce:animate-none">
+        className="dropdown-surface w-[19rem] max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-none border-0 bg-background p-1.5 font-sans text-sm text-foreground shadow-none ring-1 ring-inset ring-border focus-visible:outline-2 focus-visible:outline-ring motion-reduce:animate-none">
         <section className={scopeStyles.settingsGroup}>
-          <h2 className={`${scopeStyles.headingTint} font-folio text-[11px] font-semibold`}>{pageNav.header}</h2>
+          <h2 className={`${scopeStyles.headingTint} type-ui-label`}>{pageNav.header}</h2>
           <ShortcutRows rows={[
             { action: pageNav.prevPage, keys: ["Ctrl / ⌘", "+", "←"] },
             { action: pageNav.nextPage, keys: ["Ctrl / ⌘", "+", "→"] },
           ]} />
         </section>
         <section className={scopeStyles.settingsGroup}>
-          <h2 className={`${scopeStyles.headingTint} font-folio text-[11px] font-semibold`}>{shortcutsBlur}</h2>
+          <h2 className={`${scopeStyles.headingTint} type-ui-label`}>{shortcutsBlur}</h2>
           <ShortcutRows rows={[
             { action: sourceNav.revealSent, keys: ["→"] },
             { action: sourceNav.hideSent, keys: ["←"] },

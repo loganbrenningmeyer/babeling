@@ -27,6 +27,8 @@ Install `ffmpeg` for local dictionary-word playback. The API uses a localized â€
 
 ### Reader translation
 
+The December 11 catalog migration published repaired editions. Production uploads still use the earlier spaCy splitter and the keyed-translation retry. Fresh catalog builds from this checkout apply the newer punctuation and citation checks before assigning sentence IDs. Catalog collection can also repair flagged passages, revalidate translations and queue sparse alignments for review. The targeted edits to existing books are release data. See the [upload request builder](services/api/src/api/services/translation_pipeline.py) and [catalog collector](scripts/build_catalog.py) for the two entry points.
+
 Set `OPENAI_API_KEY` on the Python API for new page translations. Babeling uses `gpt-6-luna` with low reasoning and one required output field per source sentence. Definition cards also use Luna Low with two language-keyed examples. Set `GEMINI_API_KEY` for the fallback when Luna returns an incomplete or malformed card.
 
 ### Reader alignment
@@ -128,7 +130,7 @@ Run the audit during or after a build. Pass the catalog directory to scan every 
 python scripts/repair_catalog.py work/launch-catalog --report work/catalog-audit.json
 ```
 
-The audit reads saved files and reports copied sentences across adjacent translation entries, invalid or missing alignment files, stretches with no word links, and sentence pairs over the old 256-subword limit. Files that the active build has yet to produce count as pending. The report lists which language pairs need to be rebuilt when a translation changes.
+The audit reads saved files and reports copied sentences across adjacent translation entries, invalid or missing alignment files, and stretches with no word links. Sentence length alone does not trigger rescoring. Files that the active build has yet to produce count as pending. The report lists which language pairs need to be rebuilt when a translation changes.
 
 Once the builder has released its lock, repair completed bundles in place. Start with a single book or use `--limit` to repair a small number of pages first.
 

@@ -65,7 +65,7 @@ export function DocumentBack({
             gap-3 mb-3
           "
         >
-          <h2 className="text-md font-reading font-semibold leading-tight line-clamp-2">
+          <h2 className="text-md font-serif font-semibold leading-tight line-clamp-2">
             {document.title}
           </h2>
 
@@ -122,7 +122,7 @@ export function DocumentBack({
                       group-data-[state=active]/tab:opacity-100
                     "
                   >
-                    <h3 className={`${getLangColors(t.tgtLang).text} font-bold font-ui`}>
+                    <h3 className={`${getLangColors(t.tgtLang).text} font-bold font-sans`}>
                       {t.tgtLang.toUpperCase()}
                     </h3>
                   </div>
@@ -158,12 +158,12 @@ export function DocumentBack({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-2">
                     <div>
-                      <h3 className="font-ui text-xs text-muted-foreground tracking-wider">
+                      <h3 className="font-sans text-xs text-muted-foreground tracking-wider">
                         {m.library.progress.toUpperCase()}
                       </h3>
                       <div>
-                        <span className="text-md font-reading font-semibold">{m.library.pageAbbrev} {t.currentPageNumber}</span>
-                        <span className="text-xs font-reading font-normal"> {m.library.of} {document.totalPages}</span>
+                        <span className="text-md font-serif font-semibold">{m.library.pageAbbrev} {t.currentPageNumber}</span>
+                        <span className="text-xs font-serif font-normal"> {m.library.of} {document.totalPages}</span>
                       </div>
                     </div>
                   </div>

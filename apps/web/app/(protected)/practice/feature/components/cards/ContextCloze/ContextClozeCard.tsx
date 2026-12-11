@@ -18,16 +18,16 @@ const srcFontSize = "text-sm sm:text-md";
 const tgtFontSize = "text-base sm:text-lg";
 
 const CHOICE_BUTTON_CLASS_NAME =
-  `col-start-1 row-start-1 inline-flex h-7 w-full cursor-pointer items-center justify-center rounded-full border border-border bg-card px-3 py-2 leading-none transition-colors hover:border-foreground/30 hover:bg-muted/15 sm:px-4 ${tgtFontSize} font-ui`;
+  `col-start-1 row-start-1 inline-flex h-7 w-full cursor-pointer items-center justify-center rounded-full border border-border bg-card px-3 py-2 leading-none transition-colors hover:border-foreground/30 hover:bg-muted/15 sm:px-4 ${tgtFontSize} font-sans`;
 
 const CHOICE_PLACEHOLDER_CLASS_NAME =
-  "col-start-1 row-start-1 inline-flex h-7 w-full items-center justify-center rounded-full bg-muted/70 px-3 py-2 text-sm font-ui text-transparent select-none sm:px-4";
+  "col-start-1 row-start-1 inline-flex h-7 w-full items-center justify-center rounded-full bg-muted/70 px-3 py-2 text-sm font-sans text-transparent select-none sm:px-4";
 
 const CHOICE_SLOT_CLASS_NAME =
   "relative inline-grid";
 
 const CHOICE_SLOT_SIZER_CLASS_NAME =
-  "col-start-1 row-start-1 inline-flex h-7 items-center justify-center rounded-full border px-3 py-2 leading-none text-sm font-ui invisible select-none sm:px-4";
+  "col-start-1 row-start-1 inline-flex h-7 items-center justify-center rounded-full border px-3 py-2 leading-none text-sm font-sans invisible select-none sm:px-4";
 
 const CHOICE_TRANSITION = {
   type: "spring" as const,
@@ -634,7 +634,7 @@ export function ContextClozeCard({
                 {/* -------------------------
                 //* Source Sentence
                 //* ------------------------- */}
-                <div className={`${srcFontSize} p-2 font-ui text-muted-foreground sm:p-3`}>
+                <div className={`${srcFontSize} p-2 font-sans text-muted-foreground sm:p-3`}>
                   <div className="mb-2 flex items-center justify-between sm:mb-4">
                     <div className="flex items-center gap-2">
                       <LangBadge
@@ -698,7 +698,7 @@ export function ContextClozeCard({
                       handleFilledChoiceClick(originalWordId);
                     }}
                     blankWidth={blankWidthPx}
-                    className={`${tgtFontSize} font-ui leading-7 sm:leading-9`}
+                    className={`${tgtFontSize} font-sans leading-7 sm:leading-9`}
                   />
                 </motion.div>
 
@@ -756,7 +756,7 @@ export function ContextClozeCard({
                 //* ------------------------- */}
                 <div className="mt-auto space-y-2 sm:space-y-3">
                   <Separator className="bg-border/60" />
-                  <p className="line-clamp-2 font-ui text-xs italic text-muted-foreground sm:text-sm">
+                  <p className="line-clamp-2 font-sans text-xs italic text-muted-foreground sm:text-sm">
                     {practiceItem.documentTitle}
                   </p>
                 </div>

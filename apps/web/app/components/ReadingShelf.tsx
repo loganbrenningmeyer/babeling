@@ -32,13 +32,13 @@ export function ReadingShelf({ heading, headingClassName, headingDetails, langua
   return (
     <section className="mb-6">
       <div className={`flex items-center gap-3 border-t pt-3 ${collapsible ? "mb-1.5" : "mb-3"}`}>
-        <h2 className="min-w-0 flex-1 font-reading text-2xl">
+        <h2 className="min-w-0 flex-1 type-shelf-title">
           {collapsible ? (
             <button type="button" aria-label={headingDetails ? undefined : `${heading}, ${count}`} aria-expanded={!closed} aria-controls={panelId}
               onClick={() => setCollapsed(value => !value)}
               className="group/shelf -my-0.5 flex min-h-9 w-full cursor-pointer items-center gap-2.5 text-start focus-visible:outline-2 focus-visible:outline-index-blue">
               {title}
-              <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 pe-1 font-folio text-[11px] whitespace-nowrap text-muted-foreground">
+              <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 pe-1 type-metadata whitespace-nowrap text-muted-foreground">
                 {count}
                 <ChevronDown size={14} aria-hidden="true" className="group-aria-[expanded=false]/shelf:-rotate-90 rtl:group-aria-[expanded=false]/shelf:rotate-90 motion-safe:transition-transform motion-safe:duration-200" />
               </span>
@@ -47,7 +47,7 @@ export function ReadingShelf({ heading, headingClassName, headingDetails, langua
         </h2>
         {!closed && action}
         {!collapsible && (
-          <span className="shrink-0 text-end font-folio text-[11px] whitespace-nowrap text-muted-foreground" role="status">{count}</span>
+          <span className="shrink-0 text-end type-metadata whitespace-nowrap text-muted-foreground" role="status">{count}</span>
         )}
       </div>
       {collapsible ? (

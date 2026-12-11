@@ -72,3 +72,47 @@ test("Candide's chapter heading breaks after an unlinked numeral with attached p
     src.parToWordIds[0], tgt.parToWordIds[0]);
   assert.deepEqual(result?.runs?.filter(run => run.breaks), [{ text: "How", breaks: 1 }]);
 });
+
+test("a PDF run-in heading keeps French articles and a shared word inside aligned endpoints", () => {
+  const src = block("Conditioning in Latent Diffusion Models Latent diffusion models".split(" "));
+  const tgt = block("Conditionnement dans les modèles de diffusion latente Les modèles de diffusion latente".split(" "));
+  const runs = [{ text: "Conditioning in Latent Diffusion Models", bold: true },
+    { text: " Latent diffusion models" }];
+  const data = {
+    src, tgt, align: {
+      srcToTgt: { 0: [0], 1: [1], 2: [6], 3: [5], 4: [3], 6: [5, 10], 7: [8] },
+      tgtToSrc: { 0: [0], 1: [1], 3: [4], 5: [3, 6], 6: [2], 8: [7], 10: [6] },
+    },
+  };
+  const result = projectAlignedDisplay(runs, data, src.parToWordIds[0], tgt.parToWordIds[0], true);
+  assert.deepEqual(result?.runs?.filter(run => run.bold).map(run => run.text), tgt.words.slice(0, 7));
+});
+
+test("a repeated target word after the PDF heading does not pull the bold into the body", () => {
+  const src = block("Consistency Regularization for Unpaired Translation The goal of translation".split(" "));
+  const tgt = block("Régularisation de cohérence pour la traduction non appariée L’objectif de la traduction".split(" "));
+  const runs = [{ text: "Consistency Regularization for Unpaired Translation", bold: true },
+    { text: " The goal of translation" }];
+  const alignment = {
+    src, tgt, align: {
+      srcToTgt: { 0: [2], 1: [0], 2: [3], 3: [7], 4: [5, 11], 5: [8], 7: [9], 8: [11] },
+      tgtToSrc: { 0: [1], 2: [0], 3: [2], 5: [4], 7: [3], 8: [5], 9: [7], 11: [4, 8] },
+    },
+  };
+  const result = projectAlignedDisplay(runs, alignment, src.parToWordIds[0], tgt.parToWordIds[0], true);
+  assert.deepEqual(result?.runs?.filter(run => run.bold).map(run => run.text), tgt.words.slice(0, 8));
+});
+
+test("PDF bolding includes an unlinked preposition within a translated inline phrase", () => {
+  const src = block("the cycle consistency regularization ensures".split(" "));
+  const tgt = block("la régularisation de cohérence cyclique garantit".split(" "));
+  const runs = [{ text: "the " }, { text: "cycle consistency regularization", bold: true }, { text: " ensures" }];
+  const alignment = {
+    src, tgt, align: {
+      srcToTgt: { 0: [0], 1: [4], 2: [3], 3: [1], 4: [5] },
+      tgtToSrc: { 0: [0], 1: [3], 3: [2], 4: [1], 5: [4] },
+    },
+  };
+  const result = projectAlignedDisplay(runs, alignment, src.parToWordIds[0], tgt.parToWordIds[0], true);
+  assert.deepEqual(result?.runs?.filter(run => run.bold).map(run => run.text), tgt.words.slice(1, 5));
+});

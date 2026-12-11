@@ -158,6 +158,7 @@ type MessagesSchema = {
       heading: { click: string; tap: string };
       instruction: string;
       error: string;
+      unavailable: string;
       busy: string;
     },
     // ---- ( Blur-mode Toggle )
@@ -324,6 +325,24 @@ type MessagesSchema = {
   // Library Page
   // -------------------------
   vocabulary: {
+    heading: string;
+    introduction: string;
+    review: {
+      start: string;
+      contextualRecall: string;
+      prompt: string;
+      expressionPrompt: string;
+      progress: string;
+      meaning: string;
+      show: string;
+      again: string;
+      gotIt: string;
+      requeued: string;
+      complete: string;
+      reviewedOne: string;
+      reviewedMany: string;
+      back: string;
+    };
     inContext: string;
     usage: string;
     search: string;
@@ -351,6 +370,7 @@ type MessagesSchema = {
     translations: string;
     glossary: string;
     heading: string;
+    introduction: string;
     continueReading: string;
     continue: string;
     continueIn: string;
@@ -387,6 +407,7 @@ type MessagesSchema = {
     deleteFromLibrary: string;
     textAndTranslations: string;
     deleteTextDetail: string;
+    deleteUploadDetail: string;
     deleteTranslationDetail: (lang: string) => string;
     translationsLoadFailed: string;
     deleteFailed: string;
@@ -442,9 +463,9 @@ export const en = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Browse the catalog",
+    heading: "The catalog",
     browseCatalog: "Browse the catalog",
-    introduction: "Read a book in one language with another alongside it.",
+    introduction: "Pick something a little beyond your comfort zone.",
     availableIn: "Matching editions are available in {languages}.",
     showEdition: "Show editions in {language}",
     hiddenSearchMatches: "Your filters are hiding matching books.",
@@ -567,6 +588,7 @@ export const en = {
       heading: { click: "Click to hear", tap: "Tap to hear" },
       instruction: "Select text to hear it",
       error: "Audio unavailable. Select the text to try again.",
+      unavailable: "Audio unavailable. Try again.",
       busy: "Pronunciation is busy. Try again in a moment.",
     },
     // ---- ( Blur-mode Toggle )
@@ -753,6 +775,24 @@ export const en = {
   // Library Page
   // -------------------------
   vocabulary: {
+    heading: "Your vocabulary",
+    introduction: "All the words you've picked up along the way.",
+    review: {
+      start: "Review Words",
+      contextualRecall: "Contextual recall",
+      prompt: "What does this word mean here?",
+      expressionPrompt: "What does the expression mean here?",
+      progress: "Review progress",
+      meaning: "Meaning in context",
+      show: "Show meaning",
+      again: "Review again",
+      gotIt: "Got it",
+      requeued: "Back in queue",
+      complete: "Review complete",
+      reviewedOne: "You reviewed {count} entry.",
+      reviewedMany: "You reviewed {count} entries.",
+      back: "Back to vocabulary",
+    },
     inContext: "In context",
     usage: "Usage",
     search: "Search vocabulary",
@@ -780,6 +820,7 @@ export const en = {
     translations: "Translations",
     glossary: "Vocabulary",
     heading: "Your library",
+    introduction: "Everything you're reading, all in one place.",
     continueReading: "Continue reading",
     continue: "Continue",
     continueIn: "Continue in",
@@ -816,6 +857,7 @@ export const en = {
     deleteFromLibrary: "Delete from library",
     textAndTranslations: "Text and all translations",
     deleteTextDetail: "This removes the text, all its translations, and their reading progress from your library.",
+    deleteUploadDetail: "Deleting this text permanently removes your translations, reading progress, and vocabulary saved from it.",
     deleteTranslationDetail: (lang: string) => `This removes the translation in ${lang} and its reading progress from your library.`,
     translationsLoadFailed: "Couldn’t load the translations.",
     deleteFailed: "Couldn’t delete this item. Try again.",
@@ -871,9 +913,9 @@ export const es = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Explora el catálogo",
+    heading: "El catálogo",
     browseCatalog: "Explorar el catálogo",
-    introduction: "Lee un libro en un idioma con otro idioma al lado.",
+    introduction: "Elige algo que te saque un poco de tu zona de confort.",
     availableIn: "Hay ediciones que coinciden con tu búsqueda en {languages}.",
     showEdition: "Ver ediciones en {language}",
     hiddenSearchMatches: "Tus filtros ocultan libros que coinciden con tu búsqueda.",
@@ -996,6 +1038,7 @@ export const es = {
       heading: { click: "Haz clic para escuchar", tap: "Toca para escuchar" },
       instruction: "Selecciona el texto para escucharlo",
       error: "Audio no disponible. Selecciona el texto para volver a intentarlo.",
+      unavailable: "Audio no disponible. Inténtalo de nuevo.",
       busy: "El servicio de pronunciación está ocupado. Inténtalo de nuevo en un momento.",
     },
     // ---- ( Blur-mode Toggle )
@@ -1182,6 +1225,24 @@ export const es = {
   // Library Page
   // -------------------------
   vocabulary: {
+    heading: "Tu vocabulario",
+    introduction: "Todas las palabras que has aprendido por el camino.",
+    review: {
+      start: "Repasar palabras",
+      contextualRecall: "Recuerdo en contexto",
+      prompt: "¿Qué significa esta palabra aquí?",
+      expressionPrompt: "¿Qué significa la expresión aquí?",
+      progress: "Progreso del repaso",
+      meaning: "Significado en contexto",
+      show: "Mostrar significado",
+      again: "Repasar de nuevo",
+      gotIt: "Lo recordé",
+      requeued: "Volverá a aparecer",
+      complete: "Repaso terminado",
+      reviewedOne: "Has repasado {count} entrada.",
+      reviewedMany: "Has repasado {count} entradas.",
+      back: "Volver al vocabulario",
+    },
     inContext: "En contexto",
     usage: "Uso",
     search: "Buscar vocabulario",
@@ -1209,6 +1270,7 @@ export const es = {
     translations: "Traducciones",
     glossary: "Vocabulario",
     heading: "Tu biblioteca",
+    introduction: "Todo lo que estás leyendo, en un solo lugar.",
     continueReading: "Seguir leyendo",
     continue: "Continuar",
     continueIn: "Continuar en",
@@ -1245,6 +1307,7 @@ export const es = {
     deleteFromLibrary: "Eliminar de la biblioteca",
     textAndTranslations: "Texto y todas sus traducciones",
     deleteTextDetail: "Se eliminarán de tu biblioteca el texto, todas sus traducciones y su progreso de lectura.",
+    deleteUploadDetail: "Al eliminar este texto, se borrarán de forma permanente tus traducciones, tu progreso de lectura y el vocabulario que guardaste de él.",
     deleteTranslationDetail: (lang: string) => `Se eliminarán de tu biblioteca la traducción en ${lang.toLocaleLowerCase()} y su progreso de lectura.`,
     translationsLoadFailed: "No se pudieron cargar las traducciones.",
     deleteFailed: "No se pudo eliminar el elemento. Inténtalo de nuevo.",
@@ -1300,9 +1363,9 @@ export const fr = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Parcourez le catalogue",
+    heading: "Le catalogue",
     browseCatalog: "Parcourir le catalogue",
-    introduction: "Lisez un livre avec sa traduction en regard.",
+    introduction: "Choisissez une lecture qui vous fait sortir un peu de votre zone de confort.",
     availableIn: "Des éditions correspondent à votre recherche en {languages}.",
     showEdition: "Voir les éditions en {language}",
     hiddenSearchMatches: "Vos filtres masquent des livres correspondant à votre recherche.",
@@ -1425,6 +1488,7 @@ export const fr = {
       heading: { click: "Cliquez pour écouter", tap: "Touchez pour écouter" },
       instruction: "Sélectionnez le texte pour l’écouter",
       error: "Audio indisponible. Sélectionnez le texte pour réessayer.",
+      unavailable: "Audio indisponible. Réessayez.",
       busy: "Le service de prononciation est occupé. Réessayez dans un instant.",
     },
     // ---- ( Blur-mode Toggle )
@@ -1611,6 +1675,24 @@ export const fr = {
   // Library Page
   // -------------------------
   vocabulary: {
+    heading: "Votre vocabulaire",
+    introduction: "Tous les mots que vous avez appris en chemin.",
+    review: {
+      start: "Réviser les mots",
+      contextualRecall: "Rappel en contexte",
+      prompt: "Que signifie ce mot ici ?",
+      expressionPrompt: "Que signifie l’expression ici ?",
+      progress: "Progression de la révision",
+      meaning: "Sens en contexte",
+      show: "Afficher le sens",
+      again: "Revoir",
+      gotIt: "J’ai trouvé",
+      requeued: "À revoir plus tard",
+      complete: "Révision terminée",
+      reviewedOne: "Vous avez révisé {count} entrée.",
+      reviewedMany: "Vous avez révisé {count} entrées.",
+      back: "Retour au vocabulaire",
+    },
     inContext: "En contexte",
     usage: "Emploi",
     search: "Rechercher dans le vocabulaire",
@@ -1638,6 +1720,7 @@ export const fr = {
     translations: "Traductions",
     glossary: "Vocabulaire",
     heading: "Votre bibliothèque",
+    introduction: "Toutes vos lectures en cours, au même endroit.",
     continueReading: "Continuer la lecture",
     continue: "Continuer",
     continueIn: "Continuer en",
@@ -1674,6 +1757,7 @@ export const fr = {
     deleteFromLibrary: "Supprimer de la bibliothèque",
     textAndTranslations: "Texte et toutes ses traductions",
     deleteTextDetail: "Le texte, toutes ses traductions et leur progression de lecture seront supprimés de votre bibliothèque.",
+    deleteUploadDetail: "Supprimer ce texte effacera définitivement vos traductions, votre progression et le vocabulaire enregistré pour ce texte.",
     deleteTranslationDetail: (lang: string) => `La traduction en ${lang.toLocaleLowerCase()} et sa progression de lecture seront supprimées de votre bibliothèque.`,
     translationsLoadFailed: "Impossible de charger les traductions.",
     deleteFailed: "La suppression a échoué. Veuillez réessayer.",
@@ -1729,9 +1813,9 @@ export const de = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Stöbere im Katalog",
+    heading: "Der Katalog",
     browseCatalog: "Katalog durchsuchen",
-    introduction: "Lies ein Buch mit der Übersetzung direkt daneben.",
+    introduction: "Such dir etwas aus, das dich ein wenig aus deiner Komfortzone lockt.",
     availableIn: "Passende Ausgaben gibt es in diesen Sprachen: {languages}.",
     showEdition: "Ausgaben anzeigen ({language})",
     hiddenSearchMatches: "Deine Filter blenden passende Bücher aus.",
@@ -1854,6 +1938,7 @@ export const de = {
       heading: { click: "Zum Anhören klicken", tap: "Zum Anhören tippen" },
       instruction: "Text auswählen, um ihn anzuhören",
       error: "Audio nicht verfügbar. Wähle den Text erneut aus.",
+      unavailable: "Audio nicht verfügbar. Versuche es erneut.",
       busy: "Die Sprachausgabe ist ausgelastet. Versuche es gleich noch einmal.",
     },
     // ---- ( Blur-mode Toggle )
@@ -2040,6 +2125,24 @@ export const de = {
   // Library Page
   // -------------------------
   vocabulary: {
+    heading: "Dein Wortschatz",
+    introduction: "Alle Wörter, die du unterwegs aufgeschnappt hast.",
+    review: {
+      start: "Wörter wiederholen",
+      contextualRecall: "Erinnern im Kontext",
+      prompt: "Was bedeutet dieses Wort hier?",
+      expressionPrompt: "Was bedeutet der Ausdruck hier?",
+      progress: "Wiederholungsfortschritt",
+      meaning: "Bedeutung im Kontext",
+      show: "Bedeutung anzeigen",
+      again: "Erneut wiederholen",
+      gotIt: "Gewusst",
+      requeued: "Kommt noch einmal dran",
+      complete: "Wiederholung abgeschlossen",
+      reviewedOne: "Du hast {count} Eintrag wiederholt.",
+      reviewedMany: "Du hast {count} Einträge wiederholt.",
+      back: "Zurück zum Wortschatz",
+    },
     inContext: "Im Kontext",
     usage: "Gebrauch",
     search: "Wortschatz durchsuchen",
@@ -2067,6 +2170,7 @@ export const de = {
     translations: "Übersetzungen",
     glossary: "Wortschatz",
     heading: "Deine Bibliothek",
+    introduction: "Alles, was du gerade liest, an einem Ort.",
     continueReading: "Weiterlesen",
     continue: "Weiter",
     continueIn: "Weiter auf",
@@ -2103,6 +2207,7 @@ export const de = {
     deleteFromLibrary: "Aus der Bibliothek löschen",
     textAndTranslations: "Text und alle Übersetzungen",
     deleteTextDetail: "Der Text, alle Übersetzungen und der zugehörige Lesefortschritt werden aus deiner Bibliothek gelöscht.",
+    deleteUploadDetail: "Wenn du diesen Text löschst, werden deine Übersetzungen, dein Lesefortschritt und die daraus gespeicherten Vokabeln dauerhaft gelöscht.",
     deleteTranslationDetail: (lang: string) => `Die Übersetzung auf ${lang} und der zugehörige Lesefortschritt werden aus deiner Bibliothek gelöscht.`,
     translationsLoadFailed: "Die Übersetzungen konnten nicht geladen werden.",
     deleteFailed: "Löschen fehlgeschlagen. Bitte versuche es erneut.",
@@ -2158,9 +2263,9 @@ export const it = {
   // Upload Page
   // -------------------------
   browse: {
-    heading: "Sfoglia il catalogo",
+    heading: "Il catalogo",
     browseCatalog: "Sfoglia il catalogo",
-    introduction: "Leggi un libro con la traduzione a fianco.",
+    introduction: "Scegli qualcosa che ti faccia uscire un po’ dalla tua zona di comfort.",
     availableIn: "Ci sono edizioni corrispondenti in {languages}.",
     showEdition: "Mostra le edizioni in {language}",
     hiddenSearchMatches: "I filtri nascondono libri che corrispondono alla ricerca.",
@@ -2283,6 +2388,7 @@ export const it = {
       heading: { click: "Fai clic per ascoltare", tap: "Tocca per ascoltare" },
       instruction: "Seleziona il testo per ascoltarlo",
       error: "Audio non disponibile. Seleziona il testo per riprovare.",
+      unavailable: "Audio non disponibile. Riprova.",
       busy: "Il servizio di pronuncia è occupato. Riprova tra poco.",
     },
     // ---- ( Blur-mode Toggle )
@@ -2469,6 +2575,24 @@ export const it = {
   // Library Page
   // -------------------------
   vocabulary: {
+    heading: "Il tuo vocabolario",
+    introduction: "Tutte le parole che hai imparato strada facendo.",
+    review: {
+      start: "Ripassa le parole",
+      contextualRecall: "Richiamo contestuale",
+      prompt: "Che cosa significa qui questa parola?",
+      expressionPrompt: "Che cosa significa qui l’espressione?",
+      progress: "Avanzamento del ripasso",
+      meaning: "Significato nel contesto",
+      show: "Mostra il significato",
+      again: "Ripassa di nuovo",
+      gotIt: "Ricordato",
+      requeued: "Tornerà più avanti",
+      complete: "Ripasso completato",
+      reviewedOne: "Hai ripassato {count} voce.",
+      reviewedMany: "Hai ripassato {count} voci.",
+      back: "Torna al vocabolario",
+    },
     inContext: "Nel contesto",
     usage: "Uso",
     search: "Cerca nel vocabolario",
@@ -2496,6 +2620,7 @@ export const it = {
     translations: "Traduzioni",
     glossary: "Vocabolario",
     heading: "La tua biblioteca",
+    introduction: "Tutto quello che stai leggendo, in un unico posto.",
     continueReading: "Continua a leggere",
     continue: "Continua",
     continueIn: "Continua in",
@@ -2532,6 +2657,7 @@ export const it = {
     deleteFromLibrary: "Elimina dalla biblioteca",
     textAndTranslations: "Testo e tutte le traduzioni",
     deleteTextDetail: "Il testo, tutte le sue traduzioni e i relativi progressi di lettura verranno eliminati dalla tua biblioteca.",
+    deleteUploadDetail: "Eliminando questo testo perderai definitivamente le tue traduzioni, i progressi di lettura e i vocaboli salvati da questo testo.",
     deleteTranslationDetail: (lang: string) => `La traduzione in ${lang.toLocaleLowerCase()} e i relativi progressi di lettura verranno eliminati dalla tua biblioteca.`,
     translationsLoadFailed: "Impossibile caricare le traduzioni.",
     deleteFailed: "Eliminazione non riuscita. Riprova.",

@@ -19,7 +19,7 @@ export function LanguageOptions({ label, languages, selected, name, abbreviated,
         const colors = getLangColors(code);
         const pressed = selected.includes(code);
         const optionClass = cn(
-          "min-h-9 min-w-0 px-1 font-folio text-[13px] font-normal leading-snug decoration-current decoration-2 underline-offset-4 sm:text-sm",
+          "min-h-9 min-w-0 px-1 font-mono text-[13px] font-normal leading-snug decoration-current decoration-2 underline-offset-4 sm:text-sm",
           colors?.text, pressed ? [colors?.bg ?? "bg-muted", "underline"] : onToggle && "hover:bg-muted",
         );
         if (!onToggle) {

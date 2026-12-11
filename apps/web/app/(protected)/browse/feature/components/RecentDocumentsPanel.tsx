@@ -104,11 +104,11 @@ export function RecentDocumentsPanel({
             >
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="line-clamp-2 font-reading text-base font-semibold text-foreground">
+                  <div className="line-clamp-2 font-serif text-base font-semibold text-foreground">
                     {doc.title?.trim() || "Untitled"}
                   </div>
                   {doc.author ? (
-                    <div className="text-sm font-ui text-muted-foreground">
+                    <div className="text-sm font-sans text-muted-foreground">
                       {doc.author}
                     </div>
                   ) : null}

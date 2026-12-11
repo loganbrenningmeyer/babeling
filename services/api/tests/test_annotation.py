@@ -41,3 +41,42 @@ class CardTest(unittest.TestCase):
                 result = annotation.generate_card("it", "en", **self.kwargs)
                 self.assertIs(result, fallback.return_value.annotate.return_value)
                 fallback.return_value.annotate.assert_called_with(tgt_lang="en", **self.kwargs)
+
+
+class ReaderPreviewTest(unittest.IsolatedAsyncioTestCase):
+    def test_consensus_checks_each_field_and_each_sense(self):
+        from babeling_nlp.define import dictionary_preview
+
+        entry = dict(lemma="port", pos="noun", gloss_lang="en", glosses=["harbor"])
+        self.assertEqual(dictionary_preview([entry], "en")["gloss"], "harbor")
+        for other in [
+            dict(glosses=["harbor"] * 10 + ["connection"]),
+            dict(glosses=[]), dict(gloss_lang="fr"),
+        ]:
+            preview = dictionary_preview([entry, {**entry, **other}], "en")
+            self.assertEqual((preview["pos_form"], preview["gloss"]), ("noun", ""))
+        preview = dictionary_preview([entry, {**entry, "lemma": "porter", "pos": "verb"}], "en")
+        self.assertEqual((preview["lemma"], preview["pos_form"]), ("", ""))
+        self.assertIsNone(dictionary_preview([], "en"))
+
+    async def test_reader_receives_preview_before_model_and_final_matches_json(self):
+        from api.routes import annotate as route
+        from api.schemas.annotate import AnnotateRequest
+
+        pane = dict(words=["port"], spaces=[""], sent_ids=[0], par_ids=[0])
+        req = AnnotateRequest(src=pane, tgt=pane, tgt_idx=0, tgt_to_src={0: [0]}, src_lang="en", tgt_lang="fr")
+        entry = dict(lemma="port", pos="noun", glosses=["harbor"], gloss_lang="en")
+        card = dict(definition=dict(form="port", lemma="port", pos_form="noun", pos_lemma="noun",
+                                    ipa_form="", ipa_lemma="", gloss="harbor"),
+                    usage=dict(explanation="A place for ships.", examples=[]))
+        with patch.object(route, "get_definition_candidates", return_value=[entry]) as lookup, \
+             patch.object(route, "generate_card", return_value=card) as model:
+            result = route.annotate(req, SimpleNamespace(headers={"accept": "application/x-ndjson"}))
+            events = result.body_iterator
+            preview = json.loads(await anext(events))
+            self.assertEqual(preview["preview"]["gloss"], "harbor")
+            model.assert_not_called()
+            final = json.loads(await anext(events))
+            model.assert_called_once()
+            lookup.assert_called_once()
+            self.assertEqual(final, route.annotate(req, SimpleNamespace(headers={})).model_dump())

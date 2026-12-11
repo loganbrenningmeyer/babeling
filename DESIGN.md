@@ -2,13 +2,28 @@
 
 Updated 5 December 2026. This guide covers the catalog and bilingual reader. The [interactive reference](apps/web/app/design-language/page.tsx) includes the language filter and a working reader spread.
 
+## Shared typography
+
+Define text styles by their role in the interface. The Typography section of [globals.css](apps/web/app/globals.css) holds the shared families and reusable styles. The homepage hero uses `type-display` in Newsreader at optical size 72. Browse, Library and Vocabulary share the compact Newsreader page title.
+
+Use the Inter-first `font-sans` family for general interface text, `font-serif` for Newsreader headings, and `font-mono` for IBM Plex Mono labels and standalone actions. The homepage uses `type-ui-lead` for introductory copy, `type-ui-instruction` for compact instructions, and `type-ui-action` for standalone actions.
+
+| Role | Treatment |
+| --- | --- |
+| App page title | `type-page-title` uses Inter at 36px, weight 650, line height .98 and tracking −.071em. |
+| Browse, Library and Vocabulary title | `type-page-title-serif` uses Newsreader at 36px, weight 650, line height .98 and tracking −.04em. |
+| Shelf heading | `type-shelf-title` uses 24px Newsreader for book and vocabulary groups. |
+| Book title and author | `type-book-title` uses italic Newsreader at 16px with a 20px line height. `type-book-author` uses Inter at 12px with a 16px line height. |
+| Counts and metadata | `type-metadata` uses regular 11px IBM Plex Mono for shelf counts and Contents page numbers. `type-ui-label` uses semibold 11px mono for compact settings and help headings. |
+| Reader passage | Share the default 20px size and 1.65 line height where appropriate. Let the Aa settings supply the passage family and selected size. |
+
 ## Browse
 
-The heading is **Browse the catalog**, localized into the interface language. **Add your own text** opens a separate dialog for finding a book, uploading a file or pasting text. Keep the catalog visible when readers change filters or switch views.
+The localized masthead starts with **The catalog** and “Pick something a little beyond your comfort zone.” **Add your own text** opens a separate dialog for finding a book, uploading a file or pasting text. Keep the catalog visible when readers change filters or switch views.
 
 | Element | Treatment |
 | --- | --- |
-| Masthead | Set the heading in compact, semibold 36px interface type. Let the secondary action wrap on small screens. Align headers and shelves within the same 1320px maximum width. |
+| Masthead | Set the heading in 36px Newsreader with muted sans-serif copy below it. Let the secondary action wrap on small screens. Align headers and shelves within the same 1320px maximum width. |
 | Reading language | Start the catalog filter with the account’s reading language when available. Readers can select several languages or clear the filter to see all editions. Browse and Find a Book share the bordered language options. Wide layouts show them inline. Compact layouts show a summary and chevron. |
 | Filtering and arrangement | Use separate toggles for originals and, when signed in, books in the reader’s library. The arrangement menu offers title order, reading language and genre. The adjacent two-button control switches between covers and a compact list. |
 | Shelf heading | Place a fine rule above the shelf. Use a 24px serif heading and a short vertical language-colored rule when the shelf represents one language. Align the small monospaced book count at the far edge, vertically centered with the heading even when it wraps. |
@@ -36,18 +51,13 @@ Use the shared dropdown surface for settings. Match the active page background a
 
 | Element | Current treatment |
 | --- | --- |
-| Passage type | Paperback serif defaults to Iowan Old Style, then Palatino, Palatino Linotype, Georgia, and the device serif. Body passages use a 20px base size and 1.65 line height. Aa offers 15–28px type. Serif choices are Paperback serif, Georgia, and Spectral. Sans-serif choices are DM Sans, Source Sans 3, and Inter. |
-| Interface type | General controls prefer Helvetica Neue, with Helvetica and Arial fallbacks. The app navigation wordmark uses weight 650 with −0.065em tracking. Navigation labels use 13px interface type. Contents and settings headings use sentence-case 11px semibold IBM Plex Mono with normal tracking. Tabs, chapter links and selectable options use sans-serif. Reader language labels use 11px semibold IBM Plex Mono, uppercase, with 0.055em tracking. |
+| Passage type | Paperback serif uses the shared Newsreader stack by default. Body passages use a 20px base size and 1.65 line height. Aa offers 15–28px type. Serif choices are Paperback serif, Georgia, and Spectral. Sans-serif choices are DM Sans, Source Sans 3, and Inter. |
+| Interface type | General controls prefer Inter, with Helvetica Neue and Arial fallbacks. The app navigation wordmark uses weight 650 with −0.065em tracking. Navigation labels use 13px interface type. Contents and settings headings use sentence-case 11px semibold IBM Plex Mono with normal tracking. Tabs, chapter links and selectable options use sans-serif. Reader language labels use 11px semibold IBM Plex Mono, uppercase, with 0.055em tracking. |
 | Paragraphs | Body paragraphs begin flush left in both panes, including the first line. A 20px vertical gap separates aligned rows. The space itself marks the paragraph break. |
 | Column rules | Each desktop pane has a 1px foreground-colored horizontal rule directly above the passage, flush with its text edges. The center gutter is clear. The stacked phone layout uses one rule. |
 | Spread width | Center the desktop spread within 1220px and inset the text by 3vw. The gutter is 4vw, bounded at 26–62px. At a 1320px viewport this yields roughly 90px outer margins and a 53px gutter. At widths up to 650px the outer inset is 12px. |
 
-| Tailwind font class | Family and role |
-| --- | --- |
-| `font-ui` | General interface controls. Uses `--font-sans` (Helvetica Neue, Helvetica, Arial, sans-serif). |
-| `font-navigation` | App navigation. Shares the `--font-sans` family with `font-ui`. |
-| `font-folio` | Monospaced labels and page numbers. Uses `--font-mono` (IBM Plex Mono, monospace). |
-| `font-reading` | Default Paperback serif stack listed above. In the reader, the Aa font choice controls passage type. |
+The Aa picker and Preferences preview the selectable reader fonts. Reflowable passages and the headword, base form and reading-language examples in word annotations follow the reader's selection. Annotation controls and explanatory copy use the interface families. Browse and Library book captions and Vocabulary entries use the shared Newsreader serif. Positioned PDFs use the shared serif or sans family according to the source text region.
 
 Desktop pane controls sit at the outer edges of the language header. Use a muted 18px outlined split-panel icon with a separate directional chevron with a 32px target and hover underline. Mirror the glyph for each side and reverse the chevron at the same edge to restore a pane. Label each action by role, such as “Hide reference text.” Phones use the reference-language disclosure.
 

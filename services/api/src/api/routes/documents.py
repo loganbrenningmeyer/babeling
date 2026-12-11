@@ -1,4 +1,7 @@
+import base64
 import hashlib
+import json
+import pymupdf
 import logging
 from collections import defaultdict, OrderedDict
 from pathlib import Path
@@ -46,6 +49,7 @@ from api.schemas.documents import (
 from api.utils import strip_control_chars
 
 from api.parsing.epub import EpubDocument, EpubImage, EpubParser, EpubPage
+from api.parsing.pdf.preview import render_geometry
 from api.parsing.pdf import PdfDocument, PdfParser, PdfPage
 
 
@@ -63,17 +67,33 @@ def _text_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _pdf_import_hash(contents: bytes, version: int = 2) -> str:
+def _pdf_import_hash(contents: bytes, version: int = 7, *, src_lang: str | None = None) -> str:
     # Scope the file cache to this layout version. Re-importing a legacy PDF
     # can create corrected pages without invalidating its saved alignments.
     digest = hashlib.sha256(f"babeling:pdf:paragraphs:v{version}\0".encode())
+    if src_lang is not None:
+        digest.update(src_lang.encode() + b"\0")
     digest.update(contents)
     return digest.hexdigest()
+
+
+def _personal_hash(user_id: int, digest: str) -> str:
+    # Keep the existing unique indexes while allowing independent personal imports.
+    return _text_sha256(f"babeling:personal:{user_id}:{digest}")
+
+
+def _library_imports(user_id: int):
+    # Unscoped hashes remain readable for memberships created before private imports.
+    return (select(Document).options(defer(Document.src_text))
+            .join(UserDocuments, UserDocuments.document_id == Document.id)
+            .where(UserDocuments.user_id == user_id)
+            .with_for_update(of=(Document, UserDocuments), key_share=True))
 
 
 def _get_existing_uploaded_document(
     *,
     db: Session,
+    user_id: int,
     source_kind: str,
     source_file_hash: str,
     src_lang: str,
@@ -84,13 +104,13 @@ def _get_existing_uploaded_document(
     bytes or the normalized extracted source text.
     """
     return db.execute(
-        select(Document).options(defer(Document.src_text)).where(
+        _library_imports(user_id).where(
             Document.source_kind == source_kind,
             or_(
-                Document.source_file_hash == source_file_hash,
+                Document.source_file_hash.in_([source_file_hash, _personal_hash(user_id, source_file_hash)]),
                 and_(
                     Document.src_lang == src_lang,
-                    Document.src_text_hash == src_text_hash,
+                    Document.src_text_hash.in_([src_text_hash, _personal_hash(user_id, src_text_hash)]),
                 ),
             ),
         )
@@ -188,10 +208,10 @@ def _save_text_document(
     normalized_text = _normalize_text_for_hash(text)
     text_hash = _text_sha256(normalized_text)
 
-    find_existing = select(Document).options(defer(Document.src_text)).where(
+    find_existing = _library_imports(user.id).where(
         Document.source_kind == "txt",
         Document.src_lang == src_lang,
-        Document.src_text_hash == text_hash,
+        Document.src_text_hash.in_([text_hash, _personal_hash(user.id, text_hash)]),
     )
     existing_doc = db.scalar(find_existing)
 
@@ -213,7 +233,7 @@ def _save_text_document(
             source_filename=None,
             source_file_hash=None,
             src_text=text,
-            src_text_hash=text_hash,
+            src_text_hash=_personal_hash(user.id, text_hash),
             src_lang=src_lang,
             total_pages=len(pages),
             source_file_title=None,
@@ -500,6 +520,7 @@ def _save_epub_document(
         source_file_hash = hashlib.sha256(file_bytes).hexdigest()
     existing_doc = _get_existing_uploaded_document(
         db=db,
+        user_id=user.id,
         source_kind="epub",
         source_file_hash=source_file_hash,
         src_lang=src_lang,
@@ -511,7 +532,7 @@ def _save_epub_document(
         # If doc exists, ensure user membership / return ID
         # -------------------------
         if existing_doc is not None:
-            if existing_doc.source_file_hash == source_file_hash:
+            if existing_doc.source_file_hash in (source_file_hash, _personal_hash(user.id, source_file_hash)):
                 _repair_epub_section_titles(db, existing_doc.id, file_bytes)
                 if existing_doc.epub_display_version != EPUB_DISPLAY_VERSION and not db.scalar(
                     select(CatalogEdition.document_id).where(CatalogEdition.document_id == existing_doc.id).limit(1)
@@ -532,9 +553,9 @@ def _save_epub_document(
             title=title,
             source_kind="epub",
             source_filename=source_filename,
-            source_file_hash=source_file_hash,
+            source_file_hash=_personal_hash(user.id, source_file_hash),
             src_text=full_src_text,
-            src_text_hash=src_text_hash,
+            src_text_hash=_personal_hash(user.id, src_text_hash),
             src_lang=src_lang,
             total_pages=len(epub_pages),
             source_file_title=epub_doc.title,
@@ -692,6 +713,7 @@ def _save_epub_document(
         if existing_doc is None:
             concurrent_doc = _get_existing_uploaded_document(
                 db=db,
+                user_id=user.id,
                 source_kind="epub",
                 source_file_hash=source_file_hash,
                 src_lang=src_lang,
@@ -752,21 +774,12 @@ def _save_pdf_document(
     # -------------------------
     # Compute text / file hashes
     # -------------------------
-    content_hash = hashlib.sha256(_normalize_text_for_hash(full_src_text).encode())
-    # Removing diagram labels can leave different illustrated PDFs with the
-    # same prose (even empty text). Include each rendered figure at its position.
-    for key, image in pdf_doc.images.items():
-        if key.endswith(":figure") and image.data:
-            content_hash.update(b"\0" + key.encode() + b"\0" + hashlib.sha256(image.data).digest())
-    src_text_hash = content_hash.hexdigest()
-
-    # -------------------------
-    # Dedupe by source_file_hash
-    # -------------------------
-    if source_file_hash is None:
-        source_file_hash = _pdf_import_hash(file_bytes)
+    # Distinct editions can have identical prose and different printed layouts.
+    source_file_hash = source_file_hash or _pdf_import_hash(file_bytes, src_lang=src_lang)
+    src_text_hash = source_file_hash
     existing_doc = _get_existing_uploaded_document(
         db=db,
+        user_id=user.id,
         source_kind="pdf",
         source_file_hash=source_file_hash,
         src_lang=src_lang,
@@ -778,11 +791,6 @@ def _save_pdf_document(
         # If doc exists, ensure user membership / return ID
         # -------------------------
         if existing_doc is not None:
-            # A legacy import with identical extracted text can reuse its pages.
-            if existing_doc.source_file_hash != source_file_hash and existing_doc.source_file_hash in (
-                hashlib.sha256(file_bytes).hexdigest(), _pdf_import_hash(file_bytes, version=1),
-            ):
-                existing_doc.source_file_hash = source_file_hash
             document_id = _update_document_membership(existing_doc, db, user.id)
             return _reader_start(db, user, document_id)
         
@@ -793,9 +801,9 @@ def _save_pdf_document(
             title=sanitized_title,
             source_kind="pdf",
             source_filename=sanitized_source_filename,
-            source_file_hash=source_file_hash,
+            source_file_hash=_personal_hash(user.id, source_file_hash),
             src_text=full_src_text,
-            src_text_hash=src_text_hash,
+            src_text_hash=_personal_hash(user.id, src_text_hash),
             src_lang=src_lang,
             total_pages=len(pdf_pages),
             source_file_title=sanitized_source_file_title,
@@ -824,6 +832,9 @@ def _save_pdf_document(
             )
             image_rows.append(row)
 
+        db.add(DocumentImage(document_id=doc.id, image_key="pdf-source", href="pdf-source",
+                             media_type="application/pdf", byte_length=len(file_bytes),
+                             content_sha256=hashlib.sha256(file_bytes).hexdigest(), data=file_bytes))
         db.add_all(image_rows)
         db.flush()
 
@@ -986,6 +997,7 @@ def _save_pdf_document(
 
         existing_doc = _get_existing_uploaded_document(
             db=db,
+            user_id=user.id,
             source_kind="pdf",
             source_file_hash=source_file_hash,
             src_lang=src_lang,
@@ -1040,6 +1052,27 @@ def split_and_save(
 # POST: /api/documents/browse
 # -- Parse file and create new document
 # -------------------------
+@router.post("/pdf-preview")
+def preview_pdf_upload(file: UploadFile, user: AppUser = Depends(get_current_app_user)):
+    """Inspect the selected file without creating a library document."""
+    try:
+        with pymupdf.open(stream=file.file.read(), filetype="pdf") as doc:
+            if doc.needs_pass or not len(doc):
+                raise ValueError("Unavailable pages")
+            kind, language = doc.xref_get_key(doc.pdf_catalog(), "Lang")
+            language = language if kind in ("name", "string") else None
+            cover, media_type = PdfParser().render_cover_image(doc=doc)
+            # Include interior prose when the opening page is a cover or title.
+            sample = " ".join(doc[i].get_text("text")[:4000] for i in sorted({0, min(1,len(doc)-1), len(doc)//2}))
+            return {
+                "language": language.lstrip("/") if language else None,
+                "sample": sample,
+                "cover": f"data:{media_type};base64," + base64.b64encode(cover).decode() if cover else None,
+            }
+    except (RuntimeError, ValueError) as exc:
+        raise HTTPException(422, "Could not preview this PDF") from exc
+
+
 @router.post("/browse")
 def create_document_with_file(
     title: str = Form(...),
@@ -1070,10 +1103,17 @@ def create_document_with_file(
             )
 
         if suffix in {".epub", ".pdf"}:
-            file_hash = _pdf_import_hash(contents) if suffix == ".pdf" else hashlib.sha256(contents).hexdigest()
-            known_file = select(Document).options(defer(Document.src_text)).where(
-                Document.source_kind == suffix[1:], Document.source_file_hash == file_hash
+            file_hash = _pdf_import_hash(contents, src_lang=src_lang) if suffix == ".pdf" else hashlib.sha256(contents).hexdigest()
+            known_file = _library_imports(user.id).where(
+                Document.source_kind == suffix[1:], Document.source_file_hash.in_([file_hash, _personal_hash(user.id, file_hash)])
             )
+            if suffix == ".pdf":
+                # Older layout-enabled uploads used a file-only hash. Reuse one
+                # only when its recorded language matches this upload.
+                known_file = _library_imports(user.id).where(
+                    Document.source_kind == "pdf", Document.src_lang == src_lang,
+                    Document.source_file_hash.in_([file_hash, _personal_hash(user.id, file_hash), _pdf_import_hash(contents)]),
+                )
             if suffix == ".epub":
                 known_file = known_file.where(Document.epub_images_complete.is_(True), or_(
                     Document.epub_display_version == EPUB_DISPLAY_VERSION,
@@ -1111,7 +1151,7 @@ def create_document_with_file(
         # ( .pdf ): Parse with PdfParser and return PdfDocument information
         # =========================
         if suffix == ".pdf":
-            pdf_doc = PdfParser().build_document(pdf_bytes=contents)
+            pdf_doc = PdfParser().build_document(pdf_bytes=contents, reader_layout=True)
             return _save_pdf_document(
                 pdf_doc=pdf_doc,
                 file_bytes=contents,
@@ -1180,7 +1220,12 @@ def load_document(
     if entry is None:
         raise HTTPException(status_code=404, detail="Document not found")
     doc, membership, book_id, original_lang = entry
-    custom_title = membership.custom_title
+    return reader_document(db, doc, page_number, book_id, original_lang, membership)
+
+
+def reader_document(db, doc, page_number, book_id, original_lang, membership=None):
+    """Serialize a document after the caller has resolved membership or a published edition."""
+    custom_title = membership.custom_title if membership else None
 
     # -------------------------
     # Get DocumentSections by order_index
@@ -1252,10 +1297,17 @@ def load_document(
             .limit(1)
         ).scalar_one_or_none()
 
+    layout_ids = {}
+    if doc.source_kind == "pdf":
+        keys = [f"pdf-layout:{page.page_number}" for page in pages]
+        layout_ids = dict(db.execute(select(DocumentImage.image_key, DocumentImage.id).where(
+            DocumentImage.document_id == doc.id, DocumentImage.image_key.in_(keys)
+        )).all())
+
     navigation, owners = reader_sections(db, doc, sections)
     return DocumentLoadResponse(
-        study_original=membership.study_original,
-        study_directions=membership.study_directions,
+        study_original=membership.study_original if membership else True,
+        study_directions=membership.study_directions if membership else {},
         document_id=doc.id,
         title=custom_title or doc.title,
         author=doc.source_file_author,
@@ -1272,6 +1324,7 @@ def load_document(
                 id=p.id,
                 page_number=p.page_number,
                 src_text=p.src_text,
+                pdf_layout_id=layout_ids.get(f"pdf-layout:{p.page_number}"),
                 section_id=owners[p.section_id].id if p.section_id in owners else p.section_id,
                 section_page_index=(p.page_number - owners[p.section_id].first_page_number
                                     if p.section_id in owners and owners[p.section_id].id != p.section_id
@@ -1356,6 +1409,17 @@ def load_image(
     if row is None:
         raise HTTPException(404, "Image not found")
     
+    if row.media_type == "application/vnd.babeling.pdf-geometry+json" and row.image_key.startswith("pdf-layout:"):
+        source = db.scalar(select(DocumentImage.data).join(Document, Document.id == DocumentImage.document_id).where(
+            DocumentImage.document_id == document_id, Document.source_kind == "pdf",
+            DocumentImage.image_key == "pdf-source",
+        ))
+        if source is None:
+            raise HTTPException(404, "Original PDF unavailable")
+        with pymupdf.open(stream=source, filetype="pdf") as pdf:
+            layout = render_geometry(pdf, json.loads(row.data))
+        return Response(content=json.dumps(layout, separators=(",", ":")), media_type="application/json",
+                        headers={"Cache-Control": "private, max-age=3600"})
     return Response(
         content=catalog_image(db, row),
         media_type=row.media_type or "application/octet-stream",

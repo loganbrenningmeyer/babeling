@@ -5,8 +5,8 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
 import sys
-import textwrap
 import time
 from contextlib import nullcontext
 from dataclasses import asdict
@@ -46,18 +46,29 @@ def catalog_pages(text, segmenter):
         # Plain-text exports sometimes contain a whole chapter without blank lines.
         # Bound the request size before passing it to spaCy or Gemini.
         for paragraph in segmenter.split_pars(page):
-            parts = []
-            length = 0
-            for sentence in segmenter.split_sents_punct(paragraph):
-                for piece in textwrap.wrap(sentence, width=PAGE_CHARS):
-                    if parts and length + len(piece) + 1 > PAGE_CHARS:
-                        yield " ".join(parts)
-                        parts = []
-                        length = 0
-                    parts.append(piece)
-                    length += len(piece) + 1
-            if parts:
-                yield " ".join(parts)
+            start = 0
+            while len(paragraph) - start > 2 * PAGE_CHARS:
+                # Bound model input even for a chapter with no blank lines.
+                window = paragraph[start:start + 2 * PAGE_CHARS]
+                sentences = segmenter.split_sents(window)
+                cut = 0
+                cursor = 0
+                for sentence in sentences[:-1]:
+                    cursor = window.index(sentence, cursor) + len(sentence)
+                    if cursor > PAGE_CHARS:
+                        cut = cut or cursor
+                        break
+                    cut = cursor
+                if not cut:
+                    # An exceptionally long sentence still needs a page cap.
+                    gaps = list(re.finditer(r"\s+", window[:PAGE_CHARS + 1]))
+                    cut = gaps[-1].end() if gaps else PAGE_CHARS
+                yield paragraph[start:start + cut].strip()
+                start += cut
+                while start < len(paragraph) and paragraph[start].isspace():
+                    start += 1
+            if start < len(paragraph):
+                yield paragraph[start:]
 
 
 def save(path, data):

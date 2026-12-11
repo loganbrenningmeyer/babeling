@@ -2,7 +2,6 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 const isProtectedRoute = createRouteMatcher([
-  "/browse(.*)",
   "/reading-setup",
   "/library(.*)",
   "/vocabulary",
@@ -29,5 +28,6 @@ export default clerkMiddleware(async (auth, req) => {
 });
 
 export const config = {
-  matcher: ["/((?!_next|.*\\..*).*)"],
+  // The public demo upload can go straight to its route without buffering in Clerk middleware.
+  matcher: ["/((?!api/pdf-demo/?$|_next|.*\\..*).*)"],
 };

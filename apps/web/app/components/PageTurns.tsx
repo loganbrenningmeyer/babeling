@@ -44,7 +44,7 @@ export function PageTurns({
         className="
         grid grid-cols-[1fr_auto_1fr] 
         items-center gap-1 tabular-nums
-        font-folio text-[13px]
+        font-mono text-[13px]
       "
       >
         <input

@@ -25,7 +25,7 @@ function ChoiceGroup<Value extends string>({ label, options, selected, labels, o
   const groupId = useId();
   return (
     <fieldset className={scopeStyles.choices}>
-      <legend className="font-folio"><span className={scopeStyles.headingTint}>{label}</span></legend>
+      <legend className="font-mono"><span className={scopeStyles.headingTint}>{label}</span></legend>
       {options.map(value => (
         <label key={value} className={scopeStyles.scopeRow}>
           <input type="radio" name={groupId} value={value} checked={selected === value}
@@ -60,7 +60,7 @@ function ArrangementMenu<Value extends string>({ choice, icon: Icon, showSelecte
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={4} collisionPadding={8} aria-label={label}
-        className={`dropdown-surface w-44 max-w-[calc(100vw-1rem)] p-1.5 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto font-ui ${scopeStyles.menuText}`}>
+        className={`dropdown-surface w-44 max-w-[calc(100vw-1rem)] p-1.5 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto font-sans ${scopeStyles.menuText}`}>
         <ChoiceGroup {...choice} />
       </PopoverContent>
     </Popover>

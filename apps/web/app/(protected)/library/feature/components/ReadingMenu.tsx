@@ -114,7 +114,7 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
   const anchorClass = cover
     ? "pointer-events-none absolute inset-x-0 top-full z-20 mt-[10px] h-5"
     : "inline-flex items-center";
-  const tagClass = cn(cover ? caption.languageTag : "relative", "inline-flex items-center gap-[2px] font-folio text-[11px] leading-none");
+  const tagClass = cn(cover ? caption.languageTag : "relative", "inline-flex items-center gap-[2px] font-mono text-[11px] leading-none");
   const codes = <>
     <span aria-hidden="true" data-language-code className={cn("font-semibold", getLangColors(current.reading)?.text)}>{current.reading.toUpperCase()}</span>
     {current.reference && <>
@@ -144,15 +144,15 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
         {draft ? (
           <div className="grid gap-2.5 p-1.5">
             <fieldset ref={focusPicker} className={cn(scopeStyles.choices, "min-w-0")} disabled={opening}>
-              <legend className="font-folio"><span className={scopeStyles.headingTint}>{library.startNewReading}</span></legend>
+              <legend className="font-mono"><span className={scopeStyles.headingTint}>{library.startNewReading}</span></legend>
               <div className="grid gap-2.5 p-2">
                 <div>
-                  <p className="mb-1 font-folio text-[11px]">{browse.readingLanguage}</p>
+                  <p className="mb-1 font-mono text-[11px]">{browse.readingLanguage}</p>
                   <LanguageOptions label={browse.readingLanguage} languages={readingChoices} selected={[draft.reading]}
                     abbreviated name={name} onToggle={pickReading} className={pickerOptionClasses} />
                 </div>
                 <div>
-                  <p className="mb-1 font-folio text-[11px]">{browse.reference}</p>
+                  <p className="mb-1 font-mono text-[11px]">{browse.reference}</p>
                   <LanguageOptions label={browse.reference} languages={referenceChoices} disabledLanguages={disabledReferences} selected={[draft.reference]}
                     abbreviated name={name} onToggle={pickReference} className={pickerOptionClasses} />
                 </div>
@@ -160,7 +160,7 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
             </fieldset>
             <div className="flex items-center justify-between gap-2">
               <Button variant="link" size="sm" disabled={opening}
-                className="gap-1.5 rounded-none px-2 font-folio text-xs text-foreground focus-visible:underline [&_svg]:size-3"
+                className="gap-1.5 rounded-none px-2 font-mono text-xs text-foreground focus-visible:underline [&_svg]:size-3"
                 onClick={returnToReadings}>
                 <ArrowLeft aria-hidden="true" /> {library.back}
               </Button>
@@ -181,7 +181,7 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
               );
               const children = <>
                 <LanguagePair reading={option.reading} reference={option.reference} />
-                <span className="shrink-0 font-folio text-xs tabular-nums">{library.pageAbbrev} {option.page}</span>
+                <span className="shrink-0 font-mono text-xs tabular-nums">{library.pageAbbrev} {option.page}</span>
               </>;
               return !isCurrent && option.href && !opening ? (
                 <Link key={readingKey(option)} href={option.href} prefetch={false} className={row}>{children}</Link>
@@ -194,7 +194,7 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
             })}
             {firstNewReading && (
               <Button id={pickerId} variant="outline" size="sm" disabled={opening}
-                className="h-auto min-h-7 w-full justify-start gap-1.5 whitespace-normal rounded-none border-index-blue bg-transparent px-1.5 py-1 text-start font-folio text-xs text-index-blue hover:bg-index-blue/10 hover:text-index-blue [&_svg]:size-3"
+                className="h-auto min-h-7 w-full justify-start gap-1.5 whitespace-normal rounded-none border-index-blue bg-transparent px-1.5 py-1 text-start font-mono text-xs text-index-blue hover:bg-index-blue/10 hover:text-index-blue [&_svg]:size-3"
                 onClick={() => { setError(""); setDraft(firstNewReading); }}>
                 <Plus aria-hidden="true" /> {library.readInAnotherLanguage}
               </Button>

@@ -19,6 +19,7 @@ import type { LibraryTranslation } from "../../types/translation";
 
 export function DeleteLibraryItemDialog({
   document,
+  wholeDocumentOnly = false,
   translations,
   loading,
   error,
@@ -26,14 +27,15 @@ export function DeleteLibraryItemDialog({
   onClose,
 }: {
   document: LibraryDocument;
+  wholeDocumentOnly?: boolean;
   translations: LibraryTranslation[];
-  loading: boolean;
-  error: string | null;
+  loading?: boolean;
+  error?: string | null;
   onClose: () => void;
   onDeleted: (tgtLang?: string) => void;
 }) {
   const m = useMessages();
-  const [selection, setSelection] = useState<string | null>(null);
+  const [selection, setSelection] = useState<string | null>(wholeDocumentOnly ? "document" : null);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -66,7 +68,7 @@ export function DeleteLibraryItemDialog({
           <DialogTitle>{m.library.deleteFromLibrary}</DialogTitle>
           <DialogDescription className="break-words">{document.title}</DialogDescription>
         </DialogHeader>
-        <fieldset disabled={pending} className="max-h-[45vh] space-y-2 overflow-y-auto">
+        {!wholeDocumentOnly && <fieldset disabled={pending} className="max-h-[45vh] space-y-2 overflow-y-auto">
           <legend className="sr-only">{m.library.deleteFromLibrary}</legend>
           <label className="flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm">
             <input type="radio" name="delete-scope" value="document"
@@ -85,11 +87,11 @@ export function DeleteLibraryItemDialog({
               {getLangLabel(tgtLang, m.langs)}
             </label>
           ))}
-        </fieldset>
+        </fieldset>}
         {selection !== null && (
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {selection === "document"
-              ? m.library.deleteTextDetail
+              ? (document.catalogBookId ? m.library.deleteTextDetail : m.library.deleteUploadDetail)
               : m.library.deleteTranslationDetail(getLangLabel(selection, m.langs))}
           </p>
         )}

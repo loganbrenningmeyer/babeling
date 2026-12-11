@@ -1,0 +1,13 @@
+{
+  "name": "font-hover",
+  "displayName": "Font Hover for Local Pages",
+  "description": "Hold Option over text to see its rendered fonts in the Integrated Browser.",
+  "version": "0.1.0",
+  "publisher": "babeling-local",
+  "engines": { "vscode": "^1.149.0" },
+  "extensionKind": ["ui"],
+  "enabledApiProposals": ["browser"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "files": ["extension.js", "hover.js", "README.md"]
+}

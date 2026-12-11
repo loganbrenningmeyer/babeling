@@ -174,7 +174,7 @@ export function SampleReaderPreview({ reading, reference, locale }: PreviewProps
           <Image src="/catalog-covers/alice-in-wonderland.webp" alt="" width={48} height={64} unoptimized
             className="h-16 w-12 shrink-0 self-start object-contain object-top" />
           <div className="min-w-0 wrap-anywhere">
-            <h3 lang={reading} className="font-reading text-xl font-normal italic leading-[1.1]">{sampleBook.titles[reading]}</h3>
+            <h3 lang={reading} className="font-serif text-xl font-normal italic leading-[1.1]">{sampleBook.titles[reading]}</h3>
             <p className="mt-1 text-xs text-muted-foreground">{sampleBook.author}</p>
           </div>
         </header>
@@ -186,7 +186,7 @@ export function SampleReaderPreview({ reading, reference, locale }: PreviewProps
           <div className={styles.previewBody}>
             <PreviewHeadings reading={reading} reference={reference} locale={locale} />
             <div className={styles.emptyPreview}>
-              <p lang={reading} className={`${styles.passage} font-reading`}>{sampleText(reading)}</p>
+              <p lang={reading} className={`${styles.passage} font-serif`}>{sampleText(reading)}</p>
               <p className={styles.previewHint}>{setupCopy[locale].chooseReference}</p>
             </div>
           </div>

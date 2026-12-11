@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PageTurns } from "@/app/components/PageTurns";
 import { ChevronDown, ChevronLeft, ChevronRight, LoaderCircle, Volume2, VolumeOff, Opacity, ScanText, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose } from "lucide-react";
 
@@ -24,8 +24,13 @@ import type { DefineEntry, ExplainEntry } from "./Annotate/AnnotateCard";
 import { ScopeControl } from "@/components/ScopeControl/ScopeControl";
 import { PlaybackRateSettings } from "./Pronounce/PlaybackRateSettings";
 import { DefinitionPlayback } from "./Pronounce/DefinitionPlayback";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
 import { LANG_COLOR_BY_CODE } from "@/types/langs";
+
+import { PdfContext } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
+
+import { GuestAccess, intentKey, readIntent } from "@/app/read/guestAccess";
 
 const listenScopeKey = "babeling.listenScope";
 const mobileReaderQuery = "(width < 48rem)";
@@ -97,7 +102,7 @@ type ReaderShellProps = {
     explanationLoading: boolean;
     explainData: ExplainEntry | null;
     defineData: DefineEntry | null;
-    isBookmarked: boolean;
+    isBookmarked: boolean | null;
     onToggleBookmark: () => void;
   };
 
@@ -134,6 +139,8 @@ export function ReaderShell({
   interaction,
   msgs,
 }: ReaderShellProps) {
+  const guest = useContext(GuestAccess);
+  const { readerFont } = useUserPreferences();
   const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(srcLang)];
   const tgtLangColors = LANG_COLOR_BY_CODE[toUiLang(tgtLang)];
   // Original / translated describe the stored text. Study / help follow the reader's direction.
@@ -153,7 +160,8 @@ export function ReaderShell({
   }, [setExpandedPane]);
   const mobileReader = useSyncExternalStore(subscribeToViewport, isMobileReader, () => false);
 
-  const [mobileFocus, setMobileFocus] = useState<ReaderPane | null>(null);
+  const pdf = useContext(PdfContext);
+  const [mobileFocus, setMobileFocus] = useState<ReaderPane | null>(pdf || currentPage?.pdfLayoutId ? "study" : null);
   const focusedPane = mobileReader ? mobileFocus : expandedPane;
   const listenPane = focusedPane ?? "study";
   const spokenPane = listenPane === "help" ? helpPane : studyPane;
@@ -243,6 +251,29 @@ export function ReaderShell({
     stop();
   }, [documentId, currentPage?.id, annotateTgtLang, focusedPane, loading, stop]);
 
+  useEffect(() => {
+    if (guest || loading || !session || !documentId || !currentPage) return;
+    const url = new URL(window.location.href);
+    const intent = readIntent(url.searchParams.get("resume"));
+    if (!intent || intent.documentId !== documentId || intent.pageId !== currentPage.id || intent.reference !== tgtLang) return;
+    const action = intent.action;
+    if ("swapped" in action && action.swapped !== isSwapped) return;
+    const frame = requestAnimationFrame(() => {
+      sessionStorage.removeItem(intentKey);
+      url.searchParams.delete("resume");
+      window.history.replaceState(window.history.state, "", url);
+      if (action.kind === "definition") {
+        const word = readerRef.current?.querySelector<HTMLElement>(`[data-study-index="${action.index}"]`);
+        word?.scrollIntoView({block:"nearest"});
+        word?.click();
+      } else if (action.kind === "pronunciation") {
+        setListenEnabled(true);
+        void play(action.text, action.language);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [guest, loading, session, documentId, currentPage, tgtLang, isSwapped, play]);
+
   function changeListenScope(scope: BlurMode) {
     if (listenEnabled) stop();
     setListenScope(scope);
@@ -322,7 +353,7 @@ export function ReaderShell({
 
   function renderTag(side: ReaderPane) {
     const pane = side === "study" ? studyPane : helpPane;
-    const tagClassName = `py-1 font-folio text-[13px] font-semibold uppercase leading-[1.4] tracking-[0.055em] ${side === "help" ? "text-muted-foreground" : pane.colors.text}`;
+    const tagClassName = `py-1 font-mono text-[13px] font-semibold uppercase leading-[1.4] tracking-[0.055em] ${side === "help" ? "text-muted-foreground" : pane.colors.text}`;
     const visible = mobileFocus === null || mobileFocus === side;
     const { showStudy, hideStudy, showReference, hideReference } = msgs.general;
     const action = side === "study" ? (visible ? hideStudy : showStudy) : (visible ? hideReference : showReference);
@@ -382,7 +413,7 @@ export function ReaderShell({
   const pageLabel = msgs.general.page;
 
   const reader = (
-    <div ref={readerRef} data-expanded={expandedPane ?? undefined} className={`${layout.readerFrame} h-full flex flex-col overflow-hidden`}>
+    <div ref={readerRef} data-expanded={expandedPane ?? undefined} data-pdf-layout={pdf?.positioned || undefined} className={`${layout.readerFrame} h-full flex flex-col overflow-hidden`}>
       <TextSurface className={`${layout.titleFrame} flex-1 min-h-0 flex flex-col overflow-hidden`}>
         <div
           data-mobile-focus={mobileFocus ?? undefined}
@@ -391,7 +422,7 @@ export function ReaderShell({
           {/* -------------------------
            * Source / Study Language Headers
            * ------------------------- */}
-          <div className={`${layout.row} ${layout.header} bg-background relative shrink-0 py-2 text-[16px] font-medium font-ui leading-none text-foreground/90`}>
+          <div className={`${layout.row} ${layout.header} bg-background relative shrink-0 py-2 text-[16px] font-medium font-sans leading-none text-foreground/90`}>
             {paneButton("study")}
             {renderTag("study")}
             {swapButton}
@@ -414,6 +445,7 @@ export function ReaderShell({
                 pageLabel={msgs.general.loadingPage} loadingLabel={loadingStage && msgs.footer[loadingStage]}>
                 {!loading && (
                   <ParagraphGrid
+                    keyboardStudyWords={!!pdf}
                     className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
                     key={`${currentPage?.id}|${tgtLang}`}
                     session={session}
@@ -422,6 +454,7 @@ export function ReaderShell({
                     hideHelp={blurHelp}
                     translation={translation}
                     translating={loadingStage === "translating"}
+                    imageBase={guest?.imageBase}
                     documentId={documentId ?? 0}
                     pageBlocks={currentPage?.blocks ?? []}
                     documentImages={documentImages}
@@ -437,6 +470,7 @@ export function ReaderShell({
                     onSourceHover={interaction.onSourceHover}
                     onTargetHover={interaction.onTargetHover}
                     onTargetWordClick={(index, word) => {
+                      if (guest) { guest.request({kind: "definition", index, swapped: isSwapped}); return; }
                       setDefinitionIndex(index);
                       interaction.onTargetWordClick(index, word);
                     }}
@@ -444,6 +478,7 @@ export function ReaderShell({
                     annotation={interaction.popoverOpen && interaction.anchorEl && (
                       <InlineAnnotation key={definitionIndex}
                         anchor={interaction.anchorEl}
+                        readerFont={readerFont}
                         loading={interaction.explanationLoading || !session}
                         defineData={interaction.defineData}
                         explainData={interaction.explainData}
@@ -457,7 +492,10 @@ export function ReaderShell({
                     selectedIndex={interaction.selectedIndex}
                     selectedSourceIndices={interaction.selectedSourceIndices}
                     listenScope={listenEnabled ? listenScope : null}
-                    onListen={(text, observe) => { void play(text, spokenPane.lang, observe); }}
+                    onListen={(text, observe) => {
+                      if (guest) guest.request({kind: "pronunciation", text, language: spokenPane.lang, swapped: isSwapped});
+                      else void play(text, spokenPane.lang, observe);
+                    }}
                     expandedPane={focusedPane}
                   />
                 )}

@@ -30,7 +30,7 @@ export function LangBadge({
           flex items-center justify-center
           ${langColors.bg} ${langColors.text} 
           border ${langColors.border}
-          rounded-md text-xs font-semibold font-ui
+          rounded-md text-xs font-semibold font-sans
           py-0.5 px-2
         `,
         className,

@@ -22,7 +22,10 @@ export function LibraryScreen({ children }: { children: ReactNode }) {
   return (
     <div className={`${readingGrid.pageGutter} min-h-screen ${selection ? "pb-48" : "pb-8"}`}>
       <header className={`${readingGrid.masthead} ${readingGrid.pageContent}`}>
-        <h1>{m.nav.library}</h1>
+        <div>
+          <h1 className="type-page-title-serif">{m.library.heading}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{m.library.introduction}</p>
+        </div>
         <AddTextPicker initial={selection ?? undefined} onConfirm={setSelection} />
       </header>
       {selection && <ReadingInput key={selection.type} selection={selection} />}

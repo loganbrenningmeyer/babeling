@@ -90,7 +90,7 @@ export function TabbedInputCard({
         {/* -------------------------
         * Top Bar (input type tabs)
         * ------------------------- */}
-        <div className="font-ui h-12 shrink-0 bg-card px-1 sm:px-2 border-b">
+        <div className="font-sans h-12 shrink-0 bg-card px-1 sm:px-2 border-b">
           <TabsList className="grid h-full w-full grid-cols-3 items-stretch gap-1 bg-transparent p-0 sm:gap-4">
             {/* -------------------------
             * Gutenberg Ebook Import
@@ -151,7 +151,7 @@ export function TabbedInputCard({
               onChange={(e) => setText(e.target.value)}
               placeholder={uploadMsgs.pasteText.pasteOrType}
               className="
-                font-ui
+                font-sans
                 field-sizing-fixed min-h-0 flex-1 overflow-y-auto overscroll-contain
                 resize-none p-4 text-base leading-6 md:text-base
                 rounded-none

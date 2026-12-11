@@ -1,0 +1,35 @@
+"use client";
+
+import { createContext } from "react";
+
+export type ReaderAction =
+  | { kind: "definition"; index: number; swapped: boolean }
+  | { kind: "pronunciation"; text: string; language: string; swapped: boolean }
+  | { kind: "continue" }
+  | { kind: "leave"; destination: string };
+
+export type ReadingIntent = {
+  nonce: string;
+  documentId: number;
+  pageId: number;
+  reference: string;
+  action: ReaderAction;
+};
+
+export const intentKey = "babeling.guestReading";
+export function readIntent(
+  nonce: string | null | undefined
+): ReadingIntent | null {
+  if (!nonce) return null;
+  try {
+    const value = JSON.parse(sessionStorage.getItem(intentKey) ?? "null");
+    return value?.nonce === nonce ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export const GuestAccess = createContext<{
+  request: (action: ReaderAction) => void;
+  imageBase: string;
+} | null>(null);

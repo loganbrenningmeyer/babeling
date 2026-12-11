@@ -7,7 +7,7 @@ import { useUploadPreview } from "@/app/hooks/useUploadPreview";
 import { Dropzone } from "./Dropzone";
 
 const extensions = ["txt", "epub", "pdf"];
-const actionClass = "h-9 cursor-pointer rounded-none px-0 font-ui text-sm text-index-blue underline-offset-4 focus-visible:outline-2 focus-visible:outline-index-blue focus-visible:ring-0";
+const actionClass = "h-9 cursor-pointer rounded-none px-0 font-sans text-sm text-index-blue underline-offset-4 focus-visible:outline-2 focus-visible:outline-index-blue focus-visible:ring-0";
 
 function fileSize(bytes: number) {
   const unit = bytes >= 1_000_000 ? "megabyte" : bytes >= 1000 ? "kilobyte" : "byte";
@@ -40,7 +40,7 @@ export function UploadSurface({ file, onFileChange, labels }: {
   return (
     <Dropzone
       onFiles={files => selectFile(files[0])}
-      className="relative flex min-h-full min-w-0 flex-col items-center justify-center gap-1 border-2 border-dotted border-foreground/35 bg-background px-3 py-2 text-center font-ui"
+      className="relative flex min-h-full min-w-0 flex-col items-center justify-center gap-1 border-2 border-dotted border-foreground/35 bg-background px-3 py-2 text-center font-sans"
     >
       <input
         hidden
@@ -54,8 +54,8 @@ export function UploadSurface({ file, onFileChange, labels }: {
       />
       {file && (
         <div className="w-full min-w-0" aria-live="polite">
-          <p className="line-clamp-2 [overflow-wrap:anywhere] font-ui text-base font-semibold leading-tight" title={title}>{title}</p>
-          <p id={metadataId} className="mt-1 font-folio text-xs text-muted-foreground">
+          <p className="line-clamp-2 [overflow-wrap:anywhere] font-sans text-base font-semibold leading-tight" title={title}>{title}</p>
+          <p id={metadataId} className="mt-1 font-mono text-xs text-muted-foreground">
             {file.name.split(".").pop()?.toUpperCase()} · {fileSize(file.size)}
           </p>
         </div>
@@ -85,11 +85,11 @@ export function UploadSurface({ file, onFileChange, labels }: {
             {labels.remove}
           </Button>
         ) : (
-          <span className="font-ui text-sm text-muted-foreground">{labels.dropHint}</span>
+          <span className="font-sans text-sm text-muted-foreground">{labels.dropHint}</span>
         )}
       </div>
       {!file && (
-        <p id={metadataId} className="font-folio text-[11px] font-semibold tracking-[0.055em] text-muted-foreground">
+        <p id={metadataId} className="font-mono text-[11px] font-semibold tracking-[0.055em] text-muted-foreground">
           {extensions.join(" · ").toUpperCase()}
         </p>
       )}

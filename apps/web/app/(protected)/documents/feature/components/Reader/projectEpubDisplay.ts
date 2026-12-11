@@ -42,7 +42,7 @@ function copyLine(target: EpubRun, source: EpubRun) {
 }
 
 function hasHint(run: EpubRun) {
-  return run.breaks || run.indent || run.lineIndent || run.bold || run.italic;
+  return run.color || run.breaks || run.indent || run.lineIndent || run.bold || run.italic;
 }
 
 export function projectSentenceDisplay(runs: EpubRun[], sentences: TranslateSentence[]): EpubDisplay | undefined {
@@ -107,8 +107,46 @@ function translatedCut(data: AlignmentPayload, cut: number, targetFirst: number,
   }
 }
 
+function pdfBoldRange(data: AlignmentPayload, members: Set<number>, targets: Set<number>,
+  first: number, last: number, heading: boolean): [number, number] | undefined {
+  const { tgt, align } = data;
+  const bands: { start: number; end: number; evidence: Set<number> }[] = [];
+  const linksAt = (j: number) => (align.tgtToSrc[j] ?? []);
+  for (const j of [...targets].sort((a, b) => a - b)) {
+    if (j < first || j > last) continue;
+    const links = linksAt(j);
+    const previous = bands.at(-1);
+    const outside = links.length && links.every(i => !members.has(i));
+    if (outside) continue;
+    // An unrelated repeated word can have a link to the bold source phrase.
+    // Keep it in a separate band when aligned plain prose comes between them.
+    let separated = !previous || tgt.sentIds[previous.end] !== tgt.sentIds[j];
+    for (let k = previous ? previous.end + 1 : j; !separated && k < j; k++) {
+      const between = linksAt(k);
+      separated = lexical(tgt.words[k]) && between.length > 0 && between.every(i => !members.has(i));
+    }
+    const band = separated ? { start: j, end: j, evidence: new Set<number>() } : previous!;
+    if (separated) bands.push(band);
+    band.end = j;
+    if (links.every(i => members.has(i))) links.forEach(i => band.evidence.add(i));
+  }
+  bands.sort((a, b) => b.evidence.size - a.evidence.size);
+  const best = bands[0];
+  if (!best?.evidence.size || best.evidence.size === bands[1]?.evidence.size) return;
+  if (heading && best.start === first && best.evidence.size >= 3) {
+    // A capitalized clause can mark the end of a run-in heading whose final
+    // short tail has no links.
+    let next = best.end + 1;
+    while (next <= last && next <= best.end + 3 && tgt.sentIds[next] === tgt.sentIds[best.end] &&
+      !linksAt(next).length && /^\p{Ll}/u.test(tgt.words[next])) next++;
+    if (next > best.end + 1 && next <= last && /^\p{Lu}/u.test(tgt.words[next]) &&
+      linksAt(next).some(i => !members.has(i))) return [best.start, next - 1];
+  }
+  return [best.start, best.end];
+}
+
 export function projectAlignedDisplay(runs: EpubRun[], data: AlignmentPayload,
-  sourceIds: number[], targetIds: number[]): EpubDisplay | undefined {
+  sourceIds: number[], targetIds: number[], pdfEmphasis = false): EpubDisplay | undefined {
   if (!sourceIds.length || !targetIds.length) return;
   const { src, tgt, align } = data;
   const first = targetIds[0], last = targetIds[targetIds.length - 1];
@@ -116,6 +154,19 @@ export function projectAlignedDisplay(runs: EpubRun[], data: AlignmentPayload,
   const layout = sourceLayout(runs, sourceIds.map(i => src.words[i]));
   if (!layout) return;
   const projected: EpubRun[] = targetIds.map(j => ({ text: tgt.words[j] }));
+  if (runs.some(run => run.color)) {
+    const colors = new Map<number,string | undefined>();
+    let run = 0, end = compact(runs[0].text).length;
+    layout.piecesAt.forEach(({start}, i) => {
+      while (start >= end && run + 1 < runs.length) end += compact(runs[++run].text).length;
+      colors.set(sourceIds[i], runs[run].color);
+    });
+    targetIds.forEach((id,i) => {
+      const links = align.tgtToSrc[id] ?? [];
+      const color = colors.get(links[0]);
+      if (color && links.every(j => colors.get(j) === color)) projected[i].color = color;
+    });
+  }
   const cuts = new Map<number, EpubRun | null>();
   layout.piecesAt.forEach(({ line }, index) => {
     if (!line) return;
@@ -158,6 +209,13 @@ export function projectAlignedDisplay(runs: EpubRun[], data: AlignmentPayload,
         }
       }
       if (!targets.size) continue;
+      if (pdfEmphasis && mark === "bold") {
+        const range = pdfBoldRange(data, members, targets, first, last, span.start === 0);
+        if (range) {
+          for (let j = range[0]; j <= range[1]; j++) projected[j - first].bold = true;
+          continue;
+        }
+      }
       const start = Math.min(...targets), end = Math.max(...targets);
       if (start < first || end > last) continue;
       let clear = true;

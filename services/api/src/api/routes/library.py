@@ -8,12 +8,13 @@ from sqlalchemy import delete, select, func, and_, update
 from sqlalchemy.orm import Session
 
 from api.database.models.catalog import reader_catalog_editions
+from api.database.delete_document import delete_document_rows
 from api.database.db import get_db
 from api.auth.users import get_current_app_user
 from api.database.models import (
     AppUser,
     CatalogBook,
-    CatalogEdition,
+    GlossaryItem,
     Document,
     DocumentPage,
     DocumentReadProgress,
@@ -262,15 +263,27 @@ def delete_library_document(
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
 ) -> Response:
-    # Delete membership first so a concurrent progress save finishes before cleanup.
-    db.execute(delete(UserDocuments).where(
-        UserDocuments.user_id == user.id,
-        UserDocuments.document_id == document_id,
-    ))
-    db.execute(delete(DocumentReadProgress).where(
-        DocumentReadProgress.user_id == user.id,
-        DocumentReadProgress.document_id == document_id,
-    ))
+    # Serialize last-reader cleanup and matching imports on the document row.
+    owned = db.scalar(select(Document.id)
+        .join(UserDocuments, UserDocuments.document_id == Document.id)
+        .where(Document.id == document_id, UserDocuments.user_id == user.id)
+        .with_for_update(of=(Document, UserDocuments), key_share=True))
+    if owned is None:
+        return Response(status_code=204)
+
+    editions = reader_catalog_editions()
+    is_catalog = db.scalar(select(select(editions.c.document_id).where(
+        editions.c.document_id == document_id).exists()))
+    personal_data = (UserDocuments, DocumentReadProgress, GlossaryItem)
+    for model in ((UserDocuments, DocumentReadProgress) if is_catalog else personal_data):
+        db.execute(delete(model).where(model.user_id == user.id, model.document_id == document_id))
+
+    # Older removals could leave another reader's vocabulary without membership.
+    if not is_catalog:
+        retained = any(db.scalar(select(select(model.document_id).where(
+            model.document_id == document_id).exists())) for model in personal_data)
+        if not retained:
+            delete_document_rows(db, document_id)
     db.commit()
     return Response(status_code=204)
 

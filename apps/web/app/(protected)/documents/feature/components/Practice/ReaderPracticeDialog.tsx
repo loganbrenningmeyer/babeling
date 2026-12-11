@@ -77,7 +77,7 @@ export function ReaderPracticeDialog({
           "
         >
           <div className="mb-3 space-y-2">
-            <div className="flex gap-4 font-ui text-md text-muted-foreground">
+            <div className="flex gap-4 font-sans text-md text-muted-foreground">
               <span>
                 {completedCount}/{totalCount}
               </span>
@@ -97,12 +97,12 @@ export function ReaderPracticeDialog({
                 emptyState={
                   <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
                     {!batchComplete ? (
-                      <div className="font-ui text-sm text-muted-foreground">
+                      <div className="font-sans text-sm text-muted-foreground">
                         {m.reader.footer.noPracticeItems}
                       </div>
                     ) : null}
                     {pageExhausted ? (
-                      <div className="font-ui text-sm text-muted-foreground">
+                      <div className="font-sans text-sm text-muted-foreground">
                         {m.reader.footer.practiceComplete}
                       </div>
                     ) : null}
@@ -110,7 +110,7 @@ export function ReaderPracticeDialog({
                       <Button
                         type="button"
                         onClick={onRestart}
-                        className="font-ui leading-none"
+                        className="font-sans leading-none"
                       >
                         <span className="flex items-center gap-2">
                           <RotateCw className="size-4 shrink-0" />

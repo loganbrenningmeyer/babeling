@@ -8,29 +8,25 @@ logger = logging.getLogger(__name__)
 
 
 def _drawing_regions(page):
-    # An embedded PDF often paints its paths inside one rectangular clipping
-    # group. Its scissor is already in page coordinates, including placement.
-    clip = None
+    # Embedded figures can be nested inside transparency groups. Count
+    # paths until each clip closes, including paths inside nested clips.
+    clips = []
     paths = 0
     page_bounds = page.rect * page.derotation_matrix
     for item in page.get_cdrawings(extended=True):
-        if item["level"] == 0:
-            if clip and paths >= 4:
-                yield clip
-            clip = None
-            paths = 0
-            if item["type"] == "clip":
-                rect = pymupdf.Rect(item["scissor"]) & page_bounds
-                # Ignore rules, small icons and whole-page clipping wrappers.
-                if (
-                    min(rect.width, rect.height) >= 30
-                    and rect.get_area() < 0.75 * page_bounds.get_area()
-                ):
-                    clip = (rect + (-1, -1, 1, 1)) & page_bounds
-        elif clip and item["type"] in ("f", "s", "fs"):
+        while clips and item["level"] <= clips[-1][0]:
+            _, start, rect = clips.pop()
+            if paths - start >= 4:
+                yield rect
+        if item["type"] == "clip":
+            rect = pymupdf.Rect(item["scissor"]) & page_bounds
+            if min(rect.width, rect.height) >= 30 and rect.get_area() < 0.75 * page_bounds.get_area():
+                clips.append((item["level"], paths, (rect + (-1.5, -1.5, 1.5, 1.5)) & page_bounds))
+        elif item["type"] in ("f", "s", "fs"):
             paths += 1
-    if clip and paths >= 4:
-        yield clip
+    for _, start, rect in clips:
+        if paths - start >= 4:
+            yield rect
 
 
 def _labelled_region(rect, elements):
@@ -92,11 +88,15 @@ def render_labelled_figures(page, blocks):
         elif block["type"] == 1:
             elements.append((pymupdf.Rect(block["bbox"]), None))
 
-    regions = [rect for rect in candidates if _labelled_region(rect, elements)]
+    regions = []
+    for rect in sorted(candidates, key=lambda rect: -rect.get_area()):
+        if not any(rect in outer for outer in regions) and _labelled_region(rect, elements):
+            regions.append(rect)
     rendered = []
     result = []
+    tables = [pymupdf.Rect(block["bbox"]) for block in blocks if block.get("table")]
     for rect in _join_panels(regions, elements):
-        if any(rect.intersects(other) for other in rendered):
+        if any(rect.intersects(other) for other in (*rendered, *tables)):
             continue
         try:
             # Limit the long edge even for a PDF with oversized page coordinates.

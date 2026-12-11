@@ -1,3 +1,4 @@
+import { FormulaWord, pdfInk } from "./PdfLayout";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import type { Cluster } from "@/lib/textClusters";
 import type { EpubDisplay, EpubRun } from "../../types/document";
@@ -9,6 +10,7 @@ function compact(value: string) {
 export function runStyle(run?: EpubRun): CSSProperties | undefined {
   if (!run) return undefined;
   return {
+    color: pdfInk(run.color),
     fontStyle: run.italic ? "italic" : undefined,
     fontWeight: run.bold ? 700 : undefined,
   };
@@ -92,12 +94,12 @@ export function tokenPresentation(words: string[], spaces: string[], runs?: Epub
 
 export function PreviewRuns({ text, display }: { text: string; display?: EpubDisplay | null }) {
   const runs = display?.runs;
-  if (!runs || compact(runs.map(r => r.text).join("")) !== compact(text)) return <>{text}</>;
+  if (!runs || compact(runs.map(r => r.text).join("")) !== compact(text)) return <>{text.includes("BBLMATH") ? <FormulaWord text={text}/> : text}</>;
   const lines = runs.some(run => run.lineIndent)
     ? splitLines(runs.length, i => !i || runs[i].breaks ? runs[i] : undefined) : undefined;
   return <>{renderLines(lines, runs.length, (start, end) => runs.slice(start, end).map((run, i) =>
     <Fragment key={i}>
       {i > 0 && (run.breaks ? "\n".repeat(run.breaks) : " ")}
-      <span style={{ ...runStyle(run), ...indentStyle(lines ? undefined : run.indent) }}>{run.text}</span>
+      <span style={{ ...runStyle(run), ...indentStyle(lines ? undefined : run.indent) }}>{run.text.includes("BBLMATH") ? <FormulaWord text={run.text}/> : run.text}</span>
     </Fragment>))}</>;
 }

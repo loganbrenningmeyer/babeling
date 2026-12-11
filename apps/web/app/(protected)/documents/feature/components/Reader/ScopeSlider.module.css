@@ -88,3 +88,6 @@
   outline: 2px solid var(--index-blue);
   outline-offset: -2px;
 }
+
+.settingsTrack:has(input:disabled) { opacity: .5; }
+.settingsTrack input:disabled { cursor: default; }

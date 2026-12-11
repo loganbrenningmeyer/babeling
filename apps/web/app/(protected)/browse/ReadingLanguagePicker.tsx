@@ -22,7 +22,7 @@ export function ReadingLanguagePicker({ source, target, readingIsSource, name, d
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" disabled={disabled}
-          className="group relative z-10 mt-auto flex min-h-7 w-fit cursor-pointer flex-wrap items-center gap-x-1 self-start font-folio text-xs underline-offset-4 hover:[&_[data-language-name]]:underline focus-visible:outline-2 focus-visible:outline-index-blue">
+          className="group relative z-10 mt-auto flex min-h-7 w-fit cursor-pointer flex-wrap items-center gap-x-1 self-start font-mono text-xs underline-offset-4 hover:[&_[data-language-name]]:underline focus-visible:outline-2 focus-visible:outline-index-blue">
           <LanguagePair
             colorReference
             reading={readingIsSource ? source.value : target.value}
@@ -36,7 +36,7 @@ export function ReadingLanguagePicker({ source, target, readingIsSource, name, d
         className="dropdown-surface grid max-h-[var(--radix-popover-content-available-height)] w-fit max-w-[calc(100vw-1.5rem)] gap-2 overflow-y-auto p-2">
         {[source, target].map(choice => (
           <div key={choice.label}>
-            <p className={`mb-1 font-folio text-[11px] font-semibold ${scopeStyles.headingTint}`}>{choice.label}</p>
+            <p className={`mb-1 type-ui-label ${scopeStyles.headingTint}`}>{choice.label}</p>
             <LanguageOptions label={choice.label} languages={choice.languages}
               selected={[choice.value]} name={name} abbreviated
               className="flex w-fit max-w-full flex-wrap [&>*]:px-2" onToggle={choice.onChange} />

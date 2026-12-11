@@ -68,3 +68,10 @@ class SharedCatalogBookmarkTest(unittest.TestCase):
             db.commit()
             self.assertEqual(open_pair("en", "fr"), {"documentId": docs["fr"], "page": 37, "target": "en"})
             self.assertEqual(catalog_library(db, user)["perrault"]["en"]["page"], 37)
+
+
+            # A guest reading the replacement must save their selected words on
+            # the current document, even with older progress in the same pair.
+            guest_choice = OpenEdition(reading="fr", reference="en", published_document_id=replacement.id)
+            self.assertEqual(open_edition("perrault", guest_choice, db, user),
+                             {"documentId": replacement.id, "page": 1, "target": "en"})

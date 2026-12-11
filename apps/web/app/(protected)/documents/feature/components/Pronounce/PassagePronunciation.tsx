@@ -17,7 +17,7 @@ export function PassagePronunciation({ observePassage, sentence, paragraph, tgtL
 
   return (
     <div role="group" aria-label={reader.listen.toggle}
-      className="inline-flex max-w-full items-stretch overflow-hidden rounded-xl border border-border font-ui text-muted-foreground">
+      className="inline-flex max-w-full items-stretch overflow-hidden rounded-xl border border-border font-sans text-muted-foreground">
       <span className="flex flex-col items-center justify-center gap-0.5 border-e border-border bg-muted/30 px-2">
         <Volume2 aria-hidden="true" className="size-4" />
         {player.speed !== 1 && <span className="text-xs tabular-nums">{player.speed}×</span>}

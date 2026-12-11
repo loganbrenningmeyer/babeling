@@ -102,7 +102,6 @@ def _build_summary(db, document: Document) -> dict[str, int | str | None]:
 
 def _process_document(db, document_id: int, *, execute: bool) -> dict[str, int | str | None]:
     document = _get_document_or_raise(db, document_id)
-    page_ids = _get_document_page_ids(db, document.id)
     summary = _build_summary(db, document)
     summary["committed"] = int(execute)
 
@@ -110,58 +109,65 @@ def _process_document(db, document_id: int, *, execute: bool) -> dict[str, int |
     if not execute:
         return summary
 
+    summary.update(delete_document_rows(db, document_id))
+    return summary
+
+
+def delete_document_rows(db, document_id: int) -> dict[str, int]:
+    """Delete a document and its dependents inside the caller's transaction."""
+    page_ids = select(DocumentPage.id).where(DocumentPage.document_id == document_id)
+    summary: dict[str, int] = {}
     # Delete dependent rows before removing their pages and document.
-    if page_ids:
-        summary["page_translations_deleted"] = _delete_count(
-            db,
-            delete(PageTranslation).where(
-                PageTranslation.document_page_id.in_(page_ids)
-            ),
-        )
-        summary["document_page_blocks_deleted"] = _delete_count(
-            db,
-            delete(DocumentPageBlock).where(
-                DocumentPageBlock.document_page_id.in_(page_ids)
-            ),
-        )
+    summary["page_translations_deleted"] = _delete_count(
+        db,
+        delete(PageTranslation).where(
+            PageTranslation.document_page_id.in_(page_ids)
+        ),
+    )
+    summary["document_page_blocks_deleted"] = _delete_count(
+        db,
+        delete(DocumentPageBlock).where(
+            DocumentPageBlock.document_page_id.in_(page_ids)
+        ),
+    )
 
     summary["glossary_items_deleted"] = _delete_count(
         db,
-        delete(GlossaryItem).where(GlossaryItem.document_id == document.id),
+        delete(GlossaryItem).where(GlossaryItem.document_id == document_id),
     )
     summary["read_progress_deleted"] = _delete_count(
         db,
         delete(DocumentReadProgress).where(
-            DocumentReadProgress.document_id == document.id
+            DocumentReadProgress.document_id == document_id
         ),
     )
     summary["user_document_links_deleted"] = _delete_count(
         db,
-        delete(UserDocuments).where(UserDocuments.document_id == document.id),
+        delete(UserDocuments).where(UserDocuments.document_id == document_id),
     )
 
     # Clear the cover reference before deleting this document's images.
     db.execute(
         update(Document)
-        .where(Document.id == document.id)
+        .where(Document.id == document_id)
         .values(cover_image_id=None)
     )
 
     summary["document_pages_deleted"] = _delete_count(
         db,
-        delete(DocumentPage).where(DocumentPage.document_id == document.id),
+        delete(DocumentPage).where(DocumentPage.document_id == document_id),
     )
     summary["document_sections_deleted"] = _delete_count(
         db,
-        delete(DocumentSection).where(DocumentSection.document_id == document.id),
+        delete(DocumentSection).where(DocumentSection.document_id == document_id),
     )
     summary["document_images_deleted"] = _delete_count(
         db,
-        delete(DocumentImage).where(DocumentImage.document_id == document.id),
+        delete(DocumentImage).where(DocumentImage.document_id == document_id),
     )
     summary["documents_deleted"] = _delete_count(
         db,
-        delete(Document).where(Document.id == document.id),
+        delete(Document).where(Document.id == document_id),
     )
     return summary
 

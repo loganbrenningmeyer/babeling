@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
+import { useAuth, SignInButton } from "@clerk/nextjs";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMessages } from "@/app/hooks/useMessages";
 import { TabbedInputCard, type InputSelection } from "./feature/components/TabbedInputCard";
@@ -28,15 +28,22 @@ function fitInputDialog(dialog: HTMLDivElement | null) {
   };
 }
 
-export function AddTextPicker({ initial, onConfirm }: {
+export function AddTextPicker({ initial, initialInput, onConfirm }: {
+  initialInput?: "find" | "paste";
   initial?: InputSelection;
   onConfirm: (selection: InputSelection | null) => void;
 }) {
-  useEffect(preloadImportLanguage, []);
+  const { isSignedIn } = useAuth();
+  useEffect(() => isSignedIn ? preloadImportLanguage() : undefined, [isSignedIn]);
   const m = useMessages();
   const copy = m.browse;
-  const [inputOpen, setInputOpen] = useState(false);
+  const [inputOpen, setInputOpen] = useState(initialInput !== undefined);
 
+  if (!isSignedIn && !initialInput) return (
+    <SignInButton mode="modal" forceRedirectUrl="/browse?input=find" signUpForceRedirectUrl="/browse?input=find">
+      <button className={`${inputStyles.selectAction} ${inputStyles.addTextAction}`}>+ {copy.addText}</button>
+    </SignInButton>
+  );
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Dialog open={inputOpen} onOpenChange={setInputOpen}>
@@ -50,9 +57,9 @@ export function AddTextPicker({ initial, onConfirm }: {
           className={`${inputStyles.dialog} max-h-[calc(var(--input-height,100dvh)-1rem)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-none p-3 pt-9 sm:max-w-3xl sm:p-6 sm:pt-9`}
         >
           <DialogTitle className="sr-only">{copy.addText}</DialogTitle>
-          <SignedIn>
+          {isSignedIn ? (
             <TabbedInputCard
-              initial={initial}
+              initial={initial ?? (initialInput === "paste" ? { type: "text", text: "" } : undefined)}
               langLabels={m.langs}
               uploadMsgs={m.upload}
               onConfirm={selection => {
@@ -60,12 +67,11 @@ export function AddTextPicker({ initial, onConfirm }: {
                 setInputOpen(false);
               }}
             />
-          </SignedIn>
-          <SignedOut>
-            <SignInButton mode="modal">
+          ) : (
+            <SignInButton mode="modal" forceRedirectUrl={`/browse?input=${initialInput ?? "find"}`} signUpForceRedirectUrl={`/browse?input=${initialInput ?? "find"}`}>
               <button className="inline-flex min-h-10 cursor-pointer items-center justify-center border border-current px-3 text-sm font-semibold">{copy.signInToAdd}</button>
             </SignInButton>
-          </SignedOut>
+          )}
         </DialogContent>
       </Dialog>
     </div>

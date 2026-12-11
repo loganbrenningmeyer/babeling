@@ -50,7 +50,7 @@ async function fetchCatalogLibrary(): Promise<CatalogLibrary> {
   return res.json();
 }
 
-export default function Catalog({ books }: { books: Book[] }) {
+export default function Catalog({ books, initialInput, initialBookId }: { books: Book[]; initialInput?: "find" | "paste"; initialBookId?: string }) {
   const { isSignedIn, userId } = useAuth();
   const { data: library, isLoading: libraryLoading } = useSWR(userId ? ["catalog-library", userId] : null, fetchCatalogLibrary);
   const router = useRouter();
@@ -107,7 +107,18 @@ export default function Catalog({ books }: { books: Book[] }) {
     };
   }
   const [expandedShelf, expandShelf] = useState("");
-  const [confirmed, confirm] = useState<InputSelection | { type: "catalog"; book: Book; cardLanguage: string; reading: string; reference: string } | null>(null);
+  type Selection = InputSelection | { type: "catalog"; book: Book; cardLanguage: string; reading: string; reference: string };
+  const [selection, confirm] = useState<Selection | null>();
+  const initialBook = selection === undefined && initialBookId ? books.find(book => book.id === initialBookId) : undefined;
+  const initialReading = initialBook && defaultReadingLanguage(
+    initialBook.editions, Object.keys(initialBook.editions), preferredReference, prefs.tgtLang, initialBook.original,
+  );
+  const confirmed: Selection | null = selection ?? (
+    initialBook && initialReading ? {
+      type: "catalog", book: initialBook, cardLanguage: initialReading,
+      reading: initialReading, reference: resolveReference(initialBook, initialReading),
+    } : null
+  );
   function isConfirmedCard(book: Book, language: string) {
     return confirmed?.type === "catalog" && confirmed.book.id === book.id && confirmed.cardLanguage === language;
   }
@@ -203,6 +214,11 @@ export default function Catalog({ books }: { books: Book[] }) {
   async function open() {
     if (opening || confirmed?.type !== "catalog") return;
     setError("");
+    if (!isSignedIn) {
+      const params = new URLSearchParams({ reading: confirmed.reading, reference: confirmed.reference });
+      startNavigation(() => router.push(`/read/${encodeURIComponent(confirmed.book.id)}?${params}`));
+      return;
+    }
     setOpening(true);
     try {
       const result = await openEdition(confirmed.book.id, confirmed.reading, confirmed.reference);
@@ -219,10 +235,10 @@ export default function Catalog({ books }: { books: Book[] }) {
     <article className={`${style.page} ${style.catalog} ${readingGrid.pageGutter}`}>
       <header className={`${readingGrid.masthead} ${readingGrid.pageContent}`}>
         <div>
-          <h1>{copy.heading}</h1>
+          <h1 className="type-page-title-serif">{copy.heading}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{copy.introduction}</p>
         </div>
-        <AddTextPicker initial={confirmed?.type === "catalog" ? undefined : confirmed ?? undefined}
+        <AddTextPicker initialInput={initialInput} initial={confirmed?.type === "catalog" ? undefined : confirmed ?? undefined}
           onConfirm={selection => {
             confirm(selection);
             setError("");
@@ -375,7 +391,7 @@ export default function Catalog({ books }: { books: Book[] }) {
                             />
                           ) : (
                             <span className="flex h-full flex-col justify-between bg-deep-blue p-3 text-paper sm:p-5">
-                              <span className="font-reading text-xl">
+                              <span className="font-serif text-xl">
                                 {title}
                               </span>
                               <span className="text-xs">{b.author}</span>
@@ -387,8 +403,8 @@ export default function Catalog({ books }: { books: Book[] }) {
                       {saved && <span className="sr-only">{copy.inLibrary}. </span>}
                       {list ? (
                         <>
-                          <span className={style.bookTitle}><span>{title}</span>{ribbon}</span>
-                          <span className={style.author}>
+                          <span className={`${style.bookTitle} type-book-title`}><span>{title}</span>{ribbon}</span>
+                          <span className={`${style.author} type-book-author`}>
                             {b.author}{b.author && <span aria-hidden="true"> · </span>}{originalLanguage}
                             {alternatePair}
                           </span>
@@ -396,12 +412,12 @@ export default function Catalog({ books }: { books: Book[] }) {
                       ) : (
                         <>
                           <span className={`${caption.titleWithLanguage} block`}>
-                            <span className={`${caption.title} decoration-1 underline-offset-2 group-hover/book:underline`}>
+                            <span className={`${caption.title} type-book-title decoration-1 underline-offset-2 group-hover/book:underline`}>
                               <span aria-hidden="true" className={caption.languageSpace} />{title}
                             </span>
                             <span className={`${caption.languageTag} inline-flex items-center`}>{originalLanguage}</span>
                           </span>
-                          {b.author && <span className={`${caption.author} block`}>{b.author}</span>}
+                          {b.author && <span className={`${caption.author} type-book-author block`}>{b.author}</span>}
                           {alternatePair}
                         </>
                       )}
@@ -469,7 +485,7 @@ export default function Catalog({ books }: { books: Book[] }) {
                 {copy.showAllMatches}
               </button>
             ) : hideSaved && !normalizedQuery && (
-              <button type="button" className="mt-2 min-h-9 cursor-pointer font-ui text-sm text-index-blue underline underline-offset-4"
+              <button type="button" className="mt-2 min-h-9 cursor-pointer font-sans text-sm text-index-blue underline underline-offset-4"
                 onClick={() => setLibraryFilterUser(null)}>
                 {copy.includeLibraryBooks}
               </button>

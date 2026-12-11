@@ -1,6 +1,7 @@
 import type { 
   AnnotateResponse, 
   AnnotateResponseDTO,
+  AnnotateDefinitionDataDTO,
   AnnotateDomainData,
   AnnotateDomainDataDTO,
   AnnotateRequestDTO,
@@ -19,11 +20,53 @@ function toDomainDTO(d: AnnotateDomainData): AnnotateDomainDataDTO {
   };
 }
 
+function toDefinition(data: AnnotateDefinitionDataDTO) {
+  return {
+    form: data.form,
+    posForm: data.pos_form,
+    ipaForm: data.ipa_form,
+    lemma: data.lemma,
+    posLemma: data.pos_lemma,
+    ipaLemma: data.ipa_lemma,
+    gloss: data.gloss,
+    srcSentence: data.src_sentence,
+    srcParagraph: data.src_paragraph,
+    tgtSentence: data.tgt_sentence,
+    tgtParagraph: data.tgt_paragraph,
+  };
+}
+
+type PreviewHandler = (definition: AnnotateResponse["definition"]) => void;
+
+async function readCard(response: Response, onPreview: PreviewHandler): Promise<AnnotateResponseDTO> {
+  if (!response.body) throw new Error("Missing annotation response");
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) throw new Error("Incomplete annotation");
+      buffer += value;
+      let newline: number;
+      while ((newline = buffer.indexOf("\n")) !== -1) {
+        const event: AnnotateResponseDTO | { preview: AnnotateDefinitionDataDTO } | { error: string } =
+          JSON.parse(buffer.slice(0, newline));
+        buffer = buffer.slice(newline + 1);
+        if ("error" in event) throw new Error(event.error);
+        if ("definition" in event) return event;
+        onPreview(toDefinition(event.preview));
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 /**************************
  * `annotate()`
  * -- Gets annotation information (definition, explanation, examples)
  **************************/
-export async function annotate(args: AnnotateArgs): Promise<AnnotateResponse> {
+export async function annotate(args: AnnotateArgs, onPreview?: PreviewHandler): Promise<AnnotateResponse> {
   // Send the selected page-wide target index and the link map for the displayed panes.
   const body: AnnotateRequestDTO = {
     src_lang: args.srcLang,
@@ -36,7 +79,7 @@ export async function annotate(args: AnnotateArgs): Promise<AnnotateResponse> {
 
   const res = await fetch("/api/annotate", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Accept: onPreview ? "application/x-ndjson" : "application/json" },
     body: JSON.stringify(body),
     cache: "no-store",
   });
@@ -46,24 +89,11 @@ export async function annotate(args: AnnotateArgs): Promise<AnnotateResponse> {
     throw new Error(msg || "Failed to annotate");
   }
 
-  const data = (await res.json()) as AnnotateResponseDTO;
+  const data: AnnotateResponseDTO = onPreview && res.headers.get("content-type")?.startsWith("application/x-ndjson")
+    ? await readCard(res, onPreview)
+    : await res.json();
   return {
-    definition: {
-      form: data.definition.form,
-      posForm: data.definition.pos_form,
-      ipaForm: data.definition.ipa_form,
-
-      lemma: data.definition.lemma,
-      posLemma: data.definition.pos_lemma,
-      ipaLemma: data.definition.ipa_lemma,
-
-      gloss: data.definition.gloss,
-
-      srcSentence: data.definition.src_sentence,
-      srcParagraph: data.definition.src_paragraph,
-      tgtSentence: data.definition.tgt_sentence,
-      tgtParagraph: data.definition.tgt_paragraph,
-    },
+    definition: toDefinition(data.definition),
     usage: {
       explanation: data.usage.explanation,
       examples: data.usage.examples,

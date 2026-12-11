@@ -1,0 +1,24 @@
+.page{max-width:1260px;margin:auto;padding:32px clamp(16px,4vw,56px) 88px;color:var(--foreground);}
+.header,.shelfHead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.header{padding-bottom:22px;border-bottom:1px solid var(--foreground);}
+.header h1{font:650 clamp(40px,5.6vw,76px)/1 var(--font-sans);letter-spacing:-.068em;margin:0}
+.lead{padding:clamp(18px,2.8vw,38px);background:#e9e1cc;color:#272822;margin-top:22px}
+:global(.dark) .lead{background:#39382f;color:#f6f0df}
+.shelfHead{align-items:flex-end;margin-bottom:22px}
+.shelfHead h2{font:normal clamp(30px,4vw,52px)/1.06 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:-.047em;margin:0}
+.shelfHead a,.empty button{font:600 13px var(--font-sans);color:var(--index-blue);display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.folio{font:600 11px/1.4 var(--font-mono);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(12px,2.5vw,36px)}
+.book{min-width:0;display:flex;text-align:left;flex-direction:column;align-items:flex-start;cursor:pointer;color:inherit}
+.book img{aspect-ratio:360/536;object-fit:cover;width:100%;height:auto;box-shadow:2px 4px 7px #17120c24;transition:transform .2s ease}
+.book:hover img{transform:translateY(-3px)}
+.book:hover .title{text-decoration:underline;text-underline-offset:3px}
+.title{font:500 clamp(18px,2vw,25px)/1.05 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:-.025em;margin-top:13px}
+.author,.sub{font:14px/1.4 var(--font-sans);margin-top:6px;color:var(--muted-foreground)}
+.lead .author{color:inherit;opacity:.8}
+.section{margin-top:48px;border-top:1px solid var(--foreground);padding-top:22px;scroll-margin-top:16px}
+.filters{display:flex;gap:10px;flex-wrap:wrap}.filters label,.filters select{border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;min-height:38px;font-size:14px;background:var(--background)}
+.filters input{width:9em}.empty{padding:24px 0}
+.details{display:grid;grid-template-columns:minmax(96px,32%) 1fr;gap:20px;align-items:start;padding-top:12px}.details img{width:100%;height:auto}
+@media(max-width:680px){.page{padding-top:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lead{margin-inline:-4px;padding:16px 12px 22px}.header{align-items:flex-start}.shelfHead{align-items:start}.shelfHead a{min-height:32px}.section{margin-top:32px}.details{gap:14px}.author{font-size:12px}.title{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.book img{transition:none}.book:hover img{transform:none}}

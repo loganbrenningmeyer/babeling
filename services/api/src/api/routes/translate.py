@@ -1,11 +1,12 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from api.database.auth import get_current_clerk_user_id
 from api.schemas.translate import TranslateRequest, TranslateResponse
 
 from api.services.translation_pipeline import run_translation_pipeline
 
 
-router = APIRouter(prefix="/translate", tags=["translate"])
+router = APIRouter(dependencies=[Depends(get_current_clerk_user_id)], prefix="/translate", tags=["translate"])
 
 @router.post("")
 def translate(req: TranslateRequest) -> TranslateResponse:

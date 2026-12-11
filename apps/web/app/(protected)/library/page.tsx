@@ -12,7 +12,7 @@ import { EmptyLibrary, LibraryScreen } from "./LibraryScreen";
 export default function Library() {
   const m = useMessages();
   const { loading: userLoading, error: userError } = useAppUser();
-  const { documents, loading: docsLoading, error: docsError } = useRecentDocuments();
+  const { documents, removeDocument, loading: docsLoading, error: docsError } = useRecentDocuments();
   const works = useMemo(() => groupLibraryWorks(documents), [documents]);
 
   return (
@@ -20,7 +20,7 @@ export default function Library() {
       <title>{m.nav.library}</title>
       {userLoading || docsLoading ? <LibrarySkeleton /> : userError || docsError ? (
         <p role="alert">{m.library.error}: {userError ?? docsError}</p>
-      ) : works.length ? <LibraryPage works={works} /> : <EmptyLibrary />}
+      ) : works.length ? <LibraryPage works={works} onDeleted={removeDocument} /> : <EmptyLibrary />}
     </LibraryScreen>
   );
 }

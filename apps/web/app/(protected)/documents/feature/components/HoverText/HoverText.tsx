@@ -1,3 +1,4 @@
+import { FormulaWord } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 import { clusterLines, firstLineStyle, renderLines, tokenPresentation, runStyle, indentStyle } from "../Reader/epubDisplay";
 import type { EpubDisplay } from "../../types/document";
 import { definitionSelectionClass } from "@/lib/appearance";
@@ -105,6 +106,7 @@ export function HoverText({
   const lines = useMemo(() => clusterLines(clusters, presentation), [clusters, presentation]);
   const passage = useRef<HTMLDivElement>(null);
   const [lineEnd, setLineEnd] = useState<number | null>(null);
+  const annotationSlot = useRef<HTMLDivElement>(null);
   const selectedWord = selectedIndices[0];
   const selectedCluster = clusters.findIndex(c => indexOffset + c.anchorLocalIndex === selectedWord);
   const hasNote = Boolean(annotation);
@@ -156,6 +158,28 @@ export function HoverText({
       document.fonts.removeEventListener("loadingdone", measure);
     };
   }, [hasNote, selectedCluster, readerFont, listen, words.length, indexOffset, paragraphIndent, lines]);
+
+  // Keep the insertion point on the selected line, but size the card to the column.
+  // EPUB lines can have their own margins and hanging indents inside a padded stanza.
+  useLayoutEffect(() => {
+    const slot = annotationSlot.current;
+    const root = passage.current;
+    if (!slot || !root) return;
+    const column = root.closest<HTMLElement>("[data-annotation-column]") ?? root;
+
+    const alignCard = () => {
+      const bounds = column.getBoundingClientRect();
+      const line = slot.getBoundingClientRect();
+      slot.style.setProperty("--card-left", `${bounds.left - line.left}px`);
+      slot.style.setProperty("--card-right", `${line.right - bounds.right}px`);
+    };
+
+    alignCard();
+    const observer = new ResizeObserver(alignCard);
+    observer.observe(column);
+    observer.observe(slot);
+    return () => observer.disconnect();
+  }, [hasNote, lineEnd, lines, listen, paragraphIndent, readerFont, selectedCluster]);
 
   // Toggle blur/unblur (initially all blurred source)
   const [internalBlurred, internalSetBlurred] = useState<Set<number>>(() =>
@@ -311,6 +335,7 @@ export function HoverText({
           {c.beforeWord && <span className={glyphClass}>{c.beforeWord}</span>}
           {c.wordText && (
             <span
+              data-study-index={onWordClick ? baseIndex : undefined}
               lang={wordLanguage}
               role={keyboardInteractive ? "button" : undefined}
               tabIndex={keyboardInteractive ? 0 : undefined}
@@ -336,7 +361,7 @@ export function HoverText({
               onClick={event => handleClick(baseIndex, event)}
               className={cn("cursor-pointer touch-manipulation", keyboardInteractive && "focus-visible:outline-2 focus-visible:outline-index-blue", markClass)}
             >
-              <span className={glyphClass}>{c.wordText}</span>
+              <span className={glyphClass}>{c.wordText.includes("BBLMATH") ? <FormulaWord text={c.wordText} /> : c.wordText}</span>
             </span>
           )}
           {c.afterWord && <span className={glyphClass}>{c.afterWord}</span>}
@@ -352,8 +377,8 @@ export function HoverText({
   });
   // The text line already contributes half its leading at the edge facing the card.
   const annotationRow = annotation && (
-    <div data-annotation="" key="definition" className="flow-root py-[calc(0.5lh_-_0.5em)] whitespace-normal font-ui font-normal not-italic tracking-normal">
-      {annotation}
+    <div ref={annotationSlot} data-annotation="" key="definition" className="flow-root text-start indent-0 py-[calc(0.5lh_-_0.5em)] whitespace-normal font-sans font-normal not-italic tracking-normal">
+      <div className="ml-[var(--card-left)] mr-[var(--card-right)]">{annotation}</div>
     </div>
   );
   const renderTokens = (start: number, end: number) => {

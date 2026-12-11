@@ -1,0 +1,57 @@
+.gallery {
+  --paper: var(--color-paper);
+  --ink: var(--color-ink);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr .9fr;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.gallery figure { min-width: 0; }
+.hero, .chapter, .index {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1.25rem;
+  min-height: 13.75rem;
+  border: 1px solid #ccc6b8;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.label { font: 600 .6875rem/1.4 var(--font-mono); letter-spacing: .065em; text-transform: uppercase; }
+.heroTitle { margin: auto 0 .25rem; font: 650 clamp(2.4rem,4.3vw,3.8rem)/.97 var(--font-sans); letter-spacing: -.065em; }
+.block, .sliver, .disc { display: inline-block; position: relative; isolation: isolate; }
+.block::before, .sliver::before, .disc::before { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.block { color: var(--paper); margin-top: .07em; }
+.block::before { inset: -.02em -.38em -.11em -.18em; background: var(--color-print-blue); clip-path: polygon(3% 8%,100% 0,94% 52%,98% 88%,0 100%); }
+.chapterTitle { margin: auto 0 .25rem; font: italic 3rem/1.1 "Iowan Old Style", Palatino, Georgia, serif; }
+.sliver::before { inset: 53% -.17em 4% -.12em; background: var(--color-ochre); clip-path: polygon(0 37%,97% 0,100% 67%,4% 100%); }
+.chapter p { margin-top: .65rem; max-width: 25ch; font: 1.0625rem/1.5 "Iowan Old Style", Palatino, Georgia, serif; }
+.indexTitle { display: flex; gap: .8rem; align-items: center; width: 100%; margin: auto 0; border-block: 1px solid #ccc6b8; padding-block: 1.1rem; font: 500 1.25rem/1.2 var(--font-sans); }
+.disc { padding: .3em .38em; color: var(--paper); font: 600 1rem var(--font-mono); }
+.disc::before { inset: -.15em -.08em; background: var(--color-vermilion); clip-path: polygon(6% 21%,44% 0,87% 9%,100% 53%,83% 91%,33% 100%,0 72%); }
+.gallery[data-shapes=false] :is(.block,.disc) { color: var(--ink); }
+.gallery[data-shapes=false] :is(.block,.sliver,.disc)::before { visibility: hidden; }
+.gallery figcaption { margin-top: .75rem; color: var(--muted-foreground); font-size: .875rem; line-height: 1.5; }
+.gallery figcaption strong { display: block; margin-bottom: .2rem; color: var(--foreground); font-weight: 600; }
+@media (max-width: 760px) {
+  .gallery { grid-template-columns: 1fr; gap: 1.5rem; }
+  .hero, .chapter, .index { min-height: 11rem; }
+}
+
+.posters { grid-template-columns: repeat(3,minmax(0,1fr)); scroll-margin-top: 1rem; }
+.poster { container-type: inline-size; position: relative; isolation: isolate; aspect-ratio: 300/340; background: var(--paper); color: var(--paper); }
+.poster svg { width: 100%; height: 100%; position: absolute; inset: 0; z-index: -1; }
+.stackedTitle, .mosaicTitle, .ticketTitle { position: absolute; font-family: var(--font-sans); }
+.stackedTitle { left: 10%; top: 32%; font-size: 21cqi; font-weight: 650; line-height: .85; letter-spacing: -.08em; }
+.mosaicTitle { inset: 0; font: 500 26cqi/.9 "Iowan Old Style",Palatino,Georgia,serif; letter-spacing: -.075em; color: var(--ink); }
+.mosaicTitle span { position: absolute; }
+.mosaicTitle span:first-child { left: 5%; top: 26%; }
+.mosaicTitle span:last-child { left: 25%; top: 52%; }
+.ticketTitle { left: 7%; top: 43%; font-size: 22cqi; font-weight: 650; letter-spacing: -.065em; line-height: .85; }
+.ticketTitle i { font-family: Georgia,serif; font-weight: 400; }
+.posters[data-shapes=false] .poster { color: var(--ink); }
+.posters[data-shapes=false] svg { visibility: hidden; }
+@media (max-width: 760px) {
+  .posters { grid-template-columns: 1fr; }
+  .posters figure { width: 100%; max-width: 28rem; }
+}

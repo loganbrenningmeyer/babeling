@@ -67,7 +67,7 @@ def get_lemmas(word: str, lang: str, cur: Cursor) -> list[str]:
     return out
 
 
-def get_lemma_entries(lemmas: list[str], lang: str, cur: Cursor, max_senses: int=10) -> list[dict]:
+def get_lemma_entries(lemmas: list[str], lang: str, cur: Cursor, max_senses: int | None = 10) -> list[dict]:
     """
     Returns definition info for the possible lemmas / lang for use
     in determining the proper lemma / POS in the context of the text
@@ -100,7 +100,7 @@ def get_lemma_entries(lemmas: list[str], lang: str, cur: Cursor, max_senses: int
     return entries
 
 
-def get_definition_candidates(word: str, lang: str) -> list[dict]:
+def get_definition_candidates(word: str, lang: str, *, max_senses: int | None = 10) -> list[dict]:
     """
     Given a word / lang, gets definition info for all candidate lemmas 
     that map to the word
@@ -122,9 +122,26 @@ def get_definition_candidates(word: str, lang: str) -> list[dict]:
     # -------------------------
     # Get candidate definition info
     # -------------------------
-    candidates = get_lemma_entries(lemmas, lang, cur)
+    candidates = get_lemma_entries(lemmas, lang, cur, max_senses)
 
     return candidates
+
+
+
+def dictionary_preview(candidates: list[dict], reference_lang: str) -> dict | None:
+    """Return only dictionary fields shared by every possible reading."""
+    def agreed(values):
+        values = {(value or "").strip() for value in values}
+        return values.pop() if len(values) == 1 else ""
+
+    lemma = agreed(entry["lemma"] for entry in candidates)
+    pos = agreed(entry["pos"] for entry in candidates)
+    gloss = ""
+    if all(entry["gloss_lang"] == reference_lang and entry["glosses"] for entry in candidates):
+        gloss = agreed(gloss for entry in candidates for gloss in entry["glosses"])
+    if lemma or pos or gloss:
+        return {"lemma": lemma, "pos_form": pos, "pos_lemma": pos, "gloss": gloss}
+    return None
 
 
 def get_lemma_ipa(lemma: str, pos: str, lang: str) -> str:

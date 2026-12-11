@@ -4,6 +4,12 @@
 
 @custom-variant dark (&:is(.dark *, [data-page-style="dark"] *):not(:where([data-page-style="softWhite"] *, [data-page-style="paper"] *)));
 
+/* -------------------------
+// Typography
+// ------------------------- */
+
+/* Local IBM Plex Mono files for counts, language labels, and standalone actions. */
+/* Regular face for folios, counts, and other quiet metadata. */
 @font-face {
   font-family: "IBM Plex Mono";
   src: url("/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf") format("truetype");
@@ -12,6 +18,7 @@
   font-display: swap;
 }
 
+/* Semibold face for compact labels and emphasized actions. */
 @font-face {
   font-family: "IBM Plex Mono";
   src: url("/fonts/ibm-plex-mono/IBMPlexMono-SemiBold.ttf") format("truetype");
@@ -20,13 +27,121 @@
   font-display: swap;
 }
 
-@theme static {
-  --font-helvetica-neue: "Helvetica Neue", Helvetica, Arial, sans-serif;
+/* Core font stacks shared by components and Tailwind font utilities. */
+@theme {
+  /* App interface and body copy, including navigation, controls, and dialogs. */
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  /* Page numbers, language codes, counts, and standalone actions. */
+  --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+  /* Newsreader for editorial headings, book captions, and Vocabulary entries. Also the default reader face. */
+  --font-serif: var(--font-newsreader, Georgia, "Palatino Linotype", serif);
 }
 
-@theme {
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+/* Shared regular-weight sans base for introductory copy and compact instructions. */
+.type-ui-lead,
+.type-ui-instruction {
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+/* Introductory copy below a hero heading, such as the homepage lead. */
+.type-ui-lead {
+  font-size: clamp(.96rem, 1.2vw, 1.1rem);
+  line-height: 1.55;
+}
+
+/* Compact guidance inside a widget, such as the homepage preview tips. */
+.type-ui-instruction {
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+/* Standalone actions such as Find a book and Bring your own text. */
+.type-ui-action {
+  font: 500 .8rem var(--font-mono);
+}
+
+/* Compact headings for app pages. */
+.type-page-title,
+.type-page-title-serif {
+  font-size: 36px;
+  font-weight: 650;
+  line-height: .98;
+}
+
+.type-page-title {
+  font-family: var(--font-sans);
+  letter-spacing: -.071em;
+}
+
+.type-page-title-serif {
+  font-family: var(--font-serif);
+  letter-spacing: -.04em;
+}
+
+/* Serif headings for book and vocabulary shelves. */
+.type-shelf-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: calc(2 / 1.5);
+}
+
+/* Italic book titles in Browse and Library grids and the Browse list. */
+.type-book-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: normal;
+}
+
+/* Author names below book titles, including Vocabulary shelves grouped by book. */
+.type-book-author {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: normal;
+}
+
+/* Quiet book and word counts, list column labels, and page numbers in Contents. */
+.type-metadata {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* Small headings in settings menus, help, and word annotations. */
+.type-ui-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Newsreader display face and tracking for hero titles, including the homepage H1. */
+.type-display {
+  font-family: var(--font-serif);
+  font-size: clamp(2.55rem, 4.55vw, 4.8rem);
+  font-weight: 700;
+  line-height: 0.95;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.04em;
+}
+
+/* Keep italic emphasis at medium weight, as in the second line of the hero. */
+.type-display em {
+  font-weight: 500;
+}
+
+/* Compact hero scale for phones. */
+@media (max-width: 600px) {
+  .type-display {
+    font-size: clamp(2.28rem, 8.6vw, 3.18rem);
+    font-weight: 700;
+  }
 }
 
 /* Fixed print colors for artwork and branded surfaces. */

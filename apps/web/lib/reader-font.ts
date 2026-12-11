@@ -1,6 +1,6 @@
 // Keep the existing storage key for the default serif across saved sessions.
 export const readerFonts = {
-  lora: { label: "Paperback serif", className: "font-reading" },
+  lora: { label: "Paperback serif", className: "font-serif" },
   georgia: { label: "Georgia", className: "font-[family-name:Georgia,serif]" },
   spectral: { label: "Spectral", className: "font-[family-name:var(--font-spectral),serif]" },
   "dm-sans": { label: "DM Sans", className: "font-[family-name:var(--font-dm_sans),sans-serif]" },

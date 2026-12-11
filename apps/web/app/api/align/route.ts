@@ -1,13 +1,16 @@
+import { getBackendToken } from "@/lib/server-api";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
+  const auth = await getBackendToken();
+  if ("error" in auth) return auth.error;
   const { paragraphs, src_lang, tgt_lang } = await req.json();
 
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
   const res = await fetch(`${API_BASE_URL}/align`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       paragraphs,
       src_lang,

@@ -15,6 +15,7 @@ from api.routes import (
     gutenberg_search,
     library,
     page_translations,
+    pdf_demo,
     pronounce,
     read_progress,
     translate,
@@ -54,6 +55,7 @@ app.include_router(documents.router)
 app.include_router(glossary_items.router)
 app.include_router(library.router)
 app.include_router(page_translations.router)
+app.include_router(pdf_demo.router)
 app.include_router(pronounce.router)
 app.include_router(read_progress.router)
 app.include_router(translate.router)

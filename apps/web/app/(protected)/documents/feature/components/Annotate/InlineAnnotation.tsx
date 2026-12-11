@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
 import { Star, X } from "lucide-react";
 
+import { readerFonts, type ReaderFont } from "@/lib/reader-font";
 import { useMessages } from "@/app/hooks/useMessages";
 import { EntrySection } from "@/app/components/EntrySection";
 import { Button } from "@/components/ui/button";
@@ -9,22 +10,25 @@ import { TypingIndicator } from "../Reader/PassageLoading";
 import { useAnnotationSpeech } from "./useAnnotationSpeech";
 import { UsageDetails, WordMetadata, type DefineEntry, type ExplainEntry } from "./AnnotateCard";
 
-export function InlineAnnotation({ anchor, loading, defineData, explainData, tgtLang, referenceLang, isBookmarked, onToggleBookmark, onOpenChange }: {
-  anchor: HTMLElement;
+export function InlineAnnotation({ anchor, readerFont = "lora", compact = false, loading, defineData, explainData, tgtLang, referenceLang, isBookmarked, onToggleBookmark, onOpenChange }: {
+  anchor: HTMLElement | null;
+  readerFont?: ReaderFont;
+  compact?: boolean;
   loading: boolean;
   defineData: DefineEntry | null;
   explainData: ExplainEntry | null;
   tgtLang: string;
   referenceLang: string;
-  isBookmarked: boolean;
-  onToggleBookmark: () => void;
+  isBookmarked: boolean | null;
+  onToggleBookmark?: () => void;
   onOpenChange: (open: boolean) => void;
 }) {
   const m = useMessages();
   const labels = m.reader.annotationCard;
   const bookmarkLabel = isBookmarked ? labels.removeFromGlossary : labels.saveToGlossary;
   const titleId = useId();
-  const form = anchor.textContent || defineData?.form || "";
+  const form = anchor?.textContent || defineData?.form || "";
+  const readingFontClass = readerFonts[readerFont].className;
 
   const headword = useAnnotationSpeech(form);
 
@@ -36,9 +40,11 @@ export function InlineAnnotation({ anchor, loading, defineData, explainData, tgt
     return () => document.removeEventListener("keydown", close);
   }, [onOpenChange]);
 
+  const metadata = (defineData || !loading) && <WordMetadata referenceLang={referenceLang} observe={headword.observe} entry={defineData} form={form} tgtLang={tgtLang} audioFallback={labels.pronounceWord} />;
+
   return (
     <section data-inline-annotation aria-labelledby={titleId}
-      className="col-start-1 min-w-0 self-start space-y-1.5 border border-border p-1.5 font-ui text-sm leading-normal text-foreground [overflow-wrap:anywhere]">
+      className="col-start-1 min-w-0 self-start space-y-1.5 border border-border p-1.5 font-sans text-sm leading-normal text-foreground [overflow-wrap:anywhere]">
       <EntrySection title={labels.definition} action={
           <Button variant="ghost" size="icon-sm" aria-label={m.library.close} title={m.library.close}
               className={`${layout.underlineControl} ${layout.closeUnderline} relative size-6 cursor-pointer text-muted-foreground hover:bg-transparent hover:text-muted-foreground dark:hover:bg-transparent`}
@@ -48,15 +54,15 @@ export function InlineAnnotation({ anchor, loading, defineData, explainData, tgt
         }>
         <div className="px-3 py-2">
           <div className="flex items-center">
-            <p id={titleId} lang={tgtLang} className="min-w-0 font-reading text-2xl font-bold" title={form}>{headword.content}</p>
-            <Button variant="ghost" size="icon-sm" aria-label={bookmarkLabel} title={bookmarkLabel} aria-pressed={isBookmarked}
+            <p id={titleId} lang={tgtLang} className={`min-w-0 text-2xl font-bold ${compact ? "leading-none [text-box-trim:trim-both] [text-box-edge:cap_alphabetic]" : ""} ${readingFontClass}`} title={form}>{headword.content}</p>
+            {onToggleBookmark && <Button variant="ghost" size="icon-sm" aria-label={bookmarkLabel} title={bookmarkLabel} aria-pressed={isBookmarked ?? undefined}
               className={`cursor-pointer hover:bg-transparent dark:hover:bg-transparent ${isBookmarked ? "text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-500" : "text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"}`}
-              disabled={loading || !defineData || !explainData} onClick={onToggleBookmark}>
+              disabled={isBookmarked === null || loading || !defineData || !explainData} onClick={onToggleBookmark}>
               <Star className={isBookmarked ? "fill-amber-400" : "fill-none"} />
-            </Button>
+            </Button>}
           </div>
-          {!loading && <WordMetadata referenceLang={referenceLang} observe={headword.observe} entry={defineData} form={form} tgtLang={tgtLang} audioFallback={labels.pronounceWord} />}
-          {loading ? (
+          {metadata}
+          {loading && !defineData?.gloss ? (
             <div className="mt-1 min-h-[1.55rem]">
               <TypingIndicator label={labels.lookingUp} />
             </div>
@@ -65,12 +71,19 @@ export function InlineAnnotation({ anchor, loading, defineData, explainData, tgt
               {defineData?.gloss || labels.defUnavailable}
             </p>
           )}
-          {defineData?.lemma && defineData.lemma.toLowerCase() !== form.toLowerCase() && (
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">{labels.baseForm} {defineData.lemma}</p>
+          {!compact && defineData?.lemma && defineData.lemma.toLowerCase() !== form.toLowerCase() && (
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              {labels.baseForm} <span lang={tgtLang} className={readingFontClass}>{defineData.lemma}</span>
+            </p>
           )}
         </div>
       </EntrySection>
-      {explainData && <UsageDetails entry={explainData} tgtLang={tgtLang} />}
+      {loading && defineData?.gloss && (
+        <EntrySection title={m.vocabulary.usage}>
+          <div className="px-3 py-2"><TypingIndicator label={labels.lookingUp} /></div>
+        </EntrySection>
+      )}
+      {explainData && <UsageDetails entry={explainData} tgtLang={tgtLang} readingFontClass={readingFontClass} />}
     </section>
   );
 }

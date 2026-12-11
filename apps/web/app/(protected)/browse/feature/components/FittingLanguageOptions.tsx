@@ -31,7 +31,7 @@ export function FittingLanguageOptions({ summary, ...props }: Props) {
   return (
     <>
       <div ref={filterRow} className={style.languageRow}>
-        <span className="font-folio text-xs text-muted-foreground">{props.label}</span>
+        <span className="font-mono text-xs text-muted-foreground">{props.label}</span>
         <div ref={fullNames} className={style.fullLanguageNames} data-hidden={compactNames || undefined}>
           {languageOptions()}
         </div>
@@ -41,7 +41,7 @@ export function FittingLanguageOptions({ summary, ...props }: Props) {
         <Popover>
           <PopoverTrigger className="group cursor-pointer focus-visible:outline-2 focus-visible:outline-ring inline-flex min-h-10 max-w-full items-center gap-3 border-b border-border-strong text-sm">
             <span className="decoration-1 underline-offset-4 group-hover:underline">{props.label}</span>
-            <span className="font-folio text-index-blue">{summary ?? props.selected.map(code => code.toUpperCase()).join(" + ")}</span>
+            <span className="font-mono text-index-blue">{summary ?? props.selected.map(code => code.toUpperCase()).join(" + ")}</span>
             <ChevronDown aria-hidden="true" size={15} className="group-aria-expanded:rotate-180 motion-safe:transition-transform" />
           </PopoverTrigger>
           <PopoverContent align="start" className="w-fit max-w-[calc(100vw-2rem)] rounded-none border-0 p-0">

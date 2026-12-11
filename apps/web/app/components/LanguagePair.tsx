@@ -14,7 +14,7 @@ export function LanguagePair({ reading, reference, compact = false, colorReferen
   const { browse, langs } = useMessages();
   const readingName = getLangLabel(reading, langs);
   const referenceName = reference && getLangLabel(reference, langs);
-  return <span className="inline-flex flex-wrap items-center gap-x-1.5 font-folio text-xs">
+  return <span className="inline-flex flex-wrap items-center gap-x-1.5 font-mono text-xs">
     <span title={`${browse.readingLanguage}: ${readingName}`}
       className={`inline-flex items-center gap-1 font-semibold ${getLangColors(reading)?.text ?? ""}`}>
       <BookOpen aria-hidden="true" size={14} />

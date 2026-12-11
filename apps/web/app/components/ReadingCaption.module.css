@@ -2,12 +2,6 @@
   display: block;
   margin-top: 10px;
   overflow-wrap: anywhere;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  font-size: 16px;
-  font-weight: 500;
-  font-style: italic;
-  line-height: 20px;
-  letter-spacing: normal;
   color: #24231f;
 }
 
@@ -49,12 +43,6 @@
 .author {
   margin-top: 3px;
   overflow-wrap: anywhere;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 400;
-  font-style: normal;
-  line-height: 16px;
-  letter-spacing: normal;
   color: #66645f;
 }
 

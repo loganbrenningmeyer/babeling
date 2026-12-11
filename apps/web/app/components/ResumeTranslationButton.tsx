@@ -69,7 +69,7 @@ export function ResumeTranslationButton({
               rounded-sm px-6 
               bg-primary-subtle text-primary-subtle-foreground
               border border-primary-border/45
-              font-ui font-medium
+              font-sans font-medium
               cursor-pointer
               transition-[transform,border-color,box-shadow] duration-200 ease-out
               hover:border-primary

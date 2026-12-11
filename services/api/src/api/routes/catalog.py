@@ -1,16 +1,20 @@
 """Browse published editions and open one through the normal library membership."""
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import or_, case, select, func, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from api.schemas.align import AlignResponse
+from api.routes.documents import reader_document
+from sqlalchemy.orm import defer
+from api.services.catalog_payloads import catalog_alignment, catalog_image
 from api.auth.users import get_current_app_user
 from api.database.db import get_db
 from api.database.models.catalog import reader_catalog_editions
 from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, CatalogLanguagePair, Document, DocumentImage,
-    DocumentReadProgress, EditorialCover, UserDocuments,
+    DocumentReadProgress, EditorialCover, UserDocuments, DocumentPage, DocumentPageBlock, PageTranslation,
 )
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
@@ -126,9 +130,58 @@ def catalog_cover(book_id: str, db: Session = Depends(get_db)):
     })
 
 
+@router.get("/{book_id}/pages/{page}")
+def published_page(book_id: str, page: int, reading: str, reference: str, db: Session = Depends(get_db)):
+    # Resolve the public identity through the current published pair. Never look
+    # up guest content by an arbitrary document ID or through personal translations.
+    result = db.execute(
+        select(CatalogEdition.display_title, CatalogBook.author, CatalogBook.original_lang, Document, PageTranslation)
+        .options(defer(Document.src_text))
+        .select_from(CatalogEdition)
+        .join(CatalogBook, CatalogBook.book_id == CatalogEdition.book_id)
+        .join(CatalogLanguagePair, (CatalogLanguagePair.book_id == CatalogEdition.book_id)
+              & (CatalogLanguagePair.reading_lang == CatalogEdition.lang))
+        .join(Document, Document.id == CatalogEdition.document_id)
+        .join(DocumentPage, DocumentPage.document_id == Document.id)
+        .outerjoin(PageTranslation, (PageTranslation.document_page_id == DocumentPage.id)
+                   & (PageTranslation.src_lang == reading) & (PageTranslation.tgt_lang == reference))
+        .where(CatalogEdition.book_id == book_id, CatalogEdition.lang == reading,
+               CatalogLanguagePair.reference_lang == reference, DocumentPage.page_number == page)
+        .order_by(PageTranslation.id.desc()).limit(1)
+    ).one_or_none()
+    if result is None:
+        raise HTTPException(404, "Published page not found")
+    title, author, original_lang, doc, translation = result
+    data = catalog_alignment(db, translation) if translation else None
+    reader = reader_document(db, doc, page, book_id, original_lang)
+    reader.title = title
+    reader.author = author
+    reader.cover_url = f"/api/catalog/{book_id}/cover"
+    return dict(document=reader, reference=translation.translated_text if translation else "",
+                alignment=AlignResponse.model_validate(data).model_dump(by_alias=True) if data else None)
+
+
+
+@router.get("/{book_id}/editions/{reading}/images/{image_id}")
+def published_image(book_id: str, reading: str, image_id: int, db: Session = Depends(get_db)):
+    image = db.scalar(select(DocumentImage)
+        .join(CatalogEdition, CatalogEdition.document_id == DocumentImage.document_id)
+        .where(CatalogEdition.book_id == book_id, CatalogEdition.lang == reading,
+               DocumentImage.id == image_id, DocumentImage.media_type.in_(
+                   ("image/png", "image/jpeg", "image/webp", "image/gif", "image/avif")),
+               select(DocumentPageBlock.id).join(DocumentPage)
+               .where(DocumentPageBlock.document_image_id == DocumentImage.id,
+                      DocumentPage.document_id == CatalogEdition.document_id).exists()))
+    if image is None:
+        raise HTTPException(404, "Published illustration not found")
+    return Response(catalog_image(db, image), media_type=image.media_type,
+                    headers={"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"})
+
+
 class OpenEdition(BaseModel):
     reading: str
     reference: str
+    published_document_id: int | None = Field(default=None, gt=0)
 
 
 @router.post("/{book_id}/open")
@@ -141,6 +194,8 @@ def open_edition(book_id: str, choice: OpenEdition, db: Session = Depends(get_db
             (CatalogEdition.lang == choice.reading) & (CatalogLanguagePair.reference_lang == choice.reference),
             (CatalogEdition.lang == choice.reference) & (CatalogLanguagePair.reference_lang == choice.reading),
         ))).all())
+    if choice.published_document_id is not None and editions.get(choice.reading) != choice.published_document_id:
+        raise HTTPException(409, "The published edition has changed. Reopen this page.")
     if choice.reading not in editions:
         raise HTTPException(404, "This language pair is unavailable")
 
@@ -148,12 +203,18 @@ def open_edition(book_id: str, choice: OpenEdition, db: Session = Depends(get_db
     db.scalar(select(AppUser.id).where(AppUser.id == user.id).with_for_update())
     partners = {choice.reading: choice.reference, choice.reference: choice.reading}
     ed = reader_catalog_editions()
-    saved_row = db.execute(select(DocumentReadProgress, ed.c.lang)
+    saved_query = (select(DocumentReadProgress, ed.c.lang)
         .join(ed, ed.c.document_id == DocumentReadProgress.document_id)
         .where(DocumentReadProgress.user_id == user.id, ed.c.book_id == book_id,
                or_(*[(ed.c.lang == lang) & (DocumentReadProgress.tgt_lang == partners[lang])
                      for lang in editions]))
-        .order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()).limit(1)).first()
+    )
+    if choice.published_document_id is not None:
+        # A guest selection pins token indices to this exact edition and direction.
+        saved_query = saved_query.where(DocumentReadProgress.document_id == choice.published_document_id,
+                                        DocumentReadProgress.tgt_lang == choice.reference)
+    saved_row = db.execute(saved_query.order_by(DocumentReadProgress.last_read_at.desc(),
+                                                DocumentReadProgress.id.desc()).limit(1)).first()
     saved, document_lang = saved_row if saved_row else (None, choice.reading)
     doc_id = saved.document_id if saved else editions[choice.reading]
     target = saved.tgt_lang if saved else choice.reference

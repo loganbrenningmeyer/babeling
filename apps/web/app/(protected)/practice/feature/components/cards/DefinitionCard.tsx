@@ -80,7 +80,7 @@ export function DefinitionCard({
                   className="
                     flex items-center justify-center text-center
                     h-full p-0 space-y-2 
-                    break-words font-reading text-4xl font-semibold sm:text-6xl
+                    break-words font-serif text-4xl font-semibold sm:text-6xl
                   "
                 >
                   {practiceItem.definition.form}
@@ -115,7 +115,7 @@ export function DefinitionCard({
                   <div
                     className="
                       flex min-h-full items-center justify-center text-center
-                      font-ui text-xl font-normal leading-7 sm:text-3xl sm:leading-normal
+                      font-sans text-xl font-normal leading-7 sm:text-3xl sm:leading-normal
                     "
                   >
                     {practiceItem.definition.gloss}

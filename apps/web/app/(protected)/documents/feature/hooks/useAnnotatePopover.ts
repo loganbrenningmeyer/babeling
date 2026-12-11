@@ -38,7 +38,7 @@ export type AnnotatePopoverController = {
   defineData: DefineEntry | null;
 
   // bookmarking (local for now)
-  isBookmarked: boolean;
+  isBookmarked: boolean | null;
   onToggleBookmark: () => void;
 
   // interaction
@@ -106,7 +106,7 @@ export function useAnnotatePopover({
   // -------------------------
   // Glossary Items
   // -------------------------
-  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
   // Keep successive saves/removals ordered per word while other notes remain usable.
   const pendingBookmarks = useRef(new Map<string, { desired: boolean; task: Promise<void> }>());
   const activeKey = useRef<string | null>(null);
@@ -232,7 +232,7 @@ export function useAnnotatePopover({
   const onToggleBookmark = useCallback(() => {
     const key = activeKey.current;
     const payload = buildCurrentGlossaryItemSaveRequest();
-    if (!key || !payload) return;
+    if (!key || !payload || !savedGlossaryKeysLoadedRef.current) return;
     const pending = pendingBookmarks.current;
     const desired = !(pending.get(key)?.desired ?? savedGlossaryKeysRef.current.has(key));
     setIsBookmarked(desired);
@@ -300,15 +300,19 @@ export function useAnnotatePopover({
       // -------------------------
       // Hydrate bookmarks from DB
       // -------------------------
-      try {
-        await ensureSavedGlossaryKeysLoaded();
-      } catch (e) {
-        console.error(e);
+      const updateBookmark = () => {
+        if (annotateReqIdRef.current === reqId) {
+          setIsBookmarked(pendingBookmarks.current.get(key)?.desired ?? savedGlossaryKeysRef.current.has(key));
+        }
+      };
+      if (documentId === null) {
+        setIsBookmarked(null);
+      } else if (savedGlossaryKeysLoadedRef.current) {
+        updateBookmark();
+      } else {
+        setIsBookmarked(null);
+        void ensureSavedGlossaryKeysLoaded().then(updateBookmark).catch(console.error);
       }
-
-      if (annotateReqIdRef.current !== reqId) return;
-
-      setIsBookmarked(pendingBookmarks.current.get(key)?.desired ?? savedGlossaryKeysRef.current.has(key));
 
       const contentKey = JSON.stringify([logicalSrcLang, key]);
       const cached = annotationCacheRef.current.get(contentKey);
@@ -325,7 +329,10 @@ export function useAnnotatePopover({
       // -------------------------
       try {
         const res = await annotate(
-          makeAnnotateArgs({ session, srcLang, tgtLang, tgtIdx, isSwapped })
+          makeAnnotateArgs({ session, srcLang, tgtLang, tgtIdx, isSwapped }),
+          preview => {
+            if (annotateReqIdRef.current === reqId) setDefineData(preview);
+          },
         );
 
         if (annotateReqIdRef.current !== reqId) return;
@@ -344,8 +351,7 @@ export function useAnnotatePopover({
       } catch (e) {
         if (annotateReqIdRef.current !== reqId) return;
         console.error(e);
-        setExplainData(null);
-        setDefineData(null);
+        // Keep any dictionary fields already displayed.
 
       } finally {
         if (annotateReqIdRef.current === reqId) setExplanationLoading(false);
@@ -358,8 +364,10 @@ export function useAnnotatePopover({
       srcLang,
       tgtLang,
       isSwapped,
+      ensureSavedGlossaryKeysLoaded,
       pageWordKey,
       logicalTargetToSource,
+      documentId,
       logicalSrcLang,
       logicalTgtLang,
     ]

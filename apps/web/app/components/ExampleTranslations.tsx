@@ -38,7 +38,7 @@ export function ExampleTranslations({ examples, tapToTranslate }: {
                   </button>
                 </PopoverTrigger>
                 <PopoverContent aria-label={m.library.translation} collisionPadding={8} side="top"
-                  className="w-fit max-w-[min(20rem,calc(100vw-1rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto bg-foreground px-3 py-1.5 font-ui text-sm text-background">
+                  className="w-fit max-w-[min(20rem,calc(100vw-1rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto bg-foreground px-3 py-1.5 font-sans text-sm text-background">
                   <p><ExampleText text={ex.source} /></p>
                 </PopoverContent>
               </Popover>
@@ -50,7 +50,7 @@ export function ExampleTranslations({ examples, tapToTranslate }: {
                   </span>
                 </TooltipTrigger>
 
-                <TooltipContent className="text-sm font-ui text-background">
+                <TooltipContent className="text-sm font-sans text-background">
                   <p className="m-0 text-background"><ExampleText text={ex.source} /></p>
                 </TooltipContent>
               </Tooltip>

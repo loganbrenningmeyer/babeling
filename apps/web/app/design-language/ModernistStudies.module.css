@@ -1,0 +1,44 @@
+.guidelines, .studies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.guidelines { margin: 1.5rem 0; }
+.guidelines dt, .studies h3 { font-size: .95rem; font-weight: 600; }
+.guidelines dd, .studies figcaption p { margin-top: .35rem; color: var(--muted-foreground); font-size: .875rem; line-height: 1.55; }
+.studies figcaption { margin-top: .85rem; }
+.plate, .coverPlate { height: 19rem; background: var(--background); color: var(--foreground); border: 1px solid var(--border); display: flex; flex-direction: column; }
+.plate { padding: 1rem; }
+.micro { font: 600 11px/1.4 var(--font-mono); letter-spacing: .055em; text-transform: uppercase; }
+.number { margin-block: auto; font-size: clamp(4.5rem, 7vw, 6rem); line-height: 1; font-weight: 500; letter-spacing: -.075em; font-variant-numeric: tabular-nums; }
+.chapterList button { display: flex; align-items: baseline; gap: 1rem; width: 100%; border-top: 1px solid var(--border); padding: .45rem 0; font-size: .875rem; text-align: left; }
+.studies button { cursor: pointer; }
+.studies button:focus-visible { outline: 2px solid var(--index-blue); outline-offset: 2px; }
+.chapterList button[aria-pressed=true], .layoutControls button[aria-pressed=true] { color: var(--index-blue); font-weight: 600; text-decoration: underline 2px; text-underline-offset: 4px; }
+.studies button:enabled:hover { text-decoration: underline; text-underline-offset: 4px; }
+.layoutControls { display: flex; gap: 1.5rem; margin-block: 1.25rem auto; }
+.layoutControls button { display: grid; gap: .4rem; font-size: .8125rem; text-align: left; }
+.layoutGlyph { display: flex; gap: 3px; width: 36px; height: 26px; }
+.layoutGlyph[data-stacked=true] { flex-direction: column; }
+.layoutGlyph i { flex: 1; background: currentColor; }
+.layoutGlyph i + i { opacity: .35; }
+.excerpt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-height: 7.8rem; align-content: start; }
+.excerpt[data-stacked=true] { grid-template-columns: 1fr; }
+.excerpt > div { border-top: 1px solid var(--foreground); }
+.excerpt p { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.2rem; }
+.cover { flex: 1; position: relative; overflow: hidden; isolation: isolate; background: var(--index-blue); color: var(--background); padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; }
+.coverTitle { font-size: clamp(2.35rem, 4vw, 3.25rem); line-height: 1; font-weight: 650; letter-spacing: -.06em; }
+.art { position: absolute; inset: 18% 5% 25% 12%; z-index: -1; }
+.art i, .art b { display: block; position: absolute; }
+.art i { background: var(--foreground); inset: 0; clip-path: polygon(0 7%, 43% 39%, 53% 66%, 71% 37%, 100% 17%, 76% 57%, 60% 75%, 48% 91%, 42% 72%, 23% 55%); }
+.art b { background: var(--background); inset: 3% 56% 48% 9%; clip-path: polygon(0 15%, 48% 31%, 60% 62%, 100% 0, 72% 70%, 52% 94%, 32% 55%); }
+.cover[data-night=true] { background: var(--foreground); }
+.cover[data-night=true] .art i { inset: 10% 14% auto auto; width: 4.25rem; aspect-ratio: 1; border-radius: 50%; clip-path: none; background: var(--background); }
+.cover[data-night=true] .art b { inset: 30% -10% 0 -16%; background: var(--index-blue); clip-path: polygon(0 82%, 38% 25%, 50% 42%, 50% 4%, 58% 7%, 58% 52%, 100% 100%, 0 100%); }
+.pager { display: flex; align-items: center; justify-content: space-between; padding: 0 .5rem; }
+.pager button { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; color: var(--index-blue); }
+.pager button:disabled { color: var(--muted-foreground); opacity: .45; cursor: default; }
+@media (max-width: 800px) {
+  .studies { grid-template-columns: 1fr; gap: 1.5rem; }
+  .studies figure { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; }
+}
+@media (max-width: 580px) {
+  .guidelines, .studies figure { grid-template-columns: 1fr; }
+  .studies figure { gap: 0; }
+}

@@ -1,7 +1,10 @@
+import json
+from io import BytesIO
+import pymupdf
 import unittest
 from unittest.mock import patch
 
-from fastapi import HTTPException
+from fastapi import HTTPException, UploadFile
 from sqlalchemy import Integer, JSON, MetaData, create_engine
 from sqlalchemy.orm import Session
 
@@ -9,12 +12,13 @@ from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, Document, DocumentImage, DocumentPage, DocumentPageBlock,
     DocumentSection, EditorialCover, PageTranslation, UserDocuments,
 )
+from api.database.models.catalog import CatalogPreviousEdition
 from api.routes import documents
 from api.schemas.documents import DocumentTextSaveRequest
 
 
 class ReaderStartTest(unittest.TestCase):
-    def test_upload_handoff_and_page_reads_share_ids_and_enforce_membership(self):
+    def setUp(self):
         engine = create_engine("sqlite://")
         self.addCleanup(engine.dispose)
         schema = MetaData()
@@ -25,10 +29,43 @@ class ReaderStartTest(unittest.TestCase):
         schema.tables["page_translations"].c.alignment_data.type = JSON()
         CatalogBook.__table__.to_metadata(schema).c.genres.type = JSON()
         CatalogEdition.__table__.to_metadata(schema)
+        CatalogPreviousEdition.__table__.to_metadata(schema)
         EditorialCover.__table__.to_metadata(schema)
         schema.create_all(engine)
 
-        with Session(engine) as db:
+        self.engine = engine
+        self.schema = schema
+
+    def test_pdf_upload_reopens_page_artwork_with_document_permissions(self):
+        with pymupdf.open() as pdf:
+            pdf.new_page().insert_text((40,40), "One.")
+            pdf.new_page().insert_text((40,40), "Two.", fontname="hebo")
+            source = pdf.tobytes()
+        with Session(self.engine) as db:
+            owner, other = (AppUser(clerk_user_id=name) for name in ("owner","other"))
+            db.add_all([owner,other])
+            db.flush()
+            def upload():
+                return documents.create_document_with_file("Paper","en", UploadFile(BytesIO(source),filename="paper.pdf"),db,owner)
+            first = upload()
+            self.assertEqual(upload().document_id, first.document_id)
+            corrected = documents.create_document_with_file("Paper", "fr", UploadFile(BytesIO(source), filename="paper.pdf"), db, owner)
+            self.assertNotEqual(corrected.document_id, first.document_id)
+            self.assertEqual(corrected.reader.src_lang, "fr")
+            second = documents.load_document(first.document_id, db, owner, page_number=2).pages[0]
+            self.assertNotEqual(first.reader.pages[0].pdf_layout_id,second.pdf_layout_id)
+            asset = documents.load_image(first.document_id, second.pdf_layout_id, db, owner)
+            layout = json.loads(asset.body)
+            self.assertEqual(layout["regions"][0]["text"],second.src_text)
+            self.assertTrue(layout["regions"][0]["bold"])
+            self.assertTrue(layout["background"].startswith("data:image/png;base64,"))
+            with self.assertRaises(HTTPException) as denied:
+                documents.load_image(first.document_id,second.pdf_layout_id,db,other)
+            self.assertEqual(denied.exception.status_code,404)
+
+    def test_upload_handoff_and_page_reads_share_ids_and_enforce_membership(self):
+        schema = self.schema
+        with Session(self.engine) as db:
             reader = AppUser(clerk_user_id="reader")
             second_reader = AppUser(clerk_user_id="second")
             db.add_all([reader, second_reader])
@@ -49,9 +86,11 @@ class ReaderStartTest(unittest.TestCase):
                 with self.assertRaises(HTTPException) as denied:
                     documents.load_document(doc_id, db, second_reader, page_number=1)
                 self.assertEqual(denied.exception.status_code, 404)
-                repeated = documents.split_and_save(req, db, second_reader)
-                self.assertEqual(repeated, uploaded)
+                self.assertEqual(documents.split_and_save(req, db, reader), uploaded)
                 segmenter.assert_called_once()
+                independent = documents.split_and_save(req, db, second_reader)
+                self.assertNotEqual(independent.document_id, doc_id)
+                self.assertEqual(independent.reader.total_pages, full.total_pages)
 
                 self.assertIsNone(full.original_lang)
                 self.assertIsNone(full.catalog_book_id)

@@ -1,20 +1,25 @@
-from fastapi import APIRouter
+import json
+import logging
 
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import StreamingResponse
+
+from api.database.auth import get_current_clerk_user_id
 from api.schemas.annotate import (
     AnnotateRequest,
     AnnotateResponse,
     AnnotateDefinitionData,
     AnnotateUsageData,
 )
-from babeling_nlp.define import get_definition_candidates
+from babeling_nlp.define import dictionary_preview, get_definition_candidates
 from babeling_nlp.utils import mark_words, extract_text_group
 from api.services.annotation import generate_card
 
 
-router = APIRouter(prefix="/annotate", tags=["annotate"])
+router = APIRouter(dependencies=[Depends(get_current_clerk_user_id)], prefix="/annotate", tags=["annotate"])
 
 @router.post("")
-def annotate(req: AnnotateRequest):
+def annotate(req: AnnotateRequest, request: Request):
     # -------------------------
     # Extract source / target sentence / paragraph
     # -------------------------
@@ -55,41 +60,35 @@ def annotate(req: AnnotateRequest):
     # Get definition candidate info
     # -------------------------
     tgt_word = req.tgt.words[req.tgt_idx]
-    candidates = get_definition_candidates(tgt_word, req.tgt_lang)
+    streaming = request.headers.get("accept") == "application/x-ndjson"
+    candidates = get_definition_candidates(tgt_word, req.tgt_lang, max_senses=None if streaming else 10)
+    context = dict(src_sentence=src_sentence, src_paragraph=src_paragraph,
+                   tgt_sentence=tgt_sentence, tgt_paragraph=tgt_paragraph)
 
-    res = generate_card(
-        src_lang=req.src_lang,
-        candidates=candidates,
-        tgt_word=tgt_word,
-        tgt_lang=req.tgt_lang,
-        src_marked_sent=src_marked_sent,
-        tgt_marked_sent=tgt_marked_sent,
-    )
+    def complete():
+        card = generate_card(
+            src_lang=req.src_lang, tgt_lang=req.tgt_lang, tgt_word=tgt_word,
+            candidates=[{**entry, "glosses": entry["glosses"][:10]} for entry in candidates],
+            src_marked_sent=src_marked_sent, tgt_marked_sent=tgt_marked_sent,
+        )
+        return AnnotateResponse(
+            definition=AnnotateDefinitionData(**card["definition"], **context),
+            usage=AnnotateUsageData(**card["usage"]),
+        )
 
-    definition_data = res["definition"]
-    usage_data = res["usage"]
+    if not streaming:
+        return complete()
 
-    return AnnotateResponse(
-        definition=AnnotateDefinitionData(
-            # -- Form: Clicked word
-            form=definition_data["form"],
-            pos_form=definition_data["pos_form"],
-            ipa_form=definition_data["ipa_form"],
-            # -- Lemma
-            lemma=definition_data["lemma"],
-            pos_lemma=definition_data["pos_lemma"],
-            ipa_lemma=definition_data["ipa_lemma"],
-            # -- Gloss: Definition
-            gloss=definition_data["gloss"],
-            # -- Source Context
-            src_sentence=src_sentence,
-            src_paragraph=src_paragraph,
-            # -- Target Context
-            tgt_sentence=tgt_sentence,
-            tgt_paragraph=tgt_paragraph,
-        ),
-        usage=AnnotateUsageData(
-            explanation=usage_data["explanation"],
-            examples=usage_data["examples"],
-        ),
-    )
+    def events():
+        preview = dictionary_preview(candidates, req.src_lang)
+        if preview:
+            yield json.dumps({"preview": {"form": tgt_word, **preview, **context,
+                                          "ipa_form": "", "ipa_lemma": ""}}) + "\n"
+        try:
+            yield complete().model_dump_json() + "\n"
+        except Exception:
+            logging.getLogger(__name__).exception("Reader annotation failed")
+            yield json.dumps({"error": "Could not complete the annotation"}) + "\n"
+
+    return StreamingResponse(events(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"})

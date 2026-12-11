@@ -1,4 +1,6 @@
 import logging
+import re
+from collections import Counter
 from itertools import pairwise
 from unicodedata import normalize
 
@@ -141,6 +143,57 @@ def _adjacent_duplicate_issue(
             "only in its own entry and review the dialogue punctuation across both entries.")
 
 
+_CITATION = re.compile(r"\[\s*\d+(?:\s*[,;–—-]\s*\d+)*\s*\]")
+
+
+def _citation_sentences(text, segmenter):
+    pieces = segmenter.split_sents(text)
+    if "[" not in text or len(pieces) < 2:
+        return pieces
+    protected = set()
+    for match in _CITATION.finditer(text):
+        # Keep numeric references with the clause they qualify. A reference
+        # after a finished sentence may instead begin the next sentence.
+        start, end = match.span()
+        before = text[:start].rstrip()
+        if before.endswith((".", "!", "?")) and not before.lower().endswith("et al."):
+            start += 1
+        protected.update(range(start, end))
+        if end < len(text) and text[end] in ".,;:":
+            protected.add(end)
+
+    merged = []
+    cursor = 0
+    for piece in pieces:
+        start = text.find(piece, cursor)
+        if start < 0:
+            return pieces
+        if merged and start in protected:
+            merged[-1] += text[cursor:start] + piece
+        else:
+            merged.append(piece)
+        cursor = start + len(piece)
+    return merged
+
+
+def _citation_spill(request, response):
+    def citations(text):
+        return Counter(re.sub(r"\s+", "", m.group()) for m in _CITATION.finditer(text))
+
+    for src, tgt in zip(request.paragraphs, response.paragraphs):
+        if not any("[" in s.source for s in src.sentences):
+            continue
+        original = [citations(s.source) for s in src.sentences]
+        inventory = set().union(*original)
+        for allowed, sentence in zip(original, tgt.sentences):
+            extra = (citations(sentence.target) - allowed).keys() & inventory
+            if extra:
+                return (f"Paragraph {src.par_id + 1}, sentence {sentence.sent_id + 1} has "
+                        f"an extra citation {sorted(extra)[0]}. Translate only that sentence's "
+                        "source text and keep each reference with its original sentence.")
+    return None
+
+
 def build_translation_request(source_text: str, src_lang: str) -> TranslationRequestPayload:
     # -------------------------
     # Load Segmenter / split into paragraphs & sentences
@@ -153,7 +206,7 @@ def build_translation_request(source_text: str, src_lang: str) -> TranslationReq
     # -- Split paragraphs -> sentences
     par_sents = []
     for par in src_pars:
-        sents = segmenter.split_sents(par)
+        sents = _citation_sentences(par, segmenter)
         par_sents.append(sents)
 
     return TranslationRequestPayload(
@@ -189,7 +242,8 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
         try:
             instructions = prompt if issue is None else f"{prompt}\nReturn the complete corrected translation. {issue}"
             response = translate_segmented(request, instructions)
-            issue = alignment_issue(request, response) or _adjacent_duplicate_issue(request, response)
+            issue = (alignment_issue(request, response) or _adjacent_duplicate_issue(request, response)
+                     or _citation_spill(request, response))
         except InvalidTranslationPayload as exc:
             issue = str(exc)
         if issue is None:
@@ -203,6 +257,11 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
     # -------------------------
     # Build translation response information
     # -------------------------
+    if "BBLMATH" in sanitized_source_text:
+        for original, translated in zip(request.paragraphs, response.paragraphs):
+            for source, target in zip(original.sentences, translated.sentences):
+                if sorted(re.findall(r"BBLMATH\d+X", source.source)) != sorted(re.findall(r"BBLMATH\d+X", target.target)):
+                    target.target = source.source
     target_text = build_target_text(response)
     paragraphs = build_translate_paragraphs(request, response)
 

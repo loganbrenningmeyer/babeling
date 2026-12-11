@@ -147,7 +147,7 @@
   .footer {
     --split-content-width: calc(100cqw - 2 * var(--split-padding) - var(--split-gap));
     --default-column-width: calc((100cqw - 2 * var(--default-split-padding) - var(--split-gap)) / 2);
-    --focused-base-measure: max(calc(31 * var(--reader-type-size, 1.25rem)), var(--default-column-width));
+    --focused-base-measure: max(calc(var(--reader-focus-characters, 31) * var(--reader-type-size, 1.25rem)), var(--default-column-width));
     --focused-measure: calc(var(--focused-base-measure) + 3 * var(--reader-type-size, 1.25rem) * var(--reader-width-step, 0));
     --focused-padding: max(var(--minimum-split-padding), calc((100cqw - var(--focused-measure)) / 2));
     --focused-width: calc(100cqw - 2 * var(--focused-padding));
@@ -449,4 +449,11 @@ button[aria-expanded="true"] > .disclosureChevron {
   }
   [data-reader-study="poster"] .cell > * { min-width: 0; }
   [data-reader-study="poster"] .cell:first-child { font-size: 1.18em; }
+}
+
+@media (width >= 48rem) {
+  .readerFrame[data-pdf-layout] .titleFrame {
+    --default-spread-max-width: 1600px;
+    --reader-focus-characters: 42;
+  }
 }

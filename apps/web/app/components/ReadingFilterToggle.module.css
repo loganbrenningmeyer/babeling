@@ -21,8 +21,9 @@
 }
 
 @media (hover: hover) {
-  .button:hover { text-decoration: underline; text-underline-offset: .25rem; }
+  .button:enabled:hover { text-decoration: underline; text-underline-offset: .25rem; }
 }
 
 .button[aria-pressed="true"] { color: var(--index-blue); }
+.button:disabled { opacity: .5; cursor: default; }
 .button:focus-visible { outline: 2px solid var(--index-blue); outline-offset: 3px; }

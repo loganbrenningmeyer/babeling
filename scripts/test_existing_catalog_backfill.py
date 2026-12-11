@@ -111,7 +111,7 @@ class EntryPointTest(unittest.TestCase):
             self.api, self.worker, dict(worker={"sha256":"fixture"}))))
         identity = {"sha256":"fixture"}
         self.canary = stack.enter_context(patch.object(backfill, "paid_canary", return_value={
-            "worker":identity, "files":runtime.worker_files(identity), "task":"ta-fixture", "reader_version":2}))
+            "worker":identity, "files":runtime.worker_files(identity), "task":"ta-fixture", "reader_version":runtime.READER_ALIGNMENT_VERSION}))
         stack.enter_context(patch("parallel_catalog.time.sleep"))
         self.bundle = self.out/"bundles/sample"
         self.start = lambda: backfill.execute(SimpleNamespace(action="run",book=None))
@@ -224,7 +224,7 @@ class EntryPointTest(unittest.TestCase):
             return SimpleNamespace(returncode=0, stdout="\n".join(lines))
         with patch.object(runtime.subprocess, "run", side_effect=matching):
             receipt = runtime.paid_canary(self.worker, {"sha256":"fixture"})
-        self.assertEqual((receipt["task"], receipt["reader_version"]), ("ta-test", 2))
+        self.assertEqual((receipt["task"], receipt["reader_version"]), ("ta-test", runtime.READER_ALIGNMENT_VERSION))
         lookup.return_value = "ta-another-worker"
         with patch.object(runtime.subprocess, "run", side_effect=matching):
             with self.assertRaisesRegex(ValueError, "differs from verified task"):

@@ -51,7 +51,7 @@ export function WordMetadata({ referenceLang, entry, form, tgtLang, audioFallbac
 }) {
   const part = entry && isUiLang(referenceLang) ? partOfSpeechLabel(entry.posForm, referenceLang) : "";
   return (
-    <div className="flex flex-wrap items-center gap-x-2 font-ui text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-2 font-sans text-muted-foreground">
       {part && <i lang={referenceLang}>{part}</i>}
       {part && entry?.ipaForm && <span aria-hidden="true">·</span>}
       {entry?.ipaForm && <span>{entry.ipaForm}</span>}
@@ -61,7 +61,11 @@ export function WordMetadata({ referenceLang, entry, form, tgtLang, audioFallbac
   );
 }
 
-function AnnotationExample({ example, tgtLang }: { example: ExplainExample; tgtLang: string }) {
+function AnnotationExample({ example, tgtLang, readingFontClass }: {
+  example: ExplainExample;
+  tgtLang: string;
+  readingFontClass: string;
+}) {
   const labels = useMessages().reader.annotationCard;
   const { player } = useDefinitionPlayback();
   const audioKey = useId();
@@ -84,8 +88,8 @@ function AnnotationExample({ example, tgtLang }: { example: ExplainExample; tgtL
       }}>
         {/* The inline trigger wraps with the prose. Its end padding reserves the playback button’s space on the last line. */}
         <PopoverAnchor asChild>
-          <span role="button" tabIndex={0} aria-expanded={visible} aria-controls={visible ? translationId : undefined}
-            className="cursor-pointer pe-8 text-start underline decoration-dotted decoration-muted-foreground/55 underline-offset-4"
+          <span role="button" lang={tgtLang} tabIndex={0} aria-expanded={visible} aria-controls={visible ? translationId : undefined}
+            className={cn("cursor-pointer pe-8 text-start underline decoration-dotted decoration-muted-foreground/55 underline-offset-4", readingFontClass)}
             onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(true); }}
             onPointerLeave={() => setPreview(false)}
             onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(true); }}
@@ -106,7 +110,7 @@ function AnnotationExample({ example, tgtLang }: { example: ExplainExample; tgtL
             if (event.target instanceof Element && event.target.closest("[aria-controls]")?.getAttribute("aria-controls") === translationId) event.preventDefault();
           }}
           className={cn(
-            "w-fit max-w-[min(22rem,calc(100vw-1rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto border-0 bg-foreground px-3 py-1.5 font-ui text-sm text-background",
+            "w-fit max-w-[min(22rem,calc(100vw-1rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto border-0 bg-foreground px-3 py-1.5 font-sans text-sm text-background",
             // The slide-in crosses the example's edge and can interrupt its hover.
             !pinned && "pointer-events-none data-[state=open]:animate-none data-[state=closed]:animate-none"
           )}>
@@ -122,7 +126,11 @@ function AnnotationExample({ example, tgtLang }: { example: ExplainExample; tgtL
   );
 }
 
-export function UsageDetails({ entry, tgtLang }: { entry: ExplainEntry; tgtLang: string }) {
+export function UsageDetails({ entry, tgtLang, readingFontClass }: {
+  entry: ExplainEntry;
+  tgtLang: string;
+  readingFontClass: string;
+}) {
   const m = useMessages();
   if (!entry.explanation.trim() && !entry.examples.length) return null;
 
@@ -130,14 +138,14 @@ export function UsageDetails({ entry, tgtLang }: { entry: ExplainEntry; tgtLang:
     <EntrySection title={m.vocabulary.usage}>
       <div className="space-y-2 px-3 py-2">
         {entry.explanation.trim() && (
-          <div className="prose prose-sm max-w-none font-ui text-foreground prose-strong:text-foreground">
+          <div className="prose prose-sm max-w-none font-sans text-foreground prose-strong:text-foreground">
             <ReactMarkdown>{entry.explanation}</ReactMarkdown>
           </div>
         )}
         {entry.examples.length > 0 && (
           <ul role="list" aria-label={m.reader.annotationCard.examples} className="list-none space-y-2">
             {entry.examples.map((example, index) => (
-              <AnnotationExample key={index} example={example} tgtLang={tgtLang} />
+              <AnnotationExample key={index} example={example} tgtLang={tgtLang} readingFontClass={readingFontClass} />
             ))}
           </ul>
         )}

@@ -14,6 +14,7 @@ delete_tables.sh
 init_db.sh
 reset_db.sh
 *.md
+!/tools/font-hover/README.md
 *.pdf
 *.epub
 *.Identifier

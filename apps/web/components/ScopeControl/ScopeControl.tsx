@@ -27,7 +27,7 @@ export function ScopeControl<T extends string>({ enabled, disabled, icon, toggle
       toggleTitle={toggleTitle} settingsLabel={settingsLabel} onToggle={onToggle}
       mirrorOnMobile={mirrorOnMobile} wide={Boolean(children)}>
       <fieldset className={styles.choices}>
-        <legend className="font-folio">
+        <legend className="font-mono">
           <span className={`${styles.headingTint} ${styles.clickHeading}`}>{heading.click}</span>
           <span className={`${styles.headingTint} ${styles.tapHeading}`}>{heading.tap}</span>
         </legend>

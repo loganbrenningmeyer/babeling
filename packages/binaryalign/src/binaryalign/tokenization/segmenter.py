@@ -1,3 +1,4 @@
+from bisect import bisect_left
 import re
 import spacy
 
@@ -9,6 +10,70 @@ NLP_LANGS = {
     "es": "es_core_news_sm",
     "de": "de_core_news_sm"
 }
+
+
+# Bound a dot run to a single line. Longer runs can be ornamental dividers.
+_DOT_RUN = re.compile(r"\.(?:[ \t\u00a0\u202f]*\.){2,}")
+_CONNECTOR = re.compile(r"(?<=[^\W\d_])[-‐‑](?=[^\W\d_])")
+_OPENING_MARKS = {"en": "“", "fr": "«—", "de": "„»", "es": "«¿¡—", "it": "«—"}
+_CLOSING_QUOTES = {"en": "”", "fr": "»", "de": "“«", "es": "»", "it": "»"}
+_INLINE_SPACE = " \t\u00a0\u202f"
+_ITALIAN_ELISION = re.compile(r"\bch(['’])(?=io\b)", re.IGNORECASE)
+
+
+def _repair_sentence_starts(text, starts, lang, finite_verbs):
+    """Repair proposed offsets within a paragraph without rewriting its characters."""
+    boundaries = set(starts)
+    for match in _CONNECTOR.finditer(text):
+        # Both character offsets border the same single-character connector.
+        boundaries.difference_update(match.span())
+    if lang == "it":
+        for match in _ITALIAN_ELISION.finditer(text):
+            boundaries.difference_update(match.span(1))
+
+    for match in _DOT_RUN.finditer(text):
+        dots = match.group()
+        if dots.count(".") != 3:
+            continue
+        end = match.end()
+        while end < len(text) and text[end] in _INLINE_SPACE:
+            end += 1
+        # A boundary after the complete mark (or the end of the paragraph)
+        # already settles which side the next words belong to.
+        # A dot run embedded between letters can also interrupt a word or
+        # clause. Keep a model decision at the outer edge if one exists.
+        embedded = (match.start() > 0 and text[match.start() - 1].isalpha()
+                    and text[match.end():match.end() + 1].islower())
+        if end in boundaries or end == len(text) or embedded:
+            boundaries.difference_update(range(match.start() + 1, match.end()))
+
+    ordered = sorted(boundaries)
+    kept = ordered[:1]
+    for previous, start in zip(ordered, ordered[1:]):
+        left = text[previous:start].rstrip(_INLINE_SPACE)
+        # An isolated Spanish inverted mark starts an utterance anywhere.
+        # Keep its preceding sentence boundary when joining the word after it.
+        if lang == "es" and left in {"¡", "¿"} and text[start].isalpha():
+            continue
+        # Attach other detached openers only at the beginning of the paragraph.
+        # A dash between two complete utterances can introduce a new speaker.
+        if (previous == ordered[0] and len(left) == 1
+                and left in _OPENING_MARKS[lang] and text[start].isalpha()):
+            continue
+        if start == ordered[-1] and left.endswith((".", "!", "?", "…")):
+            tail = text[start:].rstrip()
+            if len(tail) == 1 and tail in _CLOSING_QUOTES[lang]:
+                continue
+        if left.endswith((",", ";")):
+            continue
+        if lang in {"it", "de"} and left.endswith(":") and text[start].islower():
+            # A finite verb in the introducing clause distinguishes running
+            # prose from common noun labels. Morphology is already available.
+            verb = bisect_left(finite_verbs, previous)
+            if verb < len(finite_verbs) and finite_verbs[verb] < start and not left[:-1].isupper():
+                continue
+        kept.append(start)
+    return kept
 
 
 class Segmenter:
@@ -102,16 +167,14 @@ class Segmenter:
     def split_sents(self, text: str) -> list[str]:
         """Split sentences using the language model's sentence boundaries."""
         doc = self.nlp(text)
-        sentences = []
-        for span in doc.sents:
-            start = span.start_char
-            # A predicted sentence boundary can land inside a hyphenated verb
-            # (Méfiez|-vous). Join only when the original characters touch.
-            if sentences and start and re.match(r"-[^\W\d_]", text[start:start+2]) and text[start-1].isalpha():
-                sentences[-1] += span.text.rstrip()
-            elif span.text.strip():
-                sentences.append(span.text.strip())
-        return sentences
+        starts = [span.start_char + len(span.text) - len(span.text.lstrip())
+                  for span in doc.sents if span.text.strip()]
+        lang = self.nlp.lang
+        finite_verbs = []
+        if lang in {"it", "de"} and ":" in text:
+            finite_verbs = [token.idx for token in doc if "Fin" in token.morph.get("VerbForm")]
+        starts = _repair_sentence_starts(text, starts, lang, finite_verbs)
+        return [text[start:end].strip() for start, end in zip(starts, starts[1:] + [len(text)])]
     
     @staticmethod
     def split_sents_punct(text: str) -> list[str]:
@@ -270,48 +333,20 @@ class Segmenter:
 
     def split_pages(self, text: str, max_chars: int=2500) -> list[str]:
         """Paginate at paragraph boundaries, allowing a page to exceed the character target."""
-        # -------------------------
-        # Normalize whitespace / split into pars[sents]
-        # -------------------------
-        text = self.normalize_text(text)
-        par_sents = self.split_par_sents(text)
-
-        # -------------------------
-        # Build each page until max_chars
-        # -------------------------
-        pages: list[str] = []
-        cur_sents: list[str] = []
-        cur_len = 0
-
-        for par in par_sents:
-            # -- Keep paragraphs on the same page
-            page_break = False
-
-            for sent in par:
-                sent_len = len(sent) + 1    # space/newline
-
-                # -- At > max_chars, build page and append
-                if cur_len + sent_len > max_chars:
-                    page_break = True
-                
-                # -- Add sentence to page
-                cur_sents.append(sent)
-                cur_len += sent_len
-
-            # -- Create page and move to next one
-            if page_break:
-                pages.append(" ".join(cur_sents).strip())
-                cur_sents = []
-                cur_len = 0
-            # -- Preserve paragraph break inside page
-            else:
-                cur_sents.append("\n\n")
-                cur_len += 2
-
-        last_page = " ".join(cur_sents).strip()
-        if last_page:
-            pages.append(last_page)
-
+        # Pagination only groups paragraphs. Keep their punctuation and line
+        # breaks for the language-aware sentence splitter in the request builder.
+        pages = []
+        paragraphs = []
+        length = 0
+        for paragraph in self.split_pars(text):
+            length += len(paragraph) + (2 if paragraphs else 0)
+            paragraphs.append(paragraph)
+            if length > max_chars:
+                pages.append("\n\n".join(paragraphs))
+                paragraphs = []
+                length = 0
+        if paragraphs:
+            pages.append("\n\n".join(paragraphs))
         return pages
 
     def normalize_text(self, text: str):

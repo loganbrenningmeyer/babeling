@@ -1,3 +1,4 @@
+import json
 import math
 import mimetypes
 from itertools import groupby
@@ -8,6 +9,8 @@ import pymupdf
 
 from .document import PdfBlock, PdfDocument, PdfImage, PdfPage, PdfSection
 from .figures import render_labelled_figures
+from api.utils import strip_control_chars
+from .preview import page_geometry
 from .paragraphs import paragraph_blocks
 
 FALLBACK_IMAGE_RENDER_SCALE = 2.0
@@ -32,6 +35,7 @@ class PdfParser:
         *,
         pdf_bytes: bytes | None = None,
         pdf_path: str | Path | None = None,
+        reader_layout: bool = False,
     ) -> PdfDocument | None:
         """
         1) Read PDF with PyMuPDF
@@ -76,10 +80,19 @@ class PdfParser:
                 page = doc.load_page(page_index)
                 section = self.pick_section_for_page(page.number + 1, raw_sections)
 
-                blocks, page_images = self.extract_page_blocks(
-                    doc=doc,
-                    page=page,
-                )
+                if reader_layout:
+                    layout = page_geometry(doc, page_index + 1)
+                    for region in layout["regions"]:
+                        if region["kind"] == "text":
+                            region["text"] = (strip_control_chars(region["text"]) or "").strip()
+                    layout["regions"] = [r for r in layout["regions"] if r["kind"] != "text" or r["text"]]
+                    blocks = [PdfBlock(type="text", block_index=i, tag="p", text=r["text"])
+                              for i, r in enumerate(layout["regions"]) if r["kind"] == "text"]
+                    key = f"pdf-layout:{page_index + 1}"
+                    payload = json.dumps(layout, ensure_ascii=False, separators=(",", ":")).encode()
+                    page_images = {key: PdfImage(key, key, "application/vnd.babeling.pdf-geometry+json", len(payload), payload)}
+                else:
+                    blocks, page_images = self.extract_page_blocks(doc=doc, page=page)
 
                 for image_key, image in page_images.items():
                     images[image_key] = image

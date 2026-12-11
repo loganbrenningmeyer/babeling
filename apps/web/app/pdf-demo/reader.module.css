@@ -1,0 +1,82 @@
+.main {
+  color: var(--foreground);
+  height: calc(100dvh - 4rem - 1px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--background);
+}
+.toolbar {
+  display: flex;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.65rem max(1rem, 3vw);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.toolbar h1 {
+  font:
+    500 1.25rem/1.2 Georgia,
+    serif;
+  margin-right: auto;
+}
+.toolbar button,
+.toolbar select,
+.upload {
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+}
+.toolbar button[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.toolbar button:disabled {
+  opacity: 0.45;
+}
+.tools {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.hint {
+  font-size: 0.85rem;
+  padding: 0.35rem max(1rem, 3vw);
+  color: var(--muted-foreground);
+}
+.reader {
+  flex: 1;
+  min-height: 0;
+  --minimum-split-padding: 1rem;
+}
+.upload {
+  position: relative;
+  overflow: hidden;
+}
+.upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.upload:focus-within {
+  outline: 2px solid currentColor;
+}
+.original {
+  font-size: 0.85rem;
+  padding: 0.25rem max(1rem, 3vw);
+  max-height: 42vh;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+}
+.original summary {
+  cursor: pointer;
+}
+.original img {
+  width: min(100%, 46rem);
+  margin: auto;
+}

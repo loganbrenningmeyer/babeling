@@ -11,7 +11,7 @@ export function PlaybackRateSettings({ label, local }: {
   const speedGroup = useId();
   return (
     <fieldset className={styles.choices}>
-      <legend className="font-folio"><span className={styles.headingTint}>{label}</span></legend>
+      <legend className="font-mono"><span className={styles.headingTint}>{label}</span></legend>
       <div className={styles.rates}>
         {playbackSpeeds.map(rate => (
           <label key={rate}>

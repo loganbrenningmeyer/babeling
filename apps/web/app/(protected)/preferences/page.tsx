@@ -38,10 +38,10 @@ function PreferenceField({ id, label, description, value, groups, disabled, onCh
           className="w-full cursor-pointer rounded-none border-border-strong bg-background shadow-none hover:[&_:is([data-choice],[data-language-name])]:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-index-blue focus-visible:ring-0 dark:bg-background dark:hover:bg-background data-[state=open]:[&>svg]:rotate-180">
           <SelectValue id={id + "-value"} />
         </SelectTrigger>
-        <SelectContent align="end" position="popper" collisionPadding={12} className="font-ui">
+        <SelectContent align="end" position="popper" collisionPadding={12} className="font-sans">
           {groups.map(({ heading, options }) => (
             <SelectGroup key={heading} className="border border-border [&+&]:mt-2">
-              <SelectLabel className={`${menu.headingTint} font-folio text-[11px] font-semibold`}>{heading}</SelectLabel>
+              <SelectLabel className={`${menu.headingTint} type-ui-label`}>{heading}</SelectLabel>
               {options.map(option => (
                 <SelectItem key={option.value} value={option.value} textValue={option.label}
                   className="min-h-9 cursor-pointer rounded-none border-t border-border data-[state=checked]:bg-muted data-[highlighted]:bg-accent data-[state=checked]:[&_:is([data-choice],[data-language-name])]:underline decoration-2 underline-offset-4">
@@ -59,7 +59,7 @@ function PreferenceField({ id, label, description, value, groups, disabled, onCh
 function PreferenceSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid border-t border-border-strong pb-5 lg:grid-cols-[minmax(13rem,1fr)_2fr] lg:gap-10 lg:pb-8">
-      <h2 className="pt-3 font-reading text-2xl">{title}</h2>
+      <h2 className="pt-3 font-serif text-2xl">{title}</h2>
       <div className="min-w-0 divide-y divide-border">{children}</div>
     </section>
   );
@@ -100,9 +100,9 @@ export default function PreferencesPage() {
   }
 
   return (
-    <div className={`${layout.pageGutter} min-h-screen pb-12 font-ui`}>
+    <div className={`${layout.pageGutter} min-h-screen pb-12 font-sans`}>
       <div className={layout.pageContent}>
-        <header className={layout.masthead}><h1>{m.nav.preferences}</h1></header>
+        <header className={layout.masthead}><h1 className="type-page-title">{m.nav.preferences}</h1></header>
         <PreferenceSection title={p.languageDefaultsTitle}>
           <PreferenceField id="preferred-src-lang" label={p.preferredSourceLabel} description={p.preferredSourceDescription}
             value={srcLang ?? "none"} disabled={loading} groups={[{ heading: p.preferredSourceLabel, options: languageOptions }]}

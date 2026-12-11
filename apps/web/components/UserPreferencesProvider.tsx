@@ -8,6 +8,7 @@ import React, {
   useLayoutEffect,
   useRef,
 } from "react";
+import { useAuth } from "@clerk/nextjs";
 
 import { isUiLang } from "@/app/i18n/locales";
 import { isReaderFont, type ReaderFont } from "@/lib/reader-font";
@@ -54,6 +55,7 @@ export function UserPreferencesProvider({
   initialTheme?: ThemePref;
   children: React.ReactNode;
 }) {
+  const { isSignedIn } = useAuth();
   const [uiLang, setUiLangState] = useState(initialUiLang);
   const [srcLang, setSrcLangState] = useState<string | null>(null);
   const [tgtLang, setTgtLangState] = useState<string | null>(null);
@@ -90,6 +92,7 @@ export function UserPreferencesProvider({
   }>;
 
   const patchPrefs = (partial: UserPrefsPatch) => {
+    if (!isSignedIn) return;
     return fetch("/api/user_preferences", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -101,6 +104,8 @@ export function UserPreferencesProvider({
   // Initial fetch from DB
   // -------------------------
   useEffect(() => {
+    if (!isSignedIn) return;
+
     // Prevent state updates after unmounting component
     let cancelled = false;
 
@@ -136,7 +141,7 @@ export function UserPreferencesProvider({
     return () => {
       cancelled = true;
     };
-  }, [browserLang]);
+  }, [browserLang, isSignedIn]);
 
   // -------------------------
   // Set <html lang={uiLang}> for screen reader accessibility
@@ -185,10 +190,12 @@ export function UserPreferencesProvider({
   };
 
   function saveLanguage(partial: Pick<UserPrefsPatch, "preferred_src_lang" | "preferred_tgt_lang">) {
+    if (!isSignedIn) return;
+
     // Both preferences must stay distinct, so persist changes in interaction order.
     const save = languageSave.current.then(async () => {
       const res = await patchPrefs(partial);
-      if (!res.ok) return;
+      if (!res?.ok) return;
       const data = await res.json();
       savedLanguages.current = { src: data.preferred_src_lang, tgt: data.preferred_tgt_lang };
     });
@@ -229,7 +236,7 @@ export function UserPreferencesProvider({
   // Apply the new reader font after the save succeeds so a failed save keeps the prior choice.
   const setReaderFont = async (next: ReaderFont) => {
     const res = await patchPrefs({ reader_font: next });
-    if (!res.ok) throw new Error("Failed to save reader font");
+    if (!res?.ok) throw new Error("Failed to save reader font");
     setReaderFontState(next);
   };
 
@@ -248,7 +255,7 @@ export function UserPreferencesProvider({
     setSrcLang,
     setTgtLang,
     setTheme,
-    loading,
+    loading: isSignedIn === undefined || (isSignedIn && loading),
   };
 
   return (

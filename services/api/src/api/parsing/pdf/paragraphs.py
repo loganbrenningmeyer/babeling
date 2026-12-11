@@ -1,6 +1,7 @@
 """Recover paragraphs from adjacent lines of horizontal PDF text."""
 
 import itertools
+from collections import Counter
 import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
@@ -25,6 +26,7 @@ class Line:
     size: float
     font: str
     prose: bool
+    bold: bool
 
 
 def _bounds(first: BBox, second: BBox) -> BBox:
@@ -44,7 +46,30 @@ def _visual_lines(raw_block: dict[str, Any]) -> Iterator[Line]:
         if not text:
             continue
         # Use the dominant span so an inline emphasis or footnote need not end a paragraph.
-        style = max(spans, key=lambda s: len(s["text"].strip()))
+        counts = Counter()
+        for span in spans:
+            counts[span["font"]] += len(span["text"].strip())
+        style = max(spans, key=lambda s: (counts[s["font"]], len(s["text"].strip())))
+        # For a run-in heading, take the same-size regular prose after the
+        # bold lead-in as the paragraph's style. The original spans still
+        # supply the bolding in both panes.
+        runs = [
+            part
+            for span in spans
+            for part in span.get("style_spans", [span])
+            if any(char.isalpha() for char in part["text"])
+        ]
+        if runs and runs[0]["flags"] & 16:
+            heading = runs[0]
+            style = next(
+                (
+                    run for run in runs[1:]
+                    if not run["flags"] & 16
+                    and abs(run["size"] - heading["size"]) < 0.1 * heading["size"]
+                    and abs(run["origin"][1] - heading["origin"][1]) < 0.2 * heading["size"]
+                ),
+                style,
+            )
         line = Line(
             text,
             tuple(raw["bbox"]),
@@ -52,6 +77,7 @@ def _visual_lines(raw_block: dict[str, Any]) -> Iterator[Line]:
             style["size"],
             style["font"],
             tuple(raw["dir"]) == (1, 0) and not (style["flags"] & 8),  # monospaced
+            bool(style["flags"] & 16),
         )
         # TeX can emit a new PyMuPDF line after a wide inter-sentence space.
         if (
@@ -64,8 +90,15 @@ def _visual_lines(raw_block: dict[str, Any]) -> Iterator[Line]:
             )
         ):
             gap = line.bbox[0] - pending.bbox[2]
+            # Some PDFs emit the bold lead-in and the same-line prose as
+            # separate fragments. The regular fragment sets continuation.
+            continuation = line if (
+                pending.bold and not line.bold
+                and abs(line.size - pending.size) < 0.1 * pending.size
+                and any(char.isalpha() for char in line.text)
+            ) else pending
             pending = replace(
-                pending,
+                continuation,
                 text=pending.text + " " + line.text,
                 bbox=_bounds(pending.bbox, line.bbox),
                 prose=pending.prose and line.prose and gap < 1.5 * line.size,

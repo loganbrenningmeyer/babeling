@@ -55,7 +55,7 @@ export function GlossaryItemFront({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 space-y-1">
               {/* Form */}
-              <div className="truncate font-reading text-sm font-semibold leading-tight sm:text-lg">
+              <div className="truncate font-serif text-sm font-semibold leading-tight sm:text-lg">
                 {glossaryItem.definition.form.toLowerCase()}
               </div>
               {/* POS */}
@@ -63,7 +63,7 @@ export function GlossaryItemFront({
                 <div
                   className="
                     h-6 inline-flex 
-                    font-ui text-xs text-warning-subtle-foreground sm:text-md
+                    font-sans text-xs text-warning-subtle-foreground sm:text-md
                 ">
                   {glossaryItem.definition.posForm}
                 </div>
@@ -74,7 +74,7 @@ export function GlossaryItemFront({
           {/* -------------------------
           //* Definition
           //* ------------------------- */}
-          <p className="line-clamp-2 font-ui text-xs sm:text-sm">
+          <p className="line-clamp-2 font-sans text-xs sm:text-sm">
             {glossaryItem.definition.gloss}
           </p>
           {/* -------------------------
@@ -84,7 +84,7 @@ export function GlossaryItemFront({
             <Separator />
             <div className="flex items-center justify-between gap-2">
               {/* from {document title} */}
-              <p className="line-clamp-2 min-w-0 font-ui text-[11px] text-muted-foreground sm:text-xs">
+              <p className="line-clamp-2 min-w-0 font-sans text-[11px] text-muted-foreground sm:text-xs">
                 {`${m.library.from} `}
                 <span className="italic">
                   {glossaryItem.documentTitle}

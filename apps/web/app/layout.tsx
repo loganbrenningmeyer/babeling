@@ -12,7 +12,7 @@ import { UserPreferencesProvider } from "@/components/UserPreferencesProvider";
 import { AppNav } from "@/components/AppNav";
 import { getInitialPreferences } from "@/lib/server-api";
 
-import { Inter, Source_Sans_3, Spectral } from "next/font/google";
+import { Inter, Newsreader, Source_Sans_3, Spectral } from "next/font/google";
 import localFont from "next/font/local";
 
 // DM Sans remains available as an explicit reader preference.
@@ -33,6 +33,13 @@ const sourceSans = Source_Sans_3({
 const inter = Inter({
   subsets: ["latin"], variable: "--font-inter", display: "swap", preload: false,
 });
+const newsreader = Newsreader({
+  subsets: ["latin", "latin-ext"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
 
 export default async function RootLayout({
   children,
@@ -52,17 +59,25 @@ export default async function RootLayout({
     <html
       lang={initialUiLang}
       suppressHydrationWarning
-      className={`${uiFontVariables} ${dm_sans.variable} ${spectral.variable} ${sourceSans.variable} ${inter.variable}${initialTheme === "dark" ? " dark" : ""}`}
+      className={`
+        ${uiFontVariables}
+        ${dm_sans.variable}
+        ${spectral.variable}
+        ${sourceSans.variable}
+        ${inter.variable}
+        ${newsreader.variable}
+        ${initialTheme === "dark" ? " dark" : ""}
+      `}
     >
       <head>
         {initialTheme === "system" && <script dangerouslySetInnerHTML={{ __html:
           'document.documentElement.classList.toggle("dark",matchMedia("(prefers-color-scheme: dark)").matches)'
         }} />}
       </head>
-      <body className="font-ui min-h-screen antialiased">
+      <body className="font-sans min-h-screen antialiased">
         <ClerkProvider
           afterSignOutUrl="/"
-          signUpForceRedirectUrl="/reading-setup"
+          signUpFallbackRedirectUrl="/reading-setup"
         >
           <UserPreferencesProvider key={themeKey} themeKey={themeKey} hasInitialTheme={isTheme(localTheme) || !!prefs}
             initialPageStyle={savedReaderStyle ? readPageStyle(savedReaderStyle) : undefined} browserLang={browserLang} initialUiLang={initialUiLang} initialTheme={initialTheme}>

@@ -1,3 +1,4 @@
+import { FormulaWord } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 import { type clusterLines, renderLines, indentStyle, runStyle, type tokenPresentation } from "../Reader/epubDisplay";
 import { Fragment, useState } from "react";
 import type { ObservePronunciation } from "@/app/hooks/usePronunciation";
@@ -91,8 +92,8 @@ export function ListenText({ lines, presentation, clusters, words, spaces, offse
                 data-speaking={spoken && cluster.start >= spoken.start && cluster.end <= spoken.end || undefined}>
                 {cluster.beforeWord}
                 {cue && cluster.wordText && cluster.start >= cue.first && cluster.start <= cue.last
-                  ? <span className={highlightClassName}>{cluster.wordText}</span>
-                  : cluster.wordText}
+                  ? <span className={highlightClassName}>{cluster.wordText.includes("BBLMATH") ? <FormulaWord text={cluster.wordText} /> : cluster.wordText.includes("BBLMATH") ? <FormulaWord text={cluster.wordText}/> : cluster.wordText}</span>
+                  : cluster.wordText.includes("BBLMATH") ? <FormulaWord text={cluster.wordText}/> : cluster.wordText}
                 {cluster.afterWord}
               </span>
               {cluster !== fragmentEnd && afterSpace(cluster, fragment[i + 1])}

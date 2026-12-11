@@ -43,6 +43,7 @@ class DocumentSectionOut(BaseModel):
 
 
 class DocumentPageOut(BaseModel):
+    pdf_layout_id: int | None = None
     id: int
     page_number: int
     src_text: str

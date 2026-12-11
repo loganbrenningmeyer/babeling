@@ -1,3 +1,4 @@
+import hashlib
 import unittest
 from dataclasses import replace
 from io import BytesIO
@@ -13,6 +14,9 @@ from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, Document, DocumentImage, DocumentPage, DocumentPageBlock,
     DocumentSection, EditorialCover, PageTranslation, UserDocuments,
 )
+from api.database.models import DocumentReadProgress, GlossaryItem
+from api.database.models.document_read_progress import ReaderPage
+from api.routes.library import delete_library_document
 from api.database.models.catalog import CatalogPreviousEdition
 from api.parsing.epub import EpubBlock, EpubDocument, EpubImage, EpubSection
 from api.routes.documents import create_document_with_file, load_document, load_image
@@ -22,12 +26,17 @@ class EpubReuploadTests(unittest.TestCase):
     def setUp(self):
         engine = create_engine("sqlite://")
         self.addCleanup(engine.dispose)
+        with engine.connect() as connection:
+            connection.exec_driver_sql("PRAGMA foreign_keys=ON")
         schema = MetaData()
         for model in (AppUser, Document, DocumentImage, DocumentPage, DocumentPageBlock,
-                      DocumentSection, PageTranslation, UserDocuments):
+                      DocumentSection, PageTranslation, UserDocuments, DocumentReadProgress, GlossaryItem):
             table = model.__table__.to_metadata(schema)
             # SQLite autoincrements INTEGER primary keys and stores JSON as text.
             table.c.id.type = Integer()
+        ReaderPage.__table__.to_metadata(schema).c.alignment_data.type = JSON()
+        for column in ("examples", "context_alignment"):
+            schema.tables["glossary_items"].c[column].type = JSON()
         schema.tables["page_translations"].c.alignment_data.type = JSON()
         CatalogBook.__table__.to_metadata(schema).c.genres.type = JSON()
         CatalogEdition.__table__.to_metadata(schema)
@@ -42,6 +51,66 @@ class EpubReuploadTests(unittest.TestCase):
         db.flush()
 
         self.db, self.user = db, user
+
+    def test_delete_shared_legacy_upload_and_reparse_identical_file(self):
+        db, user = self.db, self.user
+        other = AppUser(clerk_user_id="another-reader")
+        db.add(other)
+        db.flush()
+        data = b"same epub"
+        image = EpubImage("pic", "pic", "image/jpeg", 3, b"pic")
+
+        def upload(reader, text):
+            section = EpubSection("Chapter", "one.xhtml", None, "one", (
+                EpubBlock(type="text", tag="p", text=text), EpubBlock(type="image", image_key="pic"),
+            ))
+            book = EpubDocument("Book", None, "en", sections=[section], images={"pic": image})
+            with patch("api.routes.documents.EpubParser.build_document", return_value=book):
+                return create_document_with_file("Book", "en", UploadFile(BytesIO(data), filename="book.epub"),
+                                                 db, reader).document_id
+
+        old_id = upload(user, "Old parse.")
+        old = db.get(Document, old_id)
+        # Before private imports, both library entries referenced one unscoped hash.
+        old.source_file_hash = hashlib.sha256(data).hexdigest()
+        old.src_text_hash = hashlib.sha256(old.src_text.encode()).hexdigest()
+        db.add(UserDocuments(user_id=other.id, document_id=old_id))
+        page_id = db.query(DocumentPage.id).filter_by(document_id=old_id).scalar()
+        db.add(PageTranslation(document_page_id=page_id, src_lang="en", tgt_lang="fr",
+                               translated_text="Old translation", alignment_data={}))
+        for reader in (user, other):
+            progress = DocumentReadProgress(user_id=reader.id, document_id=old_id, tgt_lang="fr")
+            db.add(progress)
+            db.flush()
+            db.add(ReaderPage(progress_id=progress.id, page_id=page_id, translated_text="Personal translation"))
+            db.add(GlossaryItem(user_id=reader.id, document_id=old_id, page_id=page_id, form="Old",
+                                gloss="old", explanation="", examples=[], src_lang="en", tgt_lang="fr",
+                                par_id=0, sent_id=0, word_id=0, src_sentence="", src_paragraph="",
+                                tgt_sentence="", tgt_paragraph="", context_alignment={}))
+        db.commit()
+
+        for _ in range(2):
+            delete_library_document(old_id, db, user)
+        for model in (UserDocuments, DocumentReadProgress, GlossaryItem):
+            self.assertEqual([row.user_id for row in db.query(model)], [other.id])
+        self.assertEqual(db.query(ReaderPage).count(), 1)
+        self.assertEqual(db.query(PageTranslation).count(), 1)
+        fresh_id = upload(user, "Corrected parse.")
+        self.assertNotEqual(fresh_id, old_id)
+        self.assertEqual(db.get(Document, fresh_id).src_text, "Corrected parse.")
+        self.assertEqual(db.get(Document, old_id).src_text, "Old parse.")
+
+        delete_library_document(fresh_id, db, other)
+        self.assertIsNotNone(db.get(Document, fresh_id))
+        delete_library_document(old_id, db, other)
+        self.assertIsNone(db.get(Document, old_id))
+        for model in (DocumentReadProgress, GlossaryItem, PageTranslation, ReaderPage):
+            self.assertEqual(db.query(model).count(), 0)
+        delete_library_document(fresh_id, db, user)
+        for model in (Document, DocumentPageBlock, DocumentPage, DocumentSection, DocumentImage, UserDocuments):
+            self.assertEqual(db.query(model).count(), 0)
+        rebuilt = upload(user, "Rebuilt after last removal.")
+        self.assertEqual(db.get(Document, rebuilt).src_text, "Rebuilt after last removal.")
 
     def test_reader_groups_split_files_and_recovers_introduction_heading(self):
         def section(number, title, blocks, fragment=None):

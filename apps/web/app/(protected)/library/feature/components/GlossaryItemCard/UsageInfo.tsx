@@ -28,7 +28,7 @@ export function UsageInfo({
   return (
     <div
       className="
-        prose prose-md max-w-none font-ui
+        prose prose-md max-w-none font-sans
         text-foreground
         prose-headings:text-foreground
         prose-p:text-foreground

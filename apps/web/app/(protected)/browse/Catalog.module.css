@@ -3,7 +3,6 @@
   --ink: var(--color-ink, #1d211f);
   --blue: var(--color-paper-index-blue, #2148ac);
   --rule: color-mix(in srgb, var(--ink) 25%, transparent);
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   background: var(--sheet);
   color: var(--ink);
   margin-inline: auto;
@@ -18,7 +17,6 @@
   --blue: var(--index-blue);
   --rule: var(--border-strong);
 }
-.catalog .author { color: var(--muted-foreground); }
 .catalog .cover { background: var(--muted); }
 .catalogEntry { position: relative; }
 .catalogEntry[aria-pressed="true"] .cover img { opacity: 0.8; }
@@ -31,22 +29,12 @@
   pointer-events: none;
 }
 .catalog :is(.book, .listRow) :is(.bookTitle, .author) {
-  font-weight: 400;
-  font-style: normal;
-  letter-spacing: normal;
   overflow-wrap: anywhere;
 }
 .catalog :is(.book, .listRow) .bookTitle {
-  font-size: 16px;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 20px;
   color: #24231f;
 }
 .catalog :is(.book, .listRow) .author {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  line-height: 16px;
   margin-top: 3px;
   color: #66645f;
 }
@@ -199,9 +187,9 @@
 }
 .book { display: block; text-align: left; width: 100%; background: transparent; cursor: pointer; }
 .cover { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; background: var(--color-paper-rule); }
-.bookTitle { display: block; margin-top: 10px; font-family: var(--serif); font-size: clamp(17px, 1.55vw, 24px); line-height: 1.13; }
+.bookTitle { display: block; margin-top: 10px; }
 .book:hover .bookTitle { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px; }
-.author { display: block; font-size: 12px; margin-top: 5px; line-height: 1.4; }
+.author { display: block; }
 .page button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 @media (max-width: 480px) {
   .total { font-size: 10px; }

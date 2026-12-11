@@ -1,0 +1,33 @@
+{
+  "verified_at": "2026-12-11T11:12:23.698526+00:00",
+  "release": "1908dd1c80e6864202aca1e4538fc350eb3e8e573b13134818fffe7c08fa9b06",
+  "previous": "432c0c6517502314c9aef2383cc3e2d1985828b3857dfa81d08a94d61a084b2c",
+  "primary": "Postgres",
+  "payload_store": "Postgres-bUMo",
+  "revised_books": 40,
+  "checks": {
+    "mode": "live",
+    "affected": 36568,
+    "directions_checked": 103640,
+    "target_display_pages": 259,
+    "books": 50,
+    "reading_editions": 250
+  },
+  "reader_canaries": [
+    {
+      "mode": "stage",
+      "directions": 32,
+      "cards": 50,
+      "saved_page": true,
+      "saved_glossary": true
+    },
+    {
+      "mode": "live",
+      "directions": 32,
+      "cards": 50,
+      "saved_page": true,
+      "saved_glossary": true
+    }
+  ],
+  "api_deployment": "0bc16204-cc65-455f-bb6e-84ed81a187d5"
+}

@@ -118,3 +118,20 @@ class TranslationPipelineTest(unittest.TestCase):
                 with self.assertLogs(pipeline.logger), self.assertRaises(pipeline.TranslationFailedError):
                     self.translate()
                 self.assertEqual(self.generate.call_count, 2)
+
+    def test_numeric_citations_stay_with_their_clause(self):
+        pieces = ["Nichol et al.", "[", "59] discuss weights", "[", "1].", "Other work", "[2, 3] agrees."]
+        text = "Nichol et al. [59] discuss weights [1]. Other work [2, 3] agrees."
+        segmenter = SimpleNamespace(split_sents=lambda _: pieces)
+        self.assertEqual(pipeline._citation_sentences(text, segmenter), [
+            "Nichol et al. [59] discuss weights [1].", "Other work [2, 3] agrees."
+        ])
+
+    def test_borrowing_citation_from_following_sentence_triggers_retry(self):
+        self.request.paragraphs[1].sentences[1].source = "Another line [12]."
+        corrected = self.keyed | {"p2s2": "Une autre ligne [12]."}
+        spill = corrected | {"p2s1": "Une ligne. Voici la suite [12]."}
+        self.generate.side_effect = [self.reply(json.dumps(row)) for row in (spill, corrected)]
+        with self.assertLogs(pipeline.logger):
+            self.assertEqual(self.translate().paragraphs[1].sentences[0].target, "Une ligne.")
+        self.assertIn("extra citation [12]", self.generate.call_args.kwargs["instructions"])

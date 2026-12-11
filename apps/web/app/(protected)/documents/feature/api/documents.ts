@@ -38,6 +38,7 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
     id: p.id,
     pageNumber: p.page_number,
     srcText: p.src_text,
+    pdfLayoutId: p.pdf_layout_id,
     sectionId: p.section_id ?? null,
     sectionPageIndex: p.section_page_index ?? null,
     blocks: (p.blocks ?? []).map((block) => ({

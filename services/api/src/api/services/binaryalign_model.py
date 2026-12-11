@@ -24,10 +24,11 @@ def score_page(aligner: Aligner, req: AlignRequest) -> ModelAlignment:
 
 @cache
 def _local_aligner() -> Aligner:
-    checkpoint = os.environ.get("BINARYALIGN_CKPT_PATH") or (
-        Path(__file__).resolve().parents[5]
-        / "artifacts/binaryalign/en-all/model-pretrain-step50000.ckpt"
-    )
+    root = Path(__file__).resolve().parents[4]
+    checkpoint = Path(os.environ.get(
+        "BINARYALIGN_CKPT_PATH",
+        root / "artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt",
+    ))
     return Aligner(model_name="microsoft/mdeberta-v3-base", ckpt_path=str(checkpoint))
 
 

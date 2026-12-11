@@ -74,7 +74,7 @@ export function GlossaryItemBack({
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2">
                 {/* Form */}
-                <div className="text-xl font-reading font-semibold leading-tight">
+                <div className="text-xl font-serif font-semibold leading-tight">
                   {glossaryItem.definition.form.toLowerCase()}
                 </div>
                 <LangBadge lang={glossaryItem.tgtLang} />
@@ -85,7 +85,7 @@ export function GlossaryItemBack({
                   <div
                     className="
                       h-6 inline-flex 
-                      text-md text-warning-subtle-foreground font-ui 
+                      text-md text-warning-subtle-foreground font-sans
                     "
                   >
                     {glossaryItem.definition.posForm}
@@ -97,7 +97,7 @@ export function GlossaryItemBack({
                     text={glossaryItem.definition.form}
                     label={glossaryItem.definition.ipaForm}
                     tgtLang={glossaryItem.tgtLang}
-                    className="h-6 text-sm font-ui"
+                    className="h-6 text-sm font-sans"
                     iconClassName="h-3 w-3"
                   />
                 )}
@@ -105,7 +105,7 @@ export function GlossaryItemBack({
             </div>
           </div>
           {/* Definition */}
-          <p className="text-md leading-6 font-ui">
+          <p className="text-md leading-6 font-sans">
             {glossaryItem.definition.gloss}
           </p>
 
@@ -115,7 +115,7 @@ export function GlossaryItemBack({
           <Separator />
 
           <div className="space-y-3 sm:min-h-24 sm:flex-1 sm:overflow-y-auto sm:overscroll-contain sm:pr-3">
-            <p className="font-ui text-sm text-muted-foreground italic">
+            <p className="font-sans text-sm text-muted-foreground italic">
               {glossaryItem.documentTitle}
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -134,7 +134,7 @@ export function GlossaryItemBack({
                 </div>
                 <HighlightedTokenSlice
                   slice={glossaryItem.definition.contextAlignment.sentence.src}
-                  className="font-ui text-sm leading-6 text-foreground/80"
+                  className="font-sans text-sm leading-6 text-foreground/80"
                   highlightClassName={srcHighlightClass}
                 />
               </div>
@@ -154,7 +154,7 @@ export function GlossaryItemBack({
                 </div>
                 <HighlightedTokenSlice
                   slice={glossaryItem.definition.contextAlignment.sentence.tgt}
-                  className="font-ui text-sm leading-6 text-foreground/80"
+                  className="font-sans text-sm leading-6 text-foreground/80"
                   highlightClassName={tgtHighlightClass}
                 />
               </div>

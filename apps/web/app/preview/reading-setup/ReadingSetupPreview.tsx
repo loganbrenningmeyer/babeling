@@ -38,7 +38,7 @@ function LanguageField({ id, label, icon: Icon, hint, placeholder, value, onChan
           className="w-full cursor-pointer rounded-none border-border-strong bg-background px-3 text-[15px] shadow-none focus-visible:outline-2 focus-visible:outline-index-blue focus-visible:ring-0 dark:bg-background dark:hover:bg-accent data-[size=default]:h-auto data-[size=default]:min-h-12">
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        <SelectContent position="popper" align="end" collisionPadding={12} className="font-ui">
+        <SelectContent position="popper" align="end" collisionPadding={12} className="font-sans">
           {children}
         </SelectContent>
       </Select>
@@ -46,7 +46,7 @@ function LanguageField({ id, label, icon: Icon, hint, placeholder, value, onChan
   );
 }
 
-export function ReadingSetupPreview({ onboarding = false }: { onboarding?: boolean }) {
+export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }: { onboarding?: boolean; initialInput?: "find" | "paste"; bookId?: string }) {
   const { browserLang } = useUserPreferences();
   const browserLocale = isUiLang(browserLang) ? browserLang : "en";
   const [reading, setReading] = useState<UiLang | "">("");
@@ -96,7 +96,8 @@ export function ReadingSetupPreview({ onboarding = false }: { onboarding?: boole
         if (!response.ok) throw new Error("Could not save reading preferences");
       }
       // Reload the preference provider so Browse starts with the saved filters and locale.
-      window.location.replace("/browse");
+      const destination = initialInput ? `/browse?input=${initialInput}` : bookId ? `/browse?book=${encodeURIComponent(bookId)}` : "/browse";
+      window.location.replace(destination);
     } catch {
       setSaveError(true);
       setSaving(false);
@@ -109,12 +110,12 @@ export function ReadingSetupPreview({ onboarding = false }: { onboarding?: boole
   }
 
   return (
-    <section className={`${readingGrid.pageGutter} pb-8 font-ui`} lang={locale} aria-labelledby="reading-setup-heading">
+    <section className={`${readingGrid.pageGutter} pb-8 font-sans`} lang={locale} aria-labelledby="reading-setup-heading">
       <div className={`${readingGrid.pageContent} ${styles.layout}`}>
         <div className={styles.setupPanel}>
           <header className={readingGrid.masthead}>
             <div>
-              <h1 id="reading-setup-heading" ref={heading} tabIndex={-1} className={styles.heading}>
+              <h1 id="reading-setup-heading" ref={heading} tabIndex={-1} className={`${styles.heading} type-page-title`}>
                 {outcome === "continued" ? copy.done : outcome === "skipped" ? copy.skipped : copy.title}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">{outcome === "continued" ? copy.demo : outcome === "skipped" ? copy.demoSkipped : copy.intro}</p>

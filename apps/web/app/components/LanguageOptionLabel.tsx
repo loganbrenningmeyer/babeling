@@ -20,8 +20,8 @@ export const languageTriggerClass = `inline-flex cursor-pointer gap-1 rounded-sm
 
 export function LanguageOptionLabel({ code, label, catalogStyle = false }: { code: keyof typeof languageFlags; label: string; catalogStyle?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-3 font-ui">
-      <span data-language-name="" className={catalogStyle ? `font-folio ${getLangColors(code)?.text ?? ""}` : "decoration-2 underline-offset-4 group-data-[state=checked]:underline"}>{label}</span>
+    <span className="inline-flex items-center gap-3 font-sans">
+      <span data-language-name="" className={catalogStyle ? `font-mono ${getLangColors(code)?.text ?? ""}` : "decoration-2 underline-offset-4 group-data-[state=checked]:underline"}>{label}</span>
       <span aria-hidden="true">{languageFlags[code]}</span>
     </span>
   );

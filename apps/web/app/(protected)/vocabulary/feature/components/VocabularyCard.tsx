@@ -3,7 +3,7 @@ import { Maximize2, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { EntrySection } from "@/app/components/EntrySection";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ExampleText } from "@/app/components/ExampleTranslations";
+import { VocabularyExamples } from "./VocabularyExamples";
 import { useMessages } from "@/app/hooks/useMessages";
 import { getLangLabel } from "@/app/i18n/messages";
 import { getLangColors } from "@/lib/langs";
@@ -27,17 +27,17 @@ export function VocabularyCard({ item, showLanguage }: { item: LibraryGlossaryIt
         <DialogTrigger asChild>
           <button type="button" className="group no-scrollbar flex h-40 w-full cursor-pointer flex-col overflow-y-auto max-md:[&>*]:shrink-0 md:h-full md:overflow-visible border border-border-strong bg-card [[data-page-style=softWhite]_&]:bg-subtle dark:bg-popover px-4 pt-4 text-left hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-index-blue sm:px-5">
             <span className="flex w-full items-baseline justify-between gap-3">
-              <span lang={item.tgtLang} className="min-w-0 break-words font-reading text-2xl font-bold leading-tight">
+              <span lang={item.tgtLang} className="min-w-0 break-words font-serif text-2xl font-bold leading-tight">
                 {definition.form}
               </span>
-              {showLanguage && <span className={`shrink-0 font-folio text-xs ${getLangColors(item.tgtLang)?.text ?? ""}`}>
+              {showLanguage && <span className={`shrink-0 font-mono text-xs ${getLangColors(item.tgtLang)?.text ?? ""}`}>
                 {getLangLabel(item.tgtLang, m.langs)}
               </span>}
             </span>
             {definition.posForm && <i className="mt-1 text-sm text-muted-foreground">{definition.posForm}</i>}
-            <span className="my-3 max-w-full break-words">{definition.gloss}</span>
+            <span className="my-3 max-w-full break-words font-serif text-xl">{definition.gloss}</span>
             <span className="mt-auto flex w-full items-center justify-between gap-4 border-t border-border py-2.5 text-muted-foreground">
-              <cite className="min-w-0 break-words font-reading text-sm">{item.documentTitle}</cite>
+              <cite className="min-w-0 break-words font-serif text-sm">{item.documentTitle}</cite>
               <Maximize2 aria-hidden="true" className="size-3.5 shrink-0 group-hover:text-foreground" />
             </span>
           </button>
@@ -69,7 +69,7 @@ function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
     : fallback.sentence;
   const passages = [
     { lang: item.tgtLang, slice: sentence.tgt, text: definition.tgtSentence, color: getLangColors(item.tgtLang)?.text },
-    { lang: item.srcLang, slice: sentence.src, text: definition.srcSentence, color: "text-muted-foreground" },
+    { lang: item.srcLang, slice: sentence.src, text: definition.srcSentence, color: getLangColors(item.srcLang)?.text },
   ];
 
   function sentenceButton(text: string, key: string, playLabel: string, observe?: ObservePronunciation) {
@@ -86,9 +86,9 @@ function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
   }
 
   return (
-    <div className="flex h-[min(32rem,75dvh)] flex-col font-ui md:block md:h-auto md:max-h-[calc(100dvh-4rem)] md:overflow-y-auto md:overscroll-contain md:p-8">
+    <div className="flex h-[min(32rem,75dvh)] flex-col font-sans md:block md:h-auto md:max-h-[calc(100dvh-4rem)] md:overflow-y-auto md:overscroll-contain md:p-8">
       <header className="shrink-0 px-5 pt-5 pr-16 max-md:max-h-[35%] max-md:overflow-y-auto no-scrollbar md:p-0 md:pr-10">
-        <DialogTitle lang={item.tgtLang} className="break-words font-reading text-3xl font-bold">{headword.content}</DialogTitle>
+        <DialogTitle lang={item.tgtLang} className="break-words font-serif text-3xl font-bold">{headword.content}</DialogTitle>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar px-5 pb-5 md:contents">
         <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
@@ -99,7 +99,7 @@ function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
               className="size-8 justify-center rounded-none border-0 p-0" />
           </DefinitionPlayback.Provider>
         </div>
-        <DialogDescription className="mt-1 break-words text-base font-medium text-foreground">{definition.gloss}</DialogDescription>
+        <DialogDescription className="mt-1 break-words font-serif text-xl font-medium text-foreground">{definition.gloss}</DialogDescription>
         {definition.lemma && definition.lemma !== definition.form && <p className="mt-1 text-xs text-muted-foreground">
           {m.library.from} <i lang={item.tgtLang}>{definition.lemma}</i>
         </p>}
@@ -109,16 +109,16 @@ function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
             <div className="grid gap-4 p-3 sm:grid-cols-2 sm:gap-8">
               {passages.map(({ lang, slice, text, color }) => (
                 <div key={lang} className="min-w-0">
-                  <div className={`mb-1 flex min-h-7 items-center gap-1 font-folio text-xs ${color ?? ""}`}>
+                  <div className={`mb-1 flex min-h-7 items-center gap-1 font-mono text-xs ${color ?? ""}`}>
                     {getLangLabel(lang, m.langs)}
                     {slice === sentence.tgt && sentenceButton(
                       contextText, "context", m.reader.annotationCard.playSentence,
                       clusters.length ? observePassage(clusters) : fallback.observe
                     )}
                   </div>
-                  <div lang={lang} className="break-words font-reading text-lg leading-relaxed">
+                  <div lang={lang} className="break-words font-serif text-lg leading-relaxed">
                     {slice.words.length ? <HighlightedTokenSlice spokenCue={slice === sentence.tgt ? spoken?.cue : null} slice={slice} className="leading-relaxed"
-                      highlightClassName={definitionSelectionClass} /> : <p>{slice === sentence.tgt ? fallback.content : text}</p>}
+                      highlightClassName={slice === sentence.src ? getLangColors(lang)?.highlight ?? definitionSelectionClass : definitionSelectionClass} /> : <p>{slice === sentence.tgt ? fallback.content : text}</p>}
                   </div>
                 </div>
               ))}
@@ -128,17 +128,16 @@ function VocabularyEntry({ item }: { item: LibraryGlossaryItem }) {
             <div className="space-y-2 break-words p-3 leading-relaxed"><ReactMarkdown>{usage.explanation}</ReactMarkdown></div>
           </EntrySection>}
           {usage.examples.length > 0 && <EntrySection title={m.reader.annotationCard.examples}>
-            <ul className="space-y-4 p-3">
-              {usage.examples.map((example, index) => <li key={index} className="break-words">
-                <SpokenExample text={example.target} lang={item.tgtLang}
-                  button={(text, observe) => sentenceButton(text, `example-${index}`, m.reader.annotationCard.playExample, observe)} />
-                <p className="mt-0.5 text-sm text-muted-foreground"><ExampleText text={example.source} /></p>
-              </li>)}
-            </ul>
+            <div className="p-3">
+              <VocabularyExamples item={item} renderReading={(text, index) => (
+                <SpokenExample text={text} lang={item.tgtLang}
+                  button={(sentence, observe) => sentenceButton(sentence, `example-${index}`, m.reader.annotationCard.playExample, observe)} />
+              )} />
+            </div>
           </EntrySection>}
         </div>
         <footer className="mt-5 border-t border-border pt-2.5">
-          <cite className="block break-words font-reading text-sm text-muted-foreground">{item.documentTitle}</cite>
+          <cite className="block break-words font-serif text-sm text-muted-foreground">{item.documentTitle}</cite>
         </footer>
       </div>
     </div>
@@ -152,7 +151,7 @@ function SpokenExample({ text, lang, button }: {
   button: (sentence: string, observe?: ObservePronunciation) => React.ReactNode;
 }) {
   const speech = useAnnotationSpeech(text, true);
-  return <p lang={lang} className="font-reading text-lg">
+  return <p lang={lang} className="font-serif text-lg">
     {speech.content}{" "}{button(speech.sentence, speech.observe)}
   </p>;
 }

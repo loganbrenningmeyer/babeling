@@ -1,0 +1,46 @@
+.study [data-page-style="paper"] {
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --index-blue: var(--color-print-blue);
+}
+.study [data-pane="study"] > span { color: var(--index-blue); }
+.study [data-held-word] { background-color: color-mix(in srgb, var(--color-ochre) 35%, transparent); }
+.study [data-inline-annotation] [aria-pressed="true"] svg {
+  fill: var(--color-ochre);
+  stroke: var(--foreground);
+}
+.study footer div:has(> input) {
+  align-items: baseline;
+  font: 400 11px/1.4 var(--font-mono);
+}
+.study footer input {
+  font: 500 18px/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.study[data-reader-study=poster] footer {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  margin-inline: 0;
+  padding-inline: max(1rem, 3vw);
+  justify-content: space-between;
+  align-items: baseline;
+}
+.study[data-reader-study=poster] footer::before {
+  content: "WEATHER NOTES";
+  align-self: center;
+  font: 600 11px var(--font-mono);
+  letter-spacing: .08em;
+}
+.study[data-reader-study=poster] footer input { font-size: 28px; color: var(--color-ochre); }
+.study[data-reader-study=poster] footer input:hover { background: #353a36; }
+.study[data-reader-study=poster] footer span { color: var(--color-paper); }
+.study[data-reader-study=poster] [data-pane] > span {
+  font: 650 clamp(.85rem,1.5vw,1.15rem)/1.2 var(--font-sans);
+  letter-spacing: -.035em;
+  text-transform: none;
+}
+.study[data-reader-study=poster] [data-inline-annotation] {
+  border-left: 5px solid var(--color-ochre);
+  background: color-mix(in srgb, var(--color-ochre) 10%, var(--background));
+  padding-inline: 1rem;
+}

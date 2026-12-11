@@ -90,7 +90,7 @@ export function ImportEbookPanel({
             placeholder={msgs.searchBy}
             value={searchDraft}
             onChange={(event) => setSearchDraft(event.target.value)}
-            className="h-10 rounded-none border-0 bg-transparent pl-9 font-ui text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
+            className="h-10 rounded-none border-0 bg-transparent pl-9 font-sans text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
           <button
             type="submit"
@@ -124,7 +124,7 @@ export function ImportEbookPanel({
           </div>
           {!error && (!loading || count > 0) && (
             <footer className="grid min-h-10 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 border-t border-border px-3 py-1 sm:px-4">
-              <p className="font-folio text-xs text-muted-foreground" aria-live="polite">
+              <p className="font-mono text-xs text-muted-foreground" aria-live="polite">
                 <span className="text-foreground">{count.toLocaleString()}</span>{" "}
                 {count === 1 ? msgs.bookFound : msgs.booksFound}
               </p>

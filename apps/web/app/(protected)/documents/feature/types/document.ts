@@ -2,6 +2,7 @@
 // Frontend return types
 // -------------------------
 export type SavedPage = {
+  pdfLayoutId?: number | null;
   id: number;
   pageNumber: number;
   srcText: string;
@@ -13,6 +14,7 @@ export type SavedPage = {
 // Plain text can render from srcText. Imported pages also retain ordered text / image blocks.
 export type EpubRun = {
   text: string;
+  color?: string;
   italic?: boolean;
   bold?: boolean;
   breaks?: number;
@@ -80,6 +82,7 @@ export type LoadedDocument = {
 // Backend return types
 // -------------------------
 export type SavedPageDTO = {
+  pdf_layout_id?: number | null;
   id: number;
   page_number: number;
   src_text: string;

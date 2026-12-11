@@ -36,7 +36,7 @@ export function ReadingSelectionWidget({ kind, title, author, languagePicker, co
           <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0 text-muted-foreground" />
         )}
         <div className="flex min-w-0 flex-col">
-          <p className={`line-clamp-2 break-words font-reading text-xl leading-tight ${kind === "book" ? "italic" : ""}`} title={title}>{title}</p>
+          <p className={`line-clamp-2 break-words font-serif text-xl leading-tight ${kind === "book" ? "italic" : ""}`} title={title}>{title}</p>
           {author && <p className="mt-1 truncate font-sans text-sm text-muted-foreground">{author}</p>}
           {languagePicker}
         </div>

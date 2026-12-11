@@ -21,6 +21,7 @@ export function AuthModalLauncher({ forceRedirectUrl }: AuthModalLauncherProps) 
     hasOpenedRef.current = true;
 
     clerk.openSignUp({
+      forceRedirectUrl,
       signInForceRedirectUrl: forceRedirectUrl,
     });
 

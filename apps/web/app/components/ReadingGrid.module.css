@@ -25,11 +25,6 @@
 
 .masthead h1 {
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: 36px;
-  line-height: .98;
-  font-weight: 650;
-  letter-spacing: -.071em;
 }
 
 @media (max-width: 650px) {
@@ -48,7 +43,8 @@
 }
 
 .pageGutter {
-  padding-block-start: clamp(22px, 3.4vw, 52px);
+  --page-top-padding: clamp(22px, 3.4vw, 52px);
+  padding-block-start: var(--page-top-padding);
   padding-inline: clamp(16px, 4.5vw, 74px);
 }
 

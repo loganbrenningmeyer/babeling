@@ -8,14 +8,15 @@ import wave
 
 import numpy as np
 import requests
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 
+from api.database.auth import get_current_clerk_user_id
 from api.config import SPEECHIFY_API_KEY, SPEECHIFY_VOICES
 from api.schemas.pronounce import PronounceRequest
 
 
-router = APIRouter(prefix="/pronounce", tags=["pronounce"])
+router = APIRouter(dependencies=[Depends(get_current_clerk_user_id)], prefix="/pronounce", tags=["pronounce"])
 SPEECH_URL = "https://api.speechify.ai/v1/audio/stream/with-timestamps"
 
 

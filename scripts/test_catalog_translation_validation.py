@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -187,9 +188,74 @@ class ValidationTest(unittest.TestCase):
             segmenter.nlp = lambda _: SimpleNamespace(sents=[
                 SimpleNamespace(text=text[:boundary], start_char=0),
                 SimpleNamespace(text=text[boundary:], start_char=boundary)])
+            segmenter.nlp.lang = "fr"
             return segmenter.split_sents(text)
         self.assertEqual(split("Méfiez-vous !", 6), ["Méfiez-vous !"])
         self.assertEqual(split("Attention. -vous", 11), ["Attention.", "-vous"])
+
+    def test_upload_pagination_preserves_text_for_sentence_repair(self):
+        from binaryalign.tokenization import Segmenter
+        segmenter = Segmenter.__new__(Segmenter)
+        text = "Heading\r\n\r\nNeuvil. . . Puis;  encore.\r\nAnother verse."
+        self.assertEqual(segmenter.split_pages(text), [text.replace("\r\n", "\n")])
+        self.assertEqual(segmenter.split_pages("First.\n\nSecond.\n\nThird.", max_chars=10),
+                         ["First.\n\nSecond.", "Third."])
+
+    def test_large_catalog_page_uses_source_slices(self):
+        from binaryalign.tokenization import Segmenter
+        from build_catalog import catalog_pages
+        segmenter = Segmenter.__new__(Segmenter)
+        sentence = "Neuvil. . . puis;  encore!"
+        paragraph = "  ".join([sentence] * 9)
+        def sentences(window):
+            return [piece.strip() for piece in re.findall(r"[^!]+!?|!", window) if piece.strip()]
+        with patch("build_catalog.PAGE_CHARS", 39), patch.object(segmenter, "split_sents", side_effect=sentences):
+            pages = list(catalog_pages(paragraph, segmenter))
+            self.assertEqual("  ".join(pages), paragraph)
+            self.assertTrue(all(page.endswith("encore!") for page in pages))
+            self.assertEqual("".join(catalog_pages("x" * 500, segmenter)), "x" * 500)
+
+    def test_punctuation_repairs_keep_neighboring_sentences_and_layout(self):
+        from binaryalign.tokenization.segmenter import _repair_sentence_starts
+        # | marks a model start. Expected strings also specify the entire
+        # neighboring sentence, so moving an error to the next word fails.
+        cases = [
+            ("fr", "Avant. |Celui|-|ci arrive. |Après.", "Avant. |Celui-ci arrive. |Après.", None),
+            ("fr", "Attention. |-vous", "Attention. |-vous", None),
+            ("en", "Re|‑|enter Juliet. |Exit.", "Re‑enter Juliet. |Exit.", None),
+            ("it", "Credo ch|’|io torni. |Forse.", "Credo ch’io torni. |Forse.", None),
+            ("en", "‘Yes.’ |I left.", "‘Yes.’ |I left.", None),
+            ("fr", "Les canons;  |formaient un tout. |Puis…", "Les canons;  formaient un tout. |Puis…", None),
+            ("de", "Ein Vers, |Ein zweiter. |Ende.", "Ein Vers, Ein zweiter. |Ende.", None),
+            ("de", "Ein Vers,\n|Ein zweiter.", "Ein Vers,\n|Ein zweiter.", None),
+            ("en", "One;\n\n|Two", "One;\n\n|Two", None),
+            ("it", "Sono due specie: |vi sono quelle rosse. |Fine.", "Sono due specie: vi sono quelle rosse. |Fine.", "Sono"),
+            ("it", "Tipo di testo: |prosa", "Tipo di testo: |prosa", None),
+            ("it", "Disse: |«Vieni.»", "Disse: |«Vieni.»", "Disse"),
+            ("it", "Disse:\n|vieni.", "Disse:\n|vieni.", "Disse"),
+            ("fr", "Neuvil. |. |. |Ensuite.", "Neuvil. . . |Ensuite.", None),
+            ("fr", "Sous. |. |.sous son toit.", "Sous. . .sous son toit.", None),
+            ("fr", "Avant. |. |. |.", "Avant. |. |. |.", None),
+            ("fr", "Avant… |Ensuite.", "Avant… |Ensuite.", None),
+            ("fr", "« |Qui vient ? |»", "« Qui vient ? »", None),
+            ("fr", "— |Je viens. |Il part.", "— Je viens. |Il part.", None),
+            ("fr", "—\n|Je viens.", "—\n|Je viens.", None),
+            ("de", "Er ging. |»Sie bleibt.«", "Er ging. |»Sie bleibt.«", None),
+            ("es", "Antes. |¡|Ay! |Después.", "Antes. |¡Ay! |Después.", None),
+            ("es", "Antes. |¿|Vienes?", "Antes. |¿Vienes?", None),
+            ("es", "¡Hola! |—Ven.", "¡Hola! |—Ven.", None),
+        ]
+        def offsets(marked):
+            from itertools import accumulate
+            return [0, *list(accumulate(map(len, marked.split("|"))))[:-1]]
+
+        for lang, model, expected, verb in cases:
+            with self.subTest(model=model):
+                text = model.replace("|", "")
+                self.assertEqual(text, expected.replace("|", ""))
+                actual = _repair_sentence_starts(text, offsets(model), lang,
+                                                 [] if verb is None else [text.index(verb)])
+                self.assertEqual(actual, offsets(expected))
 
     def test_copied_prose_and_target_language_boilerplate(self):
         text = "The poor little thing sobbed again and they went on for some while in silence."

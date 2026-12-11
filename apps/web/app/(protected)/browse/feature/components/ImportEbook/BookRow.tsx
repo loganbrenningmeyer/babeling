@@ -24,7 +24,7 @@ export function BookRow({ book, selectedBookId, onSelect, msgs }: {
         selected ? "bg-index-blue/10 hover:bg-index-blue/15 after:border-b-2 after:border-index-blue" : "hover:bg-index-blue/5 after:border-b after:border-border last:after:border-b-0")}
     >
       <span className="min-w-0 pr-2 sm:pr-5">
-        <span title={book.title} className="line-clamp-2 font-reading text-lg font-semibold leading-tight [overflow-wrap:anywhere]">
+        <span title={book.title} className="line-clamp-2 font-serif text-lg font-semibold leading-tight [overflow-wrap:anywhere]">
           {book.title}
         </span>
         <span title={authors} className="line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
@@ -32,10 +32,10 @@ export function BookRow({ book, selectedBookId, onSelect, msgs }: {
         </span>
         {!!book.translators?.length && <span title={book.translators.join(" · ")} className="line-clamp-2 text-xs text-muted-foreground">{msgs.translatedBy} {book.translators.join(" · ")}</span>}
       </span>
-      <span className="flex flex-wrap justify-end gap-x-1.5 font-folio text-xs font-semibold uppercase text-muted-foreground">
+      <span className="flex flex-wrap justify-end gap-x-1.5 font-mono text-xs font-semibold uppercase text-muted-foreground">
         {book.languages.map(code => <span key={code} className={getLangColors(code)?.text}>{code}</span>)}
       </span>
-      <span className="font-folio text-right text-xs tabular-nums"><Download aria-hidden="true" className="mr-1 inline size-3 text-muted-foreground" /><span className="sr-only">{msgs.downloads} </span>{book.downloadCount.toLocaleString()}</span>
+      <span className="font-mono text-right text-xs tabular-nums"><Download aria-hidden="true" className="mr-1 inline size-3 text-muted-foreground" /><span className="sr-only">{msgs.downloads} </span>{book.downloadCount.toLocaleString()}</span>
     </button>
   );
 }

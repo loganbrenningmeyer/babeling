@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Browse · Babeling catalog study</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1380px;padding:clamp(18px,5vw,76px);background:#f8f6f0;color:#21231e;font:16px system-ui}header,nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1{font-size:clamp(42px,6vw,76px);letter-spacing:-.065em;margin:0}nav{margin:28px 0 24px;border-block:1px solid #a6a59c;padding:12px 0}.actions{justify-content:start;gap:6px}button,select{font:inherit;cursor:pointer;color:inherit}button,select{border:1px solid #b4b3a9;background:transparent;padding:8px 10px;border-radius:4px}button:hover{text-decoration:underline}button.active{background:#24499b;color:white;border-color:#24499b}select{background:#fff}ul{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;padding:0}.book{border:0;text-align:left;padding:0;width:100%}.book img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;margin-bottom:12px}.title,h2{font:normal clamp(22px,2.4vw,34px) Georgia,serif}.meta,small{font-size:13px;color:#565850}.meta{margin:6px 0 14px}.langs{font-size:13px;border-top:1px solid #cccac1;padding-top:12px}.reader{margin:52px auto;max-width:950px}.panes{display:grid;grid-template-columns:repeat(2,1fr);gap:40px;border-top:1px solid #aaa;margin-top:30px}.panes p{font:24px/1.5 Georgia,serif}button:focus-visible,select:focus-visible{outline:3px solid #315cb8;outline-offset:3px}@media(max-width:850px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){ul{gap:22px 12px}.panes{grid-template-columns:1fr;gap:0}.langs button{padding:7px}.title{font-size:21px}}
+.selection{position:sticky;bottom:12px;background:#fffdf6;border:1px solid #a6a59c;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 3px 18px #0002}.book[aria-pressed=true] img{outline:3px solid #24499b;outline-offset:2px}</style><main id="demo"></main><script>
+const works = [
+  { id: "frankenstein", editions: {
+    French: { title: "Frankenstein", text: "Un jeune savant donne vie à une créature. Lorsqu’elle ouvre les yeux, il prend la fuite." },
+    Spanish: { title: "Frankenstein", text: "Un joven científico da vida a una criatura. Cuando abre los ojos, él huye." },
+    English: { title: "Frankenstein", text: "A young scientist brings a creature to life. When it opens its eyes, he flees." },
+  } },
+  { id: "don-quijote", editions: {
+    Spanish: { title: "Don Quijote de la Mancha", text: "Un hidalgo sale al camino en busca de aventuras. A lo lejos ve molinos de viento y los toma por gigantes." },
+    English: { title: "Don Quixote", text: "A country gentleman sets out in search of adventure. In the distance he sees windmills and takes them for giants." },
+  } },
+  { id: "treasure-island", editions: {
+    French: { title: "L’Île au trésor", text: "Jim découvre une carte dans le coffre d’un vieux marin. Une croix indique où se cache le trésor." },
+    English: { title: "Treasure Island", text: "Jim finds a map in an old sailor’s chest. A cross marks the spot where the treasure lies." },
+    Spanish: { title: "La isla del tesoro", text: "Jim encuentra un mapa en el baúl de un viejo marinero. Una cruz marca el lugar donde se esconde el tesoro." },
+  } },
+  { id: "alice-in-wonderland", editions: {
+    French: { title: "Alice au pays des merveilles", text: "Alice aperçoit un lapin blanc qui regarde sa montre. Intriguée, elle le suit jusque dans son terrier." },
+    English: { title: "Alice’s Adventures in Wonderland", text: "Alice spots a white rabbit looking at its watch. Curious, she follows it down its rabbit hole." },
+  } },
+];
+
+const metadata = {
+  "frankenstein":["Mary Shelley","English"], "don-quijote":["Miguel de Cervantes","Spanish"],
+  "treasure-island":["Robert Louis Stevenson","English"], "alice-in-wonderland":["Lewis Carroll","English"]
+};
+// Demo profile after onboarding: native English, initially learning French.
+const reference = "English";
+const languages = ["French", "Spanish"];
+const savedLanguage = localStorage.getItem("catalog-study.learning");
+let learning = languages.includes(savedLanguage) ? savedLanguage : "French";
+let selected = null;
+const demo = document.querySelector("#demo");
+
+function catalog() {
+  const visible = works.filter(work => work.editions[learning] && work.editions[reference]);
+  demo.innerHTML = `<header><h1>Browse</h1><label>Learning <select>${languages.map(l => `<option ${l === learning ? "selected" : ""}>${l}</option>`).join("")}</select></label></header>
+    <nav><span>Read in ${learning} · ${reference} reference</span><small>${visible.length} books</small></nav>
+    <ul>${visible.map(card).join("")}</ul>
+    ${selected ? `<aside class="selection"><div><strong>${selected.editions[learning].title}</strong><br><small>${learning} with ${reference} reference</small></div><button class="active" data-start>Start reading</button></aside>` : ""}`;
+  demo.querySelector("select").onchange = event => {
+    learning = event.target.value;
+    localStorage.setItem("catalog-study.learning", learning);
+    selected = null;
+    catalog();
+    demo.querySelector("select").focus();
+  };
+}
+
+function card(work) {
+  const [author, original] = metadata[work.id];
+  const title = work.editions[learning].title;
+  return `<li><button class="book" data-book="${work.id}" aria-pressed="${selected === work}">
+    <img src="./${work.id}.webp" alt=""><span class="title">${title}</span></button>
+    <p class="meta">${author} · ${original} original</p></li>`;
+}
+
+function reader(id,language) {
+  const work=works.find(w=>w.id===id), edition=work.editions[language];
+  const ref=work.editions[reference];
+  demo.innerHTML=`<button data-back>← Back to catalog</button><article class="reader"><small>Reader preview · Book summary</small><h1>${edition.title}</h1><p>${metadata[id][0]}</p><div class="panes"><section><h2>Reading in ${language}</h2><p>${edition.text}</p></section>${language!==reference&&ref?`<section><h2>${reference} reference</h2><p>${ref.text}</p></section>`:""}</div></article>`;
+  window.scrollTo(0,0);demo.querySelector("button").focus();
+}
+demo.onclick = event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.dataset.book) {
+    selected = works.find(work => work.id === button.dataset.book);
+    catalog();
+    demo.querySelector("[data-start]").focus({preventScroll: true});
+  } else if (button.hasAttribute("data-start") && selected) {
+    history.pushState({id: selected.id, language: learning}, "", "#" + selected.id);
+    reader(selected.id, learning);
+  } else if (button.hasAttribute("data-back")) {
+    history.back();
+  }
+};
+function render() {
+  const state = history.state;
+  if (state && languages.includes(state.language) && works.find(w => w.id === state.id)?.editions[state.language]) {
+    reader(state.id, state.language);
+  } else {
+    catalog();
+  }
+}
+window.onpopstate = render;
+render();
+</script></html>

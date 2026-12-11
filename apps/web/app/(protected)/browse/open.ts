@@ -5,7 +5,8 @@ import { getApiBaseUrl, getBackendToken } from "@/lib/server-api";
 export async function openEdition(
   book: string,
   reading: string,
-  reference: string
+  reference: string,
+  publishedDocumentId?: number
 ) {
   const auth = await getBackendToken();
   if ("error" in auth) return { error: "signInRequired" as const };
@@ -19,7 +20,7 @@ export async function openEdition(
         Authorization: `Bearer ${auth.token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ reading, reference }),
+      body: JSON.stringify({ reading, reference, published_document_id: publishedDocumentId }),
     }
   );
   if (!res.ok) return { error: "openFailed" as const };
