@@ -35,7 +35,8 @@ const samples: ReviewWord[] = [
 
 export function ReviewPreview({ savedWords }: { savedWords: ReviewWord[] }) {
   const words = savedWords.length ? savedWords : samples;
-  const copy = useMessages().vocabulary.review;
+  const m = useMessages();
+  const copy = m.vocabulary.review;
   const [queue, setQueue] = useState(words);
   const [revealed, setRevealed] = useState(false);
   const [requeued, setRequeued] = useState(false);
@@ -97,7 +98,7 @@ export function ReviewPreview({ savedWords }: { savedWords: ReviewWord[] }) {
           if (!current) { setQueue(words); setRequeued(false); }
           else if (revealed) rate(false);
           else { promptHeight.current = card.current?.offsetHeight ?? 0; setRevealed(true); }
-        }}>{!current ? "Practice again" : revealed ? copy.gotIt : copy.show}</button>
+        }}>{!current ? m.home.practiceAgain : revealed ? copy.gotIt : copy.show}</button>
       </footer>
     </article>
     <div ref={exitLayer} className={styles.reviewExit} inert aria-hidden="true" />

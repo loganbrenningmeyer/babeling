@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
+import { useMessages } from "@/app/hooks/useMessages";
 import styles from "./Home.module.css";
 
 export function ReadingActions({ signedIn }: { signedIn: boolean }) {
+  const m = useMessages();
   function action(label: string, ownText = false) {
     const href = ownText ? "/browse?input=find" : "/browse";
     const className = `${ownText ? styles.secondary : styles.primary} type-ui-action`;
@@ -16,5 +18,5 @@ export function ReadingActions({ signedIn }: { signedIn: boolean }) {
       </SignUpButton>
     );
   }
-  return <div className={styles.actions}>{action("Find a book")}{action("Bring your own text", true)}</div>;
+  return <div className={styles.actions}>{action(m.home.findBook)}{action(m.home.ownText, true)}</div>;
 }

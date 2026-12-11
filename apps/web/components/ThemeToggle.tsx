@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/app/hooks/useMessages";
 import { Moon, Sun } from "lucide-react";
 
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
@@ -7,8 +8,9 @@ import { cn } from "@/lib/utils";
 
 export function useThemeToggle() {
   const { isDark, setTheme } = useUserPreferences();
+  const m = useMessages();
   const nextTheme = isDark ? "light" : "dark";
-  return { isDark, label: `Switch to ${nextTheme} mode`, toggle: () => setTheme(nextTheme) };
+  return { isDark, label: isDark ? m.nav.lightMode : m.nav.darkMode, toggle: () => setTheme(nextTheme) };
 }
 
 export function ThemeToggle() {

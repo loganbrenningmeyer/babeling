@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { coverFraming } from "@/lib/coverFraming";
 import readingGrid from "../components/ReadingGrid.module.css";
+import { useMessages } from "@/app/hooks/useMessages";
 import styles from "./Home.module.css";
 
 export type ShelfBook = { id: string; title: string; cover: string };
@@ -14,6 +15,7 @@ const slideSpeed = .05;
 const hoverSpeed = .035;
 
 export function CatalogShelf({ books, signedIn }: { books: ShelfBook[]; signedIn: boolean }) {
+  const m = useMessages();
   const headingId = useId();
   const viewport = useRef<HTMLDivElement>(null);
 
@@ -76,11 +78,11 @@ export function CatalogShelf({ books, signedIn }: { books: ShelfBook[]; signedIn
     };
   }, []);
 
-  const browseLabel = <>Browse all books <ArrowRight size={14} aria-hidden /></>;
+  const browseLabel = <>{m.home.browseBooks} <ArrowRight size={14} aria-hidden /></>;
   return <section className={styles.catalogSection} aria-labelledby={headingId}>
     <div className={`${readingGrid.pageGutter} ${styles.catalogGutter}`}>
       <header className={`${styles.catalogHeader} ${readingGrid.pageContent}`}>
-        <h2 id={headingId}>Explore the catalog</h2>
+        <h2 id={headingId}>{m.home.exploreCatalog}</h2>
         <Link href="/browse" className={styles.catalogLink}>{browseLabel}</Link>
       </header>
     </div>

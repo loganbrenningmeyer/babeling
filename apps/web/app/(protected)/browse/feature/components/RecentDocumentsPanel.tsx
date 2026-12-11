@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessages } from "@/app/hooks/useMessages";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import Link from "next/link";
 import { Clock, MoveRight, Play } from "lucide-react";
 
@@ -20,14 +22,14 @@ type RecentDocumentsPanelProps = {
 };
 
 
-function formatRelativeTime(iso: string | null) {
+function formatRelativeTime(iso: string | null, locale: string) {
   if (!iso) return "";
 
   const now = Date.now();
   const then = new Date(iso).getTime();
   const diffMs = then - now; // negative if in past
 
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 
   const minute = 60_000;
   const hour = 60 * minute;
@@ -55,6 +57,8 @@ export function RecentDocumentsPanel({
   onOpenDocument,
   className,
 }: RecentDocumentsPanelProps) {
+  const m = useMessages();
+  const { uiLang } = useUserPreferences();
   return (
     <section className={cn("w-full", className)} aria-labelledby="recent-docs-title">
       <div className="mb-4 flex items-center justify-between">
@@ -62,14 +66,14 @@ export function RecentDocumentsPanel({
           id="recent-docs-title"
           className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
         >
-          Recently read
+          {m.library.recentlyRead}
         </h2>
 
         <Link
           href="/library"
           className="text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          View library →
+          {m.library.viewLibrary} →
         </Link>
       </div>
 
@@ -84,11 +88,11 @@ export function RecentDocumentsPanel({
         </div>
       ) : error ? (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
+          {m.library.loadFailed}
         </div>
       ) : documents.length === 0 ? (
         <div className="rounded-2xl border border-dashed bg-muted/30 p-6 text-sm text-muted-foreground">
-          No recent documents yet.
+          {m.library.noRecent}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-3">
@@ -105,7 +109,7 @@ export function RecentDocumentsPanel({
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="line-clamp-2 font-serif text-base font-semibold text-foreground">
-                    {doc.title?.trim() || "Untitled"}
+                    {doc.title?.trim() || m.reader.toc.untitledDocument}
                   </div>
                   {doc.author ? (
                     <div className="text-sm font-sans text-muted-foreground">
@@ -154,7 +158,7 @@ export function RecentDocumentsPanel({
                             motion-reduce:transition-none
                           "
                         />
-                      Resume reading
+                      {m.library.continueReading}
                     </Button>
 
                     <div 
@@ -165,7 +169,7 @@ export function RecentDocumentsPanel({
                     >
                       <span className="flex items-center gap-1">
                         <Clock size={12} /> 
-                        {formatRelativeTime(doc.lastOpenedAt)}
+                        {formatRelativeTime(doc.lastOpenedAt, uiLang)}
                       </span>
                     </div>
                   </div>

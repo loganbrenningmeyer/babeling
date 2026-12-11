@@ -19,7 +19,7 @@ export default function Library() {
     <LibraryScreen>
       <title>{m.nav.library}</title>
       {userLoading || docsLoading ? <LibrarySkeleton /> : userError || docsError ? (
-        <p role="alert">{m.library.error}: {userError ?? docsError}</p>
+        <p role="alert">{m.library.loadFailed}</p>
       ) : works.length ? <LibraryPage works={works} onDeleted={removeDocument} /> : <EmptyLibrary />}
     </LibraryScreen>
   );

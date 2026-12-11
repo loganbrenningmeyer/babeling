@@ -8,6 +8,7 @@ import { DefinitionPlayback } from "@/app/(protected)/documents/feature/componen
 import { usePronunciation } from "@/app/hooks/usePronunciation";
 import type { ExcerptToken } from "./excerpt";
 import { wordKey, type WordSelection } from "./Passage";
+import { useMessages } from "@/app/hooks/useMessages";
 import styles from "./Home.module.css";
 
 export function DefinitionPreview({ words, saved, onToggleWord, visible }: {
@@ -16,6 +17,7 @@ export function DefinitionPreview({ words, saved, onToggleWord, visible }: {
   onToggleWord: (word: WordSelection) => void;
   visible: boolean;
 }) {
+  const m = useMessages();
   const [lookup, setLookup] = useState<{ token: ExcerptToken; anchor: HTMLButtonElement | null } | null>(() => {
     const token = words.find(item => item.word === "longe" && item.entry) ?? words.find(item => item.entry);
     return token ? { token, anchor: null } : null;
@@ -71,6 +73,6 @@ export function DefinitionPreview({ words, saved, onToggleWord, visible }: {
           onToggleBookmark={() => onToggleWord(word)} onOpenChange={closeCard} />
       </DefinitionPlayback.Provider>
     </div>}
-    {player.error && <p role="status" className={styles.audioError}>Audio unavailable. Try again.</p>}
+    {player.error && <p role="status" className={styles.audioError}>{m.reader.listen.unavailable}</p>}
   </>;
 }

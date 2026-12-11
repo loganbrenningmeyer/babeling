@@ -1,12 +1,13 @@
+import { getServerMessages } from "./i18n/serverMessages";
 import { auth } from "@clerk/nextjs/server";
 
 import { AuthModalLauncher } from "@/app/components/AuthModalLauncher";
 import { Homepage } from "./home/Homepage";
 
-export const metadata = {
-  title: "Home",
-  description: "Read books in another language with side-by-side translations, word explanations and pronunciation.",
-};
+export async function generateMetadata() {
+  const m = await getServerMessages();
+  return { title: m.nav.home, description: m.home.description };
+}
 
 export default async function Home({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

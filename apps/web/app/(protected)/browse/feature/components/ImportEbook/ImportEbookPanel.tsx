@@ -116,16 +116,16 @@ export function ImportEbookPanel({
               </div>
             ) : error ? (
               <div role="alert" className="mt-3 border border-destructive-border bg-destructive-subtle p-3 text-sm text-destructive-subtle-foreground">
-                {error}
+                {msgs.searchFailed}
               </div>
             ) : books.map(book => (
-              <BookRow key={book.id} book={book} selectedBookId={selectedBookId} onSelect={book => onSelectBook(book, { search, languages: selectedLanguages, page })} msgs={msgs} />
+              <BookRow locale={locale} key={book.id} book={book} selectedBookId={selectedBookId} onSelect={book => onSelectBook(book, { search, languages: selectedLanguages, page })} msgs={msgs} />
             ))}
           </div>
           {!error && (!loading || count > 0) && (
             <footer className="grid min-h-10 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 border-t border-border px-3 py-1 sm:px-4">
               <p className="font-mono text-xs text-muted-foreground" aria-live="polite">
-                <span className="text-foreground">{count.toLocaleString()}</span>{" "}
+                <span className="text-foreground">{count.toLocaleString(locale)}</span>{" "}
                 {count === 1 ? msgs.bookFound : msgs.booksFound}
               </p>
               {pageCount > 0 && (

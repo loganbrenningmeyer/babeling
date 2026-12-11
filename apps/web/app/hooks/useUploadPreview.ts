@@ -1,12 +1,13 @@
 "use client";
 
+import { useMessages } from "@/app/hooks/useMessages";
 import { useEffect, useState } from "react";
 
 type EpubPreview = Awaited<ReturnType<typeof import("@/lib/epubPreview").readEpubPreview>>;
 const previews = new WeakMap<File, Promise<EpubPreview | undefined>>();
 
-function uploadTitle(file: File) {
-  return file.name.replace(/\.(?:epub|pdf|txt)$/i, "").trim() || "Untitled document";
+function uploadTitle(file: File, fallback: string) {
+  return file.name.replace(/\.(?:epub|pdf|txt)$/i, "").trim() || fallback;
 }
 
 function epubPreview(file: File) {
@@ -18,12 +19,13 @@ function epubPreview(file: File) {
   return result;
 }
 
-export async function documentUploadTitle(file: File) {
-  if (/\.epub$/i.test(file.name)) return (await epubPreview(file))?.title || uploadTitle(file);
-  return uploadTitle(file);
+export async function documentUploadTitle(file: File, fallback: string) {
+  if (/\.epub$/i.test(file.name)) return (await epubPreview(file))?.title || uploadTitle(file, fallback);
+  return uploadTitle(file, fallback);
 }
 
 export function useUploadPreview(file: File | null, showCover = false) {
+  const fallback = useMessages().reader.toc.untitledDocument;
   const [preview, setPreview] = useState<{ file: File; title?: string; coverUrl?: string }>();
   useEffect(() => {
     if (!file || !/\.epub$/i.test(file.name)) return;
@@ -44,5 +46,5 @@ export function useUploadPreview(file: File | null, showCover = false) {
     };
   }, [file, showCover]);
   const current = preview?.file === file ? preview : undefined;
-  return { title: current?.title || (file ? uploadTitle(file) : undefined), coverUrl: current?.coverUrl };
+  return { title: current?.title || (file ? uploadTitle(file, fallback) : undefined), coverUrl: current?.coverUrl };
 }

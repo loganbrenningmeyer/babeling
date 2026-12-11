@@ -1,10 +1,9 @@
-import Image from "next/image";
 import { Suspense } from "react";
 
 import type { Book } from "../(protected)/browse/Catalog";
 import readingGrid from "../components/ReadingGrid.module.css";
 import { getApiBaseUrl } from "@/lib/server-api";
-import { ReadingActions } from "./ReadingActions";
+import { HomeIntro } from "./HomeIntro";
 import { homeExcerpt, openingPassage } from "./excerpt";
 import { CatalogShelf, type ShelfBook } from "./CatalogShelf";
 import { StudyPreview } from "./StudyPreview";
@@ -36,18 +35,10 @@ async function HomepageShelf({ signedIn }: { signedIn: boolean }) {
 }
 
 export function Homepage({ signedIn }: { signedIn: boolean }) {
-  return <div className={styles.page} lang="en">
+  return <div className={styles.page}>
     <div className={`${styles.hero} ${readingGrid.pageGutter}`}>
       <div className={`${styles.layout} ${readingGrid.pageContent}`}>
-        <header className={styles.opener}>
-          <h1 className="type-display">Bilingual reading<br /><em>made simple.</em></h1>
-          <p className="type-ui-lead">Reading in another language, with training wheels.</p>
-          <figure>
-            <Image src="/home/tower-of-babel.png" alt="Ink illustration of the Tower of Babel."
-              width={960} height={688} sizes="(max-width: 767px) 115vw, (max-width: 900px) 160px, 440px" priority />
-          </figure>
-          <ReadingActions signedIn={signedIn} />
-        </header>
+        <HomeIntro signedIn={signedIn} />
         <StudyPreview excerpt={homeExcerpt} opening={openingPassage} />
       </div>
     </div>

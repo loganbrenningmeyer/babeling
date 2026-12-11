@@ -113,7 +113,7 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
     : targets[0];
   const tgtLang = localPair?.target ?? defaultTarget;
   const name = (code: string) => getLangLabel(code, m.langs);
-  const languages = [...TRANSLATION_LANGS].sort((a, b) => name(a).localeCompare(name(b)));
+  const languages = [...TRANSLATION_LANGS].sort((a, b) => name(a).localeCompare(name(b), toUiLang(uiLang)));
 
   function changeLanguages(source: string, target?: string) {
     setLanguageOverride({ selection, source, target });
@@ -159,7 +159,7 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
       args.title
         .replace(/[<>:"/\\|?*\u0000-\u001F]+/g, " ")
         .replace(/\s+/g, " ")
-        .trim() || "Imported eBook";
+        .trim() || m.upload.importEbook.importedBook;
 
     return new File(
       [blob],
@@ -196,7 +196,7 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
 
         setStage("uploadingDocument");
         result = await createFileDocument({
-          title: book?.title || await documentUploadTitle(file),
+          title: book?.title || await documentUploadTitle(file, m.reader.toc.untitledDocument),
           srcLang,
           file,
           token,
@@ -204,7 +204,7 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
         });
       } else {
         setStage("savingText");
-        result = await createTextDocument({ title: "Untitled document", srcLang, text: srcText });
+        result = await createTextDocument({ title: m.reader.toc.untitledDocument, srcLang, text: srcText });
       }
 
       if (userId && result.reader) rememberUpload(userId, result.reader);

@@ -1,8 +1,10 @@
 import Image from "next/image";
 import { BookOpen, FileText, Image as Picture, Search } from "lucide-react";
+import { useMessages } from "@/app/hooks/useMessages";
 import styles from "./Home.module.css";
 
 export function ImportPreview() {
+  const m = useMessages();
   return <div className={styles.importGallery}>
     <figure>
       <div className={styles.sourceArt} aria-hidden="true">
@@ -13,7 +15,7 @@ export function ImportPreview() {
           <Search size={36} />
         </div>
       </div>
-      <figcaption><h3>Search</h3><p>Find a book in Project Gutenberg.</p></figcaption>
+      <figcaption><h3>{m.home.search}</h3><p>{m.home.searchHint}</p></figcaption>
     </figure>
     <figure>
       <div className={styles.sourceArt} aria-hidden="true">
@@ -21,13 +23,13 @@ export function ImportPreview() {
           <span><FileText />TXT</span><span><BookOpen />EPUB</span><span><Picture />PDF</span>
         </div>
       </div>
-      <figcaption><h3>Upload</h3><p>Bring a TXT, EPUB, or PDF file.</p></figcaption>
+      <figcaption><h3>{m.home.upload}</h3><p>{m.home.uploadHint}</p></figcaption>
     </figure>
     <figure>
       <div className={styles.sourceArt} aria-hidden="true">
-        <div className={styles.clippedPage}><span>Alice was beginning to get very tired of <mark>sitting by her sister</mark> on the bank.</span></div>
+        <div className={styles.clippedPage}><span lang="en">Alice was beginning to get very tired of <mark>sitting by her sister</mark> on the bank.</span></div>
       </div>
-      <figcaption><h3>Paste</h3><p>Start with a passage you’ve copied.</p></figcaption>
+      <figcaption><h3>{m.home.paste}</h3><p>{m.home.pasteHint}</p></figcaption>
     </figure>
   </div>;
 }

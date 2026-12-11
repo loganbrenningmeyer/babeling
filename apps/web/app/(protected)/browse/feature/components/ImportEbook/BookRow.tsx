@@ -7,7 +7,8 @@ import type { GutendexBook } from "../../types/gutendex";
 
 const rowColumns = "grid grid-cols-[minmax(0,1fr)_2.5rem_4.5rem] items-center gap-x-2 px-2 sm:grid-cols-[minmax(0,1fr)_4rem_5rem]";
 
-export function BookRow({ book, selectedBookId, onSelect, msgs }: {
+export function BookRow({ book, selectedBookId, onSelect, msgs, locale }: {
+  locale: string;
   book: GutendexBook;
   selectedBookId: number | null;
   onSelect: (edition: GutendexBook) => void;
@@ -35,7 +36,7 @@ export function BookRow({ book, selectedBookId, onSelect, msgs }: {
       <span className="flex flex-wrap justify-end gap-x-1.5 font-mono text-xs font-semibold uppercase text-muted-foreground">
         {book.languages.map(code => <span key={code} className={getLangColors(code)?.text}>{code}</span>)}
       </span>
-      <span className="font-mono text-right text-xs tabular-nums"><Download aria-hidden="true" className="mr-1 inline size-3 text-muted-foreground" /><span className="sr-only">{msgs.downloads} </span>{book.downloadCount.toLocaleString()}</span>
+      <span className="font-mono text-right text-xs tabular-nums"><Download aria-hidden="true" className="mr-1 inline size-3 text-muted-foreground" /><span className="sr-only">{msgs.downloads} </span>{book.downloadCount.toLocaleString(locale)}</span>
     </button>
   );
 }

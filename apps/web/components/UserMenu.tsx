@@ -42,7 +42,7 @@ export function UserMenu() {
       <SignedOut>
         <SignInButton mode="modal">
           <Button size="sm" className="h-9 px-4">
-            Sign In
+            {m.nav.signIn}
           </Button>
         </SignInButton>
       </SignedOut>
@@ -89,7 +89,7 @@ export function UserMenu() {
           <UserButton.MenuItems>
             <UserButton.Link
               href="/preferences"
-              label="Preferences"
+              label={m.nav.preferences}
               labelIcon={<SlidersHorizontal className="size-4" />}
             />
             <UserButton.Action

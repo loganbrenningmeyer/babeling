@@ -1,18 +1,11 @@
-import { headers } from "next/headers";
-import { browserUiLanguage, isUiLang } from "@/app/i18n/locales";
-import { messages } from "@/app/i18n/messages";
-import { getApiBaseUrl, getInitialPreferences } from "@/lib/server-api";
+import { getServerMessages } from "@/app/i18n/serverMessages";
+import { getApiBaseUrl } from "@/lib/server-api";
 import { displayGutenbergAuthor } from "../(protected)/browse/feature/types/gutendex";
 import Catalog, { type Book } from "../(protected)/browse/Catalog";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
-  const [prefs, requestHeaders] = await Promise.all([getInitialPreferences(), headers()]);
-  const locale = prefs?.uiLang && isUiLang(prefs.uiLang)
-    ? prefs.uiLang
-    : browserUiLanguage(requestHeaders.get("accept-language"));
-
-  return { title: messages[locale].nav.browse };
+  return { title: (await getServerMessages()).nav.browse };
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ input?: string; book?: string }> }) {

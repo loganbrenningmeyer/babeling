@@ -1,3 +1,4 @@
+import { homeMessages } from "./home";
 import { isUiLang, UI_LANGS, type UiLang } from "./locales";
 
 export { isUiLang, UI_LANGS, type UiLang };
@@ -13,6 +14,7 @@ export type highlightHeader = {
 }
 
 type MessagesSchema = {
+  home: typeof homeMessages.en;
   // -------------------------
   // Languages
   // -------------------------
@@ -30,6 +32,8 @@ type MessagesSchema = {
   nav: {
     home: string;
     anyLanguage: string;
+    lightMode: string;
+    darkMode: string;
     browse: string;
     library: string;
     reader: string;
@@ -127,6 +131,8 @@ type MessagesSchema = {
       searching: string;
       booksFound: string;
       bookFound: string;
+      importedBook: string;
+      searchFailed: string;
       downloads: string;
       translatedBy: string;
       showing: string;
@@ -390,6 +396,10 @@ type MessagesSchema = {
     leastRecentlyRead: string;
     originalLanguage: string;
     recentlyAdded: string;
+    loadFailed: string;
+    noRecent: string;
+    viewLibrary: string;
+    recentlyRead: string;
     wordAZ: string;
     languageAZ: string;
     documentTitleAZ: string;
@@ -435,6 +445,7 @@ type MessagesSchema = {
 // ( English )
 // =========================
 export const en = {
+  home: homeMessages.en,
   // -------------------------
   // Languages
   // -------------------------
@@ -452,6 +463,8 @@ export const en = {
   nav: {
     home: "Home",
     anyLanguage: "Any",
+    lightMode: "Switch to light mode",
+    darkMode: "Switch to dark mode",
     browse: "Browse",
     library: "Library",
     reader: "Reader",
@@ -557,6 +570,8 @@ export const en = {
       searching: "Searching for books…",
       booksFound: "Books found",
       bookFound: "Book found",
+      importedBook: "Imported eBook",
+      searchFailed: "Couldn’t search for books. Try again.",
       downloads: "Downloads",
       translatedBy: "Translated by",
       showing: "Showing",
@@ -837,6 +852,10 @@ export const en = {
     leastRecentlyRead: "Least recently read",
     originalLanguage: "Original language",
     recentlyAdded: "Recently added",
+    loadFailed: "Couldn’t load your library. Try again.",
+    noRecent: "No recent documents yet.",
+    viewLibrary: "View library",
+    recentlyRead: "Recently read",
     wordAZ: "Word (A-Z)",
     languageAZ: "Language (A-Z)",
     documentTitleAZ: "Document title (A-Z)",
@@ -885,6 +904,7 @@ export const en = {
 // ( Spanish )
 // =========================
 export const es = {
+  home: homeMessages.es,
   // -------------------------
   // Languages
   // -------------------------
@@ -902,6 +922,8 @@ export const es = {
   nav: {
     home: "Inicio",
     anyLanguage: "Cualquiera",
+    lightMode: "Cambiar al modo claro",
+    darkMode: "Cambiar al modo oscuro",
     browse: "Explorar",
     library: "Biblioteca",
     reader: "Lector",
@@ -1007,6 +1029,8 @@ export const es = {
       searching: "Buscando libros…",
       booksFound: "Libros encontrados",
       bookFound: "Libro encontrado",
+      importedBook: "Libro electrónico importado",
+      searchFailed: "No se pudo realizar la búsqueda. Inténtalo de nuevo.",
       downloads: "Descargas",
       translatedBy: "Traducción de",
       showing: "Mostrando",
@@ -1287,6 +1311,10 @@ export const es = {
     leastRecentlyRead: "Leídos menos recientemente",
     originalLanguage: "Idioma original",
     recentlyAdded: "Añadidos recientemente",
+    loadFailed: "No se pudo cargar tu biblioteca. Inténtalo de nuevo.",
+    noRecent: "Aún no hay documentos recientes.",
+    viewLibrary: "Ver biblioteca",
+    recentlyRead: "Leídos recientemente",
     wordAZ: "Palabra (A-Z)",
     languageAZ: "Idioma (A-Z)",
     documentTitleAZ: "Título del texto (A-Z)",
@@ -1335,6 +1363,7 @@ export const es = {
 // ( French )
 // =========================
 export const fr = {
+  home: homeMessages.fr,
   // -------------------------
   // Languages
   // -------------------------
@@ -1352,6 +1381,8 @@ export const fr = {
   nav: {
     home: "Accueil",
     anyLanguage: "Au choix",
+    lightMode: "Passer au mode clair",
+    darkMode: "Passer au mode sombre",
     browse: "Parcourir",
     library: "Bibliothèque",
     reader: "Lecture",
@@ -1457,6 +1488,8 @@ export const fr = {
       searching: "Recherche de livres…",
       booksFound: "Livres trouvés",
       bookFound: "Livre trouvé",
+      importedBook: "Livre numérique importé",
+      searchFailed: "La recherche a échoué. Réessayez.",
       downloads: "Téléchargements",
       translatedBy: "Traduction de",
       showing: "Affichage",
@@ -1737,6 +1770,10 @@ export const fr = {
     leastRecentlyRead: "Lus le moins récemment",
     originalLanguage: "Langue d'origine",
     recentlyAdded: "Ajoutés récemment",
+    loadFailed: "Impossible de charger votre bibliothèque. Réessayez.",
+    noRecent: "Aucun document récent.",
+    viewLibrary: "Voir la bibliothèque",
+    recentlyRead: "Lectures récentes",
     wordAZ: "Mot (A-Z)",
     languageAZ: "Langue (A-Z)",
     documentTitleAZ: "Titre du texte (A-Z)",
@@ -1785,6 +1822,7 @@ export const fr = {
 // ( German )
 // =========================
 export const de = {
+  home: homeMessages.de,
   // -------------------------
   // Languages
   // -------------------------
@@ -1802,6 +1840,8 @@ export const de = {
   nav: {
     home: "Startseite",
     anyLanguage: "Beliebig",
+    lightMode: "Zum hellen Modus wechseln",
+    darkMode: "Zum dunklen Modus wechseln",
     browse: "Stöbern",
     library: "Bibliothek",
     reader: "Lesen",
@@ -1907,6 +1947,8 @@ export const de = {
       searching: "Bücher werden gesucht…",
       booksFound: "Bücher gefunden",
       bookFound: "Buch gefunden",
+      importedBook: "Importiertes E-Book",
+      searchFailed: "Die Buchsuche ist fehlgeschlagen. Versuche es erneut.",
       downloads: "Downloads",
       translatedBy: "Übersetzt von",
       showing: "Angezeigt",
@@ -2187,6 +2229,10 @@ export const de = {
     leastRecentlyRead: "Älteste Lektüren zuerst",
     originalLanguage: "Originalsprache",
     recentlyAdded: "Zuletzt hinzugefügt",
+    loadFailed: "Deine Bibliothek konnte nicht geladen werden. Versuche es erneut.",
+    noRecent: "Noch keine zuletzt gelesenen Dokumente.",
+    viewLibrary: "Bibliothek ansehen",
+    recentlyRead: "Zuletzt gelesen",
     wordAZ: "Wort (A-Z)",
     languageAZ: "Sprache (A-Z)",
     documentTitleAZ: "Dokumenttitel (A-Z)",
@@ -2235,6 +2281,7 @@ export const de = {
 // ( Italian )
 // =========================
 export const it = {
+  home: homeMessages.it,
   // -------------------------
   // Languages
   // -------------------------
@@ -2252,6 +2299,8 @@ export const it = {
   nav: {
     home: "Home",
     anyLanguage: "Qualsiasi",
+    lightMode: "Passa alla modalità chiara",
+    darkMode: "Passa alla modalità scura",
     browse: "Sfoglia",
     library: "Biblioteca",
     reader: "Lettura",
@@ -2357,6 +2406,8 @@ export const it = {
       searching: "Ricerca di libri…",
       booksFound: "Libri trovati",
       bookFound: "Libro trovato",
+      importedBook: "Ebook importato",
+      searchFailed: "La ricerca dei libri non è riuscita. Riprova.",
       downloads: "Download",
       translatedBy: "Traduzione di",
       showing: "Mostrati",
@@ -2637,6 +2688,10 @@ export const it = {
     leastRecentlyRead: "Letti meno di recente",
     originalLanguage: "Lingua originale",
     recentlyAdded: "Aggiunti di recente",
+    loadFailed: "Impossibile caricare la tua biblioteca. Riprova.",
+    noRecent: "Nessun documento recente.",
+    viewLibrary: "Vai alla biblioteca",
+    recentlyRead: "Letture recenti",
     wordAZ: "Parola (A-Z)",
     languageAZ: "Lingua (A-Z)",
     documentTitleAZ: "Titolo del testo (A-Z)",

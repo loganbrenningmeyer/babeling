@@ -1,5 +1,6 @@
 "use client"
 
+import { useMessages } from "@/app/hooks/useMessages";
 import * as React from "react"
 import { XIcon } from "lucide-react"
 import { Dialog as SheetPrimitive } from "radix-ui"
@@ -49,7 +50,7 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
-  closeLabel = "Close",
+  closeLabel,
   viewportTopClassName,
   showOverlay = true,
   ...props
@@ -63,6 +64,7 @@ function SheetContent({
   // Side panels can share the backdrop's top bound to keep the reader header clear.
   const verticalBoundsClassName = viewportTopClassName ?? "top-0"
 
+  const m = useMessages();
   return (
     <SheetPortal>
       {showOverlay && (
@@ -96,7 +98,7 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close className="ring-offset-background focus-visible:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none">
             <XIcon className="size-4" />
-            <span className="sr-only">{closeLabel}</span>
+            <span className="sr-only">{closeLabel ?? m.library.close}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Content>
