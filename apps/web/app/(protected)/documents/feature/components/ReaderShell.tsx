@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
 import { useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PageTurns } from "@/app/components/PageTurns";
 import { ChevronDown, ChevronLeft, ChevronRight, LoaderCircle, Volume2, VolumeOff, Opacity, ScanText, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose } from "lucide-react";
@@ -139,6 +140,7 @@ export function ReaderShell({
   interaction,
   msgs,
 }: ReaderShellProps) {
+  const { isSignedIn } = useAuth();
   const guest = useContext(GuestAccess);
   const { readerFont } = useUserPreferences();
   const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(srcLang)];
@@ -277,6 +279,7 @@ export function ReaderShell({
   function changeListenScope(scope: BlurMode) {
     if (listenEnabled) stop();
     setListenScope(scope);
+    if (!isSignedIn) return;
     try {
       window.localStorage.setItem(listenScopeKey, scope);
     } catch {

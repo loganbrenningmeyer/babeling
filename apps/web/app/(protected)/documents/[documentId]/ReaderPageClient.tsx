@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
 import { type CSSProperties, useState, useMemo, useCallback, useEffect, useLayoutEffect, useSyncExternalStore, useRef } from "react";
 import { List } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,7 @@ export default function ReaderPageClient({
   // -------------------------
   // Setup router / use UI language messages
   // -------------------------
+  const { isSignedIn } = useAuth();
   const searchParams = useSearchParams();
   const m = useMessages();
   const { pageStyle, preference: pageStylePreference, choosePageStyle } = useReaderPageStyle();
@@ -87,6 +89,7 @@ export default function ReaderPageClient({
 
   function changeTypeSize(next: number) {
     setReaderLayout(previous => ({ ...previous, typeSize: next }));
+    if (!isSignedIn) return;
     try {
       window.localStorage.setItem(typeSizeKey, String(next));
     } catch { /* Keep the selection for this session. */ }
@@ -269,6 +272,7 @@ export default function ReaderPageClient({
     if (next === pageWidth) return;
     rememberPassage(false);
     setReaderLayout(previous => ({ ...previous, pageWidth: next }));
+    if (!isSignedIn) return;
     try {
       window.localStorage.setItem(pageWidthKey, String(next));
     } catch { /* Keep the selection for this session. */ }

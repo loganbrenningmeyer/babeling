@@ -22,10 +22,10 @@ export function getPlaybackSpeed(): PlaybackSpeed {
   return currentSpeed;
 }
 
-export function setPlaybackSpeed(speed: PlaybackSpeed) {
+export function setPlaybackSpeed(speed: PlaybackSpeed, persist: boolean) {
   currentSpeed = speed;
   try {
-    window.localStorage.setItem(storageKey, String(speed));
+    if (persist) window.localStorage.setItem(storageKey, String(speed));
   } catch {
     // Keep the in-memory preference.
   }

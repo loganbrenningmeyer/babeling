@@ -221,7 +221,7 @@ export function UserPreferencesProvider({
 
   const setReaderStyle = (style: ReaderPageStylePreference) => {
     setReaderStyleState(style);
-    saveAppearanceCookie(readerStyleKey, style);
+    if (isSignedIn) saveAppearanceCookie(readerStyleKey, style);
   };
 
   const setTheme = (next: ThemePref) => {
@@ -233,10 +233,11 @@ export function UserPreferencesProvider({
     themeSave.current = themeSave.current.then(() => patchPrefs({ theme: next })).then(() => {}, () => {});
   };
 
-  // Apply the new reader font after the save succeeds so a failed save keeps the prior choice.
   const setReaderFont = async (next: ReaderFont) => {
-    const res = await patchPrefs({ reader_font: next });
-    if (!res?.ok) throw new Error("Failed to save reader font");
+    if (isSignedIn) {
+      const res = await patchPrefs({ reader_font: next });
+      if (!res?.ok) throw new Error("Failed to save reader font");
+    }
     setReaderFontState(next);
   };
 

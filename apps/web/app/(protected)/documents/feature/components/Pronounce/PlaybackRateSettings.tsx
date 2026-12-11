@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/nextjs";
 import { useId } from "react";
 import { playbackSpeeds, setPlaybackSpeed, usePlaybackSpeed, type PlaybackSpeed } from "@/app/hooks/usePlaybackSpeed";
 import styles from "@/components/ScopeControl/ScopeControl.module.css";
@@ -6,8 +7,9 @@ export function PlaybackRateSettings({ label, local }: {
   label: string;
   local?: { speed: PlaybackSpeed; setSpeed: (speed: PlaybackSpeed) => void };
 }) {
+  const { isSignedIn } = useAuth();
   const savedSpeed = usePlaybackSpeed();
-  const { speed, setSpeed } = local ?? { speed: savedSpeed, setSpeed: setPlaybackSpeed };
+  const { speed, setSpeed } = local ?? { speed: savedSpeed, setSpeed: (value: PlaybackSpeed) => setPlaybackSpeed(value, !!isSignedIn) };
   const speedGroup = useId();
   return (
     <fieldset className={styles.choices}>
