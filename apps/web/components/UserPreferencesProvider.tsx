@@ -11,7 +11,7 @@ import React, {
 import { useAuth } from "@clerk/nextjs";
 
 import { isUiLang } from "@/app/i18n/locales";
-import { isReaderFont, type ReaderFont } from "@/lib/reader-font";
+import { savedReaderFont, type ReaderFont } from "@/lib/reader-font";
 
 import { isTheme, readPageStyle, readerStyleKey, saveAppearanceCookie, type ReaderPageStylePreference, type ThemePref } from "@/lib/appearance";
 
@@ -126,7 +126,7 @@ export function UserPreferencesProvider({
         // Non-nullable in DB (server defaults ensure these exist)
         setUiLangState(isUiLang(data.preferred_ui_lang) ? data.preferred_ui_lang : browserLang);
         if (!themeChosen.current && isTheme(data.theme)) setThemeState(data.theme);
-        if (isReaderFont(data.reader_font)) setReaderFontState(data.reader_font);
+        setReaderFontState(savedReaderFont(data.reader_font));
         // Nullable in DB
         savedLanguages.current = { src: data.preferred_src_lang ?? null, tgt: data.preferred_tgt_lang ?? null };
         setSrcLangState(savedLanguages.current.src);

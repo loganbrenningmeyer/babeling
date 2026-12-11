@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 
-ReaderFont = Literal["lora", "dm-sans", "georgia", "spectral", "source-sans-3", "inter"]
+ReaderFont = Literal["lora", "dm-sans", "georgia", "spectral", "source-sans-3", "inter", "eb-garamond", "literata", "atkinson-hyperlegible"]
 
 
 # -------------------------

@@ -12,10 +12,10 @@ import { UserPreferencesProvider } from "@/components/UserPreferencesProvider";
 import { AppNav } from "@/components/AppNav";
 import { getInitialPreferences } from "@/lib/server-api";
 
-import { Inter, Newsreader, Source_Sans_3, Spectral } from "next/font/google";
+import { Inter, Newsreader, Source_Sans_3, EB_Garamond, Literata, Atkinson_Hyperlegible } from "next/font/google";
 import localFont from "next/font/local";
 
-// DM Sans remains available as an explicit reader preference.
+// The design-language specimen also uses DM Sans.
 const dm_sans = localFont({
   src: "../public/fonts/dm-sans/DMSans-Variable.ttf",
   weight: "100 1000",
@@ -23,9 +23,17 @@ const dm_sans = localFont({
   variable: "--font-dm_sans",
 });
 
-const spectral = Spectral({
-  subsets: ["latin"], weight: ["400", "600"], style: ["normal", "italic"],
-  variable: "--font-spectral", display: "swap", preload: false,
+const garamond = EB_Garamond({
+  subsets: ["latin"], style: ["normal", "italic"],
+  variable: "--font-eb-garamond", display: "swap", preload: false,
+});
+const literata = Literata({
+  subsets: ["latin"], style: ["normal", "italic"],
+  variable: "--font-literata", display: "swap", preload: false,
+});
+const atkinson = Atkinson_Hyperlegible({
+  subsets: ["latin"], style: ["normal", "italic"], weight: ["400", "700"],
+  variable: "--font-atkinson-hyperlegible", display: "swap", preload: false,
 });
 const sourceSans = Source_Sans_3({
   subsets: ["latin"], variable: "--font-source-sans", display: "swap", preload: false,
@@ -62,7 +70,7 @@ export default async function RootLayout({
       className={`
         ${uiFontVariables}
         ${dm_sans.variable}
-        ${spectral.variable}
+        ${garamond.variable} ${literata.variable} ${atkinson.variable}
         ${sourceSans.variable}
         ${inter.variable}
         ${newsreader.variable}
