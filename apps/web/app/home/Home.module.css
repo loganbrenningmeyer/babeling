@@ -604,3 +604,23 @@
   .opener { margin-inline-end: 0; }
   .layout { grid-template: minmax(0, 1fr) / minmax(0, .9fr) minmax(0, 1.1fr); }
 }
+
+/* Budget the desktop preview and shelf against the visible browser height. */
+@media (min-width: 901px) and (max-height: 68rem) {
+  .layout { --preview-min: clamp(25rem, 54svh, 35rem); }
+  .page > .hero { padding-block-start: clamp(.8rem, 3svh, 2rem); }
+  .catalogSection {
+    --cover-width: min(11.1vw, 13svh);
+    padding-block-end: 1.5svh;
+  }
+  .spread .passage { font-size: clamp(1rem, min(3.2cqi, 2.35svh), 1.45rem); }
+}
+
+@media (min-width: 901px) and (max-height: 55rem) {
+  .preview { --preview-inset: .6rem; }
+  .previewHeader { padding-block: .45rem; }
+  .book img { width: 29px; height: 42px; }
+  .spread { margin-block: .4rem 0; }
+  .page > .hero { padding-block: .7rem; }
+  .catalogSection { --cover-width: 11svh; }
+}
