@@ -17,7 +17,6 @@ import { getLangColors } from "@/lib/langs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import styles from "@/components/ScopeControl/ScopeControl.module.css";
 import languageStyles from "./UserMenu.module.css";
-import { Button } from "@/components/ui/button";
 
 import { LanguageOptionLabel } from "@/app/components/LanguageOptionLabel";
 
@@ -41,9 +40,10 @@ export function UserMenu() {
     <div className="flex min-w-0 items-center gap-3">
       <SignedOut>
         <SignInButton mode="modal">
-          <Button size="sm" className="h-9 px-4">
+          <button type="button"
+            className="inline-flex h-10 cursor-pointer items-center justify-center whitespace-nowrap rounded-none bg-foreground px-4 font-mono text-sm font-medium text-background hover:bg-index-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-index-blue">
             {m.nav.signIn}
-          </Button>
+          </button>
         </SignInButton>
       </SignedOut>
 

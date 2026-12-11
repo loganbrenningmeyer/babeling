@@ -4,7 +4,6 @@ import { useMessages } from "@/app/hooks/useMessages";
 import { Moon, Sun } from "lucide-react";
 
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
-import { cn } from "@/lib/utils";
 
 export function useThemeToggle() {
   const { isDark, setTheme } = useUserPreferences();
@@ -16,36 +15,17 @@ export function useThemeToggle() {
 export function ThemeToggle() {
   const { isDark, label, toggle } = useThemeToggle();
 
+  const Icon = isDark ? Sun : Moon;
+
   return (
     <button
       type="button"
       onClick={toggle}
       aria-label={label}
       title={label}
-      className={cn(
-        `
-          relative inline-flex size-9 shrink-0 items-center justify-center
-          rounded-md border border-input bg-transparent shadow-xs
-          outline-none transition-colors
-          hover:bg-accent
-          focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50
-          dark:bg-input/30 dark:hover:bg-input/50
-        `,
-        isDark ? "text-amber-500" : "text-slate-600"
-      )}
+      className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-none border border-border-strong bg-background text-foreground hover:border-index-blue hover:text-index-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-index-blue"
     >
-      <Sun
-        className={cn(
-          "absolute size-4 transition-all duration-300 ease-out",
-          isDark ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-0 opacity-0"
-        )}
-      />
-      <Moon
-        className={cn(
-          "absolute size-4 transition-all duration-300 ease-out",
-          isDark ? "-rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"
-        )}
-      />
+      <Icon aria-hidden="true" className="size-4" />
     </button>
   );
 }
