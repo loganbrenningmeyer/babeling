@@ -15,7 +15,7 @@ from babeling_nlp.phrase_alignment import (
 from pydantic import ValidationError
 
 from api.config import ALIGN_BACKEND
-from api.modal_worker import ALIGN_APP
+from api.modal_worker import ALIGN_APP, READER_MODE
 from api.schemas.align import AlignRequest, AlignResponse, ModelAlignment
 from api.services.segmenter import get_segmenter
 
@@ -49,6 +49,8 @@ def apply_reader_phrase_links(
 
 # 0 / missing: legacy. 1: reverse fill. 2: reciprocal links. 3: exact-match cleanup.
 READER_ALIGNMENT_VERSION = 3
+# Immutable wire version 4 identifies pilot-06-191-v1 complete reciprocal units.
+PILOT_ALIGNMENT_VERSION = 5  # pilot-06-251-v1
 
 
 def _prune_cross_links(alignment: AlignResponse) -> bool:
@@ -128,6 +130,9 @@ def align_reader(req: AlignRequest) -> AlignResponse:
 
         model = align_locally(req)
 
+    expected = "pilot-06-251-v1" if READER_MODE == "pilot-06" else None
+    if model.reader_model != expected:
+        raise RuntimeError("Alignment worker returned an unexpected reader model")
     return reader_alignment(req, model)
 
 
@@ -136,6 +141,11 @@ def reader_alignment(req: AlignRequest, model: ModelAlignment) -> AlignResponse:
     # Fill reader highlights before returning the model's token indices
     # -------------------------
     result = AlignResponse(src=model.src, tgt=model.tgt, align=model.align)
+    if model.reader_model is not None:
+        if model.reader_model != "pilot-06-251-v1":
+            raise ValueError("Unsupported reader model")
+        result.reader_alignment_version = PILOT_ALIGNMENT_VERSION
+        return result
     apply_reader_phrase_links(result, req.src_lang, req.tgt_lang)
     # Older workers may omit reverse candidates. Mark the version after a complete pass.
     if (
@@ -200,6 +210,9 @@ def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
     """Repair versioned maps from saved links, or rescore legacy sentence pairs."""
     if data.get("readerAlignmentVersion", data.get("reader_alignment_version")) in (1, 2):
         return saved_reader_alignment(data, src_lang, tgt_lang)
+    # A partial legacy refresh cannot safely merge whole units into old word links.
+    if READER_MODE == "pilot-06":
+        return data
     # Rescore only unversioned pairs with English on one side and another language on the other.
     if (
         "en" not in (src_lang, tgt_lang)
@@ -238,7 +251,7 @@ def upgrade_saved_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
             "Saved alignment refresh unavailable: %s", exc
         )
         return data
-    if not fresh.reader_alignment_version:
+    if fresh.reader_alignment_version != READER_ALIGNMENT_VERSION:
         return data
     # Fresh links can be reused only if the saved word / sentence / paragraph indices match.
     for old, new in ((saved.src, fresh.src), (saved.tgt, fresh.tgt)):

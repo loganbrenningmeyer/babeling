@@ -61,5 +61,6 @@ class ModelAlignment(BaseModel):
     src: AlignDomainDataPayload
     tgt: AlignDomainDataPayload
     align: AlignMapsPayload
+    reader_model: str | None = None
     # Blank target index -> candidate source index -> whether it was a top forward match.
     reverse_candidates: dict[int, dict[int, bool]] | None = None

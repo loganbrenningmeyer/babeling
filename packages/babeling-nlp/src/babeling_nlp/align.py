@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+from binaryalign.inference.reader import load_bundle
 import torch
 
 from binaryalign.tokenization import BinaryAlignTokenizer, Segmenter
@@ -33,6 +36,15 @@ class Aligner:
         model.eval()
 
         self.binaryalign = BinaryAlign(model, tokenizer, student_threshold=self.reader_threshold)
+
+        mode = os.getenv("BINARYALIGN_READER_MODEL", "student")
+        if mode == "pilot-06":
+            if not isinstance(model, WordPairStudent):
+                raise ValueError("Pilot 06 requires the word-pair student")
+            folder = os.getenv("BINARYALIGN_READER_DIR", Path(ckpt_path).parent.parent / "pilot-06")
+            self.binaryalign.reader = load_bundle(folder, ckpt["model"])
+        elif mode != "student":
+            raise ValueError(f"Unknown reader model {mode}")
 
     def align(
         self, 

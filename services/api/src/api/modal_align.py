@@ -31,6 +31,14 @@ if modal.is_local():
         "BINARYALIGN_CKPT_PATH",
         root / "artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt",
     ))
+    mode = os.getenv("BINARYALIGN_READER_MODEL", "student")
+    if mode == "pilot-06":
+        folder = Path(os.getenv("BINARYALIGN_READER_DIR", root / "artifacts/binaryalign/pilot-06"))
+        image = image.env({"BINARYALIGN_READER_MODEL": mode, "BINARYALIGN_READER_DIR": "/model/pilot-06"})
+        for name in ("manifest.json", "reader.pt"):
+            image = image.add_local_file(folder / name, remote_path=f"/model/pilot-06/{name}")
+    elif mode != "student":
+        raise ValueError(f"Unknown reader model {mode}")
     for directory in ("packages/babeling-nlp/src", "packages/binaryalign/src", "services/api/src"):
         image = image.add_local_dir(root / directory, remote_path=f"/app/{directory}")
     image = image.add_local_file(checkpoint, remote_path="/model/align.ckpt")

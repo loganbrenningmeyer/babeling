@@ -1,4 +1,7 @@
 import re
+from functools import partial
+from math import log
+from .reader import unit_maps
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -82,6 +85,7 @@ class BinaryAlign:
         *,
         student_threshold: float = 0.725,
     ):
+        self.reader = None
         self.model = model
         self.tokenizer = tokenizer
         self.student_threshold = student_threshold
@@ -101,7 +105,7 @@ class BinaryAlign:
         return dict(forward), dict(inverse)
 
     @torch.inference_mode()
-    def _student_grids(self, pairs):
+    def _student_grids(self, pairs, *, raw=False):
         """Score full pairs when possible and retain the full word grid for overflow."""
         if not pairs:
             return []
@@ -112,16 +116,20 @@ class BinaryAlign:
         lengths = [int(a.sum() + b.sum() + special) for a, b in sizes]
         grids = [None] * len(pairs)
         full = [i for i, length in enumerate(lengths) if length <= limit]
-        scores = self._student_batch_grids([pairs[i] for i in full], [lengths[i] for i in full])
+        score = partial(self._student_batch_grids, raw=True) if raw else self._student_batch_grids
+        threshold = self.student_threshold
+        if raw:
+            threshold = log(threshold / (1 - threshold))
+        scores = score([pairs[i] for i in full], [lengths[i] for i in full])
         for i, grid in zip(full, scores, strict=True):
             grids[i] = grid
         for i, ((source, target), (a, b)) in enumerate(zip(pairs, sizes, strict=True)):
             if lengths[i] > limit:
                 grids[i] = score_windows(source, target, a, b, limit, special,
-                                         self.student_threshold, self._student_batch_grids)
+                                         threshold, score)
         return grids
 
-    def _student_batch_grids(self, pairs, lengths):
+    def _student_batch_grids(self, pairs, lengths, *, raw=False):
         """Batch fitting inputs by length while bounding each padded attention grid."""
         order = sorted(range(len(pairs)), key=lengths.__getitem__)
         grids = [None] * len(pairs)
@@ -136,7 +144,7 @@ class BinaryAlign:
             sources, targets = zip(*(pairs[i] for i in group))
             inputs = encode_pairs(self.tokenizer, list(sources), list(targets), self.model.device)
             logits, valid = self.model(*inputs)
-            scores = logits.sigmoid().masked_fill(~valid, -torch.inf).cpu().numpy()
+            scores = (logits if raw else logits.sigmoid()).masked_fill(~valid, -torch.inf).cpu().numpy()
             for row, index in enumerate(group):
                 # Crop batch padding and keep words that emitted no subwords unlinked.
                 shape = (len(sources[row]), len(targets[row]))
@@ -226,6 +234,12 @@ class BinaryAlign:
                 else:
                     forward, inverse = self.align_sentence_pair(source, target, threshold)
                     yield forward, inverse, {}
+            return
+
+        if self.reader is not None:
+            grids = self._student_grids(pairs, raw=True)
+            for grid, (source, target) in zip(grids, pairs, strict=True):
+                yield (*unit_maps(self.reader, grid, source, target), {})
             return
 
         grids = self._student_grids(pairs)

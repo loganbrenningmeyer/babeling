@@ -19,7 +19,11 @@ def score_page(aligner: Aligner, req: AlignRequest) -> ModelAlignment:
         threshold=aligner.reader_threshold,
         selective_reverse=req.selective_reverse,
     )
-    return ModelAlignment.model_validate(result, from_attributes=True)
+    model = ModelAlignment.model_validate(result, from_attributes=True)
+    if getattr(getattr(aligner, "binaryalign", None), "reader", None) is not None:
+        from binaryalign.inference.reader import READER_ID
+        model.reader_model = READER_ID
+    return model
 
 
 @cache
