@@ -1,10 +1,16 @@
-"""Resolve published page and image payloads through the read-only catalog foreign server."""
+"""Resolve shared payloads with a database fallback for pinned bucket editions."""
+from api.services.catalog_storage import bucket_page, bucket_image
 from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 
 def catalog_alignment(db: Session, row):
+    page = bucket_page(db, row)
+    return page["alignment"] if page else database_alignment(db, row)
+
+
+def database_alignment(db: Session, row):
     if row.catalog_payload_id is None or row.alignment_data:
         return row.alignment_data
     # The ID names the immutable release record. Check its languages and preview
@@ -22,6 +28,9 @@ def catalog_alignment(db: Session, row):
 def catalog_image(db: Session, row):
     if row.catalog_payload_id is None:
         return row.data
+    image = bucket_image(db, row)
+    if image is not None:
+        return image
     data = db.execute(text("""
         SELECT data FROM catalog_payload.document_images
          WHERE id=:id AND content_sha256=:digest AND byte_length=:length

@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session, defer
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from api.services.catalog_payloads import catalog_image
+from api.services.catalog_storage import saved_bucket_document
 from api.database.models.catalog import reader_catalog_editions
 from api.database.db import get_db
 from api.auth.users import get_current_app_user
@@ -1220,6 +1221,16 @@ def load_document(
     if entry is None:
         raise HTTPException(status_code=404, detail="Document not found")
     doc, membership, book_id, original_lang = entry
+    if book_id:
+        cached = saved_bucket_document(db, doc, page_number)
+        if cached:
+            # Only the public layout is shared. Never cache a member's settings.
+            return DocumentLoadResponse.model_validate({
+                **cached, "title": membership.custom_title or doc.title,
+                "author": doc.source_file_author, "cover_url": doc.cover_url,
+                "cover_image_id": doc.cover_image_id, "study_original": membership.study_original,
+                "study_directions": membership.study_directions, "original_lang": original_lang,
+            })
     return reader_document(db, doc, page_number, book_id, original_lang, membership)
 
 

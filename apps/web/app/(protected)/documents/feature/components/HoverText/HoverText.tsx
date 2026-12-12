@@ -38,6 +38,8 @@ type HoverTextProps = {
   sentenceIds?: number[];
   annotation?: React.ReactNode;
   previewSentence?: number;
+  showUnitFocus?: boolean;
+  activeUnitIndex?: number | null;
   highlightIndices?: number[];
   selectedIndices?: number[];
   revealHighlighted?: boolean;
@@ -83,6 +85,8 @@ export function HoverText({
   sentenceIds,
   annotation,
   previewSentence,
+  showUnitFocus,
+  activeUnitIndex,
   highlightIndices = [],
   selectedIndices = [],
   revealHighlighted = false,
@@ -359,7 +363,7 @@ export function HoverText({
                 if (event.button === 0 && event.detail === 2) event.preventDefault();
               } : undefined}
               onClick={event => handleClick(baseIndex, event)}
-              className={cn("cursor-pointer touch-manipulation", keyboardInteractive && "focus-visible:outline-2 focus-visible:outline-index-blue", markClass)}
+              className={cn("cursor-pointer touch-manipulation", showUnitFocus && !isBlurred && !listen && (activeUnitIndex === baseIndex ? "underline underline-offset-4" : "md:hover:underline focus-visible:underline underline-offset-4"), keyboardInteractive && "focus-visible:outline-2 focus-visible:outline-index-blue", markClass)}
             >
               <span className={glyphClass}>{c.wordText.includes("BBLMATH") ? <FormulaWord text={c.wordText} /> : c.wordText}</span>
             </span>

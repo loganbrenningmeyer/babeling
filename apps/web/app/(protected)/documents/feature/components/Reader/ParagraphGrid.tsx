@@ -1,5 +1,6 @@
 "use client";
 
+import { hasReaderUnits, readerUnit } from "../../lib/readerUnit";
 import { PdfCellPair, PdfContext, PdfCrop, pdfViewBox } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 import { createPortal } from "react-dom";
 import { PdfArtwork } from "./PdfArtwork";
@@ -328,6 +329,7 @@ export function ParagraphGrid({
   const [studyTap, setStudyTap] = useState<{ index: number; word: HTMLElement; block: typeof studyBlock } | null>(null);
   const tap = studyTap?.block === studyBlock ? studyTap : null;
   const tapMapping = isSwapped ? alignment?.align.srcToTgt : alignment?.align.tgtToSrc;
+  const studyUnit = (index: number) => readerUnit(alignment ?? undefined, false, isSwapped, index);
   const alignedTapIndices = tap ? tapMapping?.[tap.index] ?? [] : null;
 
   useEffect(() => {
@@ -505,8 +507,10 @@ export function ParagraphGrid({
                 } : undefined}
                 onHover={onTargetHover}
                 highlightClassName={targetHighlightClassName}
-                selectedIndices={selectedIndex === null ? [] : [selectedIndex]}
-                highlightIndices={tap ? [tap.index] : targetHighlightIndices}
+                selectedIndices={selectedIndex === null ? [] : studyUnit(selectedIndex)}
+                showUnitFocus={hasReaderUnits(alignment)}
+                activeUnitIndex={tap?.index ?? selectedIndex}
+                highlightIndices={tap ? studyUnit(tap.index) : targetHighlightIndices}
                 onWordClick={activateStudyWord}
                 keyboardWords={keyboardStudyWords}
                 wordLanguage={passageLanguages?.study}
@@ -531,6 +535,7 @@ export function ParagraphGrid({
                 wordLanguage={passageLanguages?.reference}
                 onBlurPreview={canPreviewBlur ? onBlurPreview : undefined}
                 highlightClassName={sourceHighlightClassName}
+                showUnitFocus={hasReaderUnits(alignment)}
                 highlightIndices={alignedTapIndices ?? sourceHighlightIndices}
                 selectedIndices={selectedSourceIndices}
                 revealHighlighted={!!tap}

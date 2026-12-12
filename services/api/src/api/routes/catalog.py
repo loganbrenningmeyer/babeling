@@ -1,14 +1,15 @@
 """Browse published editions and open one through the normal library membership."""
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, case, select, func, text
+from sqlalchemy import or_, case, select, func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from api.schemas.align import AlignResponse
 from api.routes.documents import reader_document
 from sqlalchemy.orm import defer
-from api.services.catalog_payloads import catalog_alignment, catalog_image
+from api.services.catalog_payloads import database_alignment, catalog_image
+from api.services.catalog_storage import bucket_cover, published_bucket_page
 from api.auth.users import get_current_app_user
 from api.database.db import get_db
 from api.database.models.catalog import reader_catalog_editions
@@ -32,22 +33,10 @@ def catalog(db: Session = Depends(get_db)):
         .join(Document, Document.id == CatalogEdition.document_id)
         .join(CatalogLanguagePair, (CatalogLanguagePair.book_id == CatalogEdition.book_id)
               & (CatalogLanguagePair.reading_lang == CatalogEdition.lang))
-        .where(CatalogBook.catalog_release.is_(None))
-        .order_by(CatalogBook.book_id, CatalogEdition.lang, CatalogLanguagePair.reference_lang)
+        # The primary edition and pair mappings define the active library.
+        .order_by(CatalogBook.catalog_release.is_not(None), CatalogBook.book_id,
+                  CatalogEdition.lang, CatalogLanguagePair.reference_lang)
     ).all()
-    if db.scalar(select(CatalogBook.book_id).where(CatalogBook.catalog_release.is_not(None)).limit(1)):
-        # The listing lives beside the published EPUB content. Local identities
-        # pin the specific book revisions that can be opened by this application.
-        editions.extend(db.execute(text("""
-            SELECT r.book_id,r.author,r.original_lang,r.genres,r.cover_path,r.lang,r.display_title,
-                   r.reference_lang,d.cover_image_id,r.editorial_cover_id,r.total_pages
-              FROM catalog_payload.reader_listing r
-              JOIN catalog_books b ON b.book_id=r.book_id AND b.build_signature=r.build_signature
-              JOIN catalog_editions e ON e.book_id=b.book_id AND e.lang=r.lang
-              JOIN documents d ON d.id=e.document_id AND d.src_text_hash=r.edition_hash
-             WHERE b.catalog_release IS NOT NULL
-             ORDER BY r.book_id,r.lang,r.reference_lang
-        """)).all())
     cards = {}
     for book_id, author, original, genres, cover, lang, title, reference, image_id, editorial_id, pages in editions:
         card = cards.setdefault(book_id, dict(
@@ -97,10 +86,13 @@ def catalog_library(db: Session = Depends(get_db), user: AppUser = Depends(get_c
 
 @router.get("/editorial-covers/{cover_id}")
 def editorial_cover(cover_id: str, db: Session = Depends(get_db)):
-    cover = db.get(EditorialCover, cover_id)
-    if cover is None:
-        raise HTTPException(404, "Editorial cover not found")
-    return Response(cover.data, media_type="image/webp", headers={
+    data = bucket_cover(db, cover_id=cover_id)
+    if data is None:
+        cover = db.get(EditorialCover, cover_id)
+        if cover is None:
+            raise HTTPException(404, "Editorial cover not found")
+        data = cover.data
+    return Response(data, media_type="image/webp", headers={
         "Cache-Control": "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
     })
@@ -108,6 +100,9 @@ def editorial_cover(cover_id: str, db: Session = Depends(get_db)):
 
 @router.get("/{book_id}/cover")
 def catalog_cover(book_id: str, db: Session = Depends(get_db)):
+    data = bucket_cover(db, book_id=book_id)
+    if data is not None:
+        return _cover_response(data, "image/webp")
     image = db.execute(
         select(func.coalesce(EditorialCover.data, DocumentImage.data),
                case((EditorialCover.id.is_not(None), "image/webp"), else_=DocumentImage.media_type))
@@ -122,7 +117,10 @@ def catalog_cover(book_id: str, db: Session = Depends(get_db)):
     ).one_or_none()
     if image is None or image[0] is None:
         raise HTTPException(404, "Catalog cover not found")
-    data, media_type = image
+    return _cover_response(*image)
+
+
+def _cover_response(data, media_type):
     return Response(data, media_type=media_type, headers={
         "Cache-Control": "public, max-age=300",
         "Content-Security-Policy": "default-src 'none'; sandbox",
@@ -131,11 +129,14 @@ def catalog_cover(book_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("/{book_id}/pages/{page}")
-def published_page(book_id: str, page: int, reading: str, reference: str, db: Session = Depends(get_db)):
+def published_page(book_id: str, page: int, reading: str, reference: str,
+                   db: Session = Depends(get_db), response: Response = None):
     # Resolve the public identity through the current published pair. Never look
     # up guest content by an arbitrary document ID or through personal translations.
     result = db.execute(
-        select(CatalogEdition.display_title, CatalogBook.author, CatalogBook.original_lang, Document, PageTranslation)
+        select(CatalogEdition.display_title, CatalogBook.author, CatalogBook.original_lang, Document, PageTranslation,
+               CatalogBook.book_id, CatalogBook.catalog_release, CatalogBook.build_signature,
+               Document.id.label("document_id"), DocumentPage.id.label("page_id"), DocumentPage.page_number)
         .options(defer(Document.src_text))
         .select_from(CatalogEdition)
         .join(CatalogBook, CatalogBook.book_id == CatalogEdition.book_id)
@@ -151,8 +152,14 @@ def published_page(book_id: str, page: int, reading: str, reference: str, db: Se
     ).one_or_none()
     if result is None:
         raise HTTPException(404, "Published page not found")
-    title, author, original_lang, doc, translation = result
-    data = catalog_alignment(db, translation) if translation else None
+    title, author, original_lang, doc, translation = result[:5]
+    cached = published_bucket_page(result, reading, reference, translation)
+    if response is not None:
+        response.headers["X-Catalog-Source"] = "bucket" if cached else "database"
+    if cached and cached["document"]["catalog_book_id"] == book_id:
+        cached["document"].update(title=title, author=author)
+        return cached
+    data = database_alignment(db, translation) if translation else None
     reader = reader_document(db, doc, page, book_id, original_lang)
     reader.title = title
     reader.author = author

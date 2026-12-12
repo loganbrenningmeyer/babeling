@@ -1,5 +1,6 @@
 "use client";
 
+import { readerUnit } from "../lib/readerUnit";
 import { useCallback, useMemo, useState } from "react";
 
 import type { ReaderSession } from "../types/readerSession";
@@ -137,14 +138,14 @@ export function useReaderInteraction({
   // Derived active indices for highlighting
   // -------------------------
   const sourceHighlightIndices = useMemo(() => {
-    if (hoveredSourceIndex !== null) return [hoveredSourceIndex];
+    if (hoveredSourceIndex !== null) return readerUnit(session?.alignment, true, isSwapped, hoveredSourceIndex);
     if (!session || hoveredTargetIndex === null) return [];
     const links = isSwapped ? session.alignment.align.srcToTgt : session.alignment.align.tgtToSrc;
     return links[hoveredTargetIndex] ?? [];
   }, [session, isSwapped, hoveredTargetIndex, hoveredSourceIndex]);
 
   const targetHighlightIndices = useMemo(() => {
-    if (hoveredTargetIndex !== null) return [hoveredTargetIndex];
+    if (hoveredTargetIndex !== null) return readerUnit(session?.alignment, false, isSwapped, hoveredTargetIndex);
     if (!session || hoveredSourceIndex === null) return [];
     const links = isSwapped ? session.alignment.align.tgtToSrc : session.alignment.align.srcToTgt;
     return links[hoveredSourceIndex] ?? [];
