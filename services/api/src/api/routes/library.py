@@ -1,6 +1,7 @@
 from collections import defaultdict
 from uuid import uuid4
 
+from api.services.catalog_pairs import saved_pair
 from api.services.personal_translations import refresh_visited_pages
 from api.database.models.document_read_progress import ReaderPage
 from fastapi import BackgroundTasks, APIRouter, Depends, HTTPException, Response
@@ -197,11 +198,25 @@ def get_library_document_translations(
         tgt_lang = progress.tgt_lang
 
         preview_row = previews.get(tgt_lang)
+        preview = preview_row.tgt_text if preview_row else None
+        if preview_row is None:
+            page_id = db.scalar(select(DocumentPage.id).where(
+                DocumentPage.document_id == doc.id,
+                DocumentPage.page_number == progress.current_page_number))
+            if page_id is not None:
+                try:
+                    pair = saved_pair(db, page_id, doc.src_lang, tgt_lang)
+                except HTTPException as exc:
+                    if exc.status_code != 503:
+                        raise
+                    pair = None
+                if pair:
+                    preview = pair["reference"]
 
         translations.append(
             LibraryTranslationOut(
                 page_translation_id=int(preview_row.page_translation_id) if preview_row else None,
-                tgt_text=preview_row.tgt_text if preview_row else None,
+                tgt_text=preview,
                 tgt_lang=tgt_lang,
                 last_opened_at=(
                     progress.last_read_at.isoformat() if progress.last_read_at else None

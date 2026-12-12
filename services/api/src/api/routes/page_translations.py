@@ -27,6 +27,7 @@ from api.schemas.read_progress import SaveReadProgressRequest
 from api.schemas.translate import TranslateResponse
 from api.services.personal_translations import progress_for_page, generate_page, generate_page_steps
 from api.services.translation_pipeline import TranslationFailedError
+from api.services.catalog_pairs import saved_pair
 from api.services.catalog_payloads import catalog_alignment
 from api.services.aligner import saved_reader_alignment, upgrade_saved_alignment
 
@@ -169,6 +170,15 @@ def load_page_translation(
         .order_by(PageTranslation.id.desc())
     ).scalars().first()
 
+    if row is None:
+        shared = saved_pair(db, document_page_id, src_lang, tgt_lang)
+        if shared and shared["alignment"]:
+            return PageTranslationResponse(page_translation=PageTranslationOut(
+                id=-document_page_id, document_page_id=document_page_id,
+                src_lang=src_lang, tgt_lang=tgt_lang, translated_text=shared["reference"],
+                alignment_data=shared["alignment"], created_at=None,
+            ), refresh_personal=refresh_personal)
+
     # Refresh older highlights on request. Only replace the payload we scored.
     alignment = catalog_alignment(db, row) if row is not None else None
     if row is not None and request.method == "PATCH":
@@ -218,6 +228,8 @@ def save_page_translation(
         # Save new page translation
         # -------------------------
         if row is None:
+            if saved_pair(db, req.document_page_id, req.src_lang, req.tgt_lang) is not None:
+                raise HTTPException(409, "This published pair is already available")
             row = PageTranslation(
                 document_page_id=req.document_page_id,
                 src_lang=req.src_lang,

@@ -9,6 +9,7 @@ from api.schemas.align import AlignResponse
 from api.routes.documents import reader_document
 from sqlalchemy.orm import defer
 from api.services.catalog_payloads import database_alignment, catalog_image
+from api.services.catalog_pairs import translated_page
 from api.services.catalog_storage import bucket_cover, published_bucket_page
 from api.auth.users import get_current_app_user
 from api.database.db import get_db
@@ -153,7 +154,9 @@ def published_page(book_id: str, page: int, reading: str, reference: str,
     if result is None:
         raise HTTPException(404, "Published page not found")
     title, author, original_lang, doc, translation = result[:5]
-    cached = published_bucket_page(result, reading, reference, translation)
+    cached = translated_page(result, original_lang, reading, reference) if translation is None else None
+    if cached is None:
+        cached = published_bucket_page(result, reading, reference, translation)
     if response is not None:
         response.headers["X-Catalog-Source"] = "bucket" if cached else "database"
     if cached and cached["document"]["catalog_book_id"] == book_id:
