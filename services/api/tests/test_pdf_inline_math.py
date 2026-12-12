@@ -35,3 +35,23 @@ class InlineMathTests(unittest.TestCase):
         self.assertEqual(formulas["BBLMATH1X"]["alt"], "ctext")
         self.assertEqual(formulas["BBLMATH1X"]["box"][2], 58)
         self.assertEqual(blocks[0]["lines"][0]["spans"][0]["text"].split(), ["Use", "BBLMATH1X", "here."])
+
+    def test_roman_base_and_bold_script_start_a_split_formula(self):
+        def span(text, font, x, right, y, size):
+            return dict(text=text, font=font, bbox=(x, y-size, right, y+2), origin=(x, y), size=size)
+
+        first = dict(bbox=(10, 18, 64, 32), spans=[
+            span("tokens ", "Times", 10, 55, 30, 10),
+            span("t", "CMR10", 55, 60, 30, 10),
+            span("g", "CMBX7", 60, 64, 25, 7),
+        ])
+        rest = dict(bbox=(60, 20, 110, 35), spans=[
+            span("i", "CMMI7", 60, 64, 33, 7),
+            span(" are used", "Times", 64, 110, 30, 10),
+        ])
+        formulas = {}
+        blocks = list(preserve_math([{"lines": [first]}, {"lines": [rest]}], formulas, pymupdf.Matrix(1, 1)))
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual(formulas["BBLMATH1X"]["alt"], "tgi")
+        self.assertEqual(blocks[0]["lines"][0]["spans"][0]["text"].split(),
+                         ["tokens", "BBLMATH1X", "are", "used"])

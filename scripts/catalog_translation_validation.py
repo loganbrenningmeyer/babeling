@@ -297,6 +297,9 @@ def referent_errors(request, edition, src, tgt):
               "same role noun recurs. Report if the target explicitly assigns an unsupported personal gender "
               "where the source leaves it open and an idiomatic neutral expression exists. The neutral solution must retain the role itself (for instance membership in a group of friends). Flag an omitted role if neutralization has removed it. Grammatical "
               "gender of a neutral noun, generic morphology and agreement with its antecedent are valid. "
+              "Check stage directions for personification. If the referent is an object or abstraction, "
+              "allow agreement with its noun in the target language even when the source gender differs. "
+              "Preserve explicit characterization of named people and fictional characters. "
               "Return the exact offending target excerpt, explain which referent it denotes and suggest "
               "a neutral idiom. If the personal gender is supported or unspecified return no error.")
     result = {}
@@ -305,7 +308,9 @@ def referent_errors(request, edition, src, tgt):
         if key not in keys or not issue["excerpt"].strip() or issue["excerpt"] not in passage[key][1]:
             continue
         pid = int(key[1:key.index("s")])-1
-        result.setdefault(pid, []).append(key + ": Participant identity: " + issue["evidence"])
+        evidence = confirmed_finding(passage, key, src, tgt, issue["evidence"])
+        if evidence:
+            result.setdefault(pid, []).append(key + ": Participant identity: " + evidence)
     return {pid: "\n".join(lines) for pid, lines in result.items()}
 
 
@@ -565,6 +570,43 @@ def overlap_evidence(request, edition):
             previous = current
 
 
+def passage_candidates(request, edition):
+    """Request contextual review only. Neither length nor repetition proves an error."""
+    rows = [(f"p{p.par_id+1}s{s.sent_id+1}", lexical_words(s.source), lexical_words(t.target))
+            for p, q in zip(request.paragraphs, edition.paragraphs, strict=True)
+            for s, t in zip(p.sentences, q.sentences, strict=True)]
+    focus = set()
+    # Bilingual leakage can include a complete original verse followed by its translation.
+    for key, source, target in rows:
+        if (len(source) >= 3 and len(target) >= len(source) + 3
+                and target[:len(source)] == source):
+            focus.add(key)
+    # A substantial clause may have crossed a sentence boundary in either direction.
+    for first, second in zip(rows, rows[1:]):
+        for short, long in ((first, second), (second, first)):
+            if (len(short[1]) - len(short[2]) >= 7 and len(long[2]) - len(long[1]) >= 7
+                    and len(short[1]) * len(long[2]) >= 3 * max(1, len(short[2]) * len(long[1]))):
+                focus.update((short[0], long[0]))
+
+    def repeats(window):
+        # Non-overlapping runs, including a repeated passage inside one sentence.
+        seen = {}
+        for i in range(len(window)-11):
+            j = seen.setdefault(tuple(window[i:i+12]), i)
+            if i-j >= 12:
+                yield j, i
+
+    words = [w for _, _, target in rows for w in target]
+    keys = [key for key, _, target in rows for _ in target]
+    sources = {key: source for key, source, _ in rows}
+    for j, i in repeats(words):
+        affected = tuple(dict.fromkeys(keys[j:j+12] + keys[i:i+12]))
+        original = [w for k in affected for w in sources[k]]
+        if not any(repeats(original)):
+            focus.update(affected)
+    return focus
+
+
 def overlap_candidates(request, edition):
     return {slot[0] for short, long, _ in overlap_evidence(request, edition) for slot in (short, long)}
 
@@ -578,6 +620,8 @@ def acceptance_errors(request, edition, src, tgt, next_source=""):
     for findings in reviews:
         for pid, reason in findings.items():
             issues[pid] = (issues.get(pid, "") + "\n" + reason).strip()
+    if not issues and (focus := passage_candidates(request, edition)):
+        issues = review_slot_coverage(request, edition, src, tgt, focus)
     if not issues:
         issues = quotation_errors(request, edition, src, tgt, next_source=next_source)
     return issues
@@ -621,6 +665,8 @@ def review_slot_coverage(request, edition, src, tgt, focus):
         "Compare each focus slot with its neighbors. Accept legitimate paraphrase, omission of "
         "grammatical filler, an idiom, or verse reordered naturally across keys. Report only a "
         "material missing, added or displaced clause or contradiction affecting a focus key. "
+        "Check for a clause translated twice inside one slot or repeated across multiple slots. "
+        "Preserve repetition supported by the original. Check for an entire original line copied before its translation. "
         "Report a neighboring key only if it actually received or lost content from that focus key. "
         "For displacement name both keys and quote the specific words. Return no issues when "
         "the same meaning is conveyed without literal word links.",

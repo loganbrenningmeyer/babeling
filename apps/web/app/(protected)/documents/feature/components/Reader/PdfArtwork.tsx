@@ -9,13 +9,11 @@ export function PdfArtwork({
   layout,
   viewBox,
   ready,
-  mount,
   selected,
 }: {
   layout: Layout;
   viewBox: Box;
   ready: boolean;
-  mount?: (node: HTMLDivElement | null) => void;
   selected: number | null;
 }) {
   const id = useId().replace(/:/g, "");
@@ -24,11 +22,12 @@ export function PdfArtwork({
   useEffect(() => {
     const art = ref.current;
     const sheet = art?.parentElement;
-    if (!ready || !art || !sheet || selected === null) return;
+    const page = sheet?.parentElement;
+    if (!page || !ready || !art || !sheet || selected === null) return;
     const cell = sheet.querySelector<HTMLElement>(
       "[data-note][data-pdf-column]"
     );
-    const card = art.querySelector<HTMLElement>("[data-pdf-definition]");
+    const card = page.querySelector<HTMLElement>("[data-pdf-definition]");
     if (!cell || !card) return;
     const pane = Number(cell.dataset.pdfColumn);
     const layer = art.firstElementChild as HTMLElement;
@@ -43,11 +42,15 @@ export function PdfArtwork({
       moved.length = 0;
     }
     function place() {
-      if (!sheet || !card || !cell) return;
+      if (!page || !sheet || !card || !cell) return;
       clear();
       const slot = cell.querySelector<HTMLElement>("[data-annotation]");
       if (!slot || !card.firstElementChild) return;
+      // The card stays at reader size. Convert screen distances back to
+      // sheet coordinates only for the artwork and text below the cut.
       const bounds = sheet.getBoundingClientRect();
+      const scale = bounds.width / parseFloat(sheet.style.width);
+      if (!scale) return;
       const viewport = scroller?.getBoundingClientRect() ?? bounds;
       const rotated = cell.hasAttribute("data-rotated");
       const cut =
@@ -57,10 +60,11 @@ export function PdfArtwork({
       card.style.left = viewport.left - bounds.left + "px";
       card.style.width = viewport.width + "px";
       card.style.top = cut + 5 + "px";
-      const gap = Math.ceil(card.getBoundingClientRect().height) + 10;
-      layer.style.setProperty("--cut", cut + "px");
+      const screenGap = Math.ceil(card.getBoundingClientRect().height) + 10;
+      const gap = screenGap / scale;
+      layer.style.setProperty("--cut", cut / scale + "px");
       layer.style.setProperty("--gap", gap + "px");
-      sheet.style.marginBottom = gap + "px";
+      page.style.paddingBottom = screenGap + "px";
 
       for (const region of sheet.querySelectorAll<HTMLElement>(
         `[data-pdf-column="${pane}"]`
@@ -97,7 +101,7 @@ export function PdfArtwork({
     place();
     const sizes = new ResizeObserver(place);
     sizes.observe(card);
-    sizes.observe(sheet);
+    sizes.observe(page);
     sizes.observe(cell);
     let scrollLeft = scroller?.scrollLeft;
     function pan() {
@@ -117,9 +121,9 @@ export function PdfArtwork({
       clear();
       layer.style.removeProperty("--gap");
       layer.style.removeProperty("--cut");
-      sheet.style.marginBottom = "";
+      page.style.paddingBottom = "";
     };
-  }, [layout, ready, selected, mount, x, y, right, bottom]);
+  }, [layout, ready, selected, x, y, right, bottom]);
   return (
     <div ref={ref} className={css.art}>
       <div className={css.artPane} style={{ insetInline: 0 }} aria-hidden>
@@ -177,9 +181,6 @@ export function PdfArtwork({
           </svg>
         ))}
       </div>
-      {mount && (
-        <div ref={mount} data-pdf-definition className={css.definition} />
-      )}
     </div>
   );
 }

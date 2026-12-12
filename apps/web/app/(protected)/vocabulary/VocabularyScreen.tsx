@@ -44,15 +44,24 @@ function sortEntries(items: LibraryGlossaryItem[], sort: VocabularySort, locale:
 
 type VocabularyScreenProps = {
   glossaryItems: LibraryGlossaryItem[];
+  unsave?: (id: number) => Promise<unknown>;
+  listeningDemoClips?: Record<string, string>;
   loading?: boolean;
   error?: string | null;
   reload?: () => void;
 };
 
-export function VocabularyScreen({ glossaryItems, loading, error, reload }: VocabularyScreenProps) {
+export function VocabularyScreen({ glossaryItems: entries, unsave, listeningDemoClips, loading, error, reload }: VocabularyScreenProps) {
+  // Preview screens use sample IDs and must never delete real bookmarks.
+  const [removed, setRemoved] = useState<Set<number>>(() => new Set());
+  const glossaryItems = entries.filter(item => !removed.has(item.glossaryItemId));
+  async function removeWord(id: number) {
+    await unsave?.(id);
+    setRemoved(current => new Set(current).add(id));
+  }
   const m = useMessages();
   const prefs = useUserPreferences();
-  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const [languageFilter, setSelectedLanguages] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<VocabularySort>("recent");
   const alphabetical = useSortDirection(m.library);
@@ -65,6 +74,7 @@ export function VocabularyScreen({ glossaryItems, loading, error, reload }: Voca
   const languageName = (code: string) => getLangLabel(code, m.langs);
   const options = [...new Set(glossaryItems.map(item => item.tgtLang))]
     .sort((a, b) => compare(languageName(a), languageName(b)));
+  const selectedLanguages = languageFilter.filter(code => options.includes(code));
   const term = searchable(query.trim());
   const matchingItems = glossaryItems.filter(({ tgtLang, definition, documentTitle }) =>
     (!selectedLanguages.length || selectedLanguages.includes(tgtLang)) &&
@@ -105,7 +115,7 @@ export function VocabularyScreen({ glossaryItems, loading, error, reload }: Voca
             <h1 id="vocabulary-heading" className="type-page-title-serif">{m.vocabulary.heading}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{m.vocabulary.introduction}</p>
           </div>
-          {!waiting && !error && glossaryItems.length > 0 && <VocabularyReview items={visible} />}
+          {!waiting && !error && glossaryItems.length > 0 && <VocabularyReview items={visible} listeningDemoClips={listeningDemoClips} />}
         </header>
         {waiting ? <VocabularySkeleton label={m.vocabulary.loading} gridClassName={vocabularyGridClass} /> : !error && glossaryItems.length === 0 ? (
           <EmptyVocabulary />
@@ -141,11 +151,11 @@ export function VocabularyScreen({ glossaryItems, loading, error, reload }: Voca
                     headingDetails={grouping === "book" && <BookDetails item={items[0]} />}
                     count={(items.length === 1 ? m.vocabulary.oneWord : m.vocabulary.manyWords).replace("{count}", numbers.format(items.length))}>
                     <VocabularyGrid items={sortEntries(items, sort, sort === "word" && language ? toUiLang(language) : locale, alphabetical.direction)}
-                      showLanguage={showLanguage} />
+                      showLanguage={showLanguage} onRemove={removeWord} />
                   </ReadingShelf>
                 ))
                 : visible.length ? <div className="pt-4">
-                  <VocabularyGrid items={sortEntries(visible, sort, locale, alphabetical.direction)} showLanguage={showLanguage} />
+                  <VocabularyGrid items={sortEntries(visible, sort, locale, alphabetical.direction)} showLanguage={showLanguage} onRemove={removeWord} />
                 </div>
                 : <div role="status" className="space-y-2 border-b border-border py-5 text-sm">
                   <p>{m.vocabulary.noMatches}</p>
@@ -187,10 +197,14 @@ function BookDetails({ item }: { item: LibraryGlossaryItem }) {
   );
 }
 
-function VocabularyGrid({ items, showLanguage }: { items: LibraryGlossaryItem[]; showLanguage: boolean }) {
+function VocabularyGrid({ items, showLanguage, onRemove }: {
+  items: LibraryGlossaryItem[];
+  showLanguage: boolean;
+  onRemove: (id: number) => Promise<void>;
+}) {
   return (
     <ul className={vocabularyGridClass}>
-      {items.map(item => <VocabularyCard key={item.glossaryItemId} item={item} showLanguage={showLanguage} />)}
+      {items.map(item => <VocabularyCard key={item.glossaryItemId} item={item} showLanguage={showLanguage} onRemove={onRemove} />)}
     </ul>
   );
 }

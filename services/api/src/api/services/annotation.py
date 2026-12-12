@@ -1,4 +1,7 @@
+import logging
 from functools import lru_cache
+
+from openai import BadRequestError
 
 from api.config import PROMPTS_DIR
 from api.services.gemini import get_gemini, load_prompt
@@ -22,4 +25,11 @@ def generate_card(src_lang, tgt_lang, **kwargs):
             src_key=src_key, tgt_key=tgt_key, tgt_lang=tgt_lang, **kwargs,
         )
     except luna_annotation.InvalidCard:
-        return get_gemini(src_lang, tgt_lang).annotate(tgt_lang=tgt_lang, **kwargs)
+        pass
+    except BadRequestError as exc:
+        if exc.code != "invalid_response":
+            raise
+        logging.getLogger(__name__).warning(
+            "Luna annotation invalid_response (request_id=%s), falling back to Gemini", exc.request_id
+        )
+    return get_gemini(src_lang, tgt_lang).annotate(tgt_lang=tgt_lang, **kwargs)

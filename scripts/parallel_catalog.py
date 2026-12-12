@@ -161,13 +161,13 @@ def recover_submission(book, api):
 
 
 def run(books, api, score, workers, budget, poll_seconds=30, started=None, units=estimated_tokens,
-        keep_holds=False, verify_artifacts=None):
+        keep_holds=False, verify_artifacts=None, before_submit=None):
     progress = CatalogProgress(books, started if started is not None else time.monotonic())
     with progress.display():
-        _run(books, api, score, workers, budget, poll_seconds, progress, units, keep_holds, verify_artifacts)
+        _run(books, api, score, workers, budget, poll_seconds, progress, units, keep_holds, verify_artifacts, before_submit)
 
 
-def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep_holds, verify_artifacts):
+def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep_holds, verify_artifacts, before_submit):
     # Keep queue_units in bytes on disk so old ledgers and explicit byte caps still work.
     blocked_until = 0
     probe_needed = False
@@ -344,6 +344,8 @@ def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep
                     subset = subset[:count]
                     data = data[:ends[count - 1]]
                     size = units(len(data))
+                    if before_submit:
+                        before_submit()
                     record = dict(file_id=upload_batch(api, data), keys=subset,
                                   queue_units=len(data), attempt=attempt)
                     save(b.out / "submitting.json", record)

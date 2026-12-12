@@ -74,6 +74,7 @@ export async function annotate(args: AnnotateArgs, onPreview?: PreviewHandler): 
     src: toDomainDTO(args.src),
     tgt: toDomainDTO(args.tgt),
     tgt_to_src: args.tgtToSrc,
+    partner_ids: args.partnerIds,
     tgt_idx: args.tgtIdx,
   };
 

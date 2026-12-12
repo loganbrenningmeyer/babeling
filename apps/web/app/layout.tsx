@@ -12,9 +12,24 @@ import { UserPreferencesProvider } from "@/components/UserPreferencesProvider";
 import { AppNav } from "@/components/AppNav";
 import { getInitialPreferences } from "@/lib/server-api";
 
-import { Inter, Newsreader, Source_Sans_3, EB_Garamond, Literata, Atkinson_Hyperlegible } from "next/font/google";
+import {
+  // Sans-serif
+  Atkinson_Hyperlegible,
+  Hanken_Grotesk,
+  Host_Grotesk,
+  Instrument_Sans,
+  Inter,
+  Onest,
+  Schibsted_Grotesk,
+  Source_Sans_3,
+  // Serif
+  EB_Garamond,
+  Literata,
+  Newsreader,
+} from "next/font/google";
 import localFont from "next/font/local";
 
+// Sans-serif
 // The design-language specimen also uses DM Sans.
 const dm_sans = localFont({
   src: "../public/fonts/dm-sans/DMSans-Variable.ttf",
@@ -23,14 +38,6 @@ const dm_sans = localFont({
   variable: "--font-dm_sans",
 });
 
-const garamond = EB_Garamond({
-  subsets: ["latin"], style: ["normal", "italic"],
-  variable: "--font-eb-garamond", display: "swap", preload: false,
-});
-const literata = Literata({
-  subsets: ["latin"], style: ["normal", "italic"],
-  variable: "--font-literata", display: "swap", preload: false,
-});
 const atkinson = Atkinson_Hyperlegible({
   subsets: ["latin"], style: ["normal", "italic"], weight: ["400", "700"],
   variable: "--font-atkinson-hyperlegible", display: "swap", preload: false,
@@ -40,6 +47,33 @@ const sourceSans = Source_Sans_3({
 });
 const inter = Inter({
   subsets: ["latin"], variable: "--font-inter", display: "swap", preload: false,
+});
+
+// Point --font-sans in globals.css at one of these variables to try it across the UI.
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"], variable: "--font-instrument-sans", display: "swap", preload: false,
+});
+const hostGrotesk = Host_Grotesk({
+  subsets: ["latin"], variable: "--font-host-grotesk", display: "swap", preload: false,
+});
+const schibstedGrotesk = Schibsted_Grotesk({
+  subsets: ["latin"], variable: "--font-schibsted-grotesk", display: "swap", preload: false,
+});
+const onest = Onest({
+  subsets: ["latin"], variable: "--font-onest", display: "swap", preload: false,
+});
+const hankenGrotesk = Hanken_Grotesk({
+  subsets: ["latin"], variable: "--font-hanken-grotesk", display: "swap", preload: false,
+});
+
+// Serif
+const garamond = EB_Garamond({
+  subsets: ["latin"], style: ["normal", "italic"],
+  variable: "--font-eb-garamond", display: "swap", preload: false,
+});
+const literata = Literata({
+  subsets: ["latin"], style: ["normal", "italic"],
+  variable: "--font-literata", display: "swap", preload: false,
 });
 const newsreader = Newsreader({
   subsets: ["latin", "latin-ext"],
@@ -69,11 +103,9 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`
         ${uiFontVariables}
-        ${dm_sans.variable}
-        ${garamond.variable} ${literata.variable} ${atkinson.variable}
-        ${sourceSans.variable}
-        ${inter.variable}
-        ${newsreader.variable}
+        ${dm_sans.variable} ${atkinson.variable} ${sourceSans.variable} ${inter.variable}
+        ${instrumentSans.variable} ${hostGrotesk.variable} ${schibstedGrotesk.variable} ${onest.variable} ${hankenGrotesk.variable}
+        ${garamond.variable} ${literata.variable} ${newsreader.variable}
         ${initialTheme === "dark" ? " dark" : ""}
       `}
     >

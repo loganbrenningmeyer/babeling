@@ -1,8 +1,8 @@
 "use client";
 
 import { useMessages } from "@/app/hooks/useMessages";
-import { Fragment, useId, useRef, useState, type CSSProperties } from "react";
-import { ArrowDown, ArrowLeftRight, ChevronLeft, ChevronRight, Mouse, MousePointerClick, Star, Upload } from "lucide-react";
+import { Fragment, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowLeftRight, ChevronLeft, ChevronRight, MoveVertical } from "lucide-react";
 
 import { ReviewPreview } from "./ReviewPreview";
 import { DefinitionPreview } from "./DefinitionPreview";
@@ -10,7 +10,16 @@ import { Passage, wordKey, type WordSelection } from "./Passage";
 import type { ExcerptToken, OpeningPassage, PassageToken } from "./excerpt";
 import { ImportPreview } from "./ImportPreview";
 import styles from "./Home.module.css";
+import preview from "./PreviewColors.module.css";
 import { previewWheelMedia, usePreviewNavigation } from "./usePreviewNavigation";
+
+const touchMedia = "(hover: none), (pointer: coarse)";
+function subscribeTouch(update: () => void) {
+  const media = window.matchMedia(touchMedia);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
+const usesTouch = () => window.matchMedia(touchMedia).matches;
 
 function highlightedSentence(tokens: PassageToken[], selected: number[]) {
   return tokens.map(token => <Fragment key={token.id}>
@@ -24,39 +33,80 @@ export function StudyPreview({ excerpt, opening }: {
 }) {
   const m = useMessages();
   const h = m.home;
+  const touch = useSyncExternalStore(subscribeTouch, usesTouch, () => false);
   const pages = [
     {
       title: h.readTitle, emphasis: h.readEmphasis, label: h.readLabel,
-      instructions: [
-        { icon: Mouse, text: h.hoverHint },
-        { icon: MousePointerClick, text: h.listenHint },
-      ],
+      hint: touch ? h.tapHint : h.hoverHint,
     },
     {
       title: h.defineTitle, emphasis: h.defineEmphasis, label: h.definitions,
-      instructions: [{ icon: MousePointerClick, text: h.defineHint }],
+      hint: h.defineHint,
     },
     {
       title: h.rememberTitle, emphasis: h.rememberEmphasis, label: m.library.glossary,
-      instructions: [{ icon: Star, text: h.reviewHint }],
+      hint: h.reviewHint,
     },
     {
       title: h.importTitle, emphasis: h.importEmphasis, label: h.imports,
-      instructions: [{ icon: Upload, text: h.importHint }],
+      hint: h.importHint,
     },
   ] as const;
   const position = (label: string, index: number) => h.position.replace("{label}", label)
     .replace("{index}", String(index + 1)).replace("{total}", String(pages.length));
-  const { page, goTo, frame, pane, foldLayer, scrollTrack, dots } = usePreviewNavigation(pages.length);
+  const { page, pagerPage, goTo, frame, pane, foldLayer, scrollTrack } = usePreviewNavigation(pages.length);
+  const destinations = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = destinations.current;
+    const active = row?.querySelector<HTMLElement>("button[aria-current] span");
+    if (!row || !active) return;
+
+    const alignUnderline = () => {
+      const rect = active.getBoundingClientRect();
+      if (!rect.width) return;
+      row.style.setProperty("--underline-x", `${rect.left - row.getBoundingClientRect().left}px`);
+      row.style.setProperty("--underline-width", `${rect.width}px`);
+    };
+    alignUnderline();
+    const resize = new ResizeObserver(alignUnderline);
+    resize.observe(row);
+    // Earlier labels can shift the active label when fonts finish loading.
+    row.querySelectorAll("button").forEach(button => resize.observe(button));
+    return () => resize.disconnect();
+  }, [pagerPage, h]);
+
   const gestureStart = useRef<{ x: number; y: number } | null>(null);
   const stageId = useId();
   const titleId = useId();
   const [saved, setSaved] = useState<WordSelection[]>([]);
-  const reviewWords = saved.map(({ language, token }) => ({
-    language, form: token.word, gloss: token.entry!.definition.gloss,
-    prompt: highlightedSentence(excerpt[language], [token.id]),
-    reference: highlightedSentence(excerpt.en, token.links),
-  }));
+  // Demo words use the same recorded audio and explanations as starred words.
+  const reviewSelection = !saved.length
+    ? excerpt.fr.filter(t => t.entry && ["sentier", "rivière", "pins"].includes(t.word))
+      .map(token => ({ language: "fr" as const, token }))
+    : saved;
+  const reviewWords = reviewSelection.map(({ language, token }) => {
+    // Keep starred words in their original context. Vary the practice prompts
+    // only for the built-in set, retaining each word's recorded pronunciation.
+    const word = { language, form: token.word, gloss: token.entry!.definition.gloss, clip: token.clip };
+    if (!saved.length && token.word === "sentier") return {
+      ...word,
+      prompt: <>Le <mark>sentier</mark> traverse la forêt.</>,
+      reference: <>The <mark>trail</mark> crosses the forest.</>,
+      explanation: "A **sentier** is a narrow path, usually made for walking.",
+    };
+    if (!saved.length && token.word === "rivière") return {
+      ...word,
+      prompt: <>Nous avons traversé la <mark>rivière</mark> sur un vieux pont de bois.</>,
+      reference: <>We crossed the <mark>river</mark> on an old wooden bridge.</>,
+      explanation: "The phrase **traverser la rivière** means to cross the river.",
+    };
+    return {
+      ...word,
+      explanation: token.entry!.usage.explanation,
+      prompt: highlightedSentence(excerpt[language], [token.id]),
+      reference: highlightedSentence(excerpt.en, token.links),
+    };
+  });
 
   function toggle(word: WordSelection) {
     const key = wordKey(word);
@@ -64,33 +114,32 @@ export function StudyPreview({ excerpt, opening }: {
       ? previous.filter(item => wordKey(item) !== key) : [word, ...previous]);
   }
 
-  const previous = pages[page - 1];
-  const next = pages[page + 1];
+  const previous = pages[pagerPage - 1];
+  const next = pages[pagerPage + 1];
   const { label } = pages[page];
-  return <section className={styles.preview} aria-label={h.examples}>
+  return <section className={`${styles.preview} ${preview.colors}`} aria-label={h.examples}>
     <div className={styles.pager} role="group" aria-label={h.navigation}>
       <button type="button" className={styles.step} aria-disabled={!previous} aria-controls={stageId}
-        aria-label={previous ? `${h.previous}, ${previous.label}` : h.previous} onClick={() => goTo(page - 1)}>
+        aria-label={previous ? `${h.previous}, ${previous.label}` : h.previous} onClick={() => goTo(pagerPage - 1)}>
         <ChevronLeft size={15} aria-hidden="true" />
       </button>
-      <div className={styles.dots} ref={dots}>
+      <div ref={destinations} className={styles.destinations}>
         {pages.map(({ label }, index) =>
-          <button key={index} type="button" aria-controls={stageId} style={{ "--dot-index": index } as CSSProperties}
-            aria-label={position(label, index)} aria-current={index === page ? "step" : undefined}
-            title={label} onClick={() => goTo(index)} />
+          <button key={index} type="button" aria-controls={stageId}
+            aria-label={position(label, index)} aria-current={index === pagerPage ? "step" : undefined}
+            title={label} onClick={() => goTo(index)}>
+            <span>{label}</span>
+          </button>
         )}
       </div>
       <button type="button" className={styles.step} aria-disabled={!next} aria-controls={stageId}
-        aria-label={next ? `${h.next}, ${next.label}` : h.next} onClick={() => goTo(page + 1)}>
+        aria-label={next ? `${h.next}, ${next.label}` : h.next} onClick={() => goTo(pagerPage + 1)}>
         <ChevronRight size={15} aria-hidden="true" />
       </button>
     </div>
     <div className={styles.previewFrame} ref={frame}>
       {pages.map(({ title, emphasis }, index) => <header key={index} className={styles.previewHeader}
         data-preview-header={index} hidden={index !== page}>
-        <span className={styles.previewNumber} aria-hidden="true">
-          {String(index + 1).padStart(2, "0")}
-        </span>
         <h2 id={`${titleId}-${index}`}>{title} <em>{emphasis}</em></h2>
       </header>)}
       <div className={styles.scrollTrack} ref={scrollTrack}>
@@ -111,16 +160,13 @@ export function StudyPreview({ excerpt, opening }: {
                 goTo(page + (dx < 0 ? 1 : -1));
               }
             }}>
-            {pages.map(({ instructions }, index) => <div key={index} className={styles.slide}
+            {pages.map(({ hint }, index) => <div key={index} className={styles.slide}
               data-active={index === page} inert={index !== page} aria-hidden={index !== page || undefined}>
               <div className={`${styles.instruction} type-ui-instruction`}>
-                {instructions.map(({ icon: Icon, text }) => <p key={text}>
-                  <Icon size={15} aria-hidden="true" />
-                  <span>{text}</span>
-                </p>)}
+                <p>{hint}</p>
               </div>
               <div className={styles.scene}>
-                {index === 0 && <Passage excerpt={opening} visible={page === 0} />}
+                {index === 0 && <Passage touch={touch} excerpt={opening} visible={page === 0} />}
                 {index === 1 && <>
                   <DefinitionPreview words={excerpt.fr} saved={saved} onToggleWord={toggle} visible={page === 1} />
                   <div className={styles.savedNotice}>
@@ -128,7 +174,7 @@ export function StudyPreview({ excerpt, opening }: {
                     {saved.length > 0 && <button type="button" className="type-ui-action" onClick={() => goTo(2)}>{h.practiceSaved} <ChevronRight size={15} aria-hidden="true" /></button>}
                   </div>
                 </>}
-                {index === 2 && <ReviewPreview key={saved.map(wordKey).join(",")} savedWords={reviewWords} />}
+                {index === 2 && <ReviewPreview visible={page === 2} key={saved.map(wordKey).join(",")} words={reviewWords} />}
                 {index === 3 && <ImportPreview />}
               </div>
             </div>)}
@@ -136,7 +182,7 @@ export function StudyPreview({ excerpt, opening }: {
         </div>
       </div>
       <footer className={styles.previewFooter}>
-        <p className={styles.scrollHint}><ArrowDown size={14} aria-hidden="true" /> {h.scroll}</p>
+        <p className={styles.scrollHint}><MoveVertical size={14} aria-hidden="true" /> {h.scroll}</p>
         <p className={styles.swipeHint}><ArrowLeftRight size={14} aria-hidden="true" /> {h.swipe}</p>
       </footer>
     </div>

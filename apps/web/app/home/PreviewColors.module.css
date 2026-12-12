@@ -1,0 +1,7 @@
+/* Resolve these mixes against the nearest page style. */
+.colors {
+  --preview-wash: color-mix(in srgb, var(--border) 45%, var(--background));
+  --preview-marker: color-mix(in srgb, #efa92c 40%, var(--card));
+  --preview-meaning: color-mix(in srgb, var(--index-blue) 13%, var(--card));
+  --preview-import: color-mix(in srgb, var(--index-blue) 18%, var(--card));
+}

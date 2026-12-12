@@ -1,5 +1,6 @@
-import { ReaderSession } from "./readerSession";
-import { DefineEntry, ExplainEntry } from "../components/Annotate/AnnotateCard";
+import { readerUnit } from "../lib/readerUnit";
+import type { ReaderSession } from "./readerSession";
+import type { DefineEntry, ExplainEntry } from "../components/Annotate/AnnotateCard";
 
 // -------------------------
 // Frontend return types
@@ -90,6 +91,7 @@ export type AnnotateRequestDTO = {
 
   tgt_to_src: Record<number, number[]> | Record<string, number[]>;
   tgt_idx: number;
+  partner_ids?: number[];
 }
 
 // =========================
@@ -106,6 +108,7 @@ export type AnnotateArgs = {
   tgt: AnnotateDomainData;
 
   tgtToSrc: Record<number, number[]>;
+  partnerIds?: number[];
   tgtIdx: number;
 };
 
@@ -140,6 +143,7 @@ export function makeAnnotateArgs(args: {
       parIds: tgtBlock.parIds,
     },
     tgtToSrc: targetToSourceMap,
+    partnerIds: readerUnit(session.alignment, false, isSwapped, tgtIdx).slice(1),
     tgtIdx,
   };
 }

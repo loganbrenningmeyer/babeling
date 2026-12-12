@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import zlib
+from pathlib import Path
 
 from sqlalchemy import text
 
@@ -12,8 +13,24 @@ from api.services.catalog_bucket import PublicRelease, digest
 logger = logging.getLogger(__name__)
 
 
+class _Mirror:
+    """Read the same checksum-pinned objects from the local catalog backup."""
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+
+    def get_object(self, *, Bucket, Key):
+        # The backup omits the bucket's copies/ prefix on the original snapshot.
+        path = (self.root / Key.removeprefix("copies/")).resolve()
+        if not path.is_relative_to(self.root):
+            raise ValueError("Invalid catalog mirror key")
+        return {"Body": path.open("rb")}
+
+
 @lru_cache(maxsize=1)
 def _client():
+    if root := os.getenv("BABELING_CATALOG_MIRROR"):
+        return _Mirror(root)
+
     import boto3
     from botocore.config import Config
 
@@ -29,7 +46,8 @@ def _client():
 
 @lru_cache(maxsize=64)
 def _release(book, key, checksum):
-    return PublicRelease(_client(), os.environ["AWS_S3_BUCKET_NAME"],
+    bucket = "mirror" if os.getenv("BABELING_CATALOG_MIRROR") else os.environ["AWS_S3_BUCKET_NAME"]
+    return PublicRelease(_client(), bucket,
                          {"key": key, "sha256": checksum}, book)
 
 
@@ -44,11 +62,14 @@ def _read(identity, lookup):
     if identity is None:
         return None
 
-    try:
-        from botocore.exceptions import BotoCoreError, ClientError
-    except ImportError:
-        logger.warning("Catalog bucket SDK unavailable")
-        return None
+    sdk_errors = ()
+    if not os.getenv("BABELING_CATALOG_MIRROR"):
+        try:
+            from botocore.exceptions import BotoCoreError, ClientError
+        except ImportError:
+            logger.warning("Catalog bucket SDK unavailable")
+            return None
+        sdk_errors = (BotoCoreError, ClientError)
 
     try:
         pin = _pins(os.environ["CATALOG_BUCKET_RELEASES"]).get(identity.book_id)
@@ -57,8 +78,8 @@ def _read(identity, lookup):
         result = lookup(_release(identity.book_id, pin["key"], pin["sha256"]))
         logger.debug("Catalog bucket hit for %s", identity.book_id)
         return result
-    except (BotoCoreError, ClientError, OSError, EOFError, zlib.error, ValueError,
-            KeyError, TypeError, AttributeError, IndexError) as exc:
+    except (sdk_errors + (OSError, EOFError, zlib.error, ValueError,
+            KeyError, TypeError, AttributeError, IndexError)) as exc:
         logger.warning("Catalog bucket fallback for %s (%s)", identity.book_id, type(exc).__name__)
         return None
 

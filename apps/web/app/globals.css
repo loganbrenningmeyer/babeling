@@ -30,7 +30,7 @@
 /* Core font stacks shared by components and Tailwind font utilities. */
 @theme {
   /* App interface and body copy, including navigation, controls, and dialogs. */
-  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Instrument Sans", "Inter", "Helvetica Neue", Arial, sans-serif;
   /* Page numbers, language codes, counts, and standalone actions. */
   --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
   /* Newsreader for editorial headings, book captions, and Vocabulary entries. Also the default reader face. */

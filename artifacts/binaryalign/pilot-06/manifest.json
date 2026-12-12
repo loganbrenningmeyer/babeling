@@ -1,0 +1,26 @@
+{
+  "id": "pilot-06-251-v1",
+  "reader_sha256": "13afa9482bb23974406a72dbdabc5622d41b8761b0202e76cf16bd43ed2039cd",
+  "student_sha256": "3ec55f1bc684a67297e3515b55d0f11761b753d9eabb0180adcb32c5b87f337e",
+  "student": "distilled-expanded/student-epoch-3.ckpt",
+  "reader": "simple-0-251.pt",
+  "layers": [
+    9,
+    16,
+    1
+  ],
+  "activation": "GELU",
+  "features": [
+    "edge_min",
+    "edge_max",
+    "edge_mean",
+    "size_over_3",
+    "imbalance_over_3_or_zero",
+    "weakest_support",
+    "strongest_rival",
+    "minimum_margin",
+    "max_gap_fraction"
+  ],
+  "input": "raw word logits clipped to [-16,16] and divided by 8",
+  "student_weights_sha256": "539f0f03f6873a431872810c1a77ee733c392d6e57467245b4943f3bc766d1cd"
+}

@@ -1,9 +1,13 @@
 "use client";
 
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LANG_COLOR_BY_CODE } from "@/types/langs";
 import { useMessages } from "@/app/hooks/useMessages";
-import type { Language } from "./excerpt";
+import { BookOpenCheck, Sparkle } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import { usePronunciation } from "@/app/hooks/usePronunciation";
+import { PronunciationIcon } from "@/app/(protected)/documents/feature/components/Pronounce/PronunciationIcon";
+import type { ExcerptToken, Language } from "./excerpt";
 
 import styles from "./Home.module.css";
 
@@ -11,30 +15,33 @@ export type ReviewWord = {
   form: string;
   language: Language;
   gloss: string;
+  explanation: string;
+  clip: ExcerptToken["clip"];
   prompt: ReactNode;
   reference: ReactNode;
 };
 
-const samples: ReviewWord[] = [
-  {
-    form: "buée", language: "fr", gloss: "condensation",
-    prompt: <>La <mark>buée</mark> couvre la vitre du bus.</>,
-    reference: <><mark>Condensation</mark> covers the bus window.</>,
-  },
-  {
-    form: "grince", language: "fr", gloss: "creaks",
-    prompt: <>La porte <mark>grince</mark> chaque fois que le chat la pousse.</>,
-    reference: <>The door <mark>creaks</mark> every time the cat pushes it.</>,
-  },
-  {
-    form: "tiède", language: "fr", gloss: "lukewarm",
-    prompt: <>Mon café est déjà <mark>tiède</mark>.</>,
-    reference: <>My coffee is already <mark>lukewarm</mark>.</>,
-  },
-];
+function ReviewAnswer({ word, visible }: { word: ReviewWord; visible: boolean }) {
+  const m = useMessages();
+  const { play, stop, activeKey, error } = usePronunciation(() => word.clip ?? undefined, 1);
+  useEffect(() => { if (!visible) stop(); }, [visible, stop]);
+  const labels = m.reader.annotationCard;
+  const label = activeKey ? labels.stopPronunciation : labels.pronounceWord;
+  return <div className={styles.meaning}>
+    <div className={styles.reviewWord}>
+      <span lang={word.language}>{word.form}</span>
+      <button type="button" title={label} aria-label={label} aria-pressed={!!activeKey}
+        onClick={() => activeKey ? stop() : void play(word.form, word.language, undefined, "word")}>
+        <PronunciationIcon active={!!activeKey} />
+      </button>
+    </div>
+    <strong lang="en">{word.gloss}</strong>
+    <div className={styles.reviewExplanation} lang="en"><ReactMarkdown>{word.explanation}</ReactMarkdown></div>
+    {error && <span role="status" className={styles.audioError}>{m.reader.listen.unavailable}</span>}
+  </div>;
+}
 
-export function ReviewPreview({ savedWords }: { savedWords: ReviewWord[] }) {
-  const words = savedWords.length ? savedWords : samples;
+export function ReviewPreview({ words, visible }: { words: ReviewWord[]; visible: boolean }) {
   const m = useMessages();
   const copy = m.vocabulary.review;
   const [queue, setQueue] = useState(words);
@@ -45,6 +52,20 @@ export function ReviewPreview({ savedWords }: { savedWords: ReviewWord[] }) {
   const exitLayer = useRef<HTMLDivElement>(null);
   const current = queue[0];
   const reviewed = words.length - queue.length;
+
+  const completionIcon = useRef<HTMLDivElement>(null);
+  const complete = queue.length === 0;
+  useLayoutEffect(() => {
+    // Animate the live icon once per finished queue. Page-turn clones stay still.
+    const icon = completionIcon.current;
+    if (!complete || !icon || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = icon.animate([
+      { opacity: 0, transform: "scale(.75)" },
+      { opacity: 1, transform: "scale(1.05)", offset: .7 },
+      { opacity: 1, transform: "scale(1)" },
+    ], { duration: 380, easing: "ease-out" });
+    return () => animation.cancel();
+  }, [complete]);
 
   const promptHeight = useRef(0);
   useLayoutEffect(() => {
@@ -77,21 +98,27 @@ export function ReviewPreview({ savedWords }: { savedWords: ReviewWord[] }) {
 
   return <div className={styles.reviewStack}>
     <article ref={card} className={styles.reviewCard} data-stacked={queue.length > 1}>
-      <header>
-        <h3>{current ? copy.prompt : copy.complete}</h3>
-        <span aria-live="polite">{requeued && !revealed && current && `${copy.requeued} · `}{Math.min(reviewed + 1, words.length)} / {words.length}</span>
+      {current ? <header>
+        <h3>{copy.prompt}</h3>
+        <span aria-live="polite">{requeued && !revealed && `${copy.requeued} · `}{reviewed + 1} / {words.length}</span>
         <progress aria-label={copy.progress} value={reviewed} max={words.length} />
-      </header>
-      <div className={styles.reviewBody} data-revealed={revealed} aria-live="polite" aria-atomic="true">
-        {current ? <>
-          {revealed && <div className={styles.meaning}>
-            <p lang={current.language}>{current.form}</p>
-            <strong lang="en">{current.gloss}</strong>
-          </div>}
-          <blockquote className={`${styles.reviewContext} ${LANG_COLOR_BY_CODE[current.language].border}`} lang={current.language}>{current.prompt}</blockquote>
-          {revealed && <blockquote className={styles.referencePassage} lang="en">{current.reference}</blockquote>}
-        </> : <p>{(words.length === 1 ? copy.reviewedOne : copy.reviewedMany).replace("{count}", String(words.length))}</p>}
-      </div>
+      </header> : <div className={styles.reviewComplete} role="status">
+        <div ref={completionIcon} className={styles.completionIcon} aria-hidden="true">
+          <BookOpenCheck size={32} strokeWidth={1.6} />
+          <Sparkle size={16} fill="currentColor" />
+          <Sparkle size={11} fill="currentColor" />
+        </div>
+        <h3>{copy.complete}</h3>
+        <div className={styles.completedCount}>
+          <progress aria-label={copy.progress} value={reviewed} max={words.length} />
+          <span>{reviewed} / {words.length}</span>
+        </div>
+      </div>}
+      {current && <div className={styles.reviewBody} data-revealed={revealed} aria-live="polite" aria-atomic="true">
+        {revealed && <ReviewAnswer word={current} visible={visible} />}
+        <blockquote className={`${styles.reviewContext} ${LANG_COLOR_BY_CODE[current.language].border}`} lang={current.language}>{current.prompt}</blockquote>
+        {revealed && <blockquote className={`${styles.referencePassage} ${LANG_COLOR_BY_CODE.en.border}`} lang="en">{current.reference}</blockquote>}
+      </div>}
       <footer>
         {current && revealed && <button type="button" onClick={() => rate(true)}>{copy.again}</button>}
         <button type="button" ref={primaryAction} className={styles.reviewPrimary} onClick={() => {

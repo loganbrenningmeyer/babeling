@@ -1,5 +1,6 @@
 import { codeInspectorPlugin } from "code-inspector-plugin";
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -13,4 +14,15 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (phase === PHASE_DEVELOPMENT_SERVER && apiUrl) {
+    // Uvicorn listens on IPv4 locally. An unrelated service may own IPv6 localhost.
+    process.env.NEXT_PUBLIC_API_URL = apiUrl.replace(
+      /^http:\/\/localhost(?=[:/]|$)/i,
+      "http://127.0.0.1",
+    );
+  }
+
+  return nextConfig;
+}

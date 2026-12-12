@@ -87,7 +87,7 @@ def epub_section_tree(doc):
             for section in doc.sections}
 
 
-def load_input(path, source):
+def load_input(path, source, *, hybrid=True):
     suffix = path.suffix.lower()
     segmenter = get_segmenter(source)
     if suffix not in (".pdf", ".epub"):
@@ -97,8 +97,17 @@ def load_input(path, source):
     contents = path.read_bytes()
     if suffix == ".epub":
         from api.parsing.epub import EpubParser
-        doc = EpubParser().build_document(epub_bytes=contents)
-        imported = doc.build_pages(max_chars=PAGE_CHARS)
+        from catalog_pagination import References, paginate
+        from catalog_boundaries import refine
+        tracker = References(contents, path.with_suffix(".pagination.json")) if hybrid else None
+        doc = EpubParser(pagination=tracker).build_document(epub_bytes=contents)
+        refs = tracker.resolve(doc) if tracker else {}
+
+        def sentences(text):
+            request = refine(build_translation_request(text, source), text, source)
+            return [s.source for p in request.paragraphs for s in p.sentences]
+
+        imported = paginate(doc, refs, sentences, PAGE_CHARS)
     else:
         from api.parsing.pdf import PdfParser
         doc = PdfParser().build_document(pdf_bytes=contents)
@@ -109,10 +118,14 @@ def load_input(path, source):
               "sha256": hashlib.sha256(contents).hexdigest(), "pages": [], "images": {}}
     if suffix == ".epub":
         layout["sections"] = epub_section_tree(doc)
+        if tracker:
+            layout["pagination"] = {"version": 1, "sections": refs, "removed": tracker.removed}
+    offsets = {}
     for number, page in enumerate(imported, 1):
         text = (strip_control_chars(page.get_page_text()) or "").strip()
         first = len(pages) + 1
-        if len(text) > PAGE_CHARS * 2:
+        mapped = suffix == ".epub" and refs.get(page.section_key)
+        if len(text) > PAGE_CHARS * 2 and not mapped:
             pages.extend(catalog_pages(text, segmenter))
         elif text:
             pages.append(text)
@@ -121,6 +134,11 @@ def load_input(path, source):
             "section_key": page.section_key, "catalog_pages": list(range(first, len(pages) + 1)),
             "blocks": [asdict(block) for block in page.blocks],
         })
+
+        if suffix == ".epub" and refs:
+            start = offsets.get(page.section_key, 0)
+            offsets[page.section_key] = start + len("".join(text.split()))
+            layout["pages"][-1]["section_offset"] = start
 
     assets = {}
     def asset(data, media_type):
@@ -426,26 +444,34 @@ def resume_build_repair(out):
         if read(journal).get("build_signature") == manifest["signature"]:
             finish_repair(out, manifest)
 
-def prepare_book(out, text, source, targets=None):
+def prepare_book(out, text, source, targets=None, *, all_pairs=False):
     resume_build_repair(out)
     if (out / PENDING_REPAIR).exists():
         raise ValueError(f"{out}: finish the interrupted repair with repair_catalog.py --apply")
-    pages, layout, assets = load_input(text, source)
     state = out / "manifest.json"
+    hybrid = not state.exists() or "pagination_version" in read(state)
+    pages, layout, assets = load_input(text, source, hybrid=hybrid)
     model = read(state)["model"] if state.exists() else luna_translation.MODEL
     if model not in (LEGACY_MODEL, luna_translation.MODEL):
         raise SystemExit(f"Unknown catalog translation model: {model}")
     prompt_file = "translate_segmented.txt" if model == LEGACY_MODEL else "translate_keyed.txt"
     prompts = {lang: load_prompt(prompt_file, source, lang) for lang in (targets or LANGS) if lang != source}
     requests = [build_translation_request(page, source) for page in pages]
+    if all_pairs:
+        from catalog_boundaries import refine
+        requests = [refine(req, page, source) for req, page in zip(requests, pages, strict=True)]
     if not requests or any(not req.paragraphs for req in requests):
         raise SystemExit("No extractable text. Image-only scans require OCR before translation.")
-    pairs = [(source, t) for t in targets] if targets else list(combinations([source, *prompts], 2))
+    pairs = [(source, t) for t in targets] if targets and not all_pairs else list(combinations([source, *prompts], 2))
     signature = hashlib.sha256(json.dumps([source, model, prompts, [r.model_dump() for r in requests]],
                                           ensure_ascii=False).encode()).hexdigest()
     manifest = {"format_version": 1, "signature": signature, "source": source, "model": model,
                 "pages": len(pages), "languages": [source, *targets] if targets else list(LANGS), "pairs": [list(p) for p in pairs]}
     if layout is not None:
+        if "pagination" in layout:
+            from catalog_pagination import link_references
+            link_references(layout, requests)
+            manifest["pagination_version"] = layout["pagination"]["version"]
         manifest["source_layout"] = "layout.json"
         manifest["source_file_sha256"] = layout["sha256"]
     if state.exists():

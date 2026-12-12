@@ -40,6 +40,7 @@ def _bounds(first: BBox, second: BBox) -> BBox:
 
 def _visual_lines(raw_block: dict[str, Any]) -> Iterator[Line]:
     pending = None
+    trailing_space = False
     for raw in raw_block.get("lines", []):
         spans = raw.get("spans", [])
         text = "".join(s["text"] for s in spans).strip()
@@ -79,6 +80,13 @@ def _visual_lines(raw_block: dict[str, Any]) -> Iterator[Line]:
             tuple(raw["dir"]) == (1, 0) and not (style["flags"] & 8),  # monospaced
             bool(style["flags"] & 16),
         )
+        # Justified scans can separate word groups with both a trailing
+        # space and a larger gap. Keep these eligible for paragraph joins.
+        justified = (
+            pending is not None and trailing_space and pending.font == line.font
+            and len(raw_block["lines"]) >= 4 and len(pending.text) >= 10
+            and line.bbox[0] - pending.bbox[2] <= 2 * line.size
+        )
         # TeX can emit a new PyMuPDF line after a wide inter-sentence space.
         if (
             pending
@@ -86,6 +94,7 @@ def _visual_lines(raw_block: dict[str, Any]) -> Iterator[Line]:
             and -0.1 * line.size <= line.bbox[0] - pending.bbox[2]
             and (
                 line.bbox[0] - pending.bbox[2] <= 1.5 * line.size
+                or justified
                 or _DOT_LEADERS.search(pending.text)
             )
         ):
@@ -101,12 +110,13 @@ def _visual_lines(raw_block: dict[str, Any]) -> Iterator[Line]:
                 continuation,
                 text=pending.text + " " + line.text,
                 bbox=_bounds(pending.bbox, line.bbox),
-                prose=pending.prose and line.prose and gap < 1.5 * line.size,
+                prose=pending.prose and line.prose and (justified or gap < 1.5 * line.size),
             )
         else:
             if pending:
                 yield pending
             pending = line
+        trailing_space = spans[-1]["text"].endswith(" ")
     if pending:
         yield pending
 

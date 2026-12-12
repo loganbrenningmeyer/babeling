@@ -89,7 +89,17 @@ def new_pages(db, doc, pages, layout, out):
     sections = {}
     counts = defaultdict(int)
     rows = []
-    for index, (_, physical, blocks, page_text) in enumerate(pages, 1):
+    references = defaultdict(list)
+    for marks in layout.get("pagination", {}).get("sections", {}).values():
+        for mark in marks:
+            # Sentence IDs are shared between editions. The exact character
+            # offset is only meaningful in the original language.
+            references[mark["page"]].append({
+                "label": mark["label"], "source": mark["kind"],
+                "paragraph": mark["paragraph"], "sentence": mark["sentence"],
+                "sourceOffset": mark["within"], "scan": mark.get("scan"),
+            })
+    for index, (number, physical, blocks, page_text) in enumerate(pages, 1):
         key = physical["section_key"]
         if key not in sections:
             section = DocumentSection(document_id=doc.id, section_key=key, title=physical["section"],
@@ -106,9 +116,14 @@ def new_pages(db, doc, pages, layout, out):
         db.add(page)
         db.flush()
         rows.append(page)
+        pending_refs = references.get(number)
         for i, b in enumerate(blocks):
+            display = b.get("display")
+            if pending_refs and b["type"] == "text":
+                display = {**(display or {}), "printReferences": pending_refs}
+                pending_refs = None
             db.add(DocumentPageBlock(document_page_id=page.id, block_index=i, block_type=b["type"],
-                                     display=b.get("display"), tag=b.get("tag"), text=b.get("text"), alt=b.get("alt"),
+                                     display=display, tag=b.get("tag"), text=b.get("text"), alt=b.get("alt"),
                                      document_image_id=images.get(b.get("image_key"))))
     for key, section in sections.items():
         parent = sections.get(tree.get(key, {}).get("parent_key"))

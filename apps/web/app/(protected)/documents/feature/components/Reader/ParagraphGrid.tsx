@@ -1,7 +1,7 @@
 "use client";
 
 import { hasReaderUnits, readerUnit } from "../../lib/readerUnit";
-import { PdfCellPair, PdfContext, PdfCrop, pdfViewBox } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
+import { PdfCellPair, PdfSheet, PdfContext, PdfCrop, pdfViewBox } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 import { createPortal } from "react-dom";
 import { PdfArtwork } from "./PdfArtwork";
 import pdfStyles from "./PdfLayout.module.css";
@@ -411,11 +411,11 @@ export function ParagraphGrid({
             const hidden=!!expandedPane && expandedPane!==pane;
             return <div key={pane} data-pdf-viewport={pane} inert={hidden}
               className={pdfStyles.viewport}>
-              <div ref={i ? setHelpSheet : setStudySheet} className={pdfStyles.sheet}
-                style={{width:pdf.zoom+"%",aspectRatio:`${viewBox[2] - viewBox[0]}/${viewBox[3] - viewBox[1]}`}}>
+              <PdfSheet viewBox={viewBox} zoom={pdf.zoom} sheetRef={i ? setHelpSheet : setStudySheet}
+                mount={i ? undefined : setNoteHost}>
                 <PdfArtwork layout={pdf.layout} viewBox={viewBox} selected={i || !annotation ? null : selectedIndex}
-                  mount={i ? undefined : setNoteHost} ready={!!(i ? helpSheet : studySheet)}/>
-              </div>
+                  ready={!!(i ? helpSheet : studySheet)}/>
+              </PdfSheet>
             </div>;
           })}
         </div>}

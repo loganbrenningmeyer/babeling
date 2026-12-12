@@ -7,6 +7,8 @@ export type GlossaryContextTokenSlice = {
   globalWordIds: number[];
   // These indices refer to words in this slice. globalWordIds links back to the full page.
   highlightedLocalWordIds: number[];
+  // Same-side context only. Never mask these words in a recall exercise.
+  partnerLocalWordIds?: number[];
 };
 
 export type GlossaryContextAlignment = {
@@ -25,6 +27,7 @@ export type GlossaryContextTokenSliceDTO = {
   spaces: string[];
   global_word_ids: number[];
   highlighted_local_word_ids: number[];
+  partner_local_word_ids?: number[] | null;
 };
 
 export type GlossaryContextPairDTO = {
@@ -186,6 +189,7 @@ export function toGlossaryContextTokenSliceDTO(
     spaces: ctx.spaces,
     global_word_ids: ctx.globalWordIds,
     highlighted_local_word_ids: ctx.highlightedLocalWordIds,
+    partner_local_word_ids: ctx.partnerLocalWordIds,
   };
 }
 
@@ -197,6 +201,7 @@ export function fromGlossaryContextTokenSliceDTO(
     spaces: dto.spaces,
     globalWordIds: dto.global_word_ids,
     highlightedLocalWordIds: dto.highlighted_local_word_ids,
+    partnerLocalWordIds: dto.partner_local_word_ids ?? undefined,
   };
 }
 

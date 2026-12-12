@@ -14,7 +14,7 @@ from api.schemas.align import AlignRequest, AlignResponse
 from api.services.translation_pipeline import adjacent_duplicate_pair, alignment_issue
 from babeling_nlp.schemas.translate import TranslationRequestPayload, TranslationResponsePayload
 from catalog_translation_validation import acceptance_errors, context_candidates, coverage_errors, duplicate_pairs, lexical_words, meaning_errors, meaning_slots, overlap_candidates, overlap_evidence, quotation_errors, referent_errors, review_duplicate_pairs, review_repair, speaker_slots
-from catalog_translation_validation import propose_quote_marks, repair_coverage_passage, review_slot_coverage
+from catalog_translation_validation import passage_candidates, propose_quote_marks, repair_coverage_passage, review_slot_coverage
 from catalog_punctuation import page_punctuation
 from catalog_quotation_scope import QUOTES, inner_pairs, nested_delimiters, corroborated_close, quote_candidates, scope_edits
 from catalog_repair_alignment import local_score_worker
@@ -177,11 +177,11 @@ def audit_page(book, manifest, index, complete, score_identity, *, verify_overla
         issues = coverage_errors(page.request, edition, source, lang)
         if not issues and verify_overlaps:
             suspects = overlap_candidates(page.request, edition)
-            if (suspects or meaning_slots(page.request, source) or context_candidates(page.request, edition, source, lang) or any(duplicate_pairs(page.request, edition))
+            if (suspects or passage_candidates(page.request, edition) or meaning_slots(page.request, source) or context_candidates(page.request, edition, source, lang) or any(duplicate_pairs(page.request, edition))
                     or quote_candidates(page.request, edition, source, lang)
                     or scope_edits(page.request, edition, source, lang, page.next_source)):
                 cache = book / ".translation-overlap-review" / f"{index+1:05}-{lang}.json"
-                signature = artifact_hash([18, page.next_source, luna_translation.MODEL, source, lang,
+                signature = artifact_hash([20, page.next_source, luna_translation.MODEL, source, lang,
                                            original.model_dump(), edition.model_dump()])
                 saved = read(cache) if cache.exists() else {}
                 if saved.get("signature") == signature:
@@ -192,6 +192,7 @@ def audit_page(book, manifest, index, complete, score_identity, *, verify_overla
         if issues:
             page.translations[lang] = issues
         page.editions[lang] = edition
+    sparse = {}
     for pair in map(tuple, manifest["pairs"]):
         key = "-".join(pair)
         path = edition_path(book, index, key)
@@ -222,21 +223,27 @@ def audit_page(book, manifest, index, complete, score_identity, *, verify_overla
             findings = alignment_findings(alignment, request)
             if findings:
                 page.pairs[pair] = findings
-        if verify_overlaps and pair[0] == source and pair[1] not in page.translations:
+        if verify_overlaps:
             ids = {f.sentence for f in findings if f.reason == "unlinked_span"}
-            if ids:
-                slots = [f"p{p.par_id+1}s{s.sent_id+1}" for p in page.request.paragraphs for s in p.sentences]
-                focus = {k for i, k in enumerate(slots) if i in ids}
-                signature = artifact_hash([1, luna_translation.MODEL, request.model_dump(), sorted(focus)])
-                cache = book / ".alignment-coverage-review" / f"{index+1:05}-{key}.json"
-                saved = read(cache) if cache.exists() else {}
-                if saved.get("signature") == signature:
-                    issues = {int(k): v for k, v in saved["issues"].items()}
-                else:
-                    issues = review_slot_coverage(page.request, page.editions[pair[1]], *pair, focus)
-                    save(cache, {"signature": signature, "issues": issues})
-                if issues:
-                    page.translations[pair[1]] = issues
+            for lang in pair:
+                if ids and lang != source and lang not in page.translations:
+                    sparse.setdefault(lang, set()).update(ids)
+    # Cross-translation gaps can implicate either edition. Review each once,
+    # always against the original, never against a second translation.
+    for lang, ids in sparse.items():
+        slots = [f"p{p.par_id+1}s{s.sent_id+1}" for p in page.request.paragraphs for s in p.sentences]
+        focus = {k for i, k in enumerate(slots) if i in ids}
+        request = pair_request(page.editions, (source, lang))
+        signature = artifact_hash([2, luna_translation.MODEL, request.model_dump(), sorted(focus)])
+        cache = book / ".alignment-coverage-review" / f"{index+1:05}-{source}-{lang}.json"
+        saved = read(cache) if cache.exists() else {}
+        if saved.get("signature") == signature:
+            issues = {int(k): v for k, v in saved["issues"].items()}
+        else:
+            issues = review_slot_coverage(page.request, page.editions[lang], source, lang, focus)
+            save(cache, {"signature": signature, "issues": issues})
+        if issues:
+            page.translations[lang] = issues
     return page
 
 

@@ -336,6 +336,16 @@ type MessagesSchema = {
     review: {
       start: string;
       contextualRecall: string;
+      listeningRecall: string;
+      listeningPrompt: string;
+      hearInContext: string;
+      fillBlank: string;
+      reverseRecall: string;
+      blankPrompt: string;
+      reversePrompt: string;
+      showAnswer: string;
+      hint: string;
+      blank: string;
       prompt: string;
       expressionPrompt: string;
       progress: string;
@@ -795,6 +805,16 @@ export const en = {
     review: {
       start: "Review Words",
       contextualRecall: "Contextual recall",
+      listeningRecall: "Listening recall",
+      listeningPrompt: "What does the word you hear mean?",
+      hearInContext: "Hear in context",
+      fillBlank: "Fill in the blank",
+      reverseRecall: "Reverse recall",
+      blankPrompt: "What’s missing from this sentence?",
+      reversePrompt: "How would you say this in {language}?",
+      showAnswer: "Show answer",
+      hint: "Sentence hint",
+      blank: "blank",
       prompt: "What does this word mean here?",
       expressionPrompt: "What does the expression mean here?",
       progress: "Review progress",
@@ -1254,6 +1274,16 @@ export const es = {
     review: {
       start: "Repasar palabras",
       contextualRecall: "Recuerdo en contexto",
+      listeningRecall: "Recuerdo auditivo",
+      listeningPrompt: "¿Qué significa la palabra que escuchas?",
+      hearInContext: "Escuchar en contexto",
+      fillBlank: "Completar la frase",
+      reverseRecall: "Recuerdo inverso",
+      blankPrompt: "¿Qué falta en esta frase?",
+      reversePrompt: "¿Cómo se dice esto en {language}?",
+      showAnswer: "Mostrar respuesta",
+      hint: "Pista en contexto",
+      blank: "espacio en blanco",
       prompt: "¿Qué significa esta palabra aquí?",
       expressionPrompt: "¿Qué significa la expresión aquí?",
       progress: "Progreso del repaso",
@@ -1713,6 +1743,16 @@ export const fr = {
     review: {
       start: "Réviser les mots",
       contextualRecall: "Rappel en contexte",
+      listeningRecall: "Rappel auditif",
+      listeningPrompt: "Que signifie le mot que vous entendez ?",
+      hearInContext: "Écouter en contexte",
+      fillBlank: "Texte à trous",
+      reverseRecall: "Rappel inversé",
+      blankPrompt: "Que manque-t-il dans cette phrase ?",
+      reversePrompt: "Comment diriez-vous cela en {language} ?",
+      showAnswer: "Afficher la réponse",
+      hint: "Indice en contexte",
+      blank: "mot manquant",
       prompt: "Que signifie ce mot ici ?",
       expressionPrompt: "Que signifie l’expression ici ?",
       progress: "Progression de la révision",
@@ -2172,6 +2212,16 @@ export const de = {
     review: {
       start: "Wörter wiederholen",
       contextualRecall: "Erinnern im Kontext",
+      listeningRecall: "Hörverständnis",
+      listeningPrompt: "Was bedeutet das Wort, das du hörst?",
+      hearInContext: "Im Kontext hören",
+      fillBlank: "Lückentext",
+      reverseRecall: "Umgekehrtes Erinnern",
+      blankPrompt: "Was fehlt in diesem Satz?",
+      reversePrompt: "Wie sagt man das auf {language}?",
+      showAnswer: "Antwort anzeigen",
+      hint: "Satz als Hinweis",
+      blank: "Lücke",
       prompt: "Was bedeutet dieses Wort hier?",
       expressionPrompt: "Was bedeutet der Ausdruck hier?",
       progress: "Wiederholungsfortschritt",
@@ -2631,6 +2681,16 @@ export const it = {
     review: {
       start: "Ripassa le parole",
       contextualRecall: "Richiamo contestuale",
+      listeningRecall: "Richiamo uditivo",
+      listeningPrompt: "Cosa significa la parola che senti?",
+      hearInContext: "Ascolta nel contesto",
+      fillBlank: "Completa la frase",
+      reverseRecall: "Richiamo inverso",
+      blankPrompt: "Cosa manca in questa frase?",
+      reversePrompt: "Come si dice in {language}?",
+      showAnswer: "Mostra risposta",
+      hint: "Frase di aiuto",
+      blank: "spazio vuoto",
       prompt: "Che cosa significa qui questa parola?",
       expressionPrompt: "Che cosa significa qui l’espressione?",
       progress: "Avanzamento del ripasso",

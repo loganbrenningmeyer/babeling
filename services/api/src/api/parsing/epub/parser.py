@@ -114,8 +114,8 @@ class EpubParser:
         - Images, CSS, fonts, etc.
     """
 
-    def __init__(self):
-        pass
+    def __init__(self, *, pagination=None):
+        self.pagination = pagination
 
     def build_document(
         self, 
@@ -539,6 +539,9 @@ class EpubParser:
             )):
                 hidden.clear()  # Keep the fragment anchor itself.
 
+        if self.pagination is not None:
+            self.pagination.prepare(soup, doc.get_name())
+
         start_fragment = start_entry["fragment"]
         end_fragment = end_entry["fragment"] if end_entry else None
 
@@ -573,6 +576,8 @@ class EpubParser:
         blocks: list[dict] = []
         images = {}     # image_key -> {href, media_type, bytes}
 
+        if self.pagination is not None:
+            iterator = self.pagination.collect(start_entry, iterator, blocks)
         for el in iterator:
             # -------------------------
             # Stop when we reach the end of the fragment

@@ -3,6 +3,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import httpx
+from openai import BadRequestError
+
 from api.services import annotation
 from babeling_nlp import luna_annotation
 
@@ -43,6 +46,27 @@ class CardTest(unittest.TestCase):
                 fallback.return_value.annotate.assert_called_with(tgt_lang="en", **self.kwargs)
 
 
+    @patch.object(annotation, "get_gemini")
+    @patch.object(luna_annotation, "client")
+    def test_only_invalid_response_uses_fallback_on_bad_request(self, client, fallback):
+        response = httpx.Response(400, request=httpx.Request("POST", "https://example.com"),
+                                  headers={"x-request-id": "req_test"})
+        create = client.return_value.responses.create
+        create.side_effect = BadRequestError("Request blocked.", response=response,
+                                             body={"code": "invalid_response"})
+        with self.assertLogs(annotation.__name__, level="WARNING") as logs:
+            card = annotation.generate_card("it", "en", **self.kwargs)
+        self.assertIn("req_test", logs.output[0])
+        self.assertIs(card, fallback.return_value.annotate.return_value)
+        fallback.return_value.annotate.assert_called_once_with(tgt_lang="en", **self.kwargs)
+
+        create.side_effect = BadRequestError("Bad schema", response=response,
+                                             body={"code": "invalid_json_schema"})
+        with self.assertRaises(BadRequestError):
+            annotation.generate_card("it", "en", **self.kwargs)
+        fallback.assert_called_once_with("it", "en")
+
+
 class ReaderPreviewTest(unittest.IsolatedAsyncioTestCase):
     def test_consensus_checks_each_field_and_each_sense(self):
         from babeling_nlp.define import dictionary_preview
@@ -58,6 +82,26 @@ class ReaderPreviewTest(unittest.IsolatedAsyncioTestCase):
         preview = dictionary_preview([entry, {**entry, "lemma": "porter", "pos": "verb"}], "en")
         self.assertEqual((preview["lemma"], preview["pos_form"]), ("", ""))
         self.assertIsNone(dictionary_preview([], "en"))
+
+    def test_split_construction_keeps_one_lookup_word(self):
+        from api.routes import annotate as route
+        from api.schemas.annotate import AnnotateRequest
+
+        def pane(words, spaces):
+            return dict(words=words, spaces=spaces, sent_ids=[0] * len(words), par_ids=[0] * len(words))
+
+        req = AnnotateRequest(src=pane(["nothing"], [""]), src_lang="en", tgt_lang="fr",
+                              tgt=pane(["Il", "n’", "y", "avait", "rien"], [" ", "", " ", " ", ""]),
+                              tgt_idx=4, partner_ids=[1, 4], tgt_to_src={1: [0], 4: [0]})
+        with patch.object(route, "get_definition_candidates", return_value=[]) as lookup, \
+             patch.object(route, "generate_card", side_effect=RuntimeError("stop before generation")) as model:
+            with self.assertRaisesRegex(RuntimeError, "stop before generation"):
+                route.annotate(req, SimpleNamespace(headers={}))
+        lookup.assert_called_once_with("rien", "fr", max_senses=10)
+        self.assertEqual(model.call_args.kwargs["tgt_marked_sent"],
+                         "Il <PARTNER>n’</PARTNER>y avait <TARGET>rien</TARGET>")
+        self.assertEqual(model.call_args.kwargs["src_marked_sent"], "<SOURCE>nothing</SOURCE>")
+        self.assertIn("<PARTNER>", annotation._instructions("en", "fr", "en", "fr"))
 
     async def test_reader_receives_preview_before_model_and_final_matches_json(self):
         from api.routes import annotate as route

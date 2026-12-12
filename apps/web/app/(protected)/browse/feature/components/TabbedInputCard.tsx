@@ -137,7 +137,7 @@ export function TabbedInputCard({
           * ( File Upload ): Drop or browse
           * ------------------------- */}
           <TabsContent value="upload" data-input-panel="upload" className="m-0 h-full overflow-y-auto p-2 sm:p-3">
-            <UploadSurface file={file} onFileChange={setFile} labels={uploadMsgs.uploadFile} />
+            <UploadSurface file={file} onFileChange={setFile} labels={uploadMsgs.uploadFile} previewPdf={Boolean(onConfirm)} />
           </TabsContent>
           {/* -------------------------
           * ( Paste ): Text input

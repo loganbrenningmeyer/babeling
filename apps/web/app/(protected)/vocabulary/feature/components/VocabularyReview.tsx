@@ -1,12 +1,16 @@
 "use client";
 
+import { useVocabularyPartners } from "../useVocabularyPartners";
 import { useMessages } from "@/app/hooks/useMessages";
+import { playbackSpeeds, type PlaybackSpeed } from "@/app/hooks/usePlaybackSpeed";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
 import { getLangLabel } from "@/app/i18n/messages";
 import { ExampleText } from "@/app/components/ExampleTranslations";
 import ReactMarkdown from "react-markdown";
+import { BlankSentence } from "./BlankSentence";
+import { canMask, createReviewQueue } from "../reviewQueue";
 import { VocabularyExamples } from "./VocabularyExamples";
-import { BookOpenCheck, ChevronDown, X } from "lucide-react";
+import { BookOpenCheck, ChevronDown, Sparkle, X } from "lucide-react";
 import { splitAnnotationExample } from "@/lib/annotationExample";
 import { getLangColors } from "@/lib/langs";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -25,39 +29,55 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function VocabularyReview({ items }: { items: LibraryGlossaryItem[] }) {
+type ReviewQuestion = ReturnType<typeof createReviewQueue>[number] | {
+  item: LibraryGlossaryItem;
+  mode: "listeningRecall";
+};
+
+type ReviewProps = {
+  items: LibraryGlossaryItem[];
+  listeningDemoClips?: Record<string, string>;
+};
+
+export function VocabularyReview({ items, listeningDemoClips }: ReviewProps) {
   const m = useMessages();
   const exitAnimationRef = useRef<Animation | null>(null);
   const nextActionRef = useRef<HTMLButtonElement>(null);
-  return <Dialog>
+  return <Dialog defaultOpen={!!listeningDemoClips}>
       <DialogTrigger className={`${inputStyles.selectAction} ${inputStyles.addTextAction} inline-flex items-center gap-2`} disabled={!items.length}>
         <BookOpenCheck aria-hidden className="size-4" />
         <span>{m.vocabulary.review.start}</span>
       </DialogTrigger>
-      <DialogContent showCloseButton={false} className="max-w-[calc(100%-1rem)] gap-0 rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-4xl"
+      <DialogContent showCloseButton={false}
+        overlayClassName="bg-background/95 supports-backdrop-filter:bg-black/40 backdrop-blur-md"
+        className="max-w-[calc(100%-1rem)] gap-0 rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-4xl"
         onOpenAutoFocus={event => {
           if (!nextActionRef.current) return;
           event.preventDefault();
           nextActionRef.current.focus({ preventScroll: true });
         }}
         onPointerDownOutside={event => { if (exitAnimationRef.current) event.preventDefault(); }}>
-        <RecallSession items={items} exitAnimationRef={exitAnimationRef} nextActionRef={nextActionRef} />
+        <RecallSession items={items} listeningDemoClips={listeningDemoClips} exitAnimationRef={exitAnimationRef} nextActionRef={nextActionRef} />
       </DialogContent>
     </Dialog>;
 }
 
-function RecallSession({ items, exitAnimationRef, nextActionRef }: {
-  items: LibraryGlossaryItem[];
+function RecallSession({ items, listeningDemoClips, exitAnimationRef, nextActionRef }: ReviewProps & {
   exitAnimationRef: RefObject<Animation | null>;
   nextActionRef: RefObject<HTMLButtonElement | null>;
 }) {
   const m = useMessages();
   const copy = m.vocabulary.review;
-  const audio = usePronunciation();
+  const [listeningSpeed, setListeningSpeed] = useState<PlaybackSpeed>(1);
+  const audio = usePronunciation(listeningDemoClips
+    ? text => listeningDemoClips[text] ? { url: listeningDemoClips[text] } : undefined
+    : undefined, listeningDemoClips ? listeningSpeed : undefined);
   const audioLabels = m.reader.annotationCard;
-  const [queue, setQueue] = useState(items);
+  const [queue, setQueue] = useState<ReviewQuestion[]>(() => listeningDemoClips
+    ? items.map(item => ({ item, mode: "listeningRecall" as const }))
+    : createReviewQueue(items));
   const [revealed, setRevealed] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState<"examples" | "hint" | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const [requeued, setRequeued] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -67,7 +87,8 @@ function RecallSession({ items, exitAnimationRef, nextActionRef }: {
   const focusNext = useRef(false);
   const promptHeight = useRef<number | null>(null);
   const revealAnimation = useRef<Animation | null>(null);
-  const item = queue[0];
+  const { item, mode } = queue[0] ?? {};
+  const partners = useVocabularyPartners(revealed ? item : undefined);
   const completedCount = items.length - queue.length;
 
   useLayoutEffect(() => {
@@ -108,8 +129,10 @@ function RecallSession({ items, exitAnimationRef, nextActionRef }: {
 
   function reveal() {
     if (exitAnimationRef.current) return;
+    audio.stop();
     promptHeight.current = cardRef.current?.offsetHeight ?? null;
     setRequeued(false);
+    setExpanded(null);
     setRevealed(true);
   }
 
@@ -120,7 +143,7 @@ function RecallSession({ items, exitAnimationRef, nextActionRef }: {
     function advance() {
       focusNext.current = true;
       setQueue(remaining => again ? [...remaining.slice(1), remaining[0]] : remaining.slice(1));
-      setExpanded(false);
+      setExpanded(null);
       setRevealed(false);
     }
 
@@ -167,16 +190,24 @@ function RecallSession({ items, exitAnimationRef, nextActionRef }: {
     void animation.finished.then(finish, finish);
   }
 
+  const progress = (
+    <div role="progressbar" aria-label={copy.progress} aria-valuemin={0} aria-valuenow={completedCount} aria-valuemax={items.length}
+      className={`h-1.5 border border-border-strong ${item ? "mt-3" : "flex-1"}`}>
+      <div className="h-full min-w-3 bg-index-blue motion-safe:transition-[width] motion-safe:duration-150"
+        style={{ width: `${completedCount / items.length * 100}%` }} />
+    </div>
+  );
+
   function stack(title: string, content: ReactNode) {
     return <div className="relative isolate">
       {queue.length > 1 && <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 translate-x-1 translate-y-1 border border-border-strong bg-subtle shadow-sm" />}
       {queue.length > 2 && <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 translate-x-2 translate-y-2 border border-border-strong bg-muted shadow-sm" />}
-      <div ref={cardRef} className="relative z-10 flex max-h-[min(85dvh,44rem)] flex-col overflow-hidden border border-border bg-card shadow-lg">
-        <header className="shrink-0 border-b border-border bg-subtle px-4 py-3 sm:px-6">
+      <div ref={cardRef} className={`relative z-10 flex max-h-[min(85dvh,44rem)] flex-col border border-border bg-card shadow-lg ${item ? "overflow-hidden" : "mx-auto max-w-lg overflow-y-auto"}`}>
+        {item && <header className="shrink-0 border-b border-border bg-subtle px-4 py-3 sm:px-6">
           <div className="flex items-center justify-between gap-3 font-mono text-xs">
-            <span>{copy.contextualRecall}</span>
+            <span>{copy[mode]}</span>
             <div className="flex shrink-0 items-center gap-3">
-              {item && <span className="whitespace-nowrap rounded-sm bg-card px-1 py-0.5">{completedCount + 1} / {items.length}</span>}
+              <span className="whitespace-nowrap rounded-sm bg-card px-1 py-0.5">{completedCount + 1} / {items.length}</span>
               <div className="border-s border-border-strong ps-2">
                 <DialogClose aria-label={m.library.close} className="grid size-8 cursor-pointer place-items-center text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-index-blue">
                   <X aria-hidden className="size-4" />
@@ -185,32 +216,49 @@ function RecallSession({ items, exitAnimationRef, nextActionRef }: {
             </div>
           </div>
           <DialogTitle className="mt-3 font-sans text-xl leading-snug font-normal">{title}</DialogTitle>
-          {item && <>
-            <div role="progressbar" aria-label={copy.progress} aria-valuemin={0} aria-valuenow={completedCount} aria-valuemax={items.length}
-              className="mt-3 h-1.5 border border-border-strong">
-              <div className="h-full min-w-3 bg-index-blue motion-safe:transition-[width] motion-safe:duration-150"
-                style={{ width: `${completedCount / items.length * 100}%` }} />
-            </div>
-            <div role="status">
-              {requeued && <p className="mt-2 font-mono text-xs text-index-blue">{copy.requeued}</p>}
-            </div>
-          </>}
-        </header>
+          {progress}
+          <div role="status">
+            {requeued && <p className="mt-2 font-mono text-xs text-index-blue">{copy.requeued}</p>}
+          </div>
+        </header>}
         {content}
       </div>
       <div ref={exitLayerRef} aria-hidden inert className="contents" />
     </div>;
   }
 
-  if (!item) return stack(copy.complete, <>
-    <DialogDescription className="min-h-0 flex-1 overflow-auto px-4 py-5 sm:px-6">{(items.length === 1 ? copy.reviewedOne : copy.reviewedMany).replace("{count}", String(items.length))}</DialogDescription>
-    <footer className={footer}><DialogClose asChild><button ref={nextActionRef} className={primary}>{copy.back}</button></DialogClose></footer>
-  </>);
+  if (!item) return stack(copy.complete, <div className="px-6 py-10 text-center sm:py-12">
+    <div aria-hidden className="relative mx-auto mb-5 grid size-20 place-items-center rounded-full bg-index-blue/10 text-index-blue motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-500">
+      <BookOpenCheck className="size-10" strokeWidth={1.6} />
+      <Sparkle className="absolute -right-1 top-0 size-5 fill-current" />
+      <Sparkle className="absolute -left-1 bottom-3 size-3 fill-current" />
+    </div>
+    <DialogTitle className="text-balance break-words font-serif text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{copy.complete}</DialogTitle>
+    <DialogDescription className="sr-only">{(items.length === 1 ? copy.reviewedOne : copy.reviewedMany).replace("{count}", String(items.length))}</DialogDescription>
+    <div className="mx-auto max-w-64">
+      <div className="mt-3 flex items-center gap-3">
+        {progress}
+        <span aria-hidden className="whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-index-blue">
+          {completedCount} / {items.length}
+        </span>
+      </div>
+      <DialogClose asChild>
+        <button ref={nextActionRef} className={`${primary} mt-8 min-h-11 w-full`}>{copy.back}</button>
+      </DialogClose>
+    </div>
+  </div>);
 
   const d = item.definition;
-  const passage = d.contextAlignment.sentence.tgt;
+  const { tgt: passage, src: reference } = d.contextAlignment.sentence;
+  const referenceSentence = reference.words.length || d.srcSentence.trim() ? (
+    <div lang={item.srcLang} className="break-words font-serif text-lg leading-relaxed">
+      {reference.words.length
+        ? <HighlightedTokenSlice slice={reference} className="leading-relaxed" highlightClassName="bg-index-blue/15" />
+        : <p>{d.srcSentence}</p>}
+    </div>
+  ) : null;
   const readingColors = getLangColors(item.tgtLang);
-  const hasHighlight = passage.words.length > 0 && passage.highlightedLocalWordIds.length > 0;
+  const hasHighlight = canMask(passage);
   const { explanation, examples } = item.usage;
   const expression = d.form.trim() || d.lemma?.trim() || "";
   const contextText = d.tgtSentence.trim() || passage.words
@@ -229,63 +277,84 @@ function RecallSession({ items, exitAnimationRef, nextActionRef }: {
     </button>;
   }
 
-  const title = passage.highlightedLocalWordIds.length > 1 ? copy.expressionPrompt : copy.prompt;
+  const reverse = mode === "reverseRecall";
+  const cloze = mode === "fillBlank";
+  const language = getLangLabel(readingLanguage, m.langs);
+  const listening = mode === "listeningRecall";
+  const title = listening ? copy.listeningPrompt
+    : reverse ? copy.reversePrompt.replace("{language}", language)
+    : cloze ? copy.blankPrompt
+    : passage.highlightedLocalWordIds.length > 1 ? copy.expressionPrompt : copy.prompt;
+  const answer = reverse ? d.lemma?.trim() || expression : expression;
+  const pos = d.posLemma || d.posForm;
+  const largeText = "text-[clamp(1.6875rem,1.03125rem_+_1.5vw,2.4375rem)] leading-none font-bold tracking-tight";
+  const smallText = "text-[1.5rem] leading-none font-semibold text-muted-foreground";
 
   return stack(title, <>
     <div ref={bodyRef} data-review-body className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 [overflow-anchor:none] sm:px-6">
+      <DialogDescription className="sr-only">{reverse && !revealed ? d.gloss : language}</DialogDescription>
       <section id="review-answer" ref={answerRef} hidden={!revealed} tabIndex={-1} aria-labelledby="review-meaning review-expression review-gloss"
-        className="bg-index-blue/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue">
-        <div className="px-4 py-4 sm:px-5 sm:py-5">
+        className="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue">
+        <div className="bg-index-blue/15 px-4 py-4 sm:px-5 sm:py-5">
           <h3 id="review-meaning" className="sr-only">{copy.meaning}</h3>
           <div className="space-y-0.5 break-words font-serif">
             <div className="flex items-center gap-1">
-              <p id="review-expression" lang={readingLanguage} className="min-w-0 text-[1.5rem] leading-none font-semibold text-muted-foreground">{expression}</p>
-              {listenButton(expression, "word", audioLabels.pronounceWord)}
+              <p id="review-expression" lang={readingLanguage} className={`min-w-0 ${cloze || reverse ? largeText : smallText}`}>{answer}</p>
+              {listenButton(answer, "word", audioLabels.pronounceWord)}
             </div>
-            <p id="review-gloss" lang={item.srcLang} className="text-[clamp(1.6875rem,1.03125rem_+_1.5vw,2.4375rem)] leading-none font-bold tracking-tight">{d.gloss}</p>
+            <p id="review-gloss" lang={item.srcLang} className={cloze || reverse ? smallText : largeText}>{d.gloss}</p>
           </div>
           {explanation && <div lang={item.srcLang} className="mt-2 space-y-2 break-words leading-relaxed">
             <ReactMarkdown>{explanation}</ReactMarkdown>
           </div>}
         </div>
-        {examples.length > 0 && <div className="border-t border-index-blue/25">
-          <button type="button" aria-expanded={expanded} aria-controls="review-examples" onClick={() => {
-            if (expanded && audio.activeKey?.startsWith("example-")) audio.stop();
-            setExpanded(!expanded);
-          }}
-            className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left font-mono text-xs font-semibold text-index-blue underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-index-blue">
-            {m.reader.annotationCard.examples}
-            <ChevronDown aria-hidden className={`size-4 shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} />
-          </button>
-          <div id="review-examples" inert={!expanded} className={`grid motion-safe:transition-[grid-template-rows] duration-300 ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-            <div className="min-h-0 overflow-hidden">
-              <div className="px-4 pb-4">
-                <VocabularyExamples item={item} renderReading={(text, index) => (
-                  <div className="flex items-start gap-1">
-                    <p className="min-w-0"><ExampleText text={text} /></p>
-                    {expanded && listenButton(splitAnnotationExample(text).join("").trim(), `example-${index}`, audioLabels.playExample, index + 1)}
-                  </div>
-                )} />
-              </div>
+        {examples.length > 0 && <ReviewDisclosure id="review-examples" label={m.reader.annotationCard.examples} tone="neutral"
+          expanded={expanded === "examples"} onToggle={() => {
+            if (expanded === "examples" && audio.activeKey?.startsWith("example-")) audio.stop();
+            setExpanded(expanded === "examples" ? null : "examples");
+          }}>
+          <VocabularyExamples item={item} renderReading={(text, index) => (
+            <div className="flex items-start gap-1">
+              <p className="min-w-0"><ExampleText text={text} /></p>
+              {expanded === "examples" && listenButton(splitAnnotationExample(text).join("").trim(), `example-${index}`, audioLabels.playExample, index + 1)}
             </div>
-          </div>
-        </div>}
+          )} />
+        </ReviewDisclosure>}
       </section>
-      <div className={`border-l-2 pl-3 ${readingColors?.border}`}>
-        <div className="mb-2 flex items-center gap-1">
-          <DialogDescription className={`font-mono text-xs uppercase tracking-wide ${readingColors?.text}`}>{getLangLabel(readingLanguage, m.langs)}</DialogDescription>
-          {listenButton(contextText, "context", audioLabels.playSentence)}
-        </div>
-        <div lang={readingLanguage} className="break-words font-serif text-[22px] leading-snug">
-          {hasHighlight ? <HighlightedTokenSlice slice={passage} className="leading-snug" highlightClassName="bg-index-blue/15" /> : <>
-            <p className="inline rounded bg-index-blue/15 px-0.5 font-semibold">{expression}</p>
-            {contextText && contextText !== expression && <p className="mt-2">{contextText}</p>}
-          </>}
-        </div>
-      </div>
-      {revealed && d.srcSentence && <div className={`ml-6 border-r-2 pr-3 text-right ${getLangColors(item.srcLang)?.border}`}>
+      {!revealed && (cloze || reverse) && <div className={`border-l-2 pl-3 text-left ${getLangColors(item.srcLang)?.border}`}>
         <p className={`mb-2 font-mono text-xs uppercase tracking-wide ${getLangColors(item.srcLang)?.text}`}>{getLangLabel(item.srcLang, m.langs)}</p>
-        <p lang={item.srcLang} className="break-words font-serif text-lg leading-relaxed">{d.srcSentence}</p>
+        <p lang={item.srcLang} className="break-words font-serif text-3xl font-semibold">{d.gloss}</p>
+        {reverse && pos && <p className="mt-1 text-sm italic text-muted-foreground">{pos}</p>}
+      </div>}
+      {listening && !revealed && !audio.error ? (
+        <ListeningPrompt audio={audio} setSpeed={setListeningSpeed} readingLanguage={readingLanguage} expression={expression}
+          contextText={contextText} playRef={nextActionRef} />
+      ) : reverse && !revealed ? <>
+        {referenceSentence && <div className="bg-index-blue/10">
+          <ReviewDisclosure id="review-hint" label={copy.hint} expanded={expanded === "hint"}
+            onToggle={() => setExpanded(expanded === "hint" ? null : "hint")}>
+            {referenceSentence}
+          </ReviewDisclosure>
+        </div>}
+      </> : <div className="w-fit max-w-full space-y-3">
+        <div className={`border-l-2 pl-3 ${readingColors?.border}`}>
+          <div className="mb-2 flex items-center gap-1">
+            <p className={`font-mono text-xs uppercase tracking-wide ${readingColors?.text}`}>{language}</p>
+            {listenButton(contextText, "context", audioLabels.playSentence)}
+          </div>
+          <div lang={readingLanguage} className="break-words font-serif text-[22px] leading-snug">
+            {cloze && !revealed ? <BlankSentence slice={passage} label={copy.blank} />
+              : hasHighlight ? <HighlightedTokenSlice slice={passage} className="leading-snug" highlightClassName="bg-index-blue/15"
+                  partnerIds={partners} partnerClassName="bg-index-blue/10" /> : <>
+              <p className="inline rounded bg-index-blue/15 px-0.5 font-semibold">{expression}</p>
+              {contextText && contextText !== expression && <p className="mt-2">{contextText}</p>}
+            </>}
+          </div>
+        </div>
+        {revealed && referenceSentence && <div className={`ml-6 border-r-2 pr-3 text-right ${getLangColors(item.srcLang)?.border}`}>
+          <p className={`mb-2 font-mono text-xs uppercase tracking-wide ${getLangColors(item.srcLang)?.text}`}>{getLangLabel(item.srcLang, m.langs)}</p>
+          {referenceSentence}
+        </div>}
       </div>}
       <cite className="block text-xs text-muted-foreground">{item.documentTitle}</cite>
     </div>
@@ -297,7 +366,87 @@ function RecallSession({ items, exitAnimationRef, nextActionRef }: {
     <footer className={footer}>
       {revealed ? <><button className={secondary} onClick={() => rate(true)}>{copy.again}</button>
         <button className={primary} onClick={() => rate(false)}>{copy.gotIt}</button></>
-        : <button ref={nextActionRef} className={primary} aria-disabled={transitioning} aria-controls="review-answer" onClick={reveal}>{copy.show}</button>}
+        : <button ref={listening && !audio.error ? undefined : nextActionRef} className={primary} aria-disabled={transitioning} aria-controls="review-answer" onClick={reveal}>{reverse || cloze ? copy.showAnswer : copy.show}</button>}
     </footer>
   </>);
+}
+
+function ReviewDisclosure({ id, label, tone = "blue", expanded, onToggle, children }: {
+  id: string;
+  label: string;
+  tone?: "blue" | "neutral";
+  expanded: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const surface = tone === "neutral" ? "border-border bg-subtle" : "border-index-blue/25";
+
+  return <div className={`border-t ${surface}`}>
+    <button type="button" aria-expanded={expanded} aria-controls={id} onClick={onToggle}
+      className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left font-mono text-xs font-semibold text-index-blue underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-index-blue">
+      {label}
+      <ChevronDown aria-hidden className={`size-4 shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} />
+    </button>
+    <div id={id} inert={!expanded} className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+      <div className="min-h-0 overflow-hidden">
+        <div className="px-4 pb-4">
+          {tone === "neutral" && <hr aria-hidden="true" className="mb-3 border-border-strong" />}
+          {children}
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+function ListeningPrompt({ audio, setSpeed, readingLanguage, expression, contextText, playRef }: {
+  audio: ReturnType<typeof usePronunciation>;
+  setSpeed: (speed: PlaybackSpeed) => void;
+  readingLanguage: string;
+  expression: string;
+  contextText: string;
+  playRef: RefObject<HTMLButtonElement | null>;
+}) {
+  const m = useMessages();
+  const copy = m.vocabulary.review;
+  const language = getLangLabel(readingLanguage, m.langs);
+  const readingColors = getLangColors(readingLanguage);
+  const { activeKey, stop, play } = audio;
+
+  function toggle(key: "word" | "context") {
+    if (activeKey === key) return stop();
+    const text = key === "context" ? contextText : expression;
+    void play(text, readingLanguage, undefined, key);
+  }
+
+  return (
+    <div className={`border-l-2 pl-3 ${readingColors?.border}`}>
+      <p className={`mb-3 font-mono text-xs uppercase tracking-wide ${readingColors?.text}`}>{language}</p>
+      <div className="inline-flex max-w-full items-stretch border border-index-blue/30 bg-index-blue/5">
+        <button type="button" ref={playRef} aria-pressed={activeKey === "word"}
+          aria-label={m.reader.listen.toggle}
+          title={activeKey === "word" ? m.reader.annotationCard.stopPronunciation : m.reader.listen.toggle}
+          className="grid size-12 shrink-0 cursor-pointer place-items-center bg-index-blue text-primary-foreground hover:bg-index-blue/90 focus-visible:outline-2 focus-visible:-outline-offset-4 sm:size-14"
+          onClick={() => toggle("word")}>
+          <PronunciationIcon className="size-6 sm:size-7" active={activeKey === "word"} />
+        </button>
+        <div className="relative flex shrink-0 border-l border-index-blue/25 text-index-blue">
+          <select aria-label={m.reader.listen.speed} value={audio.speed}
+            className="w-24 cursor-pointer appearance-none bg-transparent pl-3 pr-7 text-center font-mono text-sm font-semibold tabular-nums hover:bg-index-blue/5 focus-visible:outline-2 focus-visible:-outline-offset-2"
+            onChange={event => {
+              const rate = playbackSpeeds.find(value => value === Number(event.target.value));
+              if (rate) setSpeed(rate);
+            }}>
+            {playbackSpeeds.map(rate => <option className="bg-card text-foreground" key={rate} value={rate}>{rate}×</option>)}
+          </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2" />
+        </div>
+      </div>
+      <button type="button" aria-pressed={activeKey === "context"}
+        className="mt-3 flex min-h-10 cursor-pointer items-center gap-2 font-mono text-sm font-semibold text-index-blue underline-offset-4 hover:underline focus-visible:outline-2"
+        onClick={() => toggle("context")}>
+        <PronunciationIcon active={activeKey === "context"} />
+        {copy.hearInContext}
+      </button>
+    </div>
+  );
 }

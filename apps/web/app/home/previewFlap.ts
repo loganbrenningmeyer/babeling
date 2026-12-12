@@ -27,17 +27,13 @@ export function capturePreviewFrame(frame: HTMLDivElement, pane: HTMLDivElement,
 type FrameSnapshot = NonNullable<ReturnType<typeof capturePreviewFrame>>;
 export type TurnDirection = 1 | -1;
 
-const landing = .76;
-
-function flipProgress(time: number) {
-  const liftEnd = .12;
-  const rebound = .87;
-  const lift = .05;
-  const recoil = .015;
-  if (time < liftEnd) return lift * (1 - (1 - time / liftEnd) ** 2);
-  if (time < landing) return lift + (1 - lift) * ((time - liftEnd) / (landing - liftEnd)) ** 2;
-  if (time < rebound) return 1 - recoil * (1 - (1 - (time - landing) / (rebound - landing)) ** 2);
-  return 1 - recoil + recoil * ((time - rebound) / (1 - rebound)) ** 2.5;
+// Cubic Hermite easing keeps the turn moving between pages and settles
+// only at the destination. A small initial velocity gives clicks a quick lift.
+function flipProgress(time: number, step: number, steps: number) {
+  const lift = step === 0 ? .4 : .65;
+  const landing = step === steps - 1 ? 0 : .65;
+  return time * time * (3 - 2 * time)
+    + time * (1 - time) * (lift * (1 - time) - landing * time);
 }
 
 function placeSnapshot(parent: HTMLElement, { snapshot, scrollTop }: FrameSnapshot) {
@@ -45,14 +41,13 @@ function placeSnapshot(parent: HTMLElement, { snapshot, scrollTop }: FrameSnapsh
   parent.prepend(copy);
   const pane = copy.querySelector<HTMLDivElement>(`.${styles.pane}`);
   if (pane) pane.scrollTop = scrollTop;
+  return copy;
 }
 
 export function playPreviewFold(
   layer: HTMLDivElement,
-  outgoing: FrameSnapshot,
-  incoming: FrameSnapshot,
+  snapshots: FrameSnapshot[],
   direction: TurnDirection,
-  onProgress: (progress: number) => void,
   onComplete: () => void,
 ) {
   function piece(className: string) {
@@ -71,32 +66,46 @@ export function playPreviewFold(
   fold.append(still, hinge, piece(styles.foldCrease));
   layer.append(fold);
 
-  placeSnapshot(fold, incoming);
-  placeSnapshot(still, outgoing);
-  placeSnapshot(front, outgoing);
-  placeSnapshot(back, incoming);
+  let activeStep = -1;
+  let copies: HTMLDivElement[] = [];
+  function showStep(step: number) {
+    const outgoing = snapshots[step];
+    const incoming = snapshots[step + 1];
+    for (const copy of copies) copy.remove();
+    copies = [
+      placeSnapshot(fold, incoming),
+      placeSnapshot(still, outgoing),
+      placeSnapshot(front, outgoing),
+      placeSnapshot(back, incoming),
+    ];
+    activeStep = step;
+  }
 
   function draw(time: number) {
-    const value = flipProgress(time);
+    const value = flipProgress(time, activeStep, steps);
     const creaseReveal = Math.min(1, time / .22);
     hinge.style.transform = `rotateY(${-direction * value * 180}deg)`;
     // WebKit can paint the clipped rear face through the front of the flap.
     front.style.visibility = value < .5 ? "visible" : "hidden";
     back.style.visibility = value < .5 ? "hidden" : "visible";
-    fold.style.setProperty("--fold-shade", String(.35 * Math.sin(value * Math.PI)));
+    fold.style.setProperty("--fold-shade", String(.24 * Math.sin(value * Math.PI)));
     fold.style.setProperty("--fold-crease", String(Math.min(1, value * 12, (1 - value) * 12)));
     fold.style.setProperty("--fold-crease-length", String(1 - (1 - creaseReveal) ** 2));
-    onProgress(value);
   }
 
-  const duration = 640;
+  // Use one clock so frame delays don't accumulate between turns.
+  const steps = snapshots.length - 1;
+  const duration = 410 + 170 * (steps - 1);
   const start = performance.now();
   const advance = (now: number) => {
     const time = Math.max(0, Math.min(1, (now - start) / duration));
-    draw(time);
+    const step = Math.min(steps - 1, Math.floor(time * steps));
+    if (step !== activeStep) showStep(step);
+    draw(time * steps - step);
     if (time < 1) frame = requestAnimationFrame(advance);
     else onComplete();
   };
+  showStep(0);
   draw(0);
   let frame = requestAnimationFrame(advance);
   return () => {

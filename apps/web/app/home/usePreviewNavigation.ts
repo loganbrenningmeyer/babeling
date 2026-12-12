@@ -7,8 +7,9 @@ const reducedMotionMedia = "(prefers-reduced-motion: reduce)";
 
 export function usePreviewNavigation(pageCount: number) {
   const [page, setPage] = useState(0);
+  // Wheel turns commit the pane on landing, but the pager moves at lift-off.
+  const [scrollTarget, setScrollTarget] = useState<number | null>(null);
   const pageIndex = useRef(0);
-  const dots = useRef<HTMLDivElement>(null);
   const scrollTrack = useRef<HTMLDivElement>(null);
   const trackPosition = useRef(0);
   const gestureActive = useRef(false);
@@ -23,25 +24,10 @@ export function usePreviewNavigation(pageCount: number) {
   } | null>(null);
 
   const clearScrollAnimation = useCallback(() => {
-    cancelScrollAnimation.current?.();
+    if (!cancelScrollAnimation.current) return;
+    cancelScrollAnimation.current();
     cancelScrollAnimation.current = null;
   }, []);
-
-  const setDotPosition = useCallback((from: number, to = from, progress = 1) => {
-    const rail = dots.current;
-    if (!rail) return;
-    const windowStart = (page: number) => Math.max(0, Math.min(pageCount - 3, page - 1));
-    const start = windowStart(from);
-    const offset = start + (windowStart(to) - start) * progress;
-    const first = Math.round(offset);
-    const position = from + (to - from) * progress;
-    rail.style.setProperty("--dot-center", String(offset + 1));
-    rail.style.setProperty("--preview-position", String(position));
-    Array.from(rail.children).forEach((dot, index) => {
-      dot.toggleAttribute("data-outside-window", index < first || index >= first + 3);
-    });
-    rail.setAttribute("data-window-ready", "");
-  }, [pageCount]);
 
   const resetTrackPosition = useCallback(() => {
     const track = scrollTrack.current;
@@ -62,19 +48,29 @@ export function usePreviewNavigation(pageCount: number) {
       scroller.focus({ preventScroll: true });
     }
     pageIndex.current = next;
+    setScrollTarget(null);
     setPage(next);
   }, []);
 
   const goTo = useCallback((next: number) => {
     const current = pageIndex.current;
-    if (next < 0 || next >= pageCount || next === current) return;
+    if (next < 0 || next >= pageCount) return;
+    // The opposite arrow can return to the outgoing page mid-wheel turn.
+    if (next === current) {
+      if (cancelScrollAnimation.current) {
+        clearScrollAnimation();
+        setScrollTarget(null);
+        if (!gestureActive.current) resetTrackPosition();
+      }
+      return;
+    }
     clearScrollAnimation();
     if (frame.current && pane.current && !window.matchMedia(reducedMotionMedia).matches) {
       const snapshot = capturePreviewFrame(frame.current, pane.current, current);
       if (snapshot) buttonTurn.current = { index: current, snapshot };
     }
     selectPage(next);
-  }, [clearScrollAnimation, pageCount, selectPage]);
+  }, [clearScrollAnimation, pageCount, resetTrackPosition, selectPage]);
 
   useLayoutEffect(() => {
     const scroller = pane.current;
@@ -83,23 +79,27 @@ export function usePreviewNavigation(pageCount: number) {
     const previous = buttonTurn.current;
     buttonTurn.current = null;
     clearScrollAnimation();
-    setDotPosition(page);
     if (!scroller) return;
     scroller.scrollTop = 0;
     if (!gestureActive.current) resetTrackPosition();
     if (!previous || !layer || !previewFrame) return;
     const incoming = capturePreviewFrame(previewFrame, scroller, page);
     if (!incoming) return;
-    const distance = page - previous.index;
+    const direction = page > previous.index ? 1 : -1;
+    const snapshots = [previous.snapshot];
+    for (let index = previous.index + direction; index !== page; index += direction) {
+      const intermediate = capturePreviewFrame(previewFrame, scroller, index, 0);
+      if (intermediate) snapshots.push(intermediate);
+    }
+    snapshots.push(incoming);
     const stop = () => {
       cancel();
       cancelButtonAnimation.current = null;
     };
-    const cancel = playPreviewFold(layer, previous.snapshot, incoming, distance > 0 ? 1 : -1,
-      progress => setDotPosition(previous.index, page, progress), stop);
+    const cancel = playPreviewFold(layer, snapshots, direction, stop);
     cancelButtonAnimation.current = stop;
     return stop;
-  }, [clearScrollAnimation, page, resetTrackPosition, setDotPosition]);
+  }, [clearScrollAnimation, page, resetTrackPosition]);
 
   useEffect(() => {
     const track = scrollTrack.current;
@@ -151,8 +151,9 @@ export function usePreviewNavigation(pageCount: number) {
         const outgoing = capturePreviewFrame(previewFrame, scroller, current);
         const incoming = capturePreviewFrame(previewFrame, scroller, destination, 0);
         if (outgoing && incoming) {
-          cancelScrollAnimation.current = playPreviewFold(layer, outgoing, incoming, direction,
-            progress => setDotPosition(current, destination, progress), () => selectPage(destination));
+          setScrollTarget(destination);
+          cancelScrollAnimation.current = playPreviewFold(layer, [outgoing, incoming], direction,
+            () => selectPage(destination));
           return;
         }
       }
@@ -167,8 +168,8 @@ export function usePreviewNavigation(pageCount: number) {
       gestureTurned = false;
       window.clearTimeout(fallbackTimer);
       clearScrollAnimation();
+      setScrollTarget(null);
       cancelButtonAnimation.current?.();
-      setDotPosition(pageIndex.current);
       resetTrackPosition();
     };
     const resize = new ResizeObserver(syncTrack);
@@ -187,7 +188,7 @@ export function usePreviewNavigation(pageCount: number) {
       wheelMedia.removeEventListener("change", resetGesture);
       clearScrollAnimation();
     };
-  }, [clearScrollAnimation, pageCount, resetTrackPosition, selectPage, setDotPosition]);
+  }, [clearScrollAnimation, pageCount, resetTrackPosition, selectPage]);
 
-  return { page, goTo, frame, pane, foldLayer, scrollTrack, dots };
+  return { page, pagerPage: scrollTarget ?? page, goTo, frame, pane, foldLayer, scrollTrack };
 }

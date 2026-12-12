@@ -68,40 +68,28 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
   const srcFile = selection.type === "file" ? selection.file : null;
   const srcText = selection.type === "text" ? selection.text : "";
   const book = selection.type === "book" ? selection.book : null;
-  const preview = useUploadPreview(srcFile, true);
-  const pdfFile = srcFile && /\.pdf$/i.test(srcFile.name) ? srcFile : null;
-  const [pdfPreview, setPdfPreview] = useState<{ file: File; language?: string; cover?: string }>();
+  const preview = useUploadPreview(srcFile);
+  const pdf = preview.pdf;
+  const pdfLanguage = supportedLanguage(pdf?.language ?? null);
+  const [pdfSuggestion, setPdfSuggestion] = useState<{ pdf: NonNullable<typeof pdf>; language?: string }>();
   useEffect(() => {
-    if (!pdfFile || !userId) return;
-    const controller = new AbortController();
-    async function read(file: File) {
-      const token = await getToken({ template: "backend" });
-      if (controller.signal.aborted) return;
-      if (!token) throw Error("PDF preview unavailable");
-      const body = new FormData();
-      body.set("file", file);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/documents/pdf-preview`, {
-        method: "POST", body, signal: controller.signal, headers: {Authorization: `Bearer ${token}`},
-      });
-      if (!response.ok) throw Error("PDF preview unavailable");
-      const data = await response.json() as { language: string | null; sample: string; cover: string | null };
-      const language = supportedLanguage(data.language) ?? await detectImportLanguage(data.sample);
-      if (!controller.signal.aborted) setPdfPreview({ file, language, cover: data.cover ?? undefined });
-    }
-    void read(pdfFile).catch(() => {
-      if (!controller.signal.aborted) setPdfPreview({ file: pdfFile });
+    if (!pdf || pdfLanguage) return;
+    let active = true;
+    void detectImportLanguage(pdf.sample).then(language => {
+      if (active) setPdfSuggestion({ pdf, language });
     });
-    return () => controller.abort();
-  }, [pdfFile, userId, getToken]);
-  const currentPdf = pdfPreview?.file === pdfFile ? pdfPreview : undefined;
-  const preparingPdf = !!(pdfFile && userId && !currentPdf && languageOverride?.selection !== selection);
+    return () => { active = false; };
+  }, [pdf, pdfLanguage]);
+  const currentPdfSuggestion = pdfSuggestion?.pdf === pdf ? pdfSuggestion : undefined;
+  const preparingPdf = languageOverride?.selection !== selection
+    && (preview.preparingPdf || Boolean(pdf && !pdfLanguage && !currentPdfSuggestion));
   const title = book?.title ?? preview.title ?? srcText.trim().split(/\r?\n/, 1)[0];
   const readingLanguage = supportedLanguage(prefTgtLang);
   const referenceLanguage = supportedLanguage(prefSrcLang);
   const browserSource = supportedLanguage(browserLang);
   const bookLanguages = [...new Set(book?.languages.map(supportedLanguage).filter(language => language !== undefined))];
   const detectedSource = detected?.selection === selection ? detected.language : undefined;
-  const defaultSource = bookLanguages[0] ?? currentPdf?.language ?? detectedSource ?? readingLanguage
+  const defaultSource = bookLanguages[0] ?? pdfLanguage ?? currentPdfSuggestion?.language ?? detectedSource ?? readingLanguage
     ?? (browserSource !== referenceLanguage ? browserSource : undefined)
     ?? (referenceLanguage === "en" ? "es" : "en");
   const localPair = languageOverride?.selection === selection ? languageOverride : undefined;
@@ -242,8 +230,8 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
               onChange: target => changeLanguages(srcLang, target),
             }} />
         }
-        coverUrl={book?.coverUrl ?? currentPdf?.cover ?? preview.coverUrl}
-        coverStyle={pdfFile ? {objectFit:"contain", aspectRatio:"auto"} : undefined}
+        coverUrl={book?.coverUrl ?? preview.coverUrl}
+        pdfCover={Boolean(pdf)}
         busy={!!activeStage || preparingPdf}
         error={createError}
         onStart={onClickTranslate}

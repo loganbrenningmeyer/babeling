@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -25,6 +26,16 @@ from api.routes import (
 # -------------------------
 # Initialize FastAPI / CORS Middleware
 # -------------------------
+# Uvicorn reloads inherit the supervisor's original environment. Refresh the
+# local manifest in each new worker, staying inside the opted-in mirror.
+mirror = os.getenv("BABELING_CATALOG_MIRROR")
+if mirror:
+    config = Path.home() / ".config/babeling/catalog-mirror"
+    if config.is_file():
+        manifest = Path(config.read_text(encoding="utf-8").strip()).expanduser().resolve()
+        if manifest.name == "releases.json" and manifest.is_relative_to(Path(mirror).resolve()):
+            os.environ["CATALOG_BUCKET_RELEASES"] = manifest.read_text(encoding="utf-8")
+
 print("Initializing FastAPI...", flush=False)
 app = FastAPI()
 

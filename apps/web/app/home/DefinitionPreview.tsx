@@ -42,6 +42,23 @@ export function DefinitionPreview({ words, saved, onToggleWord, visible }: {
     definition.current?.querySelector<HTMLButtonElement>("[data-inline-annotation] button")?.focus({ preventScroll: true });
   }, [lookup]);
 
+  // Follow the expansion inside the slide without moving the page-turn track.
+  useEffect(() => {
+    const card = definition.current;
+    const slide = card?.closest<HTMLElement>(`.${styles.slide}`);
+    if (!visible || !card || !slide) return;
+    const resize = new ResizeObserver(() => {
+      const open = card.querySelector('[data-usage-dropdown]:has(> [aria-expanded="true"])');
+      if (!open) return;
+      const bounds = slide.getBoundingClientRect();
+      const panel = open.getBoundingClientRect();
+      const delta = Math.min(panel.bottom - bounds.bottom + 8, panel.top - bounds.top);
+      if (delta > 0) slide.scrollTop += delta;
+    });
+    resize.observe(card);
+    return () => resize.disconnect();
+  }, [visible, lookup]);
+
   function closeCard() {
     if (!visible) return;
     player.stop();
@@ -67,7 +84,7 @@ export function DefinitionPreview({ words, saved, onToggleWord, visible }: {
     </p>
     {lookup && word && entry && <div className={styles.definition} ref={definition}>
       <DefinitionPlayback.Provider value={{ player, wordIndex: lookup.token.id }}>
-        <InlineAnnotation compact key={`${wordKey(word)}-${visible}`} anchor={lookup.anchor} loading={false}
+        <InlineAnnotation compact collapseUsage key={`${wordKey(word)}-${visible}`} anchor={lookup.anchor} loading={false}
           defineData={entry.definition} explainData={entry.usage} tgtLang="fr" referenceLang="en"
           isBookmarked={saved.some(item => wordKey(item) === wordKey(word))}
           onToggleBookmark={() => onToggleWord(word)} onOpenChange={closeCard} />

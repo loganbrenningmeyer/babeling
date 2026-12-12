@@ -141,3 +141,21 @@ class PdfPreviewTests(unittest.TestCase):
             self.assertEqual("".join(run["text"] for run in region["runs"]), region["text"])
             self.assertEqual([(r["text"].strip(), r["bold"], r["italic"]) for r in region["runs"]],
                              [("Adapter", True, False), ("methods", False, False), ("vary.", False, True)])
+
+    def test_saved_math_fragment_keeps_its_text_and_gets_a_separate_line(self):
+        from api.parsing.pdf.preview import render_geometry
+
+        with pymupdf.open() as doc:
+            doc.new_page()
+            rows = [
+                dict(kind="text", text="tokens tg", box=[58, 559, 295, 643], size=10),
+                dict(kind="text", text="BBLMATH1X allow", box=[91, 627, 295, 645], size=10),
+                dict(kind="text", text="Other column", box=[317, 627, 553, 645], size=10),
+            ]
+            geometry = dict(page=1, regions=rows, redactions=[], width=612, height=792,
+                            formulas={"BBLMATH1X": {"box": [91, 627, 160, 645]}})
+            fitted = render_geometry(doc, geometry)["regions"]
+            self.assertEqual([r["text"] for r in fitted], [r["text"] for r in rows])
+            self.assertLessEqual(fitted[0]["box"][3], fitted[1]["box"][1])
+            self.assertEqual(fitted[2], rows[2])
+            self.assertEqual(rows[0]["box"][3], 643)

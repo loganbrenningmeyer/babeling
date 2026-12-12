@@ -40,6 +40,7 @@ class AnnotateRequest(BaseModel):
     # Source / target refer to the current study direction, which may swap the stored panes.
     tgt_to_src: dict[int, list[int]]
     tgt_idx: int
+    partner_ids: list[int] = []
 
 class AnnotateResponse(BaseModel):
     definition: AnnotateDefinitionData

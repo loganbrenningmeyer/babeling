@@ -18,6 +18,32 @@ def edition(lines):
 
 
 class ValidationTest(unittest.TestCase):
+    def test_participant_requires_confirmation(self):
+        import catalog_translation_validation as validator
+        source = source_request(edition(["Ton autre amie est là."]))
+        target = edition(["Dein anderer Freund, der Mond, ist da."])
+        claim = {"key": "p1s1", "excerpt": "Freund", "evidence": "gender mismatch"}
+        with patch.object(validator, "role_slots", return_value={(0, 0)}), \
+             patch.object(validator, "request_review", return_value={"errors": [claim]}), \
+             patch.object(validator, "confirmed_finding", side_effect=[None, "verified"]):
+            self.assertFalse(validator.referent_errors(source, target, "fr", "de"))
+            self.assertIn("verified", validator.referent_errors(source, target, "fr", "de")[0])
+
+    def test_passage_candidates(self):
+        from catalog_translation_validation import passage_candidates
+        def scan(left, right):
+            return passage_candidates(source_request(edition(left)), edition(right))
+        a = "uno dos tres cuatro cinco seis"
+        b = "siete ocho nueve diez once doce"
+        line = a + " " + b
+        self.assertEqual(scan(["one"], [line+" "+line]), {"p1s1"})
+        self.assertEqual(scan(["one", "two", "three"], [line, a, b]), {"p1s1","p1s2","p1s3"})
+        self.assertFalse(scan([line, line], [line, line]))
+        self.assertFalse(scan(["no"], ["non non non non non non non non non non non non"]))
+        self.assertEqual(scan([line,"end"], ["fin",line]), {"p1s1","p1s2"})
+        self.assertFalse(scan([line,"end"], [line,"fin"]))
+        self.assertEqual(scan(["allá se precian casados"], ["allá se precian casados là si vantano i mariti"]), {"p1s1"})
+
     def test_cross_page_narration_needs_corroboration(self):
         from catalog_quotation_scope import mapped_span_patch
         source = ["“I waited.", "‘Go,’ I thought.", "I walked on."]

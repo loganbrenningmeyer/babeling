@@ -1,5 +1,6 @@
 "use client";
 
+import { readerUnit } from "./readerUnit";
 import type { ReaderSession } from "../types/readerSession";
 import type { TokenBlock } from "../types/pageTranslation";
 import type {
@@ -50,22 +51,23 @@ export function buildContextTokenSlice(args: {
   block: TokenBlock;
   sliceGlobalWordIds: number[];
   highlightedGlobalWordIds: Set<number>;
+  partnerGlobalWordIds?: Set<number>;
 }): GlossaryContextTokenSlice {
-  const { block, sliceGlobalWordIds, highlightedGlobalWordIds } = args;
+  const { block, sliceGlobalWordIds, highlightedGlobalWordIds, partnerGlobalWordIds } = args;
 
   // Filter out-of-bounds word IDs
   const ids = sliceGlobalWordIds.filter(
     (i) => i >= 0 && i < block.words.length && i < block.spaces.length
   );
 
+  const localIds = (selected: Set<number>) => ids.flatMap((id, i) => selected.has(id) ? [i] : []);
+
   return {
     words: ids.map((i) => block.words[i]),
     spaces: ids.map((i) => block.spaces[i]),
     globalWordIds: ids,
-    highlightedLocalWordIds: ids.reduce<number[]>((acc, globalIdx, localIdx) => {
-      if (highlightedGlobalWordIds.has(globalIdx)) acc.push(localIdx);
-      return acc;
-    }, []),
+    partnerLocalWordIds: partnerGlobalWordIds ? localIds(partnerGlobalWordIds) : undefined,
+    highlightedLocalWordIds: localIds(highlightedGlobalWordIds),
   };
 }
 
@@ -92,6 +94,7 @@ export function buildGlossaryContextAlignment(args: {
 
   const srcAlignedGlobal = new Set(targetToSource[tgtIdx] ?? []);
   const tgtClickedGlobal = new Set([tgtIdx]);
+  const partners = new Set(readerUnit(session.alignment, false, isSwapped, tgtIdx).slice(1));
 
   return {
     sentence: {
@@ -104,6 +107,7 @@ export function buildGlossaryContextAlignment(args: {
         block: tgt,
         sliceGlobalWordIds: tgt.sentToWordIds[sentId],
         highlightedGlobalWordIds: tgtClickedGlobal,
+        partnerGlobalWordIds: partners,
       }),
     },
     paragraph: {
@@ -116,6 +120,7 @@ export function buildGlossaryContextAlignment(args: {
         block: tgt,
         sliceGlobalWordIds: tgt.parToWordIds[parId],
         highlightedGlobalWordIds: tgtClickedGlobal,
+        partnerGlobalWordIds: partners,
       }),
     },
   };

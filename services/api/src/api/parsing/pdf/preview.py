@@ -11,6 +11,7 @@ from .captions import add_caption_space
 from .figures import render_labelled_figures
 from .math_layout import preserve_math
 from .paragraphs import paragraph_blocks
+from .reading_order import reading_order
 from .tables import preserve_ruled_tables
 
 
@@ -110,7 +111,14 @@ def _display_formula_boxes(blocks):
         for previous in boxes[:]:
             overlap = min(previous.y1, box.y1) - max(previous.y0, box.y0)
             gap = max(previous.x0 - box.x1, box.x0 - previous.x1, 0)
-            if overlap > 0 and gap <= 4:
+            # Limits above/below a large operator often have a small
+            # vertical gap. Require a narrow, horizontally nested script.
+            small, large = sorted((box, previous), key=lambda r: r.width)
+            limit = (
+                -3 <= overlap <= 0 and small.width <= 18 and small.height <= 12
+                and large.x0 <= small.x0 and small.x1 <= large.x1
+            )
+            if limit or (overlap > 0 and gap <= 4):
                 box |= previous
                 boxes.remove(previous)
         boxes.append(box)
@@ -120,8 +128,10 @@ def _display_formula_boxes(blocks):
 def page_geometry(doc, number):
     page = doc[number - 1]
     width, height = page.rect.width, page.rect.height
-    blocks = preserve_ruled_tables(page, page.get_text("dict", sort=True)["blocks"])
+    blocks = preserve_ruled_tables(page, page.get_text("dict", sort=True, flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_LIGATURES)["blocks"])
     blocks = render_labelled_figures(page, blocks)
+    if not page.rotation:
+        blocks = reading_order(blocks, width)
     regions = []
     redactions = []
     can_overlay = page.rotation == 0
@@ -230,16 +240,80 @@ def _fit_ruled_title(page, regions):
         break
 
 
+def _separate_math_rows(regions):
+    """Reserve disjoint fitting areas without changing saved paragraph IDs."""
+    rows = sorted(
+        (r for r in regions if r["kind"] == "text" and not (
+            r.get("frame") or r.get("titleBox") or r.get("captionBox") or r.get("panelLabel")
+        )),
+        key=lambda r: r["box"][1],
+    )
+    for i, upper in enumerate(rows):
+        x, top, right, bottom = upper["box"]
+        for j in range(i + 1, len(rows)):
+            lower = rows[j]
+            left, y, end, base = lower["box"]
+            if y >= bottom:
+                break
+            if base <= bottom or "BBLMATH" not in lower["text"] + upper["text"]:
+                continue
+            em = min(upper["size"], lower["size"])
+            if min(right, end) - max(x, left) < em or y - top < em:
+                continue
+            # Oversized math metrics can extend into the next line. Older
+            # imports can even have a whole trailing script in its own row.
+            # Keep at least one line for that fragment.
+            split = min((bottom + y) / 2, base - 1.1 * em)
+            if split < y:
+                continue
+            bottom = split
+            upper["box"] = [x, top, right, split]
+            lower["box"] = [left, split, end, base]
+
+
+def _has_scan_under_text(page, regions):
+    # A scan may be one page image or a stack of horizontal strips.
+    # Only inspect glyph painting modes when wide images cover most of
+    # the page. Ordinary papers can have a few invisible search labels.
+    bounds = page.rect
+    strips = []
+    for region in regions:
+        if region["kind"] != "image":
+            continue
+        box = pymupdf.Rect(region["box"]) & bounds
+        if box.width >= 0.8 * bounds.width:
+            strips.append((box.y0, box.y1))
+    end = covered = 0
+    for top, bottom in sorted(strips):
+        covered += max(0, bottom - max(top, end))
+        end = max(end, bottom)
+    if covered < 0.75 * bounds.height:
+        return False
+    traces = page.get_texttrace()
+    total = sum(len(span["chars"]) for span in traces)
+    invisible = sum(len(span["chars"]) for span in traces if span["type"] == 3)
+    return total > 0 and invisible >= 0.8 * total
+
+
 def render_geometry(doc, geometry):
     layout = dict(geometry)
     page = doc[layout.pop("page") - 1]
     redactions = layout.pop("redactions")
     layout["regions"] = [dict(region) for region in layout["regions"]]
     _fit_ruled_title(page, layout["regions"])
+    if layout["formulas"]:
+        _separate_math_rows(layout["regions"])
     original = _page_pixmap(page)
     layout["contentBox"] = _content_box(original, layout)
     layout["original"] = _snapshot(original)
     layout["background"] = None
+    if redactions and _has_scan_under_text(page, layout["regions"]):
+        # Erasing hidden OCR glyphs cannot remove ink baked into an image.
+        # Reflow the saved passages and offer the intact scan once, including
+        # any diagrams, instead of interleaving strips with duplicated text.
+        layout["regions"] = [r for r in layout["regions"] if r["kind"] == "text"]
+        layout["regions"].append({"kind": "image", "box": list(page.rect)})
+        return layout
     if redactions:
         if layout["formulas"]:
             for formula in layout["formulas"].values():

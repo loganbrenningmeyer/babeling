@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { EntrySection } from "@/app/components/EntrySection";
 import { ExampleText } from "@/app/components/ExampleTranslations";
@@ -126,30 +127,45 @@ function AnnotationExample({ example, tgtLang, readingFontClass }: {
   );
 }
 
-export function UsageDetails({ entry, tgtLang, readingFontClass }: {
+function UsageDropdown({ children }: { children: React.ReactNode }) {
+  const m = useMessages();
+  const id = useId();
+  const [expanded, setExpanded] = useState(false);
+  return <div data-usage-dropdown="">
+    <button type="button" className="type-ui-label" aria-expanded={expanded} aria-controls={id}
+      onClick={() => setExpanded(open => !open)}>
+      {m.home.usageAndExamples}<ChevronDown size={16} aria-hidden="true" />
+    </button>
+    <div id={id} inert={!expanded}><div>{children}</div></div>
+  </div>;
+}
+
+export function UsageDetails({ entry, tgtLang, readingFontClass, collapsible = false }: {
+  collapsible?: boolean;
   entry: ExplainEntry;
   tgtLang: string;
   readingFontClass: string;
 }) {
   const m = useMessages();
-  if (!entry.explanation.trim() && !entry.examples.length) return null;
-
-  return (
-    <EntrySection title={m.vocabulary.usage}>
-      <div className="space-y-2 px-3 py-2">
-        {entry.explanation.trim() && (
-          <div className="prose prose-sm max-w-none font-sans text-foreground prose-strong:text-foreground">
-            <ReactMarkdown>{entry.explanation}</ReactMarkdown>
-          </div>
-        )}
-        {entry.examples.length > 0 && (
-          <ul role="list" aria-label={m.reader.annotationCard.examples} className="list-none space-y-2">
-            {entry.examples.map((example, index) => (
-              <AnnotationExample key={index} example={example} tgtLang={tgtLang} readingFontClass={readingFontClass} />
-            ))}
-          </ul>
-        )}
-      </div>
-    </EntrySection>
+  const explanation = entry.explanation.trim() && (
+    <div className="prose prose-sm max-w-none font-sans text-foreground prose-strong:text-foreground">
+      <ReactMarkdown>{entry.explanation}</ReactMarkdown>
+    </div>
   );
+  const examples = entry.examples.length > 0 && (
+    <ul role="list" aria-label={m.reader.annotationCard.examples} className="list-none space-y-2">
+      {entry.examples.map((example, index) => (
+        <AnnotationExample key={index} example={example} tgtLang={tgtLang} readingFontClass={readingFontClass} />
+      ))}
+    </ul>
+  );
+  if (!explanation && !examples) return null;
+
+  const content = <div className="space-y-2 px-3 py-2">
+    {explanation}
+    {examples}
+  </div>;
+
+  if (collapsible) return <UsageDropdown>{content}</UsageDropdown>;
+  return <EntrySection title={m.vocabulary.usage}>{content}</EntrySection>;
 }

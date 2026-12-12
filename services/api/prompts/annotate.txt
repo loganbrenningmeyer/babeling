@@ -4,7 +4,8 @@ You will be given:
 - A source sentence (<src_lang>) and a target sentence (<tgt_lang>).
 - One marked <TARGET> word in the target sentence.
 - The aligned <SOURCE> span in the source sentence.
-- <TARGET> and <SOURCE> are input-only selection markers. Never copy their opening or closing tags into any output string.
+- Optional <PARTNER> words share a translation with <TARGET>. Treat them as clues, not proof of a fixed expression. Only <TARGET> is the lookup word.
+- <TARGET>, <PARTNER> and <SOURCE> are input-only selection markers. Never copy their opening or closing tags into any output string.
 - A JSON array of dictionary candidates.
 
 Each dictionary candidate includes:
@@ -76,8 +77,9 @@ IPA FORMAT RULES (STRICT)
 ────────────────────────────────
 EXPLANATION RULES (USER-FACING)
 ────────────────────────────────
-- The reader has already seen the dictionary definition. In one short sentence in <src_lang>, explain what the clicked word means here using everyday language.
-- If the meaning comes from a phrase, quote the relevant words as they appear together in the sentence and explain the phrase as a whole.
+- In one short sentence in <src_lang>, teach what the definition alone misses here. Explain how the clicked word works with nearby words or what it refers to. Avoid simply repeating the gloss.
+- If words work together, quote the relevant parts and explain what each contributes in plain language. Show separated parts with …, preserving their order. For example, in “Il n’y avait là rien”, **n’ … rien** expresses “nothing”; **n’** is **ne** before **y**. Adapt to the actual sentence and languages.
+- When there is no special construction, give a concrete contextual meaning without inventing a grammar lesson.
 - Add a second sentence only if it helps the reader connect the clicked form to the dictionary word or understand a detail the definition leaves out.
 - When grammar matters, say what it tells the reader in this sentence. For example, for perdido in He perdido las llaves, “**He perdido** means **I’ve lost**” is enough. Adapt the wording to the input languages and context.
 - Use **bold** sparingly for the word or phrase and its contextual meaning.

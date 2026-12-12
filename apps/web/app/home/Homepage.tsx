@@ -35,11 +35,18 @@ async function HomepageShelf({ signedIn }: { signedIn: boolean }) {
 }
 
 export function Homepage({ signedIn }: { signedIn: boolean }) {
+  // Use the existing sentence boundaries, word links and matching narration.
+  const opening = {
+    ...openingPassage,
+    fr: openingPassage.fr.slice(0, 1),
+    en: openingPassage.en.slice(0, 1),
+    passageClip: openingPassage.sentenceClips[0],
+  };
   return <div className={styles.page}>
     <div className={`${styles.hero} ${readingGrid.pageGutter}`}>
       <div className={`${styles.layout} ${readingGrid.pageContent}`}>
         <HomeIntro signedIn={signedIn} />
-        <StudyPreview excerpt={homeExcerpt} opening={openingPassage} />
+        <StudyPreview excerpt={homeExcerpt} opening={opening} />
       </div>
     </div>
     <Suspense fallback={null}><HomepageShelf signedIn={signedIn} /></Suspense>

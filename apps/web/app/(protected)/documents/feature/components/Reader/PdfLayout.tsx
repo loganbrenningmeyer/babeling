@@ -57,6 +57,43 @@ export function pdfViewBox(layout: Layout, trimMargins = true): Box {
   return (trimMargins && layout.contentBox) || [0, 0, layout.width, layout.height];
 }
 
+// Fit text in a stable coordinate system with enough precision for small
+// labels. Only the outer page participates in the animated reader grid.
+const pixelsPerPoint = 2;
+
+export function PdfSheet({ viewBox, zoom, sheetRef, mount, children }: {
+  viewBox: Box;
+  zoom: number;
+  sheetRef: (node: HTMLDivElement | null) => void;
+  mount?: (node: HTMLDivElement | null) => void;
+  children: ReactNode;
+}) {
+  const page = useRef<HTMLDivElement>(null);
+  const width = (viewBox[2] - viewBox[0]) * pixelsPerPoint;
+  const height = (viewBox[3] - viewBox[1]) * pixelsPerPoint;
+
+  useLayoutEffect(() => {
+    const frame = page.current!;
+    const sheet = frame.firstElementChild as HTMLElement;
+    const resize = (size: number) => {
+      sheet.style.transform = `scale(${size / width})`;
+    };
+    resize(frame.getBoundingClientRect().width);
+    const observer = new ResizeObserver(([entry]) => resize(entry.contentRect.width));
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [width]);
+
+  return (
+    <div ref={page} className={css.page} style={{ width: zoom + "%", aspectRatio: `${width}/${height}` }}>
+      <div ref={sheetRef} className={css.sheet} style={{ width, height }}>
+        {children}
+      </div>
+      {mount && <div ref={mount} data-pdf-definition className={css.definition} />}
+    </div>
+  );
+}
+
 export function PdfCrop({
   layout,
   box,
@@ -235,9 +272,9 @@ function PdfCell({
     const el = ref.current;
     const cell = el?.parentElement;
 
-    if (!el || !cell || !sheet || !positioned || hidden) return;
+    if (!el || !cell || !sheet || !positioned) return;
     const fit = () => {
-      const scale = sheet.clientWidth / cropWidth;
+      const scale = pixelsPerPoint;
       const originalSize = region.size * scale;
       if (!Number.isFinite(originalSize) || originalSize <= 0) return;
       el.dataset.measuring = "";
@@ -270,7 +307,6 @@ function PdfCell({
     };
     fit();
     const observer = new ResizeObserver(fit);
-    observer.observe(sheet);
     if (el.firstElementChild) observer.observe(el.firstElementChild);
     document.fonts.addEventListener("loadingdone", fit);
     return () => {
@@ -279,7 +315,7 @@ function PdfCell({
       cell.style.removeProperty("width");
       cell.style.removeProperty("height");
     };
-  }, [region, cropWidth, sheet, positioned, hidden, width, height, room, maxFontRatio, onFit]);
+  }, [region, sheet, positioned, width, height, room, maxFontRatio, onFit]);
   const style: CSSProperties = positioned
     ? {
         left: ((left - cropX) / cropWidth) * 100 + "%",
@@ -311,10 +347,7 @@ function PdfCell({
           data-pdf-title={(positioned && !!region.titleBox) || undefined}
           className={positioned ? css.position : undefined}
           inert={hidden}
-          style={{
-            ...style,
-            display: positioned && hidden ? "none" : undefined,
-          }}
+          style={style}
         >
           <div
             ref={ref}

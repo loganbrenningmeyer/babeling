@@ -125,6 +125,9 @@ def coordinator_runtimes():
             runtimes[ROOT / 'work/catalog-parser-backfill-v2/bundles'] = parts[0]
         elif any(Path(arg).name == 'existing_catalog_backfill.py' for arg in parts) and 'run' in parts:
             runtimes[ROOT / 'work/catalog-existing-backfill/bundles'] = parts[0]
+        elif any(Path(arg).name == 'expand_catalog.py' for arg in parts) and 'run' in parts:
+            folder = 'expansion20' if '--first20' in parts else 'expansion40'
+            runtimes[ROOT / 'work' / folder / 'bundles'] = parts[0]
     return runtimes
 
 
@@ -194,8 +197,20 @@ def backfill_sources():
     return baseline, Reports(names)
 
 
-def dashboard(screen, backfill=False, migration=False):
-    if migration:
+def dashboard(screen, backfill=False, migration=False, expansion=False):
+    if expansion:
+        run = ROOT / ("work/expansion20" if expansion == 20 else "work/expansion40")
+        baseline = []
+        names = {}
+        for item in json.loads((run / "selection.json").read_text()):
+            slug = item["id"]
+            names[slug] = slug.replace("-", " ").title()
+            manifest = json.loads((run / "bundles" / slug / "manifest.json").read_text())
+            pages = manifest["pages"]
+            baseline.append(Row(names[slug], 0, pages * 4, 0, pages * 10, 0, 0, "Waiting"))
+        main = Reports(names)
+        sources = [(main, "run.log", "bundles", "Coordinator")]
+    elif migration:
         run = ROOT / "work/catalog-parser-backfill-v2"
         pairs = json.loads((run / "reconciliation.json").read_text())
         names = {r["book"]: r["title"] for r in pairs}
@@ -258,13 +273,13 @@ def dashboard(screen, backfill=False, migration=False):
         problems = []
         for report, log, directory, label in sources:
             complete = report.summary and report.summary[1] == report.summary[2]
-            if (backfill or migration) and not (run / log).exists() and run / directory not in runtimes and not any(r.heartbeat for r in all_rows):
+            if (backfill or migration or expansion) and not (run / log).exists() and run / directory not in runtimes and not any(r.heartbeat for r in all_rows):
                 problems.append("Awaiting run log")
             elif not complete and run / directory not in runtimes:
                 problems.append(label + (" error" if report.error else " stopped"))
         status = "Build complete" if finished == len(all_rows) else ", ".join(problems) or "Running"
         runtime = runtimes.get(run / "bundles") or (main.summary[0] if main.summary else "—")
-        heading = "CORRECTED CATALOG" if migration else "EXISTING CATALOG BACKFILL" if backfill else "EPUB CATALOG"
+        heading = "CATALOG EXPANSION" if expansion else "CORRECTED CATALOG" if migration else "EXISTING CATALOG BACKFILL" if backfill else "EPUB CATALOG"
         put(0, f"{heading}   {status}   |   Runtime {runtime}", curses.A_BOLD)
         live = [r for r in all_rows if r.heartbeat]
         if live:
@@ -339,12 +354,15 @@ def dashboard(screen, backfill=False, migration=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--expansion20", dest="expansion", action="store_const", const=20, help="Watch the first 20 books")
+    group.add_argument("--expansion", action="store_const", const=40, help="Watch the 40-book all-pairs expansion")
     parser.add_argument("--backfill", action="store_true", help="Watch missing pairs for the published 50 titles")
     parser.add_argument("--migration", action="store_true", help="Watch the corrected 50-book, 200-pair build")
     args = parser.parse_args()
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         sys.exit("Run this dashboard in an interactive terminal.")
     try:
-        curses.wrapper(dashboard, args.backfill,args.migration)
+        curses.wrapper(dashboard, args.backfill, args.migration, args.expansion)
     except KeyboardInterrupt:
         pass

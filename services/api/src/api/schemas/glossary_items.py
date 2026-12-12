@@ -8,6 +8,7 @@ class GlossaryContextTokenSlice(BaseModel):
     # Page-wide IDs identify the saved words / local IDs paint the highlight within this slice.
     global_word_ids: list[int]
     highlighted_local_word_ids: list[int]
+    partner_local_word_ids: list[int] | None = None
 
 class GlossaryContextPair(BaseModel):
     src: GlossaryContextTokenSlice

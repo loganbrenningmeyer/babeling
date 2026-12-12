@@ -22,7 +22,7 @@ export function useSavedPdf(
 ) {
   const url =
     documentId && page?.pdfLayoutId
-      ? `/api/documents/${documentId}/images/${page.pdfLayoutId}?view=title-box`
+      ? `/api/documents/${documentId}/images/${page.pdfLayoutId}?view=academic-layout`
       : null;
   const [loaded, setLoaded] = useState<{
     url: string;
@@ -51,10 +51,12 @@ export function useSavedPdf(
   const layout = loaded?.url === url ? loaded?.layout : undefined;
   const renderedPage = useMemo(() => {
     if (!page || !layout) return page;
-    const saved = new Map(page.blocks.map((b) => [b.blockIndex, b]));
+    // The response was validated against saved text order above. Artwork
+    // indices may change when a tiled scan is combined into one image.
+    let passage = 0;
     const blocks: SavedPageBlock[] = layout.regions.map((r, i) => {
       if (r.kind === "text")
-        return { ...saved.get(i)!, display: { runs: r.runs }, text: r.text };
+        return { ...page.blocks[passage++], blockIndex: i, display: { runs: r.runs }, text: r.text };
       // The PDF grid indexes crops within this page's artwork by region number.
       return {
         id: -(i + 1),

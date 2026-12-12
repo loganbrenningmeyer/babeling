@@ -31,10 +31,10 @@ export function splitWordPunctuation(text: string, adjacentText = "") {
  * -- Keep the original word indices for hover and saved highlights
  **************************/
 export function buildClusters(words: string[], spaces: string[]): Cluster[] {
-  const LEADING_PUNCT = new Set(['"', "'", "“", "‘", "«", "(", "[", "{"]);
+  const LEADING_PUNCT = new Set(['"', "'", "“", "‘", "(", "[", "{"]);
   const TRAILING_PUNCT = new Set([
     ",", ".", ";", ":", "!", "?", "…", "...",
-    '"', "'", "”", "’", "»",
+    '"', "'", "”", "’",
     ")", "]", "}", "%",
   ]);
 
@@ -45,15 +45,26 @@ export function buildClusters(words: string[], spaces: string[]): Cluster[] {
     return /^[’'][A-Za-z]+$/.test(tok);
   };
 
-  const shouldClingNext = (nextToken: string | undefined, space: string) => {
-    if (!nextToken) return false;
-    if (!TRAILING_PUNCT.has(nextToken)) return false;
-    return isInlineNoNewlineSpace(space);
+  // German »Wort« and French « mot » use opposite guillemet directions.
+  // Keep the outer space outside the inline block so justification can stretch it.
+  const isLeading = (i: number) => {
+    const token = words[i] ?? "";
+    if (token === "»" || token === "›") {
+      return !spaces[i] && /^[\p{L}\p{N}]/u.test(words[i + 1] ?? "");
+    }
+    if (token === "«" || token === "‹") {
+      return i === 0 || !!spaces[i - 1] || (!spaces[i] && /^[\p{L}\p{N}]/u.test(words[i + 1] ?? ""));
+    }
+    return LEADING_PUNCT.has(token);
   };
 
-  const normalizeSpaceForPunct = (nextToken: string | undefined, space: string) => {
-    if (!nextToken) return space;
-    if (!TRAILING_PUNCT.has(nextToken)) return space;
+  const isTrailing = (i: number) => {
+    const token = words[i] ?? "";
+    return TRAILING_PUNCT.has(token) || ("«»‹›".includes(token) && token.length === 1 && !isLeading(i));
+  };
+
+  const normalizeSpaceForPunct = (next: number, space: string) => {
+    if (!isTrailing(next)) return space;
 
     if (isInlineNoNewlineSpace(space)) {
       // Keep inline punctuation attached across line wraps, including spaced French punctuation.
@@ -71,7 +82,7 @@ export function buildClusters(words: string[], spaces: string[]): Cluster[] {
     let text = words[i] ?? "";
 
     if (
-      LEADING_PUNCT.has(words[i] ?? "") &&
+      isLeading(i) &&
       isInlineNoNewlineSpace(spaces[i] ?? "") &&
       words[i + 1] !== undefined
     ) {
@@ -80,10 +91,10 @@ export function buildClusters(words: string[], spaces: string[]): Cluster[] {
       end = i + 1;
     }
 
-    while (shouldClingNext(words[end + 1], spaces[end] ?? "")) {
+    while (isTrailing(end + 1) && isInlineNoNewlineSpace(spaces[end] ?? "")) {
       const nextToken = words[end + 1] ?? "";
       const space = spaces[end] ?? "";
-      text += normalizeSpaceForPunct(nextToken, space) + nextToken;
+      text += normalizeSpaceForPunct(end + 1, space) + nextToken;
       end += 1;
     }
 
@@ -104,7 +115,7 @@ export function buildClusters(words: string[], spaces: string[]): Cluster[] {
     if (isApostropheClitic(words[end + 1]) && isInlineNoNewlineSpace(spaces[end] ?? "")) {
       const nextToken = words[end + 1]!;
       const space = spaces[end] ?? "";
-      text += normalizeSpaceForPunct(nextToken, space) + nextToken;
+      text += normalizeSpaceForPunct(end + 1, space) + nextToken;
       end += 1;
     }
 
@@ -123,11 +134,11 @@ export function buildClusters(words: string[], spaces: string[]): Cluster[] {
 
     // Use the following word as the tap target when a cluster opens with punctuation.
     const anchorLocalIndex =
-      LEADING_PUNCT.has(words[start] ?? "") && end > start ? start + 1 : start;
+      isLeading(start) && end > start ? start + 1 : start;
 
     const nextTokenAfter = words[end + 1];
     const rawAfterSpace = spaces[end] ?? "";
-    const afterSpace = normalizeSpaceForPunct(nextTokenAfter, rawAfterSpace);
+    const afterSpace = normalizeSpaceForPunct(end + 1, rawAfterSpace);
 
     clusters.push({
       start,

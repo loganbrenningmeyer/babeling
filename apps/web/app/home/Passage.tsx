@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 
+import { buildClusters } from "@/lib/textClusters";
 import { useSpokenPassage } from "@/app/(protected)/documents/feature/components/HoverText/useSpokenPassage";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
 import { PronunciationIcon } from "@/app/(protected)/documents/feature/components/Pronounce/PronunciationIcon";
@@ -28,10 +29,8 @@ const sentenceText = (tokens: PassageToken[]) => tokens.map(t => t.word + t.spac
 function ScopePicker({ action, value, onChange }: { action: "listen" | "blur"; value: Scope; onChange: (scope: Scope) => void }) {
   const h = useMessages().home;
   const label = action === "listen" ? h.listenScope : h.blurScope;
-  const [before, after] = (action === "listen" ? h.listenControl : h.blurControl).split("{scope}");
 
   return <span className={styles.scopePicker}>
-    {before}
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger type="button" className={styles.scopeTrigger} aria-label={`${label}, ${h[value]}`}>
         {h[value]}
@@ -46,11 +45,10 @@ function ScopePicker({ action, value, onChange }: { action: "listen" | "blur"; v
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
-    {after}
   </span>;
 }
 
-export function Passage({ excerpt, visible }: { excerpt: OpeningPassage; visible: boolean }) {
+export function Passage({ excerpt, visible, touch }: { touch: boolean; excerpt: OpeningPassage; visible: boolean }) {
   const m = useMessages();
   const { spoken, observePassage } = useSpokenPassage();
   const french = excerpt.fr.flat();
@@ -61,12 +59,46 @@ export function Passage({ excerpt, visible }: { excerpt: OpeningPassage; visible
     return excerpt.wordClips[text] ?? excerpt.sentenceClips[sentences.indexOf(text)];
   }, 1);
   useEffect(() => { if (!visible) stop(); }, [visible, stop]);
-  const [active, highlight] = useState<ReadingSelection | null>(null);
+  const [active, highlight] = useState<ReadingSelection | null>(() => {
+    const token = french.find(t => t.word === "règle");
+    return token ? { language: "fr", token } : null;
+  });
   const [playScope, setPlayScope] = useState<Scope>("sentence");
   const [blurScope, setBlurScope] = useState<Scope>("sentence");
   const [blurred, setBlurred] = useState<Set<number>>(new Set());
   const englishWords = excerpt.en.flat().filter(isWord);
-  const allBlurred = englishWords.every(t => blurred.has(t.id));
+  const [tapped, setTapped] = useState<ReadingSelection | null>(null);
+  // Blurring removes the highlight but keeps the eye button pointed at the same text.
+  const selection = active ?? (touch ? tapped : null);
+  const sentenceIndex = selection
+    ? excerpt[selection.language].findIndex(sentence => sentence.some(t => t.id === selection.token.id))
+    : -1;
+  const selectedWords = (lang: Language, tokens: PassageToken[]) => tokens.filter(t =>
+    selection?.language === lang ? selection.token.id === t.id : selection?.token.links.includes(t.id));
+
+  // On touch, the text selects a match and the toolbar applies the chosen action.
+  const frenchTarget = touch && playScope === "word" ? selectedWords("fr", french) : [];
+  const englishTarget = !touch ? englishWords : blurScope === "word" ? selectedWords("en", englishWords)
+    : sentenceIndex < 0 ? englishWords : excerpt.en[sentenceIndex].filter(isWord);
+  const targetBlurred = englishTarget.length > 0 && englishTarget.every(t => blurred.has(t.id));
+  const listenLabel = activeKey ? m.home.stopAudio : touch && playScope === "word"
+    ? m.reader.annotationCard.pronounceWord : touch && sentenceIndex >= 0
+      ? m.home.playSentence.replace("{index}", String(sentenceIndex + 1)) : m.home.listenPassage;
+  const blurLabel = touch && blurScope === "word"
+    ? (targetBlurred ? m.home.revealWord : m.home.blurWord).replace("{word}", englishTarget.map(t => targetBlurred ? t.id + 1 : t.word).join(" "))
+    : touch && sentenceIndex >= 0
+      ? (targetBlurred ? m.home.revealSentence : m.home.blurSentence).replace("{index}", String(sentenceIndex + 1))
+      : targetBlurred ? m.home.revealAll : m.home.blurAll;
+
+  function playTarget() {
+    if (activeKey) return stop();
+    if (touch && playScope === "word") {
+      const word = frenchTarget[0];
+      if (word) listen([word], word.word, `word-${word.id}`);
+    } else if (touch && sentenceIndex >= 0) {
+      listen(excerpt.fr[sentenceIndex], sentences[sentenceIndex], `sentence-${sentenceIndex}`);
+    } else listen(french, passageText, "passage");
+  }
 
   function listen(words: PassageToken[], text: string, key: string) {
     if (activeKey === key) return stop();
@@ -75,6 +107,7 @@ export function Passage({ excerpt, visible }: { excerpt: OpeningPassage; visible
 
   function toggleBlur(words: PassageToken[]) {
     highlight(null);
+    if (touch) setTapped(selection);
     setBlurred(previous => {
       const reveal = words.every(t => previous.has(t.id));
       const next = new Set(previous);
@@ -91,15 +124,45 @@ export function Passage({ excerpt, visible }: { excerpt: OpeningPassage; visible
     const wordMode = (french ? playScope : blurScope) === "word";
     const lexical = words.filter(isWord);
     const concealed = !french && lexical.every(t => blurred.has(t.id));
-    const content = words.map(token => {
-      const hidden = !french && (blurred.has(token.id) || concealed);
+    // Use the reader's punctuation anchors for visibility, keeping marks on words only.
+    const clusters = buildClusters(words.map(t => t.word), words.map(t => t.space));
+    if (touch) return clusters.map(cluster => {
+      const token = words[cluster.anchorLocalIndex];
+      const selected = active?.language === lang && active.token.id === token.id;
+      const matched = selected || (active?.language !== lang && active?.token.links.includes(token.id));
+      const hidden = !french && blurred.has(token.id) && !matched;
       const speaking = french && spoken?.cue && token.id >= spoken.cue.first && token.id <= spoken.cue.last;
-      const matched = active?.language === lang ? active.token.id === token.id : active?.token.links.includes(token.id);
       const marked = spoken && french ? speaking : matched;
+      return <Fragment key={token.id}>
+        <button type="button" className={hidden ? readerStyles.blurredText : undefined}
+          aria-pressed={selected} onClick={() => {
+            stop();
+            const next = selected && tapped ? null : { language: lang, token };
+            highlight(next);
+            setTapped(next);
+          }}>
+          {cluster.beforeWord}<span data-speaking={speaking || undefined}
+            className={marked ? styles.alignmentHighlight : undefined}>{cluster.wordText}</span>{cluster.afterWord}
+        </button>{cluster.afterSpace}
+      </Fragment>;
+    });
+
+    const anchors = words.slice();
+    if (!french) {
+      for (const cluster of clusters) {
+        anchors.fill(words[cluster.anchorLocalIndex], cluster.start, cluster.end + 1);
+      }
+    }
+    const content = words.map((token, position) => {
+      const anchor = anchors[position];
+      const matched = selection?.language === lang ? selection.token.id === anchor.id : selection?.token.links.includes(anchor.id);
+      const hidden = !french && blurred.has(anchor.id) && !matched;
+      const speaking = french && spoken?.cue && token.id >= spoken.cue.first && token.id <= spoken.cue.last;
+      const marked = isWord(token) && (spoken && french ? speaking : matched);
       const text = <span data-speaking={speaking || undefined}
         className={marked ? styles.alignmentHighlight : hidden ? readerStyles.blurredText : undefined}
-        onPointerEnter={e => { if (e.pointerType === "mouse" && !hidden && isWord(token)) highlight({ language: lang, token }); }}
-        onPointerLeave={() => highlight(null)}>{token.word}</span>;
+        onPointerEnter={e => { if (e.pointerType === "mouse" && (french || !blurred.has(anchor.id)) && isWord(token)) highlight({ language: lang, token }); }}
+        onPointerLeave={e => { if (e.pointerType === "mouse") highlight(null); }}>{token.word}</span>;
       return <Fragment key={token.id}>
         {wordMode && isWord(token) ? <button type="button"
           aria-pressed={french ? activeKey === `word-${token.id}` : hidden}
@@ -131,17 +194,15 @@ export function Passage({ excerpt, visible }: { excerpt: OpeningPassage; visible
           <div className={styles.previewControls}>
             {lang === "fr" ? <>
               <button type="button" className={styles.scopeIcon} aria-pressed={activeKey !== null}
-                aria-label={activeKey ? m.home.stopAudio : m.home.listenPassage}
-                title={activeKey ? m.home.stopAudio : m.home.listenPassage}
-                onClick={() => activeKey ? stop() : listen(french, passageText, "passage")}>
+                aria-label={listenLabel} title={listenLabel} onClick={playTarget}
+                disabled={touch && playScope === "word" && frenchTarget.length !== 1}>
                 <PronunciationIcon active={activeKey !== null} />
               </button>
               <ScopePicker key={String(visible)} action="listen" value={playScope} onChange={scope => { stop(); setPlayScope(scope); }} />
             </> : <>
-              <button type="button" className={styles.scopeIcon} aria-pressed={allBlurred}
-                aria-label={allBlurred ? m.home.revealAll : m.home.blurAll}
-                title={allBlurred ? m.home.revealAll : m.home.blurAll} onClick={() => toggleBlur(englishWords)}>
-                {allBlurred ? <Eye size={15} /> : <EyeOff size={15} />}
+              <button type="button" className={styles.scopeIcon} aria-pressed={targetBlurred}
+                aria-label={blurLabel} title={blurLabel} disabled={!englishTarget.length} onClick={() => toggleBlur(englishTarget)}>
+                {targetBlurred ? <Eye size={15} /> : <EyeOff size={15} />}
               </button>
               <ScopePicker key={String(visible)} action="blur" value={blurScope} onChange={setBlurScope} />
             </>}

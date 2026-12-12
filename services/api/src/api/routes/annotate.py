@@ -47,7 +47,9 @@ def annotate(req: AnnotateRequest, request: Request):
     tgt_idxs = {req.tgt_idx}
 
     src_marked = mark_words(req.src.words, src_idxs, "SOURCE")
-    tgt_marked = mark_words(req.tgt.words, tgt_idxs, "TARGET")
+    partners = set(req.partner_ids) - tgt_idxs
+    tgt_marked = mark_words(req.tgt.words, partners, "PARTNER")
+    tgt_marked = mark_words(tgt_marked, tgt_idxs, "TARGET")
 
     src_marked_sent = extract_text_group(
         src_marked, req.src.spaces, req.src.sent_ids, sent_id

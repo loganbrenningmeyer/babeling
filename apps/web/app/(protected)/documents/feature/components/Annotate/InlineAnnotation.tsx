@@ -10,10 +10,11 @@ import { TypingIndicator } from "../Reader/PassageLoading";
 import { useAnnotationSpeech } from "./useAnnotationSpeech";
 import { UsageDetails, WordMetadata, type DefineEntry, type ExplainEntry } from "./AnnotateCard";
 
-export function InlineAnnotation({ anchor, readerFont = "lora", compact = false, loading, defineData, explainData, tgtLang, referenceLang, isBookmarked, onToggleBookmark, onOpenChange }: {
+export function InlineAnnotation({ anchor, readerFont = "lora", compact = false, collapseUsage = false, loading, defineData, explainData, tgtLang, referenceLang, isBookmarked, onToggleBookmark, onOpenChange }: {
   anchor: HTMLElement | null;
   readerFont?: ReaderFont;
   compact?: boolean;
+  collapseUsage?: boolean;
   loading: boolean;
   defineData: DefineEntry | null;
   explainData: ExplainEntry | null;
@@ -40,7 +41,7 @@ export function InlineAnnotation({ anchor, readerFont = "lora", compact = false,
     return () => document.removeEventListener("keydown", close);
   }, [onOpenChange]);
 
-  const metadata = (defineData || !loading) && <WordMetadata referenceLang={referenceLang} observe={headword.observe} entry={defineData} form={form} tgtLang={tgtLang} audioFallback={labels.pronounceWord} />;
+  const metadata = (defineData || !loading) && <WordMetadata referenceLang={referenceLang} observe={headword.observe} entry={defineData} form={form} tgtLang={tgtLang} audioFallback={loading ? undefined : labels.pronounceWord} />;
 
   return (
     <section data-inline-annotation aria-labelledby={titleId}
@@ -83,7 +84,7 @@ export function InlineAnnotation({ anchor, readerFont = "lora", compact = false,
           <div className="px-3 py-2"><TypingIndicator label={labels.lookingUp} /></div>
         </EntrySection>
       )}
-      {explainData && <UsageDetails entry={explainData} tgtLang={tgtLang} readingFontClass={readingFontClass} />}
+      {explainData && <UsageDetails collapsible={collapseUsage} entry={explainData} tgtLang={tgtLang} readingFontClass={readingFontClass} />}
     </section>
   );
 }

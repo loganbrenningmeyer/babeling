@@ -12,6 +12,7 @@ from .figures import render_labelled_figures
 from api.utils import strip_control_chars
 from .preview import page_geometry
 from .paragraphs import paragraph_blocks
+from .reading_order import reading_order
 
 FALLBACK_IMAGE_RENDER_SCALE = 2.0
 IMAGE_ASPECT_RATIO_TOLERANCE = 0.02
@@ -23,7 +24,7 @@ class PdfParser:
     - Read the PDF with PyMuPDF
     - Use embedded metadata for title / author / language when present
     - Use PDF bookmarks (TOC) as section boundaries when available
-    - Use `page.get_text("dict", sort=True)` for ordered text / image blocks
+    - Extract text and image blocks in reading order
     - Keep a minimal document model that matches Babeling's page / block structure
     """
 
@@ -268,8 +269,10 @@ class PdfParser:
         """
         Extracts ordered page blocks from PyMuPDF
         """
-        layout = page.get_text("dict", sort=True)
+        layout = page.get_text("dict", sort=True, flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_LIGATURES)
         raw_blocks = render_labelled_figures(page, layout.get("blocks", []))
+        if not page.rotation:
+            raw_blocks = reading_order(raw_blocks, page.rect.width)
 
         blocks: list[PdfBlock] = []
         images: dict[str, PdfImage] = {}

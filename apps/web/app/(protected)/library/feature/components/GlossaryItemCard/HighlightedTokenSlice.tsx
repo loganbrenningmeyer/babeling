@@ -8,6 +8,8 @@ import type { GlossaryContextTokenSlice } from "@/app/(protected)/documents/feat
 export function HighlightedTokenSlice({
   slice,
   spokenCue,
+  partnerClassName,
+  partnerIds,
   className,
   highlightClassName = "bg-yellow-200/70",
 }: {
@@ -15,7 +17,10 @@ export function HighlightedTokenSlice({
   spokenCue?: { first: number; last: number } | null;
   className?: string;
   highlightClassName?: string;
+  partnerClassName?: string;
+  partnerIds?: number[];
 }) {
+  const partners = new Set(partnerIds);
   const highlighted = new Set(slice.highlightedLocalWordIds);
   // Reuse reader clusters so saved highlights keep their punctuation and word boundaries.
   const clusters = buildClusters(slice.words, slice.spaces);
@@ -37,10 +42,12 @@ export function HighlightedTokenSlice({
   return (
     <p className={cn("whitespace-pre-wrap leading-6", className)}>
       {clusters.map((cluster, i) => {
-        const isHighlighted = Array.from(
+        const indices = Array.from(
           { length: cluster.end - cluster.start + 1 },
           (_, j) => cluster.start + j
-        ).some((idx) => highlighted.has(idx));
+        );
+        const isHighlighted = indices.some(idx => highlighted.has(idx));
+        const isPartner = !isHighlighted && indices.some(idx => partners.has(idx));
         const speaking = spokenCue && cluster.start >= spokenCue.first && cluster.start <= spokenCue.last;
         const space =
           i === clusters.length - 1
@@ -57,6 +64,7 @@ export function HighlightedTokenSlice({
             {cluster.wordText && <span
               data-speaking={speaking || undefined}
               className={cn(
+                isPartner && partnerClassName && `${partnerClassName} rounded`,
                 isHighlighted &&
                   `${highlightClassName} rounded px-0.5 text-foreground font-semibold`,
                 speaking && "bg-index-blue/30 dark:bg-index-blue/40"
