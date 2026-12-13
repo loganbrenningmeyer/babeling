@@ -123,7 +123,6 @@ type MessagesSchema = {
       searchBy: string;
       language: string;
       searchGutenberg: string;
-      gutenbergCredit: string;
       searching: string;
       booksFound: string;
       bookFound: string;
@@ -589,7 +588,6 @@ export const en = {
       searchBy: "Search by title or author",
       language: "Filter by language",
       searchGutenberg: "Search for a book or author",
-      gutenbergCredit: "Books from Project Gutenberg",
       searching: "Searching for books…",
       booksFound: "Books found",
       bookFound: "Book found",
@@ -1083,7 +1081,6 @@ export const es = {
       searchBy: "Buscar por título o autor",
       language: "Idioma",
       searchGutenberg: "Buscar un libro o autor",
-      gutenbergCredit: "Libros del Proyecto Gutenberg",
       searching: "Buscando libros…",
       booksFound: "Libros encontrados",
       bookFound: "Libro encontrado",
@@ -1577,7 +1574,6 @@ export const fr = {
       searchBy: "Rechercher par titre ou par auteur",
       language: "Langue",
       searchGutenberg: "Rechercher un livre ou un auteur",
-      gutenbergCredit: "Livres du Projet Gutenberg",
       searching: "Recherche de livres…",
       booksFound: "Livres trouvés",
       bookFound: "Livre trouvé",
@@ -2071,7 +2067,6 @@ export const de = {
       searchBy: "Nach Titel oder Autor suchen",
       language: "Sprache",
       searchGutenberg: "Nach einem Buch oder Autor suchen",
-      gutenbergCredit: "Bücher von Project Gutenberg",
       searching: "Bücher werden gesucht…",
       booksFound: "Bücher gefunden",
       bookFound: "Buch gefunden",
@@ -2565,7 +2560,6 @@ export const it = {
       searchBy: "Cerca per titolo o autore",
       language: "Lingua",
       searchGutenberg: "Cerca un libro o autore",
-      gutenbergCredit: "Libri del Progetto Gutenberg",
       searching: "Ricerca di libri…",
       booksFound: "Libri trovati",
       bookFound: "Libro trovato",
