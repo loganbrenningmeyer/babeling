@@ -242,7 +242,7 @@ export function DictionaryCard({
   return (
     <section data-inline-annotation aria-label={form} className={css.card}>
       <EntrySection
-        title={labels.dictionary}
+        title={labels.definition}
         action={
           <button aria-label={messages.library.close} onClick={onClose}>
             <X size={18} />
