@@ -147,6 +147,7 @@ export default function ReaderPageClient({
   // -------------------------
   const {
     session: savedSession,
+    nextAlignment,
     translation,
     stage,
     failed,
@@ -532,6 +533,7 @@ export default function ReaderPageClient({
                 currentPage={pdf.page}
                 documentImages={document?.images ?? []}
                 session={session}
+                nextAlignment={nextAlignment}
                 translation={translation}
                 loading={prefsLoading || !currentPage || pdf.pending}
                 checkingSaved={!published && !failed && !session && !translation && (stage === "loading" || stage === "idle" || stage === "refreshing")}

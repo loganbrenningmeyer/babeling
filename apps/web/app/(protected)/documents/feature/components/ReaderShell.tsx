@@ -62,6 +62,7 @@ type ReaderShellProps = {
   documentImages: LoadedDocumentImage[];
 
   session: ReaderSession | null;
+  nextAlignment?: ReaderSession["alignment"];
   loading: boolean;
   checkingSaved: boolean;
   loadingStage: "translating" | "aligning" | null;
@@ -130,6 +131,7 @@ export function ReaderShell({
   currentPage,
   documentImages,
   session,
+  nextAlignment,
   translation,
   checkingSaved,
   loadingStage,
@@ -159,7 +161,7 @@ export function ReaderShell({
   const annotateTgtLang = studyPane.lang;
   const dictionary = useDictionaryPage(
     !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
-    isSwapped, studyPane.lang, helpPane.lang
+    isSwapped, studyPane.lang, helpPane.lang, nextAlignment
   );
   const subscribeToViewport = useCallback((notify: () => void) => {
     const mobile = window.matchMedia(mobileReaderQuery);

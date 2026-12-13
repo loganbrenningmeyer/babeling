@@ -123,3 +123,33 @@ class PreviewRankingTest(unittest.TestCase):
         self.assertEqual(card["meanings"][0]["gloss"], "used to form compound tenses")
         prep = entry("dès", "prep", "Audio (France): (file)", "from")
         self.assertEqual(len(rank([prep], ("ADP", "dès"), [], "en")["meanings"]), 1)
+
+
+class PreloadTest(unittest.TestCase):
+    def test_startup_and_reader_share_cached_models(self):
+        from unittest.mock import patch
+        from babeling_nlp import preview_ranking as ranking
+
+        ranking._pipeline.cache_clear()
+        self.addCleanup(ranking._pipeline.cache_clear)
+        with patch.object(ranking.spacy, "load") as load:
+            count, _ = ranking.preload_pipelines()
+            self.assertEqual(count, len(ranking.NLP_LANGS))
+            for language in ranking.NLP_LANGS:
+                ranking.tag(language, [], [])
+            self.assertEqual(load.call_count, count)
+
+    def test_missing_language_does_not_block_other_languages(self):
+        from unittest.mock import patch
+        from babeling_nlp import preview_ranking as ranking
+
+        ranking._pipeline.cache_clear()
+        self.addCleanup(ranking._pipeline.cache_clear)
+        def load(name, **kwargs):
+            if name == ranking.NLP_LANGS["fr"]:
+                raise OSError("missing model")
+            return object()
+        with patch.object(ranking.spacy, "load", side_effect=load), self.assertLogs(ranking.__name__):
+            count, _ = ranking.preload_pipelines()
+            self.assertEqual(count, len(ranking.NLP_LANGS) - 1)
+            self.assertEqual(ranking.tag("fr", ["mot"], [""]), [("", "")])

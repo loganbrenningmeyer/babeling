@@ -36,6 +36,8 @@ export function usePageSession(
     if (entry) void entry.load();
   }, [entry]);
 
+  const [ahead, setAhead] = useState<{ owner: PageSession; next: PageSession }>();
+
   // Keep the same lookahead alive as the visible page goes from aligning to saved.
   const canPrepareNext = !state.failed && (
     state.stage === "aligning" || state.stage === "saving" || state.stage === "ready"
@@ -44,12 +46,23 @@ export function usePageSession(
     if (!entry || !canPrepareNext) return;
     const controller = new AbortController();
     void loadNextPage(controller.signal).then(next => {
-      if (next && !controller.signal.aborted) void getEntry(next)?.load(controller.signal);
+      if (!next || controller.signal.aborted) return;
+      const candidate = getEntry(next);
+      if (!candidate) return;
+      setAhead({ owner: entry, next: candidate });
+      void candidate.load(controller.signal);
     }).catch(() => {
       // A normal page turn retries a failed speculative document fetch.
     });
     return () => controller.abort();
   }, [entry, canPrepareNext, getEntry, loadNextPage]);
 
-  return { ...state, retranslate: () => void entry?.retranslate(), retry: () => void entry?.load(), updateCachedUi: entry?.updateUi ?? ignoreUpdate };
+  const next = canPrepareNext && ahead?.owner === entry ? ahead?.next : undefined;
+  const upcoming = useSyncExternalStore(
+    next?.observe ?? emptySubscribe, next?.snapshot ?? emptySnapshot, emptySnapshot,
+  );
+  const nextAlignment = upcoming.stage === "ready" && !upcoming.failed
+    ? upcoming.session?.alignment : undefined;
+
+  return { ...state, nextAlignment, retranslate: () => void entry?.retranslate(), retry: () => void entry?.load(), updateCachedUi: entry?.updateUi ?? ignoreUpdate };
 }

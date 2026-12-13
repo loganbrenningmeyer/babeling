@@ -1,3 +1,4 @@
+import type { DictionaryPage } from "../components/Annotate/DictionaryCard";
 import type { AlignmentPayload, TokenBlock } from "../types/pageTranslation";
 import { studySelection } from "./readerUnit";
 
@@ -17,4 +18,33 @@ export function dictionaryRequest(page: AlignmentPayload, swapped: boolean) {
     links: swapped ? page.align.srcToTgt : page.align.tgtToSrc,
     groups,
   };
+}
+
+// The visible reader and its lookahead share the same alignment object.
+// Keep pending requests as well as completed results until that page is evicted.
+const pages = new WeakMap<AlignmentPayload, Map<string, Promise<DictionaryPage>>>();
+
+export function loadDictionaryPage(
+  page: AlignmentPayload, swapped: boolean, lang: string, reference: string,
+) {
+  const key = JSON.stringify([swapped, lang, reference]);
+  const cache = pages.get(page) ?? new Map<string, Promise<DictionaryPage>>();
+  const cached = cache.get(key);
+  if (cached) return cached;
+
+  const query = new URLSearchParams({ lang, reference });
+  const task = fetch(`/api/reader-dictionary?${query}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dictionaryRequest(page, swapped)),
+    cache: "no-store",
+  }).then(response => {
+    if (!response.ok) throw new Error("Dictionary unavailable");
+    return response.json() as Promise<DictionaryPage>;
+  });
+  pages.set(page, cache);
+  cache.set(key, task);
+  // A failed speculative request must be retryable when the reader turns the page.
+  void task.catch(() => cache.delete(key));
+  return task;
 }

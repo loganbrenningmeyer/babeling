@@ -1,6 +1,8 @@
 """Rank reader previews by occurrence, keeping all candidate senses available."""
 
+import logging
 import re
+from time import perf_counter
 from functools import lru_cache
 
 import spacy
@@ -27,12 +29,30 @@ UNCOMMON = {"rare", "obsolete", "archaic", "dated", "historical"}
 CONTENT = {"NOUN", "VERB", "ADJ", "ADV", "PROPN"}
 
 
-@lru_cache(maxsize=5)
+@lru_cache(maxsize=len(NLP_LANGS))
 def _pipeline(language):
     try:
         return spacy.load(NLP_LANGS[language], exclude=["ner"])
     except OSError:
         return None
+
+
+def preload_pipelines():
+    """Populate the same per-process cache used by reader previews."""
+    logger = logging.getLogger(__name__)
+    start = perf_counter()
+    loaded = 0
+    for language in NLP_LANGS:
+        try:
+            if _pipeline(language) is None:
+                logger.warning("Dictionary model unavailable for %s", language)
+            else:
+                loaded += 1
+        except Exception:
+            # An optional model failure must not prevent unrelated API routes
+            # from starting. Unexpected load errors remain retryable.
+            logger.exception("Could not preload dictionary model for %s", language)
+    return loaded, perf_counter() - start
 
 
 def tag(language, words, spaces):

@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from babeling_nlp.preview_ranking import preload_pipelines
 from api.database.init_db import ensure_database_compatibility
 from api.services.translation_pipeline import TranslationFailedError
 from api.routes import (
@@ -59,6 +60,9 @@ app.add_middleware(
 # Apply legacy schema compatibility / mount API routers
 # -------------------------
 ensure_database_compatibility()
+# Finish before accepting traffic so a reader never races a background load.
+model_count, model_seconds = preload_pipelines()
+print(f"Preloaded {model_count} dictionary spaCy models in {model_seconds:.2f}s", flush=True)
 # The dictionary inspector is a local diagnostic, including unpublished rebuilds.
 if not os.getenv("RAILWAY_ENVIRONMENT_ID") and os.environ["CORS_ORIGINS"].startswith(("http://localhost:", "http://127.0.0.1:")):
     from api.routes import dictionary

@@ -2,19 +2,14 @@
 import { useEffect, useState } from "react";
 import type { AlignmentPayload } from "../types/pageTranslation";
 import type { DictionaryPage } from "../components/Annotate/DictionaryCard";
-import { dictionaryRequest } from "../lib/dictionaryPage";
-
-// A cached session owns its page data. Don't retain pages after eviction.
-const pages = new WeakMap<
-  AlignmentPayload,
-  Map<string, Promise<DictionaryPage>>
->();
+import { loadDictionaryPage } from "../lib/dictionaryPage";
 
 export function useDictionaryPage(
   page: AlignmentPayload | undefined,
   swapped: boolean,
   lang: string,
-  reference: string
+  reference: string,
+  nextPage?: AlignmentPayload,
 ) {
   const [resolved, setResolved] = useState<{
     page: AlignmentPayload;
@@ -25,28 +20,11 @@ export function useDictionaryPage(
   useEffect(() => {
     if (!page || !lang || !reference) return;
     let current = true;
-    const cache = pages.get(page) ?? new Map<string, Promise<DictionaryPage>>();
-    pages.set(page, cache);
-    let task = cache.get(key);
-    if (!task) {
-      const query = new URLSearchParams({ lang, reference });
-      task = fetch(`/api/reader-dictionary?${query}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(dictionaryRequest(page, swapped)),
-        cache: "no-store",
-      }).then((response) => {
-        if (!response.ok) throw new Error("Dictionary unavailable");
-        return response.json() as Promise<DictionaryPage>;
-      });
-      cache.set(key, task);
-    }
-    task.then(
+    loadDictionaryPage(page, swapped, lang, reference).then(
       (data) => {
         if (current) setResolved({ page, key, data });
       },
       () => {
-        if (cache.get(key) === task) cache.delete(key);
         if (current) setResolved({ page, key, data: null });
       }
     );
@@ -54,7 +32,16 @@ export function useDictionaryPage(
       current = false;
     };
   }, [page, swapped, lang, reference, key]);
-  return resolved && resolved.page === page && resolved.key === key
-    ? resolved.data
-    : undefined;
+  const visible = resolved && resolved.page === page && resolved.key === key
+    ? resolved.data : undefined;
+
+  // Give the visible lookup priority. On a quick page turn, leave an already
+  // started request running so the new visible page can join it.
+  useEffect(() => {
+    if (!visible || !nextPage) return;
+    const study = swapped ? nextPage.src : nextPage.tgt;
+    if (study.words.length) void loadDictionaryPage(nextPage, swapped, lang, reference);
+  }, [visible, nextPage, swapped, lang, reference]);
+
+  return visible;
 }

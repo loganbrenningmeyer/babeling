@@ -49,9 +49,18 @@ export class PageSession {
     return () => { this.listeners.delete(notify); };
   };
 
+  // A speculative observer must not count as a visible reader. Visibility
+  // authorizes alignment upgrades and continued translation after navigation.
+  private observers = new Set<() => void>();
+  observe = (notify: () => void) => {
+    this.observers.add(notify);
+    return () => { this.observers.delete(notify); };
+  };
+
   private publish(patch: Partial<PageState>) {
     this.state = { ...this.state, ...patch };
     this.listeners.forEach(notify => notify());
+    this.observers.forEach(notify => notify());
   }
 
   updateUi = (update: UiUpdate) => {
