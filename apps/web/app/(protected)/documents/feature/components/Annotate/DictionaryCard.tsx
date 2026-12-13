@@ -252,6 +252,8 @@ export function DictionaryCard({
               form={form}
               reference={reference}
             />
+          ) : definition?.gloss && usage ? (
+            <p className="my-2" lang={reference}>{definition.gloss}</p>
           ) : !parts.length ? (
             <p className="my-2 text-muted-foreground">{labels.noEntry}</p>
           ) : null}

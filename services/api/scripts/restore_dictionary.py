@@ -7,7 +7,7 @@ import sqlite3
 from contextlib import closing
 from tempfile import TemporaryDirectory
 
-SHA256 = "82bfc4e85c3c1db478d9b4de4a43d6f78329a501d6ec427cade9da413a948b12"
+SHA256 = "553925fd5b56b070308f2470b0e0a2074d9ef24ff7fab85288cc84db7fcc1fd2"
 
 
 def validate(path):

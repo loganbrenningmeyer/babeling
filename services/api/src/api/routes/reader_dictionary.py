@@ -70,17 +70,15 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
         @cache
         def candidates(word):
             entries = define.lookup_candidates(cur, word.replace("’", "'"), lang, 10)
-            for edition in dict.fromkeys((reference, "en", lang)):
-                matches = [entry for entry in entries if entry["gloss_lang"] == edition]
-                if matches:
-                    # Match the exact sense key returned by annotation and saved in vocabulary.
-                    for entry in matches:
-                        for sense in entry["senses"]:
-                            sense["id"] = dictionary_sense_key(
-                                lang, entry["lemma"], entry["pos"], sense
-                            )
-                    return matches
-            return []
+            # Leave missing translations to the contextual explanation. Native
+            # entries still supply the annotation model with pronunciation evidence.
+            matches = [entry for entry in entries if entry["gloss_lang"] == reference]
+            for entry in matches:
+                for sense in entry["senses"]:
+                    sense["id"] = dictionary_sense_key(
+                        lang, entry["lemma"], entry["pos"], sense
+                    )
+            return matches
 
         def preview(i, form, tag):
             aligned = [
