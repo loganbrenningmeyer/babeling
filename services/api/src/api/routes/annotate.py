@@ -5,6 +5,7 @@ from babeling_nlp.define import (
     dictionary_preview,
     get_definition_candidates,
     model_candidates,
+    reader_word,
     selection_candidates,
 )
 from babeling_nlp.utils import extract_text_group, mark_words
@@ -51,7 +52,8 @@ def annotate(req: AnnotateRequest, request: Request):
     # Both panes share these IDs, even when the reader studies the original text.
     selection_ids = selection(req)
     ids = selection_ids
-    if req.dictionary_first and len(ids) == 2 and ids[1] == ids[0] + 1:
+    whole = req.dictionary_first and req.whole_expression and len(ids) > 1
+    if req.dictionary_first and not whole and len(ids) == 2 and ids[1] == ids[0] + 1:
         focus = verb_focus([req.tgt.words[i] for i in ids], req.tgt_lang)
         if focus is not None:
             ids = [ids[focus]]
@@ -81,6 +83,11 @@ def annotate(req: AnnotateRequest, request: Request):
     partners = (set(req.partner_ids) | set(selection_ids)) - tgt_idxs
     tgt_marked = mark_words(req.tgt.words, partners, "PARTNER")
     tgt_marked = mark_words(tgt_marked, tgt_idxs, "TARGET")
+    tgt_word = selection_form(req.tgt, ids)
+    if req.dictionary_first and len(ids) == 1:
+        tgt_word = reader_word(tgt_word, req.tgt_lang)
+        if tgt_word != req.tgt.words[ids[0]]:
+            tgt_marked[ids[0]] = f"-<TARGET>{tgt_word}</TARGET>"
 
     src_marked_sent = extract_text_group(
         src_marked, req.src.spaces, req.src.sent_ids, sent_id
@@ -92,7 +99,6 @@ def annotate(req: AnnotateRequest, request: Request):
     # -------------------------
     # Get definition candidate info
     # -------------------------
-    tgt_word = selection_form(req.tgt, ids)
     streaming = request.headers.get("accept") == "application/x-ndjson"
     def spelling(word):
         return word.replace("’", "'") if req.dictionary_first else word
@@ -104,8 +110,13 @@ def annotate(req: AnnotateRequest, request: Request):
     )
     if negative_pair:
         candidates = get_definition_candidates("ne ... pas", "fr")
+    elif whole:
+        candidates = get_definition_candidates(spelling(tgt_word), req.tgt_lang)
     elif len(ids) > 1:
-        candidates = selection_candidates(spelling(tgt_word), [spelling(req.tgt.words[i]) for i in ids], req.tgt_lang)
+        words = [req.tgt.words[i] for i in ids]
+        if req.dictionary_first:
+            words = [spelling(reader_word(word, req.tgt_lang)) for word in words]
+        candidates = selection_candidates(spelling(tgt_word), words, req.tgt_lang)
     else:
         candidates = get_definition_candidates(spelling(tgt_word), req.tgt_lang, max_senses=None if streaming else 10)
     context = {"src_sentence": src_sentence, "src_paragraph": src_paragraph,
@@ -130,6 +141,11 @@ def annotate(req: AnnotateRequest, request: Request):
                 definition.update(lemma="ne … pas", pos_lemma="adv")
             elif ids != selection_ids:
                 definition.update(learning_index=ids[0], learning_ipa=definition["ipa_form"])
+            elif whole:
+                # Never turn an explicit expression save into a component card.
+                if not any(c["lemma"] == definition["lemma"] and c["pos"] == definition["pos_lemma"]
+                           for c in candidates):
+                    definition.update(lemma=tgt_word, pos_lemma="phrase", sense_key=None, ipa_lemma="")
             elif len(ids) > 1:
                 focus = learning_target(
                     [req.tgt.words[i] for i in ids], req.tgt_lang, definition["lemma"],

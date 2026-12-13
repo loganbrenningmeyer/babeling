@@ -38,3 +38,10 @@ class ReaderReferenceTest(unittest.TestCase):
                 for ref in ("it", "fr"):
                     for group in reader_preview(page, "fr", ref).values():
                         self.assertEqual([m["gloss_lang"] for m in group[0]["meanings"]], [ref])
+
+    def test_french_clitic_spellings(self):
+        for token in ("-je", "-vous", "-nous", "-lui", "-ils"):
+            self.assertEqual(define.reader_word(token, "fr"), token[1:])
+        for token in ("pensez-vous", "peut-être", "-ment", "m’", "savoir-faire"):
+            self.assertEqual(define.reader_word(token, "fr"), token)
+        self.assertEqual(define.reader_word("-je", "de"), "-je")

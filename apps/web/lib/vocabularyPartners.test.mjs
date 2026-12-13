@@ -1,5 +1,5 @@
 // Run from apps/web with node_modules/.bin/jiti lib/vocabularyPartners.test.mjs
-import { studySelection } from "../app/(protected)/documents/feature/lib/readerUnit";
+import { headingParts, studySelection } from "../app/(protected)/documents/feature/lib/readerUnit";
 import { groupMeanings, groupWords } from "../app/(protected)/vocabulary/feature/meanings";
 import assert from "node:assert/strict";
 import { buildGlossaryContextAlignment, buildGlossaryItemSaveRequest } from "../app/(protected)/documents/feature/lib/practiceItemBuilders";
@@ -53,8 +53,7 @@ for (const [words, space, expected] of [
   page.align.tgtToSrc[1] = [0, 1];
   assert.equal(studySelection(page, false, 0).form, words[0]);
 }
-// The bookmark stays at the start of the group, regardless of which member
-// was clicked. Only the study target is hidden during fill-in-the-blank review.
+// Older annotations infer a study target while retaining the original anchor.
 for (const isSwapped of [true, false]) {
   const study = block(["Avant.", "ne", "savez", "rien"]);
   const reference = block(["Before.", "know"]);
@@ -101,3 +100,47 @@ assert.equal(words[0].contextCount, 3);
 assert.deepEqual(words[0].meanings.map(m => [m.meaningId, m.contexts.length]), [["question", 1], ["relative", 2]]);
 assert.equal(groupMeanings(occurrences).length, 4);
 assert.equal(groupWords(occurrences.slice(1))[0].meanings[0].meaningId, "relative");
+
+// A display suffix must not change lookup IDs, the chosen review blank or its partners.
+for (const isSwapped of [true, false]) {
+  const study = block(["Qu’", "en", "pensez", "-vous", "?"]);
+  study.spaces = ["", " ", "", "", ""];
+  const reference = block(["What", "think"]);
+  const links = { 1: [1], 2: [1] };
+  const reverse = { 1: [1, 2] };
+  const alignment = { readerAlignmentVersion: 5,
+    src: isSwapped ? study : reference, tgt: isSwapped ? reference : study,
+    align: { srcToTgt: isSwapped ? links : reverse, tgtToSrc: isSwapped ? reverse : links } };
+  const selection = studySelection(alignment, isSwapped, 2);
+  assert.deepEqual(selection, { ids: [1, 2], form: "en pensez" });
+  const heading = ids => headingParts(alignment, isSwapped, ids)
+    .map(t => t.separator + t.word).join("");
+  assert.equal(heading(selection.ids), "en pensez-vous");
+  assert.deepEqual(headingParts(alignment, isSwapped, selection.ids).at(-1),
+    { id: 3, separator: "-", word: "vous" });
+  assert.equal(heading([2]), "pensez-vous");
+  const savedPronoun = buildGlossaryItemSaveRequest({
+    session: { alignment }, isSwapped, lockedTargetIndex: 3, bookmarkTarget: 3,
+    documentId: 1, pageId: 1, logicalSrcLang: "en", logicalTgtLang: "fr",
+    defineData: { form: "vous", lemma: "vous" }, explainData: { examples: [] },
+  }).definition;
+  assert.equal(savedPronoun.form, "vous");
+  assert.equal(savedPronoun.wordId, 3);
+  assert.equal(savedPronoun.contextAlignment.paragraph.tgt.words[3], "-vous");
+  assert.deepEqual(savedPronoun.contextAlignment.paragraph.tgt.highlightedLocalWordIds, [3]);
+  assert.equal(heading([1, 2, 3]), "en pensez-vous");
+  for (const target of [1, 2, null]) {
+    const { definition } = buildGlossaryItemSaveRequest({
+      session: { alignment }, isSwapped, lockedTargetIndex: 2, bookmarkTarget: target,
+      documentId: 1, pageId: 1, logicalSrcLang: "en", logicalTgtLang: "fr",
+      defineData: { form: target === null ? selection.form : study.words[target], learningIndex: 1 }, explainData: { examples: [] },
+    });
+    assert.equal(definition.wordId, target ?? 1);
+    assert.equal(definition.form, target === null ? selection.form : study.words[target]);
+    for (const { tgt } of Object.values(definition.contextAlignment)) {
+      const global = i => tgt.globalWordIds[i];
+      assert.deepEqual(tgt.highlightedLocalWordIds.map(global), target === null ? [1, 2] : [target]);
+      assert.deepEqual(tgt.partnerLocalWordIds.map(global), target === null ? [] : [3 - target]);
+    }
+  }
+}

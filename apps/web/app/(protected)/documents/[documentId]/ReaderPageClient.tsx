@@ -172,6 +172,7 @@ export default function ReaderPageClient({
   const savedDirection = directionOverride === undefined ? (document?.studyDirections?.[tgtLang] ?? document?.studyOriginal) : directionOverride;
   const isSwapped = savedDirection ?? studyOriginalByDefault;
   const tabTitle = documentTitle?.trim() || (document ? m.reader.toc.untitledDocument : m.nav.reader);
+  const readerSource = document?.srcLang ?? prefSrcLang ?? "en";
   const languagePair = document?.srcLang && tgtLang
     ? (isSwapped ? [document.srcLang, tgtLang] : [tgtLang, document.srcLang]).join(" / ").toUpperCase()
     : "";
@@ -462,7 +463,12 @@ export default function ReaderPageClient({
                   </>
                 )}
               </div>
-              <HelpPopover pageStyle={pageStyle} inert={phone && contentsOpen} />
+              <HelpPopover pageStyle={pageStyle} inert={phone && contentsOpen}
+                mobile={phone ? {
+                  reading: toUiLang(isSwapped ? readerSource : tgtLang),
+                  reference: toUiLang(isSwapped ? tgtLang : readerSource),
+                } : undefined}
+              />
               <ReaderTypeSettings pageStyle={pageStyle} pageStylePreference={pageStylePreference} onPageStyleChange={choosePageStyle}
                 size={typeSize} onSizeChange={changeTypeSize} pageWidth={phone ? undefined : { value: pageWidth, onChange: changePageWidth }}
                 inert={phone && contentsOpen} />
@@ -514,7 +520,7 @@ export default function ReaderPageClient({
               {pdf.error && <p role="status">PDF artwork could not be loaded. <button className="underline" onClick={pdf.retry}>Retry</button></p>}
               <PdfContext.Provider value={pdf.layout?{layout:pdf.layout,positioned:pdfFixed && canPositionPdf,zoom:pdfZoom,trimMargins:trimPdfMargins}:null}>
               <ReaderShell key={document?.documentId}
-                srcLang={document?.srcLang ?? prefSrcLang ?? "en"}
+                srcLang={readerSource}
                 srcLangReady={document != null && !!tgtLang && !prefsLoading}
                 tgtLang={tgtLang}
                 langLabels={m.langs}

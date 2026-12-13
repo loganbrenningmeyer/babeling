@@ -25,7 +25,7 @@ export function makeAnnotationKey(args: {
   documentId: number | null;
   pageId: number | null;
   tgtLang: string;
-  wordId: number;
+  wordId: number | number[];
   srcSentence: string;
   tgtSentence: string;
 }) {
@@ -141,6 +141,7 @@ export function buildGlossaryItemSaveRequest(args: {
   documentId: number | null;
   pageId: number | null;
   lockedTargetIndex: number | null;
+  bookmarkTarget?: number | null;
   logicalSrcLang: string;
   logicalTgtLang: string;
   isSwapped: boolean;
@@ -169,10 +170,12 @@ export function buildGlossaryItemSaveRequest(args: {
   const parId = logicalTargetBlock.parIds[lockedTargetIndex];
   if (sentId == null || parId == null) return null;
 
-  // The bookmark belongs to the alignment even when only one word is studied.
+  // Explicit reader targets take precedence over inferred targets from older cards.
   const group = studySelection(session.alignment, isSwapped, lockedTargetIndex).ids;
-  const focus = defineData.learningIndex != null && group.includes(defineData.learningIndex)
-    ? defineData.learningIndex : null;
+  const explicit = args.bookmarkTarget !== undefined;
+  const target = explicit ? args.bookmarkTarget : defineData.learningIndex;
+  if (explicit && target != null && !group.includes(target)) return null;
+  const focus = target != null && group.includes(target) ? target : null;
   const contextAlignment = buildGlossaryContextAlignment({
     learningIndex: focus,
     session,
@@ -184,10 +187,10 @@ export function buildGlossaryItemSaveRequest(args: {
     srcLang: logicalSrcLang,
     tgtLang: logicalTgtLang,
     definition: {
-      form: focus == null ? defineData.form : logicalTargetBlock.words[focus],
+      form: focus == null || explicit ? defineData.form : logicalTargetBlock.words[focus],
       senseKey: defineData.senseKey,
       posForm: defineData.posForm || null,
-      ipaForm: (focus == null ? defineData.ipaForm : defineData.learningIpa) || null,
+      ipaForm: (explicit || focus == null ? defineData.ipaForm : defineData.learningIpa) || null,
       lemma: defineData.lemma || null,
       posLemma: defineData.posLemma || null,
       ipaLemma: defineData.ipaLemma || null,
@@ -201,7 +204,7 @@ export function buildGlossaryItemSaveRequest(args: {
       pageId,
       parId,
       sentId,
-      wordId: group[0],
+      wordId: explicit ? focus ?? group[0] : group[0],
     },
     usage: {
       explanation: explainData.explanation,

@@ -90,6 +90,7 @@ export type AnnotateResponseDTO = {
 
 export type AnnotateRequestDTO = {
   dictionary_first?: boolean;
+  whole_expression?: boolean;
   src_lang: string;
   tgt_lang: string;
 
@@ -110,6 +111,7 @@ export type AnnotateRequestDTO = {
 // =========================
 export type AnnotateArgs = {
   dictionaryFirst?: boolean;
+  wholeExpression?: boolean;
   srcLang: string;
   tgtLang: string;
 

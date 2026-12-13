@@ -1,0 +1,120 @@
+.reader {
+  max-width: 1320px;
+  margin: auto;
+  padding: 1.25rem clamp(1rem, 4vw, 4rem) 6rem;
+}
+.reader :is(button, select):enabled {
+  cursor: pointer;
+}
+.reader button:disabled {
+  opacity: 0.45;
+}
+.toolbar,
+.toolbar form,
+.note,
+.action {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.toolbar select,
+.toolbar input {
+  max-width: 100%;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+  padding: 0.3rem 0;
+}
+.toolbar select:first-child {
+  font: italic 1.45rem var(--font-serif);
+  width: min(30rem, 100%);
+  margin-right: auto;
+}
+.toolbar form {
+  font: 0.9rem var(--font-mono);
+  margin-left: auto;
+}
+.toolbar input {
+  width: 4rem;
+  text-align: center;
+}
+.note {
+  font-size: 0.86rem;
+  color: var(--muted-foreground);
+  margin: 1.2rem 0 2rem;
+}
+.note b,
+.grid h2 {
+  font: 600 0.85rem var(--font-mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--index-blue);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 4%;
+  align-items: start;
+}
+.grid h2 {
+  border-bottom: 1px solid var(--foreground);
+  padding-bottom: 0.65rem;
+}
+.grid h2:first-child {
+  color: #ca1543;
+}
+.grid > div > p {
+  font: clamp(1.22rem, 1.65vw, 1.5rem)/1.64 var(--font-serif);
+  overflow-wrap: anywhere;
+}
+.grid > div > p button {
+  display: inline;
+  font: inherit;
+  vertical-align: baseline;
+}
+.grid > div > p button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+.grid [data-active="true"] {
+  border-radius: 0.18rem;
+  background: rgb(252 190 38/0.32);
+}
+.grid span[data-active="true"] {
+  background: rgb(116 171 252/0.3);
+}
+.link {
+  color: var(--index-blue);
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18rem;
+}
+@media (max-width: 740px) {
+  .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .grid h2 {
+    display: none;
+  }
+  .grid > div {
+    width: 100%;
+  }
+  .grid > div:nth-of-type(even) {
+    color: var(--muted-foreground);
+    border-left: 2px solid var(--index-blue);
+    padding-left: 0.8rem;
+    margin-bottom: 1.1rem;
+  }
+  .toolbar form {
+    margin: 0;
+  }
+  .note {
+    margin: 0.9rem 0;
+  }
+}
+.grid > div > div + p {
+  margin-top: 0.75rem;
+}

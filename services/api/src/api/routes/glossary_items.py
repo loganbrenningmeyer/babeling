@@ -81,6 +81,15 @@ def _definition(item, gloss):
     return definition
 
 
+def _bookmark_tokens(definition):
+    """The review blank distinguishes a phrase from any of its components."""
+    part = definition.context_alignment.sentence.tgt
+    ids = part.highlighted_local_word_ids
+    if not ids or any(i < 0 or i >= len(part.global_word_ids) for i in ids):
+        return (definition.word_id,)
+    return tuple(part.global_word_ids[i] for i in ids)
+
+
 def _get_accessible_document(
     db: Session,
     user_id: int,
@@ -137,18 +146,21 @@ def save_glossary(
     # A bookmark identifies this word occurrence / target language for this reader.
     user_id = user.id
 
+    tokens = _bookmark_tokens(req.definition)
+
     def bookmark():
-        return db.execute(
+        rows = db.execute(
             select(GlossaryItem).where(
                 GlossaryItem.user_id == user_id,
                 GlossaryItem.document_id == req.definition.document_id,
                 GlossaryItem.page_id == req.definition.page_id,
                 GlossaryItem.tgt_lang == req.tgt_lang,
-                GlossaryItem.word_id == req.definition.word_id,
                 GlossaryItem.src_sentence == req.definition.src_sentence,
                 GlossaryItem.tgt_sentence == req.definition.tgt_sentence,
             )
-        ).scalars().first()
+        ).scalars()
+        # Old group saves can have a different anchor from the learned word.
+        return next((row for row in rows if _bookmark_tokens(_definition(row, row.gloss)) == tokens), None)
 
     existing = bookmark()
     if existing is not None:

@@ -77,7 +77,7 @@ function getPagePracticeCandidateWordIds(args: {
     if (ids[0] !== wordId) continue;
 
     if (!isPracticeableToken(form)) continue;
-    if (excludedWordIds.has(wordId)) continue;
+    if (ids.some(id => excludedWordIds.has(id))) continue;
     if ((targetToSource[wordId] ?? []).length === 0) continue;
 
     const dedupeKey = form.trim().toLocaleLowerCase();

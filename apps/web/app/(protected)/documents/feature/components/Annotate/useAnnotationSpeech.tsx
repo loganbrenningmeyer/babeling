@@ -20,6 +20,7 @@ export function useAnnotationSpeech(text: string, markedExample = false) {
   const cue = spoken?.cue;
   const words = tokens.filter(token => token.text.trim());
   return {
+    cue,
     sentence: tokens.map(token => token.text).join("").trim(),
     observe: words.length ? observePassage(words) : undefined,
     content: tokens.map((token, index) => {

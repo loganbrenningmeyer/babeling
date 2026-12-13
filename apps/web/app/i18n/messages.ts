@@ -123,6 +123,7 @@ type MessagesSchema = {
       searchBy: string;
       language: string;
       searchGutenberg: string;
+      gutenbergCredit: string;
       searching: string;
       booksFound: string;
       bookFound: string;
@@ -174,6 +175,7 @@ type MessagesSchema = {
     helpPopover: {
       header: string;
       helpLabel: string;
+      touch: { label: string; alignment: string; highlight: string; controls: string; definition: string; listen: string; blur: string };
       shortcutsLabel: string;
       shortcutsBlur: string;
       // -- Page navigation
@@ -587,6 +589,7 @@ export const en = {
       searchBy: "Search by title or author",
       language: "Filter by language",
       searchGutenberg: "Search for a book or author",
+      gutenbergCredit: "Books from Project Gutenberg",
       searching: "Searching for books…",
       booksFound: "Books found",
       bookFound: "Book found",
@@ -642,6 +645,15 @@ export const en = {
     helpPopover: {
       header: "Navigation and Interactions",
       helpLabel: "Help",
+      touch: {
+        label: "Touch controls",
+        alignment: "Word alignment",
+        highlight: "Tap a word to highlight its translation.",
+        controls: "{language} controls",
+        definition: "Tap a word in {language} twice to see its definition.",
+        listen: "With {icon}Listen on, tap {language} text to hear it.",
+        blur: "With {icon}Blur on, tap {language} text to reveal or hide it.",
+      },
       shortcutsLabel: "Keyboard shortcuts",
       shortcutsBlur: "Blur controls",
       // -- Page navigation
@@ -1071,6 +1083,7 @@ export const es = {
       searchBy: "Buscar por título o autor",
       language: "Idioma",
       searchGutenberg: "Buscar un libro o autor",
+      gutenbergCredit: "Libros del Proyecto Gutenberg",
       searching: "Buscando libros…",
       booksFound: "Libros encontrados",
       bookFound: "Libro encontrado",
@@ -1126,6 +1139,15 @@ export const es = {
     helpPopover: {
       header: "Navegación e Interacciones",
       helpLabel: "Ayuda",
+      touch: {
+        label: "Gestos de lectura",
+        alignment: "Alineación de palabras",
+        highlight: "Toca una palabra para resaltar su traducción.",
+        controls: "Controles · {language}",
+        definition: "Toca dos veces una palabra para ver su definición.",
+        listen: "Con {icon}Escuchar activo, toca el texto para oírlo.",
+        blur: "Con {icon}Desenfoque activo, toca el texto para mostrarlo u ocultarlo.",
+      },
       shortcutsLabel: "Atajos de teclado",
       shortcutsBlur: "Controles de desenfoque",
       // -- Page navigation
@@ -1555,6 +1577,7 @@ export const fr = {
       searchBy: "Rechercher par titre ou par auteur",
       language: "Langue",
       searchGutenberg: "Rechercher un livre ou un auteur",
+      gutenbergCredit: "Livres du Projet Gutenberg",
       searching: "Recherche de livres…",
       booksFound: "Livres trouvés",
       bookFound: "Livre trouvé",
@@ -1610,6 +1633,15 @@ export const fr = {
     helpPopover: {
       header: "Navigation et Interactions",
       helpLabel: "Aide",
+      touch: {
+        label: "Commandes tactiles",
+        alignment: "Alignement des mots",
+        highlight: "Touchez un mot pour surligner sa traduction.",
+        controls: "Commandes · {language}",
+        definition: "Touchez deux fois un mot pour voir sa définition.",
+        listen: "Avec {icon}Écouter, touchez le texte pour l’entendre.",
+        blur: "Avec {icon}Flou, touchez le texte pour le révéler ou le masquer.",
+      },
       shortcutsLabel: "Raccourcis clavier",
       shortcutsBlur: "Commandes de flou",
       // -- Page navigation
@@ -2039,6 +2071,7 @@ export const de = {
       searchBy: "Nach Titel oder Autor suchen",
       language: "Sprache",
       searchGutenberg: "Nach einem Buch oder Autor suchen",
+      gutenbergCredit: "Bücher von Project Gutenberg",
       searching: "Bücher werden gesucht…",
       booksFound: "Bücher gefunden",
       bookFound: "Buch gefunden",
@@ -2094,6 +2127,15 @@ export const de = {
     helpPopover: {
       header: "Navigation und Interaktionen",
       helpLabel: "Hilfe",
+      touch: {
+        label: "Touch-Gesten",
+        alignment: "Wortzuordnung",
+        highlight: "Tippe auf ein Wort, um seine Übersetzung zu markieren.",
+        controls: "Steuerung · {language}",
+        definition: "Tippe zweimal auf ein Wort, um die Definition zu sehen.",
+        listen: "Mit {icon}Vorlesen hörst du den Text durch Antippen.",
+        blur: "Mit {icon}Unschärfe blendest du Text durch Antippen ein oder aus.",
+      },
       shortcutsLabel: "Tastenkürzel",
       shortcutsBlur: "Unschärfesteuerung",
       // -- Page navigation
@@ -2523,6 +2565,7 @@ export const it = {
       searchBy: "Cerca per titolo o autore",
       language: "Lingua",
       searchGutenberg: "Cerca un libro o autore",
+      gutenbergCredit: "Libri del Progetto Gutenberg",
       searching: "Ricerca di libri…",
       booksFound: "Libri trovati",
       bookFound: "Libro trovato",
@@ -2578,6 +2621,15 @@ export const it = {
     helpPopover: {
       header: "Navigazione e Interazioni",
       helpLabel: "Aiuto",
+      touch: {
+        label: "Comandi touch",
+        alignment: "Allineamento parole",
+        highlight: "Tocca una parola per evidenziarne la traduzione.",
+        controls: "Comandi · {language}",
+        definition: "Tocca due volte una parola per vedere la definizione.",
+        listen: "Con {icon}Ascolta attivo, tocca il testo per sentirlo.",
+        blur: "Con {icon}Sfocatura attiva, tocca il testo per mostrarlo o nasconderlo.",
+      },
       shortcutsLabel: "Scorciatoie da tastiera",
       shortcutsBlur: "Controlli di sfocatura",
       // -- Page navigation

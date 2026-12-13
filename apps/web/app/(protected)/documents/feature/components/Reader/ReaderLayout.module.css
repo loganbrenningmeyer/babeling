@@ -321,7 +321,7 @@ button[aria-expanded="true"] > .disclosureChevron {
 @media (max-width: 650px) {
   .titleFrame,
   .reader {
-    --split-padding: 12px;
+    --split-padding: 16px;
     --split-gap: 18px;
   }
 }

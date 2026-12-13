@@ -42,6 +42,7 @@ export type AnnotatePopoverController = {
 
   // bookmarking
   isBookmarked: boolean | null;
+  onBookmarkTarget?: (index: number | null) => void;
   onToggleBookmark: () => void;
 
   // interaction
@@ -81,9 +82,9 @@ export function useAnnotatePopover({
   const logicalSrcLang = isSwapped ? tgtLang : srcLang;
   const logicalTgtLang = isSwapped ? srcLang : tgtLang;
 
-  const pageWordKey = useCallback((wordId: number) => makeAnnotationKey({
+  const pageWordKey = useCallback((wordId: number | number[]) => makeAnnotationKey({
     documentId, pageId, tgtLang: logicalTgtLang, wordId,
-    ...(session ? wordContext(session, isSwapped, wordId) : { srcSentence: "", tgtSentence: "" }),
+    ...(session ? wordContext(session, isSwapped, typeof wordId === "number" ? wordId : wordId[0]) : { srcSentence: "", tgtSentence: "" }),
   }), [documentId, pageId, logicalTgtLang, session, isSwapped]);
 
   // -------------------------
@@ -105,7 +106,7 @@ export function useAnnotatePopover({
   const [explainData, setExplainData] = useState<ExplainEntry | null>(null);
   const [defineData, setDefineData] = useState<DefineEntry | null>(null);
   const [explanationError, setExplanationError] = useState(false);
-  const annotationCacheRef = useRef(new Map<string, Promise<CachedAnnotation>>());
+  const annotationCacheRef = useRef(new Map<string, Promise<CachedAnnotation> | CachedAnnotation>());
 
   // -------------------------
   // Glossary Items
@@ -113,7 +114,7 @@ export function useAnnotatePopover({
   const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
   // Keep successive saves/removals ordered per word while other notes remain usable.
   const pendingBookmarks = useRef(new Map<string, { desired: boolean; task: Promise<void> }>());
-  const activeKey = useRef<string | null>(null);
+  const bookmark = useRef<{ key: string; target: number | null } | null>(null);
   const savedGlossaryIndexRef = useRef<Map<string, number>>(new Map());   // Maps annotation cache key -> DB glossary_item_id
 
   // Persisted glossary bookmark keys
@@ -145,11 +146,15 @@ export function useAnnotatePopover({
       const nextIndex = new Map<string, number>();
       
       for (const item of data.glossaryItems) {
+        // Legacy group bookmarks sometimes stored the first word as the
+        // anchor even though the review blank identifies a different word.
+        const slice = item.definition.contextAlignment.sentence.tgt;
+        const ids = slice.highlightedLocalWordIds.map(i => slice.globalWordIds[i]);
         const key = makeAnnotationKey({
           documentId: item.definition.documentId,
           pageId: item.definition.pageId,
           tgtLang: item.tgtLang,
-          wordId: item.definition.wordId,
+          wordId: ids.length > 1 ? ids : ids[0] ?? item.definition.wordId,
           srcSentence: item.definition.srcSentence,
           tgtSentence: item.definition.tgtSentence,
         });
@@ -176,7 +181,7 @@ export function useAnnotatePopover({
     setDefineData(null);
     // Bookmarked Glossary Item State
     setIsBookmarked(false);
-    activeKey.current = null;
+    bookmark.current = null;
 
     setExplanationError(false);
     annotateReqIdRef.current++;
@@ -200,52 +205,82 @@ export function useAnnotatePopover({
     return () => onPopoverOpenChange(false);
   }, [documentId, pageId, logicalTgtLang, logicalSrcLang, session?.tgtText, onPopoverOpenChange]);
 
-  // Share pending and completed explanations across clicks, Explain and Save.
-  // A save retains its original selection even if the reader moves on.
-  const requestContext = useCallback(async (index: number, key: string, cachedOnly = false) => {
-    if (!session) return;
-    const ids = studySelection(session.alignment, isSwapped, index).ids;
-    const contentKey = JSON.stringify([logicalSrcLang, key, ids]);
+  // Save and Explain share the selected token(s), including their sentence
+  // partners. Filling this cache never changes the visible card.
+  const requestContext = useCallback((index: number, key: string, target: number | null) => {
+    if (!session) throw new Error("Missing reader session");
+    const args = makeAnnotateArgs({ session, srcLang, tgtLang, tgtIdx: target ?? index, isSwapped });
+    const contentKey = JSON.stringify([logicalSrcLang, key, args.selectionIds, args.partnerIds]);
     const cache = annotationCacheRef.current;
-    let task = cache.get(contentKey);
-    if (!task) {
-      if (cachedOnly) return;
-      task = annotate({
-        ...makeAnnotateArgs({ session, srcLang, tgtLang, tgtIdx: index, isSwapped }),
-        dictionaryFirst: true,
-      }).then(toAnnotateEntries);
-      cache.set(contentKey, task);
-    }
-    const request = annotateReqIdRef.current;
-    const current = () => request === annotateReqIdRef.current && activeKey.current === key;
-    if (current()) {
-      setExplanationError(false);
-      setExplanationLoading(true);
-    }
+    const cached = cache.get(contentKey);
+    if (cached) return cached;
+
+    const task = annotate({
+      ...args,
+      dictionaryFirst: true,
+      wholeExpression: target === null,
+      selectionIds: target === null ? args.selectionIds : [target],
+    }).then(toAnnotateEntries).then(result => {
+      cache.set(contentKey, result);
+      return result;
+    }, error => {
+      cache.delete(contentKey);
+      throw error;
+    });
+    cache.set(contentKey, task);
+    return task;
+  }, [session, isSwapped, srcLang, tgtLang, logicalSrcLang]);
+
+  const onExplain = useCallback(async () => {
+    if (!bookmark.current || lockedTargetIndex === null) return;
+    const { key, target } = bookmark.current;
+    const request = ++annotateReqIdRef.current;
+    setExplanationError(false);
     try {
-      const result = await task;
-      if (current()) {
+      const context = requestContext(lockedTargetIndex, key, target);
+      // A completed background save can be displayed without a loading frame.
+      if (context instanceof Promise) setExplanationLoading(true);
+      const result = context instanceof Promise ? await context : context;
+      if (request === annotateReqIdRef.current) {
         setDefineData(result.defineData);
         setExplainData(result.explainData);
       }
-      return result;
     } catch {
-      if (cache.get(contentKey) === task) cache.delete(contentKey);
-      if (current()) setExplanationError(true);
+      if (request === annotateReqIdRef.current) setExplanationError(true);
     } finally {
-      if (current()) setExplanationLoading(false);
+      if (request === annotateReqIdRef.current) setExplanationLoading(false);
     }
-  }, [session, isSwapped, srcLang, tgtLang, logicalSrcLang]);
-
-  const onExplain = useCallback(() => {
-    if (lockedTargetIndex !== null && activeKey.current)
-      void requestContext(lockedTargetIndex, activeKey.current);
   }, [lockedTargetIndex, requestContext]);
+
+  const onBookmarkTarget = useCallback((target: number | null) => {
+    if (!session || lockedTargetIndex === null) return;
+    const ids = studySelection(session.alignment, isSwapped, lockedTargetIndex).ids;
+    const key = pageWordKey(target ?? ids);
+    if (bookmark.current && bookmark.current.key !== key) {
+      ++annotateReqIdRef.current;
+      setDefineData(null);
+      setExplainData(null);
+      setExplanationError(false);
+      setExplanationLoading(false);
+    }
+    bookmark.current = { key, target };
+    const update = () => {
+      if (bookmark.current?.key === key) {
+        setIsBookmarked(pendingBookmarks.current.get(key)?.desired ?? savedGlossaryIndexRef.current.has(key));
+      }
+    };
+    if (documentId === null) setIsBookmarked(null);
+    else if (savedGlossaryKeysLoadedRef.current) update();
+    else {
+      setIsBookmarked(null);
+      void ensureSavedGlossaryKeysLoaded().then(update).catch(console.error);
+    }
+  }, [documentId, ensureSavedGlossaryKeysLoaded, isSwapped, lockedTargetIndex, pageWordKey, session]);
 
   const onToggleBookmark = useCallback(() => {
     if (explanationLoading) return;
-    const key = activeKey.current;
-    if (!key || lockedTargetIndex === null || !savedGlossaryKeysLoadedRef.current) return;
+    if (!session || !bookmark.current || lockedTargetIndex === null || !savedGlossaryKeysLoadedRef.current) return;
+    const { key, target } = bookmark.current;
     const pending = pendingBookmarks.current;
     const desired = !(pending.get(key)?.desired ?? savedGlossaryIndexRef.current.has(key));
     setIsBookmarked(desired);
@@ -254,10 +289,9 @@ export function useAnnotatePopover({
       const index = savedGlossaryIndexRef.current;
       const id = index.get(key);
       if (desired && id == null) {
-        const context = await requestContext(lockedTargetIndex, key);
-        if (!context) throw new Error("Incomplete annotation");
+        const context = await requestContext(lockedTargetIndex, key, target);
         const payload = buildGlossaryItemSaveRequest({
-          session, ...context, documentId, pageId, lockedTargetIndex,
+          session, ...context, documentId, pageId, lockedTargetIndex: target ?? lockedTargetIndex, bookmarkTarget: target,
           logicalSrcLang, logicalTgtLang, isSwapped,
         });
         if (!payload) throw new Error("Missing vocabulary context");
@@ -279,7 +313,7 @@ export function useAnnotatePopover({
     }).catch(() => { toast.error(saveError, { id: key }); }).finally(() => {
       if (pending.get(key)?.task !== task) return;
       pending.delete(key);
-      if (activeKey.current === key) {
+      if (bookmark.current?.key === key) {
         setIsBookmarked(savedGlossaryIndexRef.current.has(key));
       }
     });
@@ -297,8 +331,6 @@ export function useAnnotatePopover({
 
       setDefineData(null);
       setExplainData(null);
-      setIsBookmarked(false);
-
 
       const srcIdxs = logicalTargetToSource?.[tgtIdx] ?? [];
 
@@ -308,38 +340,14 @@ export function useAnnotatePopover({
       setAnchorEl(el);
       setPopoverOpen(true);
 
-      const reqId = ++annotateReqIdRef.current;
+      ++annotateReqIdRef.current;
       setExplanationLoading(false);
       setExplanationError(false);
 
-      // -------------------------
-      // Check annotation cache
-      // -------------------------
-      const selection = studySelection(session.alignment, isSwapped, tgtIdx);
-      const key = pageWordKey(selection.ids[0]);
-      activeKey.current = key;
-
-      // -------------------------
-      // Hydrate bookmarks from DB
-      // -------------------------
-      const updateBookmark = () => {
-        if (annotateReqIdRef.current === reqId) {
-          setIsBookmarked(pendingBookmarks.current.get(key)?.desired ?? savedGlossaryIndexRef.current.has(key));
-        }
-      };
-      if (documentId === null) {
-        setIsBookmarked(null);
-      } else if (savedGlossaryKeysLoadedRef.current) {
-        updateBookmark();
-      } else {
-        setIsBookmarked(null);
-        void ensureSavedGlossaryKeysLoaded().then(updateBookmark).catch(console.error);
-      }
-
-      void requestContext(tgtIdx, key, true);
+      bookmark.current = null;
+      setIsBookmarked(null);
     },
-    [session, popoverOpen, lockedTargetIndex, logicalTargetToSource, isSwapped,
-      pageWordKey, documentId, ensureSavedGlossaryKeysLoaded, requestContext]
+    [session, popoverOpen, lockedTargetIndex, logicalTargetToSource]
   );
 
   return {
@@ -357,6 +365,7 @@ export function useAnnotatePopover({
     defineData,
 
     isBookmarked,
+    onBookmarkTarget,
     onToggleBookmark,
 
     onTargetWordClick,

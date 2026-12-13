@@ -25,6 +25,10 @@ export function splitWordPunctuation(text: string, adjacentText = "") {
   };
 }
 
+export function isHyphenSuffix(token: string | undefined) {
+  return /^-[A-Za-zÀ-ÖØ-öø-ÿ]{1,6}$/.test(token ?? "");
+}
+
 /**************************
  * `buildClusters()`
  * -- Group punctuation / clitics with nearby words for rendering
@@ -104,7 +108,7 @@ export function buildClusters(words: string[], spaces: string[]): Cluster[] {
     }
 
     while (
-      /^-[A-Za-zÀ-ÖØ-öø-ÿ]{1,6}$/.test(words[end + 1] ?? "") &&
+      isHyphenSuffix(words[end + 1]) &&
       isInlineNoNewlineSpace(spaces[end] ?? "")
     ) {
       const nextTok = words[end + 1]!;

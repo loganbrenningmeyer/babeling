@@ -1,3 +1,4 @@
+import { isHyphenSuffix } from "../../../../../lib/textClusters";
 import type { AlignmentPayload } from "../types/pageTranslation";
 
 export function hasReaderUnits(page?: AlignmentPayload | null): boolean {
@@ -22,8 +23,7 @@ export function readerUnit(
   return [index, ...members.filter(i => i !== index)];
 }
 
-// Keep the original click for positioning. A reciprocal group has one stable
-// lookup and bookmark identity, regardless of which member was clicked.
+// Keep the clicked anchor separate from the reciprocal expression used for Explain.
 export function studySelection(page: AlignmentPayload, swapped: boolean, index: number) {
   const target = swapped ? page.src : page.tgt;
   const links = swapped ? page.align.srcToTgt : page.align.tgtToSrc;
@@ -38,4 +38,23 @@ export function studySelection(page: AlignmentPayload, swapped: boolean, index: 
     return separator + target.words[id];
   }).join("");
   return { ids, form };
+}
+
+// The heading includes the full visual cluster. Each attached pronoun retains
+// its own page index, even when it aligns to a different translation.
+export function headingParts(page: AlignmentPayload, swapped: boolean, ids: number[]) {
+  const { words, spaces, sentIds } = swapped ? page.src : page.tgt;
+  const visible = new Set(ids);
+  for (let i of ids) {
+    while (!spaces[i] && sentIds[i] === sentIds[i + 1] && isHyphenSuffix(words[i + 1])) {
+      visible.add(++i);
+    }
+  }
+  const ordered = [...visible].sort((a, b) => a - b);
+  return ordered.map((id, i) => {
+    const previous = ordered[i - 1];
+    const gap = !i ? "" : previous + 1 === id ? spaces[previous] : " … ";
+    const attached = i > 0 && gap === "" && isHyphenSuffix(words[id]);
+    return { id, separator: attached ? "-" : gap, word: attached ? words[id].slice(1) : words[id] };
+  });
 }

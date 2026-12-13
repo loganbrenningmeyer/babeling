@@ -33,6 +33,7 @@ export type ReaderInteraction = {
 
   // Glossary bookmarking
   isBookmarked: boolean | null;
+  onBookmarkTarget?: (index: number | null) => void;
   onToggleBookmark: () => void;
 
   // Source reveal navigation
@@ -193,6 +194,7 @@ export function useReaderInteraction({
 
     // Glossary bookmarking
     isBookmarked: pop.isBookmarked,
+    onBookmarkTarget: pop.onBookmarkTarget,
     onToggleBookmark: pop.onToggleBookmark,
 
     // Source reveal navigation

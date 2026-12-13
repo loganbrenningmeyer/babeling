@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import { ArrowRight, X, Sparkles, Star } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
@@ -8,7 +8,7 @@ import { toUiLang } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
 import { partOfSpeechLabel } from "@/app/i18n/partOfSpeech";
 import { EntrySection } from "@/app/components/EntrySection";
-import { studySelection } from "../../lib/readerUnit";
+import { headingParts, studySelection } from "../../lib/readerUnit";
 import type { AlignmentPayload } from "../../types/pageTranslation";
 import {
   UsageDetails,
@@ -52,9 +52,26 @@ function Meanings({
     : preview.meanings;
   const visible = match ? 1 : preview.visible;
   const remaining = meanings.length - visible;
+  const groups: (typeof meanings)[] = [];
+  for (const row of meanings.slice(0, expanded ? undefined : visible)) {
+    const group = groups.at(-1);
+    const first = group?.[0];
+    if (
+      group &&
+      first &&
+      first !== match &&
+      first.lemma === row.lemma &&
+      first.pos === row.pos &&
+      first.gloss_lang === row.gloss_lang
+    ) {
+      group.push(row);
+    } else {
+      groups.push([row]);
+    }
+  }
   return (
     <>
-      {meanings.slice(0, expanded ? undefined : visible).map((row) => (
+      {groups.map(([row, ...others]) => (
         <div
           className={css.meaning}
           data-match={row === match || undefined}
@@ -76,7 +93,15 @@ function Meanings({
               <span className={css.matchLabel}>{labels.usedHere}</span>
             )}
           </div>
-          <p lang={row.gloss_lang}>{row.gloss}</p>
+          {others.length ? (
+            <ol className={css.senses} lang={row.gloss_lang}>
+              {[row, ...others].map((sense) => (
+                <li key={sense.id}>{sense.gloss}</li>
+              ))}
+            </ol>
+          ) : (
+            <p lang={row.gloss_lang}>{row.gloss}</p>
+          )}
         </div>
       ))}
       {remaining > 0 && (
@@ -111,6 +136,7 @@ type Props = {
   error?: boolean;
   saved: boolean | null;
   onExplain: () => void;
+  onBookmarkTarget?: (index: number | null) => void;
   onToggleBookmark: () => void;
   onClose: () => void;
   demo?: boolean;
@@ -132,6 +158,7 @@ export function DictionaryCard({
   error,
   saved,
   onExplain,
+  onBookmarkTarget,
   onToggleBookmark,
   onClose,
   demo = false,
@@ -144,12 +171,13 @@ export function DictionaryCard({
     : saved
       ? labels.removeFromGlossary
       : labels.saveToGlossary;
-  const study = swapped ? a.src : a.tgt;
   const translation = swapped ? a.tgt : a.src;
   const links = swapped ? a.align.srcToTgt : a.align.tgtToSrc;
   const sel = studySelection(a, swapped, index);
   const key = sel.ids[0];
-  const headword = useAnnotationSpeech(sel.form);
+  const headingTokens = headingParts(a, swapped, sel.ids);
+  const form = headingTokens.map((t) => t.separator + t.word).join("");
+  const headword = useAnnotationSpeech(form);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented) onClose();
@@ -157,29 +185,55 @@ export function DictionaryCard({
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
   }, [onClose]);
-  const form = sel.form;
-  const preview =
-    sel.ids.length > 1 ? entries?.groups[key] : entries?.words[key];
-  const ipa = preview?.ipa;
-  const parts =
-    sel.ids.length > 1
-      ? sel.ids.filter((i) => letters.test(study.words[i]))
-      : [];
+  const multi = headingTokens.length > 1;
+  const parts = multi
+    ? headingTokens.filter((t) => letters.test(t.word)).map((t) => t.id)
+    : [];
+  const phrase = sel.ids.length > 1 ? entries?.groups[key] : undefined;
+  const contextual = usage && definition?.gloss;
+  const hasPhrase = !!phrase;
+  // The parent keys the card by the original click. Browsing within it never
+  // changes the selection used for speech, alignment or Explain.
+  const [choice, setChoice] = useState<number | null | undefined>(undefined);
+  const clicked = parts.includes(index) ? index : (parts[0] ?? null);
+  const active = choice === undefined ? (hasPhrase ? null : clicked) : choice;
+  const bookmarkTarget = multi ? active : index;
+  useLayoutEffect(() => {
+    onBookmarkTarget?.(bookmarkTarget);
+  }, [bookmarkTarget, onBookmarkTarget]);
+  const whole = sel.ids.length > 1 ? phrase : entries?.words[key];
+  const preview = active === null ? whole : entries?.words[active];
+  const ipa = form === sel.form ? whole?.ipa : null;
   const selected = definition?.senseKey;
-  const matchedPart =
-    !preview && selected
-      ? parts.find((i) =>
-          entries?.words[i]?.meanings.some((row) => row.id === selected)
-        )
-      : undefined;
-  const preferred =
-    matchedPart ??
-    (!preview && entries
-      ? entries.words[index]
-        ? index
-        : parts.find((i) => entries.words[i])
-      : undefined);
-  const aligned = (links[key] ?? [])
+  function heading() {
+    if (!parts.length || !entries) return headword.content;
+    let offset = 0;
+    return headingTokens.map(({ id, separator, word }) => {
+      const start = offset + separator.length;
+      offset = start + word.length;
+      const cue = headword.cue;
+      const speaking = cue && start <= cue.last && offset > cue.first;
+      return (
+        <Fragment key={id}>
+          {separator}
+          {parts.includes(id) ? (
+            <button
+              type="button"
+              className={css.word}
+              aria-pressed={active === id}
+              data-speaking={speaking || undefined}
+              onClick={() => setChoice(hasPhrase && active === id ? null : id)}
+            >
+              {word}
+            </button>
+          ) : (
+            word
+          )}
+        </Fragment>
+      );
+    });
+  }
+  const aligned = (links[active ?? key] ?? [])
     .map(
       (id, i, list) =>
         (i === 0
@@ -202,7 +256,7 @@ export function DictionaryCard({
         <div className="p-3">
           <div className="flex items-center gap-2 flex-wrap">
             <strong lang={reading} className={`${readingFontClass} text-3xl`}>
-              {headword.content}
+              {heading()}
             </strong>
             {isSignedIn && (
               <PronounceButton
@@ -220,7 +274,7 @@ export function DictionaryCard({
                 title={bookmarkLabel}
                 aria-label={bookmarkLabel}
                 aria-pressed={!!saved}
-                disabled={busy || saved === null}
+                disabled={busy || saved === null || (multi && !entries)}
                 onClick={onToggleBookmark}
               >
                 <Star
@@ -247,38 +301,25 @@ export function DictionaryCard({
             <p role="alert">{labels.defUnavailable}</p>
           ) : preview ? (
             <Meanings
+              key={active ?? "phrase"}
               selected={selected}
               preview={preview}
-              form={form}
+              form={
+                headingTokens.find((t) => t.id === active)?.word ?? sel.form
+              }
               reference={reference}
             />
-          ) : definition?.gloss && usage ? (
-            <p className="my-2" lang={reference}>{definition.gloss}</p>
-          ) : !parts.length ? (
+          ) : contextual &&
+            (!demo ||
+              active === null ||
+              definition?.learningIndex === active ||
+              (sel.ids.length === 1 && active === index)) ? (
+            <p className="my-2" lang={reference}>
+              {contextual}
+            </p>
+          ) : (
             <p className="my-2 text-muted-foreground">{labels.noEntry}</p>
-          ) : null}
-          {entries &&
-            parts.map((i) => (
-              <details
-                key={`${index}-${i}`}
-                open={i === preferred}
-                className="border-t mt-2 pt-2"
-              >
-                <summary className="cursor-pointer">
-                  {labels.word} · <b>{study.words[i]}</b>
-                </summary>
-                {entries?.words[i] ? (
-                  <Meanings
-                    selected={matchedPart === i ? selected : null}
-                    preview={entries.words[i]}
-                    form={study.words[i]}
-                    reference={reference}
-                  />
-                ) : (
-                  <p>{labels.noEntry}</p>
-                )}
-              </details>
-            ))}
+          )}
         </div>
       </EntrySection>
       {definition && usage ? (

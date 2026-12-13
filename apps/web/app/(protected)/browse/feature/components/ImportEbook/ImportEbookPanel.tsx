@@ -53,6 +53,7 @@ export function ImportEbookPanel({
   });
 
   const hasSearched = search.trim().length > 0 || selectedLanguages.length > 0;
+  const showResultControls = hasSearched && !error && (!loading || count > 0);
 
   function toggleLanguage(code: string) {
     setSelectedLanguages((current) =>
@@ -107,37 +108,51 @@ export function ImportEbookPanel({
       </div>
 
       {hasSearched && (
-        <>
-          <div ref={resultsRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 sm:px-4">
-            {loading ? (
-              <div role="status" className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
-                <Loader2 aria-hidden="true" className="size-5 motion-safe:animate-spin" />
-                {msgs.searching}
-              </div>
-            ) : error ? (
-              <div role="alert" className="mt-3 border border-destructive-border bg-destructive-subtle p-3 text-sm text-destructive-subtle-foreground">
-                {msgs.searchFailed}
-              </div>
-            ) : books.map(book => (
-              <BookRow locale={locale} key={book.id} book={book} selectedBookId={selectedBookId} onSelect={book => onSelectBook(book, { search, languages: selectedLanguages, page })} msgs={msgs} />
-            ))}
-          </div>
-          {!error && (!loading || count > 0) && (
-            <footer className="grid min-h-10 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 border-t border-border px-3 py-1 sm:px-4">
-              <p className="font-mono text-xs text-muted-foreground" aria-live="polite">
-                <span className="text-foreground">{count.toLocaleString(locale)}</span>{" "}
-                {count === 1 ? msgs.bookFound : msgs.booksFound}
-              </p>
-              {pageCount > 0 && (
-                <PageTurns pageNumber={page} pageCount={pageCount} pageLabel={pageLabel}
-                  prevLabel={msgs.prev} nextLabel={msgs.next} disabled={loading}
-                  onPrevPage={() => changePage(page - 1)} onNextPage={() => changePage(page + 1)}
-                  onSelectPage={changePage} />
-              )}
-            </footer>
-          )}
-        </>
+        <div ref={resultsRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 sm:px-4">
+          {loading ? (
+            <div role="status" className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Loader2 aria-hidden="true" className="size-5 motion-safe:animate-spin" />
+              {msgs.searching}
+            </div>
+          ) : error ? (
+            <div role="alert" className="mt-3 border border-destructive-border bg-destructive-subtle p-3 text-sm text-destructive-subtle-foreground">
+              {msgs.searchFailed}
+            </div>
+          ) : books.map(book => (
+            <BookRow locale={locale} key={book.id} book={book} selectedBookId={selectedBookId} onSelect={book => onSelectBook(book, { search, languages: selectedLanguages, page })} msgs={msgs} />
+          ))}
+        </div>
       )}
+      <footer className={cn(
+        "mt-auto grid min-h-10 shrink-0 items-center gap-x-1 border-t border-border px-3 py-1 sm:px-4",
+        showResultControls && "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+      )}>
+        {showResultControls && (
+          <>
+            <p className="font-mono text-xs text-muted-foreground" aria-live="polite">
+              <span className="text-foreground">{count.toLocaleString(locale)}</span>{" "}
+              {count === 1 ? msgs.bookFound : msgs.booksFound}
+            </p>
+            {pageCount > 0 && (
+              <PageTurns pageNumber={page} pageCount={pageCount} pageLabel={pageLabel}
+                prevLabel={msgs.prev} nextLabel={msgs.next} disabled={loading}
+                onPrevPage={() => changePage(page - 1)} onNextPage={() => changePage(page + 1)}
+                onSelectPage={changePage} />
+            )}
+          </>
+        )}
+        <a
+          href="https://www.gutenberg.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "justify-self-end py-1 text-right text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:underline",
+            showResultControls && "col-span-full sm:col-span-1 sm:col-start-3",
+          )}
+        >
+          {msgs.gutenbergCredit}
+        </a>
+      </footer>
     </form>
   );
 }

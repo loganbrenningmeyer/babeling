@@ -9,6 +9,19 @@ from sqlite3 import Cursor
 DB_PATH = Path(os.environ.get("DEFINITIONS_DB_PATH", "/mnt/data/definitions.sqlite"))
 
 
+# French inversion and imperative forms can have a separate "-vous" token.
+# Preserve compounds, genuine suffix entries and the original sentence tokens.
+_FRENCH_CLITICS = frozenset(
+    "je tu il elle on nous vous ils elles ce le la les lui leur moi toi en y".split()
+)
+
+
+def reader_word(word: str, lang: str) -> str:
+    if lang == "fr" and word.startswith("-") and word[1:].casefold() in _FRENCH_CLITICS:
+        return word[1:]
+    return word
+
+
 def get_lemmas(word: str, lang: str, cur: Cursor) -> list[str]:
     """
     Return the original word first / append any distinct lemmas from dict_forms.

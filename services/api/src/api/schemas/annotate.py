@@ -46,6 +46,7 @@ class AnnotateRequest(BaseModel):
     selection_ids: list[int] | None = None
     partner_ids: list[int] = []
     dictionary_first: bool = False
+    whole_expression: bool = False
 
 class AnnotateResponse(BaseModel):
     definition: AnnotateDefinitionData

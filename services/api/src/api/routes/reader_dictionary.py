@@ -89,7 +89,7 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
 
         return {
             "words": {
-                i: preview(i, word, study[i])
+                i: preview(i, define.reader_word(word, lang), study[i])
                 for i, word in enumerate(page.study.words)
                 if any(c.isalpha() for c in word)
             },

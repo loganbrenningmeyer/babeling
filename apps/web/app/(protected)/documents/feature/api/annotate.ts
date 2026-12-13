@@ -76,6 +76,7 @@ export async function annotate(args: AnnotateArgs, onPreview?: PreviewHandler): 
   // Send the selected page-wide target index and the link map for the displayed panes.
   const body: AnnotateRequestDTO = {
     dictionary_first: args.dictionaryFirst,
+    whole_expression: args.wholeExpression,
     src_lang: args.srcLang,
     tgt_lang: args.tgtLang,
     src: toDomainDTO(args.src),

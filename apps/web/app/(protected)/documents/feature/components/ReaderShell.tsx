@@ -109,6 +109,7 @@ type ReaderShellProps = {
     explainData: ExplainEntry | null;
     defineData: DefineEntry | null;
     isBookmarked: boolean | null;
+    onBookmarkTarget?: (index: number | null) => void;
     onToggleBookmark: () => void;
   };
 
@@ -365,7 +366,7 @@ export function ReaderShell({
 
   function renderTag(side: ReaderPane) {
     const pane = side === "study" ? studyPane : helpPane;
-    const tagClassName = `py-1 font-mono text-[13px] font-semibold uppercase leading-[1.4] tracking-[0.055em] ${side === "help" ? "text-muted-foreground" : pane.colors.text}`;
+    const tagClassName = `py-1 font-mono text-[13px] font-semibold uppercase leading-[1.4] tracking-[0.055em] ${pane.colors.text}`;
     const visible = mobileFocus === null || mobileFocus === side;
     const { showStudy, hideStudy, showReference, hideReference } = msgs.general;
     const action = side === "study" ? (visible ? hideStudy : showStudy) : (visible ? hideReference : showReference);
@@ -495,6 +496,7 @@ export function ReaderShell({
                         busy={interaction.explanationLoading} error={interaction.explanationError}
                         definition={interaction.defineData} usage={interaction.explainData}
                         saved={interaction.isBookmarked}
+                        onBookmarkTarget={interaction.onBookmarkTarget}
                         onToggleBookmark={interaction.onToggleBookmark}
                         onExplain={interaction.onExplain}
                         onClose={() => interaction.onPopoverOpenChange(false)}

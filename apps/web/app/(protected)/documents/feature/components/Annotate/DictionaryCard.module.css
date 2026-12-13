@@ -72,3 +72,32 @@
   align-items: center;
   gap: 0.65rem;
 }
+
+.word {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted color-mix(in srgb, currentColor 36%, transparent);
+  text-decoration-thickness: 0.055em;
+  text-underline-offset: 0.14em;
+  max-width: 100%;
+}
+.word:hover {
+  color: var(--index-blue);
+}
+.word[aria-pressed="true"] {
+  text-decoration: underline solid var(--index-blue) 0.09em;
+}
+.word[data-speaking] {
+  background: color-mix(in srgb, var(--index-blue) 14%, transparent);
+}
+.word:focus-visible {
+  outline: 2px solid var(--index-blue);
+  outline-offset: 2px;
+}
+.senses {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+.senses li::marker {
+  color: var(--muted-foreground);
+}
