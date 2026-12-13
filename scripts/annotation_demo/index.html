@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Streaming definitions · Babeling</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#20211f;font:16px/1.5 system-ui}
+main{width:min(100% - 36px,960px);margin:32px auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccc8bc;padding-bottom:14px}header b{font:bold 26px Georgia}
+small,h3,dt,header span{font:13px/1.5 ui-monospace,monospace;color:#555753}
+h1,h2,p,dl{margin:0}h1{font:normal clamp(32px,5vw,48px) Georgia;margin:26px 0 16px}
+select,button{font:inherit;border:1px solid #ccc8bc;background:white;border-radius:6px;padding:10px 14px;cursor:pointer}
+button{background:#2343a0;color:white;border-color:transparent;font-weight:600}button:hover{background:#153076}button:disabled,select:disabled{opacity:.6;cursor:wait}
+section,article,aside{background:white;border:1px solid #d9d5cb;padding:22px;border-radius:8px}
+#fr,#gloss,.pair{font:22px/1.55 Georgia;margin:16px 0 8px}#en,.pair p+p{color:#505458;font:18px/1.5 Georgia}
+mark{border-radius:3px;background:#ffedbe;padding:0 1px}#en mark{background:#dee9ff}
+.grid{display:grid;grid-template-columns:1fr 290px;gap:18px;margin:18px 0;align-items:start}
+h2{font:bold 36px Georgia}h3{border-left:3px solid #2343a0;background:#e8ecf7;padding:4px 10px;color:#20211f;margin:18px 0 10px}
+#gloss{margin-top:0}.pair{font-size:19px;margin:10px 0}.pair+.pair{border-top:1px solid #eee;padding-top:10px}
+dl{margin:14px 0}dt{display:flex;justify-content:space-between;margin:14px 0 4px}dd{margin:0;background:#eeeef1;border-radius:4px;height:7px;overflow:hidden}i{display:block;height:100%;background:#8699d2}#definitionBar{background:#2343a0}
+#status{font-weight:600;color:#2343a0}#summary{font-size:15px;margin:14px 0}footer{color:#61635e;font-size:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}aside{grid-row:1}main{margin:15px auto}section,article,aside{padding:15px}select,button{width:100%}#fr{font-size:19px}}
+</style>
+<main>
+<header><b>Babeling</b><span>Reader lab / GPT-6 Luna · Low</span></header>
+<h1>Streaming definitions</h1>
+<section>
+<div class="row"><select id="sample" aria-label="Choose a passage">
+<option>Gatsby · ai</option><option>avocat · in court</option><option>avocat · in the kitchen</option><option>conseil · advice</option>
+</select><button id="run" disabled>Run live lookup →</button></div>
+<p lang="fr" id="fr"></p><p id="en"></p>
+</section>
+<div class="grid">
+<article>
+<div class="row"><h2 id="word" lang="fr"></h2><small id="meta"></small></div>
+<h3>Definition</h3><p id="gloss">Run a lookup to see the definition.</p>
+<div id="details" hidden><h3>Usage</h3><p id="usage"></p></div>
+<div id="pairs" hidden><h3>Examples</h3><div id="examples"></div></div>
+</article>
+<aside>
+<div class="row"><span id="status" role="status">Ready</span><small id="clock">0.00 s</small></div>
+<dl id="metrics"></dl>
+<p id="summary">Compare when you can read the gloss with when the full card arrives.</p>
+<small id="tokens"></small>
+</aside>
+</div>
+<footer>Each run sends one paid Luna request using the selected passage and dictionary candidates. Timings start at click and use the same stream. No cache, retries or fallback. Preview text is provisional until completion.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), select=el('sample'), run=el('run')
+const labels={started:'First output',definition:'Definition',usage:'Usage',example:'First example',complete:'Full card'}
+let samples,times
+function rich(node,text,pattern=/\*\*(.+?)\*\*/g,tag='strong'){
+  node.replaceChildren()
+  text.split(pattern).forEach((part,i)=>{
+    if(i%2){const bold=document.createElement(tag);bold.textContent=part;node.append(bold)}
+    else node.append(part)
+  })
+}
+function reset(){
+  const [word,fr,en]=samples[select.selectedIndex]
+  el('word').textContent=word
+  rich(el('fr'),fr.replace(/<\/?PARTNER>/g,''),/<TARGET>(.*?)<\/TARGET>/g,'mark')
+  rich(el('en'),en,/<SOURCE>(.*?)<\/SOURCE>/g,'mark')
+  el('details').hidden=el('pairs').hidden=true
+  for(const id of ['meta','examples','tokens','usage']) el(id).replaceChildren()
+  el('gloss').textContent='Run a lookup to see the definition.'
+  el('clock').textContent='0.00 s'
+  el('status').textContent='Ready'
+  el('summary').textContent='Compare when you can read the gloss with when the full card arrives.'
+  times={}
+  el('metrics').innerHTML=Object.entries(labels).map(([k,name])=>`<dt>${name}<span id="${k}Time">—</span></dt><dd><i style="width:0" id="${k}Bar"></i></dd>`).join('')
+}
+function pair(fr,en){
+  el('pairs').hidden=false
+  const div=document.createElement('div');div.className='pair'
+  for(const [lang,text] of [['fr',fr],['en',en]]){
+    const p=document.createElement('p');p.lang=lang;rich(p,text);div.append(p)
+  }
+  el('examples').append(div)
+}
+const seconds=ms=>(ms/1000).toFixed(2)+' s'
+function receive(event,elapsed){
+  if(event.error)throw Error(event.error)
+  const key=Object.keys(event)[0]
+  times[key]??=elapsed
+  for(const [k,t] of Object.entries(times)){
+    el(k+'Time').textContent=seconds(t)
+    el(k+'Bar').style.width=100*t/elapsed+'%'
+  }
+  const d=event.definition||event.complete?.definition
+  if(d){
+    rich(el('gloss'),d.gloss)
+    el('meta').textContent=[d.lemma,d.pos_form,d.ipa_form].filter(Boolean).join(' · ')
+  }
+  const usage=event.usage||event.complete?.usage.explanation
+  if(usage){el('details').hidden=false;rich(el('usage'),usage)}
+  if(event.example)pair(event.example.fr,event.example.en)
+  if(event.complete){
+    el('examples').replaceChildren()
+    for(const e of event.complete.usage.examples)pair(e.target,e.source)
+    el('status').textContent='Complete'
+    el('clock').textContent=seconds(elapsed)
+    el('summary').textContent=times.definition ? 'Definition available '+seconds(elapsed-times.definition)+' before the full card.' : 'Definition arrived with the full card.'
+    if(event.tokens)el('tokens').textContent=event.tokens[0]+' input · '+event.tokens[1]+' output tokens'
+  }
+}
+select.onchange=reset
+run.onclick=async()=>{
+  const start=performance.now()
+  reset();run.disabled=select.disabled=true
+  el('gloss').textContent='Finding the meaning in context…'
+  el('status').textContent='Streaming…'
+  const timer=setInterval(()=>el('clock').textContent=seconds(performance.now()-start),50)
+  try{
+    const res=await fetch('/run/'+select.selectedIndex,{method:'POST',headers:{'X-Demo':'luna'}})
+    if(!res.ok)throw Error('Lookup failed ('+res.status+')')
+    const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
+    let buffer=''
+    while(true){
+      const {value,done}=await reader.read()
+      if(done)break
+      const lines=(buffer+value).split('\n');buffer=lines.pop()
+      for(const line of lines)receive(JSON.parse(line),performance.now()-start)
+      if(times.complete)break
+    }
+    if(!times.complete)throw Error('The stream ended early.')
+  }catch(err){
+    el('status').textContent='Incomplete'
+    el('summary').textContent=err.message
+    if(!times.definition)el('gloss').textContent='No definition received.'
+  }finally{clearInterval(timer);run.disabled=select.disabled=false}
+}
+fetch('/samples').then(r=>r.json()).then(data=>{samples=data;reset();run.disabled=false}).catch(()=>el('status').textContent='Could not load passages')
+</script>
+</html>

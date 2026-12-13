@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Vocabulary lab · Babeling</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #201f1b;
+      background: #f8f6f1;
+      font:
+        16px/1.5 "Helvetica Neue",
+        Arial,
+        sans-serif;
+    }
+    header,
+    .row,
+    nav,
+    .spread {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 15px 4%;
+      border-bottom: 1px solid #dbd6cb;
+    }
+    header strong {
+      font-size: 29px;
+      letter-spacing: -1.5px;
+    }
+    header span {
+      color: #706b60;
+    }
+    small,
+    .label,
+    summary {
+      font:
+        13px/1.55 Menlo,
+        monospace;
+    }
+    header small {
+      margin-left: auto;
+      color: #176346;
+    }
+    main {
+      max-width: 1380px;
+      padding: 26px 4%;
+      margin: auto;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2,
+    h3,
+    .text {
+      font-family: Georgia, serif;
+    }
+    h1 {
+      font-size: 36px;
+      font-weight: normal;
+    }
+    h2 {
+      font-size: 31px;
+      line-height: 1.25;
+    }
+    h3 {
+      font-size: 23px;
+    }
+    button {
+      color: inherit;
+      background: none;
+      border: 1px solid #ccc6b9;
+      border-radius: 6px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button:hover {
+      background: #efeae0;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    button.active {
+      background: #24231f;
+      color: white;
+      border-color: #24231f;
+    }
+    nav {
+      gap: 7px;
+      margin: 17px 0 22px;
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .panel {
+      border: 1px solid #d8d2c6;
+      background: #fffefa;
+      margin-bottom: 14px;
+    }
+    .label {
+      background: #dbe1ef;
+      border-bottom: 1px solid #c7cbd5;
+      font-weight: bold;
+      padding: 6px 11px;
+      border-left: 3px solid #415995;
+    }
+    .pad {
+      padding: 18px;
+    }
+    .muted,
+    summary {
+      color: #736e66;
+    }
+    .text {
+      font-size: 21px;
+      line-height: 1.55;
+    }
+    .fr {
+      color: #ba1d3f;
+    }
+    .en {
+      color: #3259a2;
+    }
+    .spread {
+      justify-content: space-between;
+    }
+    .line {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-bottom: 1px solid #e3ded4;
+      border-radius: 0;
+      padding: 12px 16px;
+    }
+    .line:last-child {
+      border: 0;
+    }
+    .line.selected {
+      background: #fcf6e7;
+      box-shadow: inset 3px 0 #c29533;
+    }
+    mark {
+      color: inherit;
+      background: #fae7af;
+      border-radius: 2px;
+    }
+    .translation mark {
+      background: #dceaff;
+    }
+    .line:hover mark,
+    .selected mark {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .translation {
+      color: #635f58;
+      font-size: 0.92em;
+    }
+    .star {
+      border: 0;
+      font-size: 31px;
+      padding: 0;
+      line-height: 1;
+      color: #925100;
+    }
+    .on {
+      color: #efa500;
+    }
+    .gloss {
+      font-size: 21px;
+      margin: 10px 0;
+    }
+    .examples {
+      border-top: 1px solid #e5dfd4;
+      margin-top: 14px;
+    }
+    .pair {
+      border-left: 3px solid #edb4ba;
+      margin-top: 15px;
+      padding-left: 12px;
+      font-size: 18px;
+    }
+    summary {
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    details {
+      overflow-wrap: anywhere;
+    }
+    .empty {
+      padding: 32px 20px;
+      text-align: center;
+      color: #706b60;
+    }
+    #vocab {
+      scroll-margin-top: 14px;
+    }
+    #entries {
+      margin: 12px 0;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    #entries button {
+      font-size: 14px;
+      text-align: left;
+    }
+    .note {
+      background: #f0eee7;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+    .error {
+      color: #ad2424;
+    }
+    .sound {
+      padding: 2px 6px;
+      border: 0;
+      font-size: 15px;
+      color: #504d49;
+    }
+    @media (max-width: 880px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      header small {
+        margin: 0;
+      }
+      h1 {
+        font-size: 30px;
+      }
+      .text {
+        font-size: 19px;
+      }
+      .pad {
+        padding: 14px;
+      }
+      main {
+        padding-top: 15px;
+      }
+      nav {
+        gap: 5px;
+      }
+      nav button {
+        padding: 6px 8px;
+      }
+    }
+  </style>
+  <header>
+    <strong>Babeling</strong><span>/ &nbsp; Vocabulary lab</span
+    ><small id="status">Connecting…</small>
+  </header>
+  <main>
+    <div class="spread">
+      <h1>From the page to your vocabulary</h1>
+      <button id="jump">Vocabulary ↓</button>
+    </div>
+    <p class="muted">
+      Choose a highlighted passage, then star its definition. Try another
+      sentence to see where it’s saved.
+    </p>
+    <nav id="tabs"></nav>
+    <div class="grid">
+      <section>
+        <div class="panel">
+          <div class="label spread">
+            <span>Reader</span
+            ><span
+              ><span class="fr">French</span> /
+              <span class="en">English</span></span
+            >
+          </div>
+          <div id="lines"></div>
+        </div>
+        <div id="definition" class="panel"></div>
+      </section>
+      <section id="vocab">
+        <div class="spread">
+          <h3>Vocabulary</h3>
+          <small id="count"></small>
+        </div>
+        <div id="entries"></div>
+        <div id="review" class="panel"></div>
+        <p class="muted" style="font-size: 14px">
+          Prepared alignments · Live annotation on first click · Demo saves stay
+          on this computer. Pronunciation uses your browser’s French voice.
+        </p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const groups = [
+      ["Quelque chose", 0, 1],
+      ["Ne … pas", 2, 3],
+      ["Avoir", 4, 5, 6, 7],
+      ["Voler", 8, 9, 10, 11],
+      ["Avoir besoin de", 12, 13],
+      ["N’ai cessé de", 14],
+    ];
+    let samples,
+      saved,
+      tab = 0,
+      current = -1,
+      entry,
+      context,
+      waiting = false,
+      serial = 0,
+      notice = "";
+    const cache = new Map();
+    const esc = (t) =>
+      String(t ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    const rich = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    const marked = (t) =>
+      esc(t)
+        .replaceAll("][", "")
+        .replace(/\[([^\]]+)\]/g, "<mark>$1</mark>");
+    const heading = (i) =>
+      [...samples[i][0].replaceAll("][", "").matchAll(/\[([^\]]+)\]/g)]
+        .map((m) => m[1])
+        .join(" … ");
+    const pair = (i) =>
+      '<div class="text" lang="fr">' +
+      marked(samples[i][0]) +
+      '</div><div class="text translation">' +
+      marked(samples[i][1]) +
+      "</div>";
+    const sound = (t) =>
+      '<button class="sound" aria-label="Hear French" data-say="' +
+      esc(t.replaceAll("**", "")) +
+      '">◖))</button>';
+    document.addEventListener("click", (e) => {
+      const text = e.target.dataset.say;
+      if (text) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "fr-FR";
+        speechSynthesis.speak(u);
+      }
+    });
+    function usage(u) {
+      if (!u) return "";
+      return (
+        '<div class="label">Usage</div><div class="pad">' +
+        rich(u.explanation) +
+        '<div class="examples">' +
+        (u.examples || [])
+          .map(
+            (x) =>
+              '<div class="pair text">' +
+              rich(x.target) +
+              " " +
+              sound(x.target) +
+              '<div class="translation">' +
+              rich(x.source) +
+              "</div></div>",
+          )
+          .join("") +
+        "</div></div>"
+      );
+    }
+    function reader() {
+      $("tabs").innerHTML = groups
+        .map(
+          ([name], i) =>
+            '<button class="' +
+            (i === tab ? "active" : "") +
+            '" onclick="switchTab(' +
+            i +
+            ')">' +
+            name +
+            "</button>",
+        )
+        .join("");
+      $("lines").innerHTML = groups[tab]
+        .slice(1)
+        .map(
+          (i) =>
+            '<button class="line ' +
+            (current === i ? "selected" : "") +
+            '" onclick="lookup(' +
+            i +
+            ')">' +
+            pair(i) +
+            (saved.some((c) => c.index === i) ? "<small>★ Saved</small>" : "") +
+            "</button>",
+        )
+        .join("");
+    }
+    function switchTab(i) {
+      tab = i;
+      current = -1;
+      serial++;
+      reader();
+      definition();
+    }
+    function definition(card, ready = false, error = "") {
+      const el = $("definition");
+      el.innerHTML = '<div class="label">Definition</div>';
+      if (current < 0) {
+        el.innerHTML +=
+          '<div class="empty">Select a highlighted phrase to open its definition.</div>';
+        return;
+      }
+      const d = card?.definition || card?.preview,
+        on = saved.some((c) => c.index === current);
+      el.innerHTML +=
+        '<div class="pad"><div class="row"><h2>' +
+        esc(heading(current)) +
+        '</h2><button class="star ' +
+        (on ? "on" : "") +
+        '" aria-label="' +
+        (on ? "Remove context" : "Save context") +
+        '" ' +
+        (ready && !waiting ? "" : "disabled") +
+        ' onclick="toggle(' +
+        current +
+        ')">' +
+        (on ? "★" : "☆") +
+        "</button></div>" +
+        (d
+          ? '<div class="muted"><i>' +
+            esc(d.pos_form) +
+            "</i> &nbsp; " +
+            esc(d.ipa_form) +
+            " " +
+            sound(heading(current)) +
+            '</div><p class="gloss">' +
+            esc(d.gloss) +
+            '</p><p class="muted">' +
+            (on ? "Saved under " : "Save as ") +
+            "<b>" +
+            esc(d.lemma) +
+            "</b></p>"
+          : "") +
+        (error
+          ? '<p class="error">' +
+            esc(error) +
+            ' <button onclick="lookup(' +
+            current +
+            ')">Retry</button></p>'
+          : !ready
+            ? "<small>Reading in context…</small>"
+            : '<small class="muted">' +
+              esc(
+                card.sense
+                  ? "V3 sense · " + card.sense
+                  : "Contextual meaning · no exact V3 sense",
+              ) +
+              "</small>") +
+        "</div>" +
+        usage(card?.usage);
+    }
+    async function lookup(i) {
+      const token = ++serial;
+      current = i;
+      reader();
+      if (cache.has(i)) {
+        definition(cache.get(i), true);
+        return;
+      }
+      definition();
+      try {
+        const res = await fetch("/lookup/" + i, { method: "POST" });
+        if (!res.ok) throw Error("Lookup failed");
+        const stream = res.body
+          .pipeThrough(new TextDecoderStream())
+          .getReader();
+        let buffer = "";
+        while (true) {
+          const { value, done } = await stream.read();
+          if (done) break;
+          buffer += value;
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+          for (const line of lines) {
+            const card = JSON.parse(line);
+            if (card.error) throw Error(card.error);
+            if (card.definition) cache.set(i, card);
+            if (token === serial) definition(card, !!card.definition);
+          }
+        }
+        if (!cache.has(i)) throw Error("Incomplete response");
+      } catch (e) {
+        if (token === serial) definition(null, false, e.message);
+      }
+    }
+    function choose(id, i) {
+      entry = id;
+      context = i;
+      notice = "";
+      review();
+    }
+    function review() {
+      const entries = [...new Set(saved.map((c) => c.entry))];
+      if (!entries.includes(entry)) entry = entries[0];
+      $("count").textContent =
+        entries.length +
+        (entries.length === 1 ? " meaning · " : " meanings · ") +
+        saved.length +
+        (saved.length === 1 ? " context" : " contexts");
+      $("entries").innerHTML = entries
+        .map((id) => {
+          const d = saved.find((c) => c.entry === id).definition;
+          return (
+            '<button class="' +
+            (entry === id ? "active" : "") +
+            '" onclick="choose(' +
+            id +
+            ')"><b>' +
+            esc(d.lemma) +
+            "</b> · " +
+            esc(d.gloss) +
+            "</button>"
+          );
+        })
+        .join("");
+      const rows = saved.filter((c) => c.entry === entry);
+      const el = $("review");
+      el.innerHTML = notice
+        ? '<div class="note" role="status">' + esc(notice) + "</div>"
+        : "";
+      if (!rows.length) {
+        el.innerHTML +=
+          '<div class="empty"><h3>☆</h3>Star a definition to save your first context.</div>';
+        return;
+      }
+      const c = rows.find((c) => c.index === context) || rows[0],
+        n = rows.indexOf(c),
+        d = rows[0].definition;
+      const step = (delta, label) =>
+        '<button aria-label="' +
+        (delta < 0 ? "Previous" : "Next") +
+        ' context" onclick="choose(' +
+        entry +
+        "," +
+        rows[(n + delta + rows.length) % rows.length].index +
+        ')">' +
+        label +
+        "</button>";
+      el.innerHTML +=
+        '<div class="pad"><h2>' +
+        esc(d.lemma) +
+        " " +
+        sound(d.lemma) +
+        '</h2><div class="muted">' +
+        esc(d.pos_lemma) +
+        " · " +
+        esc(d.ipa_lemma) +
+        '</div><p class="gloss">' +
+        esc(d.gloss) +
+        "</p></div>" +
+        '<div class="label spread">In context <span>' +
+        (rows.length > 1 ? step(-1, "‹") : "") +
+        " " +
+        (n + 1) +
+        " / " +
+        rows.length +
+        " " +
+        (rows.length > 1 ? step(1, "›") : "") +
+        '</span></div><div class="pad">' +
+        pair(c.index) +
+        '<div class="spread" style="margin-top:14px"><small>' +
+        esc(c.definition.form) +
+        " · " +
+        esc(c.definition.ipa_form) +
+        "</small><button " +
+        (waiting ? "disabled" : "") +
+        ' onclick="toggle(' +
+        c.index +
+        ')">Remove context</button></div><details><summary>How this was grouped</summary>' +
+        esc(c.reason) +
+        " · " +
+        esc(c.sense || "No exact sense") +
+        "<br>" +
+        esc(c.definition.gloss) +
+        "</details></div>" +
+        usage(c.usage);
+    }
+    async function toggle(i) {
+      if (waiting) return;
+      waiting = true;
+      const remove = saved.some((c) => c.index === i);
+      notice = remove ? "Removing context…" : "Matching this meaning…";
+      review();
+      if (cache.has(current)) definition(cache.get(current), true);
+      try {
+        const res = await fetch("/" + (remove ? "remove" : "save") + "/" + i, {
+          method: "POST",
+          headers: { "X-Annotation": cache.get(i)?.token || "" },
+        });
+        const data = await res.json();
+        if (data.error) throw Error(data.error);
+        saved = data.saved;
+        const c = saved.find((x) => x.index === i);
+        if (remove) cache.delete(i);
+        if (c) {
+          context = i;
+          entry = c.entry;
+          notice = "★ Saved · " + c.reason;
+        } else notice = "Context removed";
+      } catch (e) {
+        notice = "Change failed. " + e.message;
+      }
+      waiting = false;
+      reader();
+      review();
+      if (cache.has(current)) definition(cache.get(current), true);
+      else if (current === i) {
+        current = -1;
+        reader();
+        definition();
+      }
+    }
+    $("jump").onclick = () => $("vocab").scrollIntoView({ behavior: "smooth" });
+    fetch("/data")
+      .then((r) => r.json())
+      .then((data) => {
+        samples = data.samples;
+        saved = data.saved;
+        for (const c of saved) cache.set(c.index, c);
+        $("status").textContent = "● Luna · Dictionary V3 / " + data.version;
+        switchTab(0);
+        review();
+      })
+      .catch(() => ($("status").textContent = "Demo server unavailable"));
+  </script>
+</html>

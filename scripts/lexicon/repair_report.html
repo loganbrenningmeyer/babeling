@@ -1,0 +1,47 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Babeling · V3 repair candidate</title>
+<style>
+body{max-width:1020px;margin:40px auto;padding:0 16px;background:#faf9f5;color:#182c44;font:16px/1.5 system-ui}
+h1,h2{font-family:Georgia;margin:10px 0;line-height:1.2}h1{font-size:38px}
+section,article{margin:12px 0;background:white;padding:18px;border:1px solid #dddcd4;border-radius:8px}
+small,summary{color:#506380}a,strong{color:#066857}img{width:100%}p{max-width:84ch}
+input,select,button{padding:9px;font:inherit;margin:3px;background:white;color:inherit;border:1px solid #99a6b8;border-radius:5px;max-width:100%}
+button,summary{cursor:pointer}nav{position:sticky;top:0;background:#faf9f5;padding:6px 0;border-bottom:1px solid #ccd2da}
+article{overflow-wrap:anywhere;white-space:pre-wrap}button:disabled{opacity:.4}small{display:block}details{margin:8px 0}
+</style>
+<small>BABELING / LOCAL CANDIDATE</small>
+<h1>Dictionary repairs</h1><p>Review edits against the original V3 gloss. The live reader is unchanged. Repeated patterns were processed in groups. Recovered meanings and translations are proposals.</p>
+<img src="targeted.png" alt="Targeted decisions"><details><summary>Full audit totals and coverage</summary><img src="repairs.png" alt="Repair counts"><p>Suppressed senses are omitted from this candidate only. Coverage checks use the original spelling and include form links and other parts of speech. A remaining result may have a different meaning.</p></details>
+<p><a href="decisions.jsonl">All decisions</a> · <a href="coverage.json">Coverage changes</a> · <a href="preview.json">Preview replay</a> · <a href="../gloss-audit/full/index.html">Original audit</a></p>
+<nav><select id="action" aria-label="Action"><option value="">All decisions</option><option>replace</option><option>suppress</option><option>targeted pass</option><option>review</option><option>keep</option><option>lost lookup</option></select>
+<select aria-label="Language pair" id=pair><option value="">All directions</option></select>
+<select id=reason aria-label="Reason"><option value="">All reasons</option></select>
+<input id=q type=search placeholder="Search words or glosses" aria-label=Search>
+<div><button id=prev>Previous</button><button id=next>Next</button> <span id=count></span></div></nav>
+<div id=cards></div><script>
+const rows=ROWS_DATA;
+const $=id=>document.getElementById(id),add=(el,tag,txt)=>{let n=document.createElement(tag);n.textContent=txt;el.append(n);return n};
+for(let [id,fn] of [['pair',x=>x.lang+' → '+x.gloss_lang],['reason',x=>x.reason]])
+ for(let v of [...new Set(rows.map(fn))].sort())add($(id),'option',v);
+if(rows.some(x=>x.targeted))$('action').value='targeted pass';
+let page=0;
+function draw(){
+let q=$('q').value.toLowerCase(),pair=$('pair').value,reason=$('reason').value;
+let sel=rows.filter(x=>(!$('action').value||($('action').value==='targeted pass'&&x.targeted)||x.action===$('action').value||($('action').value==='lost lookup'&&x.lost))&&(!pair||pair===x.lang+' → '+x.gloss_lang)&&(!reason||reason===x.reason)&&(!q||(x.lemma+' '+x.gloss+' '+(x.replacement||'')).toLowerCase().includes(q)));
+let start=page*20;$('prev').disabled=!page;$('next').disabled=start+20>=sel.length;
+$('count').textContent=sel.length?(start+1)+'–'+Math.min(start+20,sel.length)+' of '+sel.length:'No matches';
+$('cards').replaceChildren();
+for(let x of sel.slice(start,start+20)){
+let el=add($('cards'),'article','');
+add(el,'small',x.lang+' → '+x.gloss_lang+'   /   '+x.reason);
+add(el,'h2',x.spelling+' · '+x.pos);let original=add(el,'details','');add(original,'summary','Original V3 gloss');add(original,'p',x.gloss);
+add(el,'strong',x.action.toUpperCase()+' · '+(x.replacement||x.note));
+if(x.replacement)add(el,'p',x.note);
+if(x.remaining?.length&&x.action==='suppress')add(el,'p','Still available · '+x.remaining.join(' / '));
+if(x.reference?.startsWith('https://')){let a=add(el,'a','Reference · '+new URL(x.reference).hostname);a.href=x.reference;a.target='_blank';a.rel='noopener noreferrer';}
+if(x.lost)add(el,'p','No remaining lookup in the requested language.');
+add(el,'small','Source '+x.source_id+' · ordinal '+x.ordinal+' · archive line '+x.line);
+}}
+for(let id of ['q','pair','reason','action'])$(id).oninput=()=>{page=0;draw()};
+for(let [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{page+=n;draw();document.querySelector('nav').scrollIntoView()};
+draw();</script></html>
