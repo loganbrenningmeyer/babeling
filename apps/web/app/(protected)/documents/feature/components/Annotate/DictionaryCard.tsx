@@ -35,12 +35,10 @@ export type DictionaryPage = { words: Results; groups: Results };
 function Meanings({
   selected,
   preview,
-  form,
   reference,
 }: {
   selected?: string | null;
   preview: Preview;
-  form: string;
   reference: string;
 }) {
   const labels = useMessages().reader.annotationCard;
@@ -78,9 +76,7 @@ function Meanings({
           key={row.id}
         >
           <div>
-            {row.lemma.toLowerCase() !== form.toLowerCase() && (
-              <strong className="font-serif text-lg">{row.lemma} </strong>
-            )}
+            <strong className="font-serif text-lg">{row.lemma}</strong>{" "}
             <i>{partOfSpeechLabel(row.pos, uiLang) || row.pos}</i>{" "}
             {row.gloss_lang !== reference && (
               <small>
@@ -304,9 +300,6 @@ export function DictionaryCard({
               key={active ?? "phrase"}
               selected={selected}
               preview={preview}
-              form={
-                headingTokens.find((t) => t.id === active)?.word ?? sel.form
-              }
               reference={reference}
             />
           ) : contextual &&
