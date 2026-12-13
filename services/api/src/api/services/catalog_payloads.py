@@ -1,4 +1,7 @@
-"""Resolve shared payloads with a database fallback for pinned bucket editions."""
+"""Resolve shared payloads from pinned releases, the archive or legacy SQL."""
+import os
+
+from api.services.catalog_archive import archived_payload
 from api.services.catalog_storage import bucket_page, bucket_image
 from fastapi import HTTPException
 from sqlalchemy import text
@@ -13,6 +16,8 @@ def catalog_alignment(db: Session, row):
 def database_alignment(db: Session, row):
     if row.catalog_payload_id is None or row.alignment_data:
         return row.alignment_data
+    if os.getenv("CATALOG_ARCHIVE_SHA256"):
+        return archived_payload(row)
     # The ID names the immutable release record. Check its languages and preview
     # before attaching word indices to the text displayed by the reader.
     data = db.execute(text("""
@@ -31,6 +36,8 @@ def catalog_image(db: Session, row):
     image = bucket_image(db, row)
     if image is not None:
         return image
+    if os.getenv("CATALOG_ARCHIVE_SHA256"):
+        return archived_payload(row, image=True)
     data = db.execute(text("""
         SELECT data FROM catalog_payload.document_images
          WHERE id=:id AND content_sha256=:digest AND byte_length=:length

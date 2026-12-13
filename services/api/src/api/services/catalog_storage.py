@@ -21,6 +21,9 @@ class _Mirror:
     def get_object(self, *, Bucket, Key):
         # The backup omits the bucket's copies/ prefix on the original snapshot.
         path = (self.root / Key.removeprefix("copies/")).resolve()
+        # The original local snapshot predates the bucket generation suffix.
+        if Key.startswith("copies/2026-12-12-01/") and not path.exists():
+            path = (self.root / "2026-12-12" / Key.removeprefix("copies/2026-12-12-01/")).resolve()
         if not path.is_relative_to(self.root):
             raise ValueError("Invalid catalog mirror key")
         return {"Body": path.open("rb")}
