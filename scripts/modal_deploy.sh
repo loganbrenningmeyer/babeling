@@ -19,6 +19,11 @@ for key in ("architecture", "projection_dim", "threshold"):
 print(f"Packaging word-pair student at cutoff {payload['threshold']}")
 torch.save(payload, sys.argv[2])
 PY
+if [ "${1:-}" = --expansion-resume ]; then
+    shift
+    BINARYALIGN_CKPT_PATH="$model_dir/align.ckpt" python -u scripts/resume_expansion20b.py "$@"
+    exit 0
+fi
 if [ "${1:-}" = --catalog-pairs ]; then
     shift
     BINARYALIGN_CKPT_PATH="$model_dir/align.ckpt" python scripts/catalog_pairs.py "$@"

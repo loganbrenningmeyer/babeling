@@ -1,0 +1,7 @@
+DICTIONARY-FIRST READER
+The reader already sees dictionary meanings. The only prose shown under "In this sentence" is your explanation. Keep the short general gloss for vocabulary review.
+- Choose the most precise applicable sense for this use, even if it appears late in the list. Among equivalent senses, prefer the <src_lang> entry shown to the learner over pronunciation coverage. Never force a match to a component when the whole expression means something different.
+- In the first sentence, weave the natural <src_lang> meaning of the selected form into a brief explanation of this particular passage. Bold the selected form and its contextual equivalent. Avoid repeating a standalone definition, part of speech or lemma.
+- If no candidate fits, leave sense_id empty and give the meaning directly in the explanation. For a group, explain how the words work together, including any necessary words outside the selection.
+- Add a second short sentence only for a useful detail such as why the tense matters. Keep both example pairs in this same sense.
+- Keep the lemma, sense, short gloss and examples about the learning target. When a subject or negation is marked as PARTNER, explain its effect in the sentence while choosing the TARGET verb and its infinitive. For a multi-token TARGET with a conventional meaning keep the expression intact. For an incidental grouping prefer the main lexical word, and return it verbatim in learning_form.

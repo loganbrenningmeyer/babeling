@@ -13,6 +13,32 @@ from api.services.catalog_bucket import PublicRelease, digest
 logger = logging.getLogger(__name__)
 
 
+def load_mirror_releases(root: Path, manifest: Path):
+    """Extend a local reader snapshot with subsequent published catalog additions."""
+    pins = json.loads(manifest.read_text(encoding="utf-8"))
+    archives, previous = set(), set()
+    for path in sorted((root / "releases").glob("*/published.json")):
+        try:
+            release = json.loads(path.read_text(encoding="utf-8"))
+            for book, pin in release["pins"].items():
+                # Preserve explicitly selected pilot builds. _read still checks
+                # SQL release/build identity and verifies each object's digest.
+                pins.setdefault(book, pin)
+            chain = json.loads(path.with_name("archivepins.json").read_text(encoding="utf-8"))
+            if release["archive"] == chain["new"]:
+                archives.add(chain["new"])
+                previous.add(chain["old"])
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            logger.warning("Incomplete local catalog release: %s", path.parent.name)
+    os.environ["CATALOG_BUCKET_RELEASES"] = json.dumps(pins)
+    # Only use an unambiguous archive successor, never directory timestamps.
+    tips = archives - previous
+    if len(tips) == 1:
+        tip = tips.pop()
+        if isinstance(tip, str) and len(tip) == 64 and (root / "archive/v1" / tip).is_file():
+            os.environ.setdefault("CATALOG_ARCHIVE_SHA256", tip)
+
+
 class _Mirror:
     """Read the same checksum-pinned objects from the local catalog backup."""
     def __init__(self, root):

@@ -2,7 +2,7 @@
 
 import { useAuth } from "@clerk/nextjs";
 import { type CSSProperties, useState, useMemo, useCallback, useEffect, useLayoutEffect, useSyncExternalStore, useRef } from "react";
-import { List } from "lucide-react";
+import { List, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSearchParams } from "next/navigation";
 
@@ -557,10 +557,16 @@ export default function ReaderPageClient({
         position="bottom-right"
         duration={2500}
         visibleToasts={1}
+        icons={{ success: <Star aria-hidden className="size-4 fill-amber-400 text-amber-600" /> }}
         style={{ width: "min(22rem, calc(100vw - 2rem))", left: "auto", right: "1rem" }}
         toastOptions={{
           className: "font-sans",
-          style: { width: "max-content", maxWidth: "100%", left: "auto", right: 0, borderRadius: 0 },
+          style: {
+            width: "max-content", maxWidth: "100%", left: "auto", right: 0,
+            padding: "0.625rem 0.875rem", gap: "0.625rem", borderRadius: 0,
+            borderColor: "var(--border-strong)",
+            boxShadow: "inset 3px 0 var(--index-blue), 0 2px 8px rgb(0 0 0 / 0.08)",
+          },
         }}
       />
     </div>

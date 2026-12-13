@@ -46,6 +46,7 @@ export type GlossaryItemExample = {
 }
 
 export type GlossaryItemDefinition = {
+  senseKey?: string | null;
   // Clicked word
   form: string;
   posForm: string | null;
@@ -87,11 +88,13 @@ export type GlossaryItemSaveRequest = {
 };
 
 export type GlossaryItemSaveResponse = {
+  meaningId?: string;
   glossaryItemId: number;
   alreadyExists: boolean;
 };
 
 export type GlossaryItemLoadResponse = {
+  meaningId?: string;
   glossaryItemId: number;
   documentTitle: string;
   srcLang: string;
@@ -119,6 +122,7 @@ export type GlossaryItemExampleDTO = {
 };
 
 export type GlossaryItemDefinitionDTO = {
+  sense_key?: string | null;
   form: string;
   pos_form: string | null;
   ipa_form: string | null;
@@ -155,11 +159,13 @@ export type GlossaryItemSaveRequestDTO = {
 };
 
 export type GlossaryItemSaveResponseDTO = {
+  meaning_id?: string;
   glossary_item_id: number;
   already_exists: boolean;
 };
 
 export type GlossaryItemLoadResponseDTO = {
+  meaning_id?: string;
   glossary_item_id: number;
   document_title: string;
   src_lang: string;
@@ -249,6 +255,7 @@ export function toGlossaryItemSaveRequestDTO(
       lemma: req.definition.lemma,
       pos_lemma: req.definition.posLemma,
       ipa_lemma: req.definition.ipaLemma,
+      sense_key: req.definition.senseKey,
 
       gloss: req.definition.gloss,
 
@@ -275,6 +282,7 @@ export function fromGlossaryItemSaveResponseDTO(
   dto: GlossaryItemSaveResponseDTO
 ): GlossaryItemSaveResponse {
   return {
+    meaningId: dto.meaning_id,
     glossaryItemId: dto.glossary_item_id,
     alreadyExists: dto.already_exists,
   };
@@ -284,6 +292,7 @@ export function fromGlossaryItemLoadResponseDTO(
   dto: GlossaryItemLoadResponseDTO
 ): GlossaryItemLoadResponse {
   return {
+    meaningId: dto.meaning_id,
     glossaryItemId: dto.glossary_item_id,
     documentTitle: dto.document_title,
     srcLang: dto.src_lang,
@@ -295,6 +304,7 @@ export function fromGlossaryItemLoadResponseDTO(
       lemma: dto.definition.lemma,
       posLemma: dto.definition.pos_lemma,
       ipaLemma: dto.definition.ipa_lemma,
+      senseKey: dto.definition.sense_key,
       gloss: dto.definition.gloss,
       srcSentence: dto.definition.src_sentence,
       srcParagraph: dto.definition.src_paragraph,

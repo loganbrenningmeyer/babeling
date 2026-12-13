@@ -813,6 +813,14 @@
   .reviewStack { display: flex; flex-direction: column; }
   .reviewStack, .reviewCard { max-height: 100%; min-height: 0; }
   .reviewBody[data-revealed=true] { overflow-y: auto; }
+  @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+    /* Keep departing cards out of the slide's scroll area. */
+    .slide[data-active=true]:has(.reviewStack) { overflow: clip; }
+    .reviewBody {
+      scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; }
+    }
+  }
   .meaning { text-align: start; background: var(--subtle); overflow-wrap: anywhere; }
   .reviewWord { display: flex; align-items: center; gap: .25rem; color: var(--muted-foreground); font-size: 1.25rem; font-weight: 600; }
   .reviewWord button { display: grid; place-items: center; border: none; min-height: 30px; width: 32px; padding: 0; }

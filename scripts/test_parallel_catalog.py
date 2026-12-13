@@ -87,6 +87,23 @@ class ParallelCatalogTest(unittest.TestCase):
         return Book(out, [request, request], {'fr': 'Translate'},
                     {'pairs': [['en','fr']]}, [])
 
+    def test_peer_reservation_waits_then_refills(self):
+        with TemporaryDirectory() as temp:
+            b = self.book(Path(temp))
+            api = BatchDouble()
+            score = Mock()
+            score.return_value.model_dump.return_value = {"aligned": True}
+            counts = []
+
+            def reserve():
+                counts.append(len(api.jobs))
+                return 1000000 if len(counts) == 1 else 0
+
+            run([b], api, score, 2, 1000000, poll_seconds=0, reserve_tokens=reserve)
+            self.assertEqual(counts, [0, 0])
+            self.assertEqual(len(api.jobs), 1)
+            self.assertEqual(score.call_count, 2)
+
     def test_resume_after_submission_and_skip_saved_results(self):
         with TemporaryDirectory() as temp:
             books = [self.book(Path(temp)/name) for name in ('first', 'second')]
@@ -310,6 +327,21 @@ class ParallelCatalogTest(unittest.TestCase):
             self.assertFalse((failed.out/"complete.json").exists())
             self.assertTrue((healthy.out/"complete.json").exists())
             self.assertTrue(edition_path(failed.out, 1, "en-fr").exists())
+
+    def test_partition_failure_holds_one_pair(self):
+        with TemporaryDirectory() as temp:
+            book = self.book(Path(temp))
+            valid = Mock()
+            valid.model_dump.return_value = {"aligned": True}
+            score = Mock(side_effect=[ValueError("Invalid sentence partition"), valid])
+            with self.assertRaisesRegex(RuntimeError, "need translation review"):
+                run([book], BatchDouble(), score, 1, 1000000, poll_seconds=0, keep_holds=True)
+            self.assertEqual(len(list((book.out/".alignment-review").glob("*.json"))), 1)
+            self.assertEqual(len(list((book.out/"pages").glob("*/en-fr.json"))), 1)
+            self.assertFalse((book.out/"complete.json").exists())
+            run([book], BatchDouble(), Mock(return_value=valid), 1, 1000000, poll_seconds=0, keep_holds=True)
+            self.assertFalse(list((book.out/".alignment-review").glob("*.json")))
+            self.assertTrue((book.out/"complete.json").exists())
 
     def test_no_complete_marker_on_alignment_failure(self):
         with TemporaryDirectory() as temp:

@@ -107,6 +107,12 @@ def clip_display(block, start, end, original):
 
 
 def expected_pages(bundle, layout, source, lang):
+    for _, physical, blocks in formatted_pages(bundle, layout, source, lang):
+        yield physical, blocks
+
+
+def formatted_pages(bundle, layout, source, lang):
+    """Use original paragraph ranges for both new imports and display repairs."""
     offset = index = 0
     previous = None
     for number, physical, blocks in edition_pages(bundle, layout, source, lang):
@@ -115,7 +121,7 @@ def expected_pages(bundle, layout, source, lang):
             originals = [b for b in physical["blocks"] if b["type"] == "text"]
             index = offset = 0
         if number is None or (lang == source and len(physical["catalog_pages"]) == 1):
-            yield physical, blocks
+            yield number, physical, blocks
             continue
         texts = [b for b in blocks if b["type"] == "text"]
         for part, target in zip(paragraphs(bundle, number, source), texts, strict=True):
@@ -132,7 +138,7 @@ def expected_pages(bundle, layout, source, lang):
                 offset = 0
         if number == physical["catalog_pages"][-1]:
             require(index == len(originals) and offset == 0, f"Incomplete source coverage on catalog page {number}")
-        yield physical, blocks
+        yield number, physical, blocks
 
 
 def plan_edition(conn, document_id, pages):

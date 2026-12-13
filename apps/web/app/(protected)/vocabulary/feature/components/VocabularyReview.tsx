@@ -8,6 +8,7 @@ import { getLangLabel } from "@/app/i18n/messages";
 import { ExampleText } from "@/app/components/ExampleTranslations";
 import ReactMarkdown from "react-markdown";
 import { BlankSentence } from "./BlankSentence";
+import type { VocabularyMeaning } from "../meanings";
 import { canMask, createReviewQueue } from "../reviewQueue";
 import { VocabularyExamples } from "./VocabularyExamples";
 import { BookOpenCheck, ChevronDown, Sparkle, X } from "lucide-react";
@@ -39,31 +40,35 @@ type ReviewProps = {
   listeningDemoClips?: Record<string, string>;
 };
 
-export function VocabularyReview({ items, listeningDemoClips }: ReviewProps) {
+export function VocabularyReview({ items, listeningDemoClips }: {
+  items: VocabularyMeaning[];
+  listeningDemoClips?: Record<string, string>;
+}) {
   const m = useMessages();
-  const exitAnimationRef = useRef<Animation | null>(null);
   const nextActionRef = useRef<HTMLButtonElement>(null);
-  return <Dialog defaultOpen={!!listeningDemoClips}>
+  const [round, setRound] = useState(0);
+  const prompts = items.map(({ contexts }) => contexts[round % contexts.length]);
+  return <Dialog defaultOpen={!!listeningDemoClips} onOpenChange={open => {
+    if (!open) setRound(n => n + 1);
+  }}>
       <DialogTrigger className={`${inputStyles.selectAction} ${inputStyles.addTextAction} inline-flex items-center gap-2`} disabled={!items.length}>
         <BookOpenCheck aria-hidden className="size-4" />
         <span>{m.vocabulary.review.start}</span>
       </DialogTrigger>
       <DialogContent showCloseButton={false}
         overlayClassName="bg-background/95 supports-backdrop-filter:bg-black/40 backdrop-blur-md"
-        className="max-w-[calc(100%-1rem)] gap-0 rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-4xl"
+        className="w-fit max-w-[calc(100%-1rem)] gap-0 rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-4xl"
         onOpenAutoFocus={event => {
           if (!nextActionRef.current) return;
           event.preventDefault();
           nextActionRef.current.focus({ preventScroll: true });
-        }}
-        onPointerDownOutside={event => { if (exitAnimationRef.current) event.preventDefault(); }}>
-        <RecallSession items={items} listeningDemoClips={listeningDemoClips} exitAnimationRef={exitAnimationRef} nextActionRef={nextActionRef} />
+        }}>
+        <RecallSession items={prompts} listeningDemoClips={listeningDemoClips} nextActionRef={nextActionRef} />
       </DialogContent>
     </Dialog>;
 }
 
-function RecallSession({ items, listeningDemoClips, exitAnimationRef, nextActionRef }: ReviewProps & {
-  exitAnimationRef: RefObject<Animation | null>;
+function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps & {
   nextActionRef: RefObject<HTMLButtonElement | null>;
 }) {
   const m = useMessages();
@@ -83,6 +88,7 @@ function RecallSession({ items, listeningDemoClips, exitAnimationRef, nextAction
   const cardRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLElement>(null);
+  const exitAnimationRef = useRef<Animation | null>(null);
   const exitLayerRef = useRef<HTMLDivElement>(null);
   const focusNext = useRef(false);
   const promptHeight = useRef<number | null>(null);
@@ -119,7 +125,7 @@ function RecallSession({ items, listeningDemoClips, exitAnimationRef, nextAction
     exitAnimationRef.current = null;
     animation?.cancel();
     revealAnimation.current?.cancel();
-  }, [exitAnimationRef]);
+  }, []);
 
   useEffect(() => {
     if (!requeued) return;
@@ -160,9 +166,11 @@ function RecallSession({ items, listeningDemoClips, exitAnimationRef, nextAction
     outgoing.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
     Object.assign(outgoing.style, {
       position: "absolute",
-      insetInline: "0",
+      // The completion dialog is narrower. Preserve the outgoing card's size.
+      width: `${card.offsetWidth}px`,
+      left: "50%",
       top: "50%",
-      translate: "0 -50%",
+      translate: "-50% -50%",
       height: `${card.offsetHeight}px`,
       pointerEvents: "none",
     });
@@ -199,10 +207,10 @@ function RecallSession({ items, listeningDemoClips, exitAnimationRef, nextAction
   );
 
   function stack(title: string, content: ReactNode) {
-    return <div className="relative isolate">
+    return <div className={`relative isolate max-w-[calc(100vw-1rem)] ${item ? "w-[56rem]" : "w-[32rem]"}`}>
       {queue.length > 1 && <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 translate-x-1 translate-y-1 border border-border-strong bg-subtle shadow-sm" />}
       {queue.length > 2 && <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 translate-x-2 translate-y-2 border border-border-strong bg-muted shadow-sm" />}
-      <div ref={cardRef} className={`relative z-10 flex max-h-[min(85dvh,44rem)] flex-col border border-border bg-card shadow-lg ${item ? "overflow-hidden" : "mx-auto max-w-lg overflow-y-auto"}`}>
+      <div ref={cardRef} className={`relative z-10 flex max-h-[min(85dvh,44rem)] flex-col border border-border bg-card shadow-lg ${item ? "overflow-hidden" : "overflow-y-auto"}`}>
         {item && <header className="shrink-0 border-b border-border bg-subtle px-4 py-3 sm:px-6">
           <div className="flex items-center justify-between gap-3 font-mono text-xs">
             <span>{copy[mode]}</span>
@@ -285,24 +293,41 @@ function RecallSession({ items, listeningDemoClips, exitAnimationRef, nextAction
     : reverse ? copy.reversePrompt.replace("{language}", language)
     : cloze ? copy.blankPrompt
     : passage.highlightedLocalWordIds.length > 1 ? copy.expressionPrompt : copy.prompt;
-  const answer = reverse ? d.lemma?.trim() || expression : expression;
+  const lemma = d.lemma?.trim() || expression;
+  const word = reverse ? lemma : expression;
+  const wordFirst = cloze || reverse || !d.gloss.trim();
   const pos = d.posLemma || d.posForm;
   const largeText = "text-[clamp(1.6875rem,1.03125rem_+_1.5vw,2.4375rem)] leading-none font-bold tracking-tight";
   const smallText = "text-[1.5rem] leading-none font-semibold text-muted-foreground";
 
+  const wordRow = (
+    <div className="flex items-center gap-1">
+      <p id="review-expression" lang={readingLanguage} className={`min-w-0 ${wordFirst ? largeText : smallText}`}>{word}</p>
+      {listenButton(word, "word", audioLabels.pronounceWord)}
+    </div>
+  );
+  const glossRow = d.gloss.trim() && (
+    <p id="review-gloss" lang={item.srcLang} className={wordFirst ? smallText : largeText}>{d.gloss}</p>
+  );
+  const answerLabels = !glossRow ? "review-expression"
+    : wordFirst ? "review-expression review-gloss" : "review-gloss review-expression";
+
   return stack(title, <>
     <div ref={bodyRef} data-review-body className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 [overflow-anchor:none] sm:px-6">
       <DialogDescription className="sr-only">{reverse && !revealed ? d.gloss : language}</DialogDescription>
-      <section id="review-answer" ref={answerRef} hidden={!revealed} tabIndex={-1} aria-labelledby="review-meaning review-expression review-gloss"
+      <section id="review-answer" ref={answerRef} hidden={!revealed} tabIndex={-1} aria-labelledby={`review-meaning ${answerLabels}`}
         className="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue">
         <div className="bg-index-blue/15 px-4 py-4 sm:px-5 sm:py-5">
           <h3 id="review-meaning" className="sr-only">{copy.meaning}</h3>
-          <div className="space-y-0.5 break-words font-serif">
-            <div className="flex items-center gap-1">
-              <p id="review-expression" lang={readingLanguage} className={`min-w-0 ${cloze || reverse ? largeText : smallText}`}>{answer}</p>
-              {listenButton(answer, "word", audioLabels.pronounceWord)}
-            </div>
-            <p id="review-gloss" lang={item.srcLang} className={cloze || reverse ? smallText : largeText}>{d.gloss}</p>
+          <div className="space-y-1 break-words font-serif">
+            {wordFirst ? wordRow : glossRow}
+            {wordFirst ? glossRow : wordRow}
+            {lemma !== expression && (
+              <p className="text-sm text-muted-foreground">
+                {reverse ? m.vocabulary.inContext : m.reader.annotationCard.baseForm}{" "}
+                <strong lang={readingLanguage}>{reverse ? expression : lemma}</strong>
+              </p>
+            )}
           </div>
           {explanation && <div lang={item.srcLang} className="mt-2 space-y-2 break-words leading-relaxed">
             <ReactMarkdown>{explanation}</ReactMarkdown>

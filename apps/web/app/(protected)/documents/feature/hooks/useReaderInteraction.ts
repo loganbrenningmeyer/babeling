@@ -26,6 +26,8 @@ export type ReaderInteraction = {
   onPopoverOpenChange: (open: boolean) => void;
 
   explanationLoading: boolean;
+  explanationError: boolean;
+  onExplain: () => void;
   explainData: ExplainEntry | null;
   defineData: DefineEntry | null;
 
@@ -184,6 +186,8 @@ export function useReaderInteraction({
     onPopoverOpenChange: pop.onPopoverOpenChange,
 
     explanationLoading: pop.explanationLoading,
+    explanationError: pop.explanationError,
+    onExplain: pop.onExplain,
     explainData: pop.explainData,
     defineData: pop.defineData,
 

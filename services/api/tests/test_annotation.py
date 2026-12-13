@@ -11,10 +11,19 @@ from babeling_nlp import luna_annotation
 
 
 class CardTest(unittest.TestCase):
+    def test_dictionary_first_prompt_is_opt_in(self):
+        original = annotation._instructions("en", "fr", "en", "fr")
+        demo = annotation._instructions("en", "fr", "en", "fr", True)
+        self.assertNotIn("DICTIONARY-FIRST READER", original)
+        self.assertIn("DICTIONARY-FIRST READER", demo)
+        self.assertIn("Keep the short general gloss", demo)
+        self.assertIn("English", demo)
+        self.assertEqual(original, annotation._instructions("en", "fr", "en", "fr"))
+
     def setUp(self):
         self.kwargs = dict(candidates=[{"lemma": "read", "pos": "verb"}], tgt_word="reads",
                            src_marked_sent="Lei legge.", tgt_marked_sent="She reads.")
-        self.payload = dict(lemma="read", pos_lemma="verb", pos_form="verb", gloss="leggere",
+        self.payload = dict(sense_id="", lemma="read", pos_lemma="verb", pos_form="verb", gloss="leggere",
                             ipa_form="/riːdz/", ipa_lemma="/riːd/", explanation="Legge.",
                             examples=[{"en": "She **reads**.", "it": "Lei **legge**."}] * 2)
 
@@ -31,7 +40,7 @@ class CardTest(unittest.TestCase):
         self.assertIn("`gloss` MUST be in Italian", args["instructions"])
         schema = args["text"]["format"]["schema"]
         self.assertEqual(schema["$defs"]["ExplainExample"]["required"], ["en", "it"])
-        self.assertEqual(schema["properties"]["pos_lemma"]["enum"], ["verb"])
+        self.assertNotIn("enum", schema["properties"]["pos_lemma"])
         self.assertEqual(card["examples"][0], {"source": "Lei **legge**.", "target": "She **reads**."})
 
     @patch.object(annotation, "get_gemini")
@@ -67,20 +76,49 @@ class CardTest(unittest.TestCase):
         fallback.assert_called_once_with("it", "en")
 
 
+    @patch.object(luna_annotation, "reader_card", side_effect=lambda data, *_: {"definition": data})
+    @patch.object(luna_annotation, "client")
+    def test_stream_only_publishes_closed_fields_before_completion(self, client, _):
+        self.payload["gloss"] = 'leggere "un libro"'
+        self.payload["explanation"] = "Legge perché…"
+        text = json.dumps(self.payload)
+        events = [SimpleNamespace(type="response.output_text.delta", delta=c) for c in text]
+        response = SimpleNamespace(status="completed", output_text=text)
+        events.append(SimpleNamespace(type="response.completed", response=response))
+        create = client.return_value.responses.create
+        create.return_value.__enter__.return_value = iter(events)
+        definition, usage, first, second, final = annotation.card_events("it", "en", **self.kwargs)
+        create.assert_called_once()
+        self.assertTrue(create.call_args.kwargs["stream"])
+        self.assertEqual(definition["preview"]["gloss"], self.payload["gloss"])
+        self.assertNotIn("usage", definition)
+        self.assertEqual(usage["usage"], {"explanation": self.payload["explanation"], "examples": []})
+        self.assertEqual(first["usage"]["examples"], [{"source": "Lei **legge**.", "target": "She **reads**."}])
+        self.assertEqual(second["usage"]["examples"], final["definition"]["examples"])
+        self.assertNotIn("preview", final)
+
+    @patch.object(annotation, "get_gemini")
+    @patch.object(luna_annotation, "client")
+    def test_incomplete_stream_falls_back_without_committing_preview(self, client, fallback):
+        create = client.return_value.responses.create
+        create.return_value.__enter__.return_value = iter([
+            SimpleNamespace(type="response.output_text.delta", delta=json.dumps(self.payload).split(', "ipa')[0]),
+            SimpleNamespace(type="response.incomplete"),
+        ])
+        preview, final = annotation.card_events("it", "en", **self.kwargs)
+        self.assertIn("preview", preview)
+        self.assertIs(final, fallback.return_value.annotate.return_value)
+        fallback.return_value.annotate.assert_called_once()
+
+
 class ReaderPreviewTest(unittest.IsolatedAsyncioTestCase):
     def test_consensus_checks_each_field_and_each_sense(self):
         from babeling_nlp.define import dictionary_preview
 
-        entry = dict(lemma="port", pos="noun", gloss_lang="en", glosses=["harbor"])
-        self.assertEqual(dictionary_preview([entry], "en")["gloss"], "harbor")
-        for other in [
-            dict(glosses=["harbor"] * 10 + ["connection"]),
-            dict(glosses=[]), dict(gloss_lang="fr"),
-        ]:
-            preview = dictionary_preview([entry, {**entry, **other}], "en")
-            self.assertEqual((preview["pos_form"], preview["gloss"]), ("noun", ""))
+        entry = dict(lemma="port", pos="noun", gloss_lang="en", senses=[dict(id="en:1:0", gloss="harbor")])
+        self.assertEqual(dictionary_preview([entry], "en")["gloss"], "")
         preview = dictionary_preview([entry, {**entry, "lemma": "porter", "pos": "verb"}], "en")
-        self.assertEqual((preview["lemma"], preview["pos_form"]), ("", ""))
+        self.assertIsNone(preview)
         self.assertIsNone(dictionary_preview([], "en"))
 
     def test_split_construction_keeps_one_lookup_word(self):
@@ -109,16 +147,17 @@ class ReaderPreviewTest(unittest.IsolatedAsyncioTestCase):
 
         pane = dict(words=["port"], spaces=[""], sent_ids=[0], par_ids=[0])
         req = AnnotateRequest(src=pane, tgt=pane, tgt_idx=0, tgt_to_src={0: [0]}, src_lang="en", tgt_lang="fr")
-        entry = dict(lemma="port", pos="noun", glosses=["harbor"], gloss_lang="en")
+        entry = dict(lemma="port", pos="noun", senses=[dict(id="en:1:0", gloss="harbor")], gloss_lang="en")
         card = dict(definition=dict(form="port", lemma="port", pos_form="noun", pos_lemma="noun",
                                     ipa_form="", ipa_lemma="", gloss="harbor"),
                     usage=dict(explanation="A place for ships.", examples=[]))
         with patch.object(route, "get_definition_candidates", return_value=[entry]) as lookup, \
-             patch.object(route, "generate_card", return_value=card) as model:
+             patch.object(route, "generate_card", return_value=card), \
+             patch.object(route, "card_events", return_value=iter([card])) as model:
             result = route.annotate(req, SimpleNamespace(headers={"accept": "application/x-ndjson"}))
             events = result.body_iterator
             preview = json.loads(await anext(events))
-            self.assertEqual(preview["preview"]["gloss"], "harbor")
+            self.assertEqual(preview["preview"]["gloss"], "")
             model.assert_not_called()
             final = json.loads(await anext(events))
             model.assert_called_once()

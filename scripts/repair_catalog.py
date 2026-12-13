@@ -181,7 +181,7 @@ def audit_page(book, manifest, index, complete, score_identity, *, verify_overla
                     or quote_candidates(page.request, edition, source, lang)
                     or scope_edits(page.request, edition, source, lang, page.next_source)):
                 cache = book / ".translation-overlap-review" / f"{index+1:05}-{lang}.json"
-                signature = artifact_hash([20, page.next_source, luna_translation.MODEL, source, lang,
+                signature = artifact_hash([21, page.next_source, luna_translation.MODEL, source, lang,
                                            original.model_dump(), edition.model_dump()])
                 saved = read(cache) if cache.exists() else {}
                 if saved.get("signature") == signature:
@@ -234,7 +234,7 @@ def audit_page(book, manifest, index, complete, score_identity, *, verify_overla
         slots = [f"p{p.par_id+1}s{s.sent_id+1}" for p in page.request.paragraphs for s in p.sentences]
         focus = {k for i, k in enumerate(slots) if i in ids}
         request = pair_request(page.editions, (source, lang))
-        signature = artifact_hash([2, luna_translation.MODEL, request.model_dump(), sorted(focus)])
+        signature = artifact_hash([3, luna_translation.MODEL, request.model_dump(), sorted(focus)])
         cache = book / ".alignment-coverage-review" / f"{index+1:05}-{source}-{lang}.json"
         saved = read(cache) if cache.exists() else {}
         if saved.get("signature") == signature:
@@ -261,6 +261,40 @@ def sentence_repair_scope(request, previous, findings, already_editable=()):
         spill_only = all(re.match(r"p\d+s\d+: (?:Blank translation|Duplicate spill|Verified adjacent clause|Verified coverage|Participant identity|Meaning):", line) for line in reason.splitlines())
         if all(p == pid for p, _ in keys) and (keys & candidates or spill_only):
             scoped[pid] = {sid for _, sid in keys}
+    # A blank can be the end of a left shift. Look back for a merged
+    # translation only if realigning the intervening lengths improves fit.
+    slots = [(p.par_id, a.sent_id, len(lexical_words(a.source)), len(lexical_words(b.target)))
+             for p, q in zip(request.paragraphs, previous.paragraphs, strict=True)
+             for a, b in zip(p.sentences, q.sentences, strict=True)]
+    for end, (pid, sid, words, count) in enumerate(slots):
+        if count or sid not in scoped.get(pid, ()):
+            continue
+        par = next(p for p in request.paragraphs if p.par_id == pid)
+        source = next(a.source for a in par.sentences if a.sent_id == sid)
+        if not words:
+            if re.fullmatch(r"[¡¿«“„‘]+", source.strip()) and end+1 < len(slots) and slots[end+1][0] == pid:
+                scoped[pid].add(slots[end+1][1])
+            continue
+        if sid and source.isupper() and re.search(r"\b[IVXLCDM]+\.$", par.sentences[sid-1].source):
+            scoped[pid].add(sid-1)
+            continue
+        options = []
+        for start in range(max(0, end-15), end):
+            span = slots[start:end+1]
+            if any(not a or not b for _, _, a, b in span[:-1]):
+                continue
+            lengths = [a for _, _, a, _ in span]
+            targets = [b for _, _, _, b in span]
+            if targets[0] < lengths[0] + max(2, lengths[1] * .45):
+                continue
+            direct = sum(abs(a-b) for a, b in zip(lengths, targets))
+            shifted = sum(abs(a-b) for a, b in zip([sum(lengths[:2]), *lengths[2:]], targets[:-1]))
+            if shifted <= direct * .55:
+                options.append((direct-shifted, -start))
+        if options:
+            for p, s, _, _ in slots[-max(options)[1]:end+1]:
+                if p not in findings or p in scoped:
+                    scoped.setdefault(p, set()).add(s)
     # Repair an entire run of three or more identical target slots together
     # when the sources differ and at least one member is independently flagged.
     run = []
@@ -425,6 +459,9 @@ def retranslate(request, previous, findings, src, tgt, *, next_source="", record
     feedback = " ".join(findings.values())
     changed = set(findings) if previous is not None and None not in findings else {p.par_id for p in request.paragraphs}
     scoped = sentence_repair_scope(request, previous, findings) if previous is not None else {}
+    if "Blank translation:" in feedback:
+        feedback += (" Check for a sequence shifted into earlier entries. Split any merged entry "
+                     "and move each subsequent translation back to its own source key exactly once.")
     fully_scoped = bool(scoped) and changed <= scoped.keys()
     changed.update(scoped)
     if previous is not None:

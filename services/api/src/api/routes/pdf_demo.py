@@ -33,7 +33,7 @@ def pdf_demo(file: UploadFile = File(...), page: int = Query(1, ge=1)):
 
 # The demo has browser-private documents, independent of library accounts.
 # The web route supplies a random HttpOnly owner cookie on each request.
-LAYOUT_VERSION = 6
+LAYOUT_VERSION = 8
 STORE_PATH = Path(__file__).resolve().parents[3] / ".local" / "pdf-demo.sqlite"
 
 

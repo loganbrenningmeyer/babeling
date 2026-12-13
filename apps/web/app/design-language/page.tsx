@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BrowseLanguageExample } from "./BrowseLanguageExample";
+import { SharedPalette } from "./SharedPalette";
 import { ReaderExample } from "./ReaderExample";
 
 export const metadata: Metadata = { title: "Design language · Babeling" };
@@ -20,8 +21,13 @@ export default function DesignLanguagePage() {
   return <article className="mx-auto max-w-[70rem] px-4 pb-16 sm:px-10">
     <header className="border-b border-border py-8 sm:py-10">
       <h1 className="text-3xl font-semibold tracking-tight">Design language</h1>
-      <p className="mt-2 text-muted-foreground">Browse and reader typography, language controls and interaction states.</p>
+      <p className="mt-2 text-muted-foreground">Color, typography and interaction patterns for the catalog and reader.</p>
+      <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-index-blue underline-offset-4">
+        {Object.entries({ palette: "Colors", browse: "Catalog", typography: "Typography", reader: "Reader", interactions: "Interactions" }).map(([id, label]) =>
+          <a key={id} href={`#${id}`} className="hover:underline">{label}</a>)}
+      </nav>
     </header>
+    <SharedPalette />
     <section className="border-b border-border py-6" aria-labelledby="browse">
       <h2 id="browse" className="text-lg font-semibold">Browse the catalog</h2>
       <p className="mt-2 max-w-[72ch] text-sm">The catalog groups editions by title, language or genre. A serif heading and a vertically centered book count introduce each shelf. Cover and list views share the same filters. Add your own text opens a separate dialog.</p>

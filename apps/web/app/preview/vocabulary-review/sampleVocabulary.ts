@@ -10,6 +10,19 @@ function sampleSentence(words: string[], highlightedLocalWordIds: number[]) {
 
 export const sampleVocabulary: LibraryGlossaryItem[] = [
   {
+    lemma: "rien", gloss: "nothing", partOfSpeech: "pronoun", documentTitle: "Alice in Wonderland",
+    tgt: {
+      ...sampleSentence(["Il", "n’", "y", "avait", "là", "rien", "de", "particulièrement", "remarquable."], [5]),
+      spaces: [" ", "", " ", " ", " ", " ", " ", " ", ""],
+      partnerLocalWordIds: [1],
+    },
+    src: sampleSentence("There was nothing particularly remarkable about it.".split(" "), [2]),
+    usage: {
+      explanation: "Here **n’ … rien** means “nothing.” The **ne** shortens to **n’** before **y**.",
+      examples: [{ target: "Je n’ai **rien** vu.", source: "I saw **nothing**." }],
+    },
+  },
+  {
     lemma: "vérité",
     gloss: "truth",
     documentTitle: "Pride and Prejudice",
@@ -28,7 +41,7 @@ export const sampleVocabulary: LibraryGlossaryItem[] = [
   { lemma: "avoir hâte", usage: { explanation: "Avoir hâte de introduces something someone is eager to do.", examples: [{ target: "J’ai hâte de te revoir.", source: "I’m looking forward to seeing you again." }, { target: "Ils ont hâte de commencer.", source: "They’re looking forward to getting started." }] }, gloss: "to look forward to something", tgt: sampleSentence(["Nous", "avons", "hâte", "de", "partir."], [1, 2]),
     src: sampleSentence(["We’re", "looking", "forward", "to", "leaving."], [1, 2, 3]) },
 ].map(({ lemma, gloss, tgt, src, usage, documentTitle = "French reading notes", partOfSpeech = "verb phrase" }, index) => {
-  const tgtSentence = tgt.words.join(" ");
+  const tgtSentence = tgt.words.map((word, i) => word + tgt.spaces[i]).join("");
   const srcSentence = src.words.join(" ");
   const sentence = { tgt, src };
   return {

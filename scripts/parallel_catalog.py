@@ -16,7 +16,7 @@ import time
 import modal
 
 from build_catalog import (
-    LANGS, collect_batch, edition_path, finish_span_audit, following_sentence, luna_translation, prepare_book,
+    BadRequestError, review_reason, LANGS, collect_batch, edition_path, finish_span_audit, following_sentence, luna_translation, prepare_book,
     read, save, submit_batch, translation_batch, align_pair, upload_batch,
 )
 from catalog_progress import CatalogProgress, elapsed
@@ -161,13 +161,13 @@ def recover_submission(book, api):
 
 
 def run(books, api, score, workers, budget, poll_seconds=30, started=None, units=estimated_tokens,
-        keep_holds=False, verify_artifacts=None, before_submit=None):
+        keep_holds=False, verify_artifacts=None, before_submit=None, reserve_tokens=None):
     progress = CatalogProgress(books, started if started is not None else time.monotonic())
     with progress.display():
-        _run(books, api, score, workers, budget, poll_seconds, progress, units, keep_holds, verify_artifacts, before_submit)
+        _run(books, api, score, workers, budget, poll_seconds, progress, units, keep_holds, verify_artifacts, before_submit, reserve_tokens)
 
 
-def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep_holds, verify_artifacts, before_submit):
+def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep_holds, verify_artifacts, before_submit, reserve_tokens):
     # Keep queue_units in bytes on disk so old ledgers and explicit byte caps still work.
     blocked_until = 0
     probe_needed = False
@@ -218,6 +218,7 @@ def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep
             try:
                 align_pair(b.out, i, src, tgt, score)
                 progress.alignment_saved(b)
+                (b.out / ".alignment-review" / f"{i+1:05}-{src}-{tgt}.json").unlink(missing_ok=True)
             finally:
                 progress.alignment_ended(b)
 
@@ -269,7 +270,17 @@ def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep
                 jobs = active[b.out]
                 for key in list(jobs):
                     if jobs[key].done():
-                        jobs.pop(key).result()
+                        try:
+                            jobs.pop(key).result()
+                        except ValueError as exc:
+                            # Never turn deployment or model identity failures into page holds.
+                            if not keep_holds or str(exc) not in ("Invalid sentence partition", "Pilot worker: no sentence slots"):
+                                raise
+                            i, src, tgt = key
+                            marker = b.out / ".alignment-review" / f"{i+1:05}-{src}-{tgt}.json"
+                            save(marker, {"reason": str(exc)})
+                            needs_review.setdefault(b.out, []).append((i+1, src, tgt, str(exc)))
+                            print(f"{b.out.name}: held alignment page {i+1} {src}-{tgt}: {exc}", flush=True)
                 if not jobs and not todo[b.out] and not b.pending:
                     if b.out in needs_review:
                         progress.phase(b, "Held")
@@ -283,13 +294,14 @@ def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep
                         finish_span_audit(b.out, b.manifest, score)
                         if verify_artifacts:
                             verify_artifacts(b.out, b.manifest)
-                    except ValueError as exc:
+                    except (ValueError, BadRequestError) as exc:
+                        reason = review_reason(exc)
                         (b.out / "complete.json").unlink(missing_ok=True)
                         if keep_holds:
-                            save(b.out / ".book-review.json", {"reason": str(exc), "signature": b.manifest["signature"]})
+                            save(b.out / ".book-review.json", {"reason": reason, "signature": b.manifest["signature"]})
                         progress.books[b.out].complete = False
                         progress.phase(b, "Held")
-                        needs_review.setdefault(b.out, []).append(("alignment review", str(exc)))
+                        needs_review.setdefault(b.out, []).append(("alignment review", reason))
                         print(f"{b.out.name} needs final alignment review: {exc}", flush=True)
                         tracking.remove(b)
                         continue
@@ -301,6 +313,11 @@ def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep
             if released:
                 blocked_until = 0
                 delay = poll_seconds
+            if reserve_tokens and any(todo[b.out] for b in tracking):
+                reserved = reserve_tokens()
+                print(f"Shared queue: {reserved:,} reserved for first run, {used:,} pending here, "
+                      f"{max(0, budget - used - reserved):,} available", flush=True)
+                used += reserved
             while not limited and probe_id is None and time.monotonic() >= blocked_until:
                 submitted = False
                 for b in tracking:
@@ -321,10 +338,11 @@ def _run(books, api, score, workers, budget, poll_seconds, progress, units, keep
                                                              following_sentence(b.requests, i))
                                 if findings:
                                     raise ValueError(f"Full page still has findings after repair: {findings}")
-                        except ValueError as exc:
+                        except (ValueError, BadRequestError) as exc:
+                            reason = review_reason(exc)
                             needs_review.setdefault(b.out, []).append((i+1, lang))
                             if keep_holds:
-                                save(b.out / ".translation-review" / f"{i+1:05}-{lang}.json", {"reason": str(exc)})
+                                save(b.out / ".translation-review" / f"{i+1:05}-{lang}.json", {"reason": reason})
                             print(f"{b.out.name} page {i+1} ({lang}) needs review: {exc}", flush=True)
                         else:
                             save(edition_path(b.out, i, lang), draft.model_dump())

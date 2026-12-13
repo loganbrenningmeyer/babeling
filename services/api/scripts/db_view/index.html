@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database · Babeling</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+<header><div><b>Babeling</b> <span>Development</span></div><code id="connection"></code>
+<button id="refresh">↻ Refresh</button><button id="stop">Stop viewer</button></header>
+<main>
+  <h1>Database</h1>
+  <p>Changes write directly to the connected database, which may be remote.</p>
+  <nav id="views"></nav>
+  <div id="notice" role="status"></div>
+  <section id="profile"></section>
+  <nav id="tabs"></nav>
+  <div id="tools">
+    <input id="search" type="search" placeholder="Search records" aria-label="Search records">
+    <select id="language" aria-label="Language"></select>
+    <small id="count"></small>
+    <div id="actions"></div>
+  </div>
+  <div id="records"></div>
+  <footer id="pages"></footer>
+</main>
+<dialog id="modal" aria-labelledby="heading">
+  <h2 id="heading"></h2>
+  <div id="content"></div>
+  <p id="failure" role="alert"></p>
+  <footer><button id="cancel">Close</button><button id="saveCover" hidden>Save cover</button><button id="confirm" class="danger">Delete permanently</button></footer>
+</dialog>
+</body>
+</html>

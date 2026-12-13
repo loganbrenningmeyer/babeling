@@ -9,6 +9,43 @@
     "source": "https://www.gutenberg.org/ebooks/11",
     "title": "Alice’s Adventures in Wonderland"
   },
+  "anne-of-green-gables": {
+    "candidate_id": "anne-of-green-gables-287254f32f1c",
+    "category": "Binding",
+    "credit": "George Fort Gibbs (1870–1942) (Note: M. A. & W. A. J. Claus did not illustrate the cover)",
+    "file": "candidates/anne-of-green-gables-287254f32f1c.webp",
+    "label": "1908 · First edition",
+    "native_pixels": [
+      1600,
+      2329
+    ],
+    "note": "George Fort Gibbs portrait on green cloth.",
+    "original": "originals/anne-of-green-gables-287254f32f1c.png",
+    "original_sha256": "bd872edb6465d11cde829ad592158266e5a857f9bd1955d51f051909161b8902",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Anne_of_Green_Gables_-_cover.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      1407,
+      2048
+    ],
+    "record": "Anne of Green Gables - cover.png",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Anne_of_Green_Gables_-_cover.png",
+    "sha256": "287254f32f1cf57d45e174ec5aa90eac00b76c7b36c8fb427fc78cee074d4b08",
+    "source": "https://commons.wikimedia.org/wiki/File:Anne_of_Green_Gables_-_cover.png",
+    "title": "Anne of Green Gables"
+  },
+  "arbol-de-la-ciencia": {
+    "candidate_id": "arbol-de-la-ciencia-arbol-de-la-ciencia",
+    "label": "Rehearsal cover",
+    "note": "From the original source EPUB. Cover rights are separate from the text.",
+    "original_sha256": "338865c38e36d734fd67a12ee5628cab8ea80f8910a1546b32a1011799459e27",
+    "rights": "Review required",
+    "rights_url": "https://www.gutenberg.org/ebooks/60464",
+    "sha256": "338865c38e36d734fd67a12ee5628cab8ea80f8910a1546b32a1011799459e27",
+    "source": "https://www.gutenberg.org/ebooks/60464",
+    "title": "El árbol de la ciencia"
+  },
   "arsene-lupin-gentleman-cambrioleur": {
     "candidate_id": "arsene-lupin-gentleman-cambrioleur-5e3e9ac315e0",
     "label": "1907 Pierre Lafitte illustrated cover",
@@ -19,15 +56,99 @@
     "source": "https://commons.wikimedia.org/wiki/File:Arsene_Lupin_1907_French_edition.jpg",
     "title": "Arsène Lupin, gentleman-cambrioleur"
   },
+  "azul": {
+    "candidate_id": "azul-azul",
+    "label": "Rehearsal cover",
+    "note": "From the original source EPUB. Cover rights are separate from the text.",
+    "original_sha256": "2385fa6d8b40cfe730d69572d5d8adc5024bb2e8d2604edcc47ab2b80dd4e0e3",
+    "rights": "Review required",
+    "rights_url": "https://www.gutenberg.org/ebooks/52894",
+    "sha256": "2385fa6d8b40cfe730d69572d5d8adc5024bb2e8d2604edcc47ab2b80dd4e0e3",
+    "source": "https://www.gutenberg.org/ebooks/52894",
+    "title": "Azul…"
+  },
+  "bambi": {
+    "candidate_id": "bambi-bambi",
+    "label": "Rehearsal cover",
+    "note": "From the original source EPUB. Cover rights are separate from the text.",
+    "original_sha256": "204a65c3f5ee14143f6f51fe970ef6e72bb8cee14e95e911ee12768927337634",
+    "rights": "Review required",
+    "rights_url": "https://zulu-ebooks.com/kinder-jugendliteratur/bambi/pdf/epub",
+    "sha256": "204a65c3f5ee14143f6f51fe970ef6e72bb8cee14e95e911ee12768927337634",
+    "source": "https://zulu-ebooks.com/kinder-jugendliteratur/bambi/pdf/epub",
+    "title": "Bambi"
+  },
+  "call-of-the-wild": {
+    "candidate_id": "call-of-the-wild-call-of-the-wild",
+    "label": "Rehearsal cover",
+    "note": "From the original source EPUB. Cover rights are separate from the text.",
+    "original_sha256": "1c2756bb61d67c8669fac37ce3ad246de9f11eebdd3ecaff51f2b406b5a0bf4d",
+    "rights": "Review required",
+    "rights_url": "https://www.gutenberg.org/ebooks/215",
+    "sha256": "1c2756bb61d67c8669fac37ce3ad246de9f11eebdd3ecaff51f2b406b5a0bf4d",
+    "source": "https://www.gutenberg.org/ebooks/215",
+    "title": "The Call of the Wild"
+  },
   "candide": {
-    "candidate_id": "candide-08885857faee",
-    "label": "1759 French title page",
-    "note": "Historical title-page alternative. The catalog text identifies the Beuchot 1829 edition. Commons rights label: Public domain.",
-    "original_sha256": "08885857faee0b693743efec5008174805f2fe131c9f9c2662c0301c05e1a1f8",
-    "rights": "Historical title-page alternative. The catalog text identifies the Beuchot 1829 edition. Commons rights label: Public domain.",
-    "rights_url": "https://commons.wikimedia.org/wiki/File:Candide1759.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Candide1759.jpg",
+    "candidate_id": "candide-e86db07c367a",
+    "credit": "Jean-Michel Moreau · Jean-Baptiste Dambrun",
+    "label": "Expulsion of Candide · Kehl, 1787",
+    "note": "Expulsion of Candide · Kehl, 1787 · 2:3 catalog crop.",
+    "original_sha256": "e86db07c367a594adbcfa5be34f6dc2be07bf34081a3e93ece332c4940a37784",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Candide_Moreau_a_I.jpg",
+    "sha256": "7f30b149fb548291089ac2bd009631cfe4836f01a98c8daa03627fc24c08ad5c",
+    "source": "https://commons.wikimedia.org/wiki/File:Candide_Moreau_a_I.jpg",
     "title": "Candide"
+  },
+  "canne-al-vento": {
+    "candidate_id": "canne-al-vento-ca3f3adfe828",
+    "category": "Design",
+    "credit": "Rijksmuseum",
+    "file": "candidates/canne-al-vento-ca3f3adfe828.webp",
+    "label": "1930 · Riet in den wind",
+    "native_pixels": [
+      1280,
+      1817
+    ],
+    "note": "Rijksmuseum binding design for the Dutch edition. Dutch title.",
+    "original": "originals/canne-al-vento-ca3f3adfe828.jpeg",
+    "original_sha256": "0e9ee55f535eb4c293530ef8d934d854d95207b840f31ed6d4f0b6201a7f4e9b",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Bandontwerp_voor_Grazia_Deledda%2C_Riet_in_den_wind_%28Canne_al_vento%29%2C_1930%2C_RP-T-2015-41-1582.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      1280,
+      1817
+    ],
+    "record": "Bandontwerp voor Grazia Deledda, Riet in den wind (Canne al vento), 1930, RP-T-2015-41-1582.jpg",
+    "review": false,
+    "rights": "CC0 · Wikimedia Commons",
+    "rights_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "ca3f3adfe82813bfaa0ddf977a5da6bdf00d029910df083d1e2406f5831aa95b",
+    "source": "https://commons.wikimedia.org/wiki/File:Bandontwerp_voor_Grazia_Deledda,_Riet_in_den_wind_(Canne_al_vento),_1930,_RP-T-2015-41-1582.jpg",
+    "title": "Canne al vento"
+  },
+  "carmen": {
+    "candidate_id": "carmen-5cb02eca8353",
+    "credit": "Parys · William Heinemann",
+    "label": "Carmen approaches the soldiers · Colomba and Carmen, 1904",
+    "note": "Carmen approaches the soldiers · Colomba and Carmen, 1904 · 2:3 catalog crop.",
+    "original_sha256": "5cb02eca83531b97070673083a58ec1f4db672344db1759163d30e716ff5b908",
+    "rights": "US public domain. Artist identity and death date unresolved for broader use.",
+    "rights_url": "https://cspd.law.duke.edu/publicdomainday/2026",
+    "sha256": "788e0d2fc05f170841bebd2bfbb7ba81dcca6a977372945651e9783b4cd7831f",
+    "source": "https://archive.org/details/colombacarmen00mrrich/page/n286/mode/1up",
+    "title": "Carmen"
+  },
+  "chambre-jaune": {
+    "candidate_id": "chambre-jaune-f08058a18f14",
+    "label": "1932 · Part one",
+    "note": "First part only. Verify US rights before use.",
+    "original_sha256": "f08058a18f1401af75877c35f4e9d4dd90ae8949e55b537bf9155829ce67bfdc",
+    "rights": "Public domain · Commons record",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Leroux_-_Le_myst%C3%A8re_de_la_chambre_jaune,_1932,_Partie_1.djvu",
+    "sha256": "77b4582f939aea54a608b0248fbb19c04f60460a3d7e50c5f90b713cfd0cd6dd",
+    "source": "https://commons.wikimedia.org/wiki/File:Leroux_-_Le_myst%C3%A8re_de_la_chambre_jaune,_1932,_Partie_1.djvu",
+    "title": "Le Mystère de la chambre jaune"
   },
   "christmas-carol": {
     "candidate_id": "christmas-carol-2e2d6963407f",
@@ -41,14 +162,70 @@
     "title": "A Christmas Carol"
   },
   "contes-de-perrault": {
-    "candidate_id": "contes-de-perrault-dee34305c54a",
-    "label": "1902 green decorated French-language binding",
-    "note": "Alternative printed school edition. Historical scan; check archival item terms.",
-    "original_sha256": "dee34305c54a1cb2fe3278aebf94c7a2a2a84e4a9a6a77b43d981374c523b347",
-    "rights": "Alternative printed school edition. Historical scan; check archival item terms.",
-    "rights_url": "https://archive.org/details/lescontesdeperra00perr",
-    "source": "https://archive.org/details/lescontesdeperra00perr",
+    "candidate_id": "contes-de-perrault-36cbbaff3d0a",
+    "credit": "Gustave Doré",
+    "label": "Little Red Riding Hood and the wolf · 1862",
+    "note": "Little Red Riding Hood and the wolf · 1862 · 2:3 catalog crop.",
+    "original_sha256": "36cbbaff3d0a8b6aad80d4a52f4faa7104dddb86c260a9732a303e5a2e0ac296",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Dore_ridinghood.jpg",
+    "sha256": "473a423cfd7739dbd9063c0b0d4798a7ecfbbfbe0179969e5b3a3c347b820b33",
+    "source": "https://commons.wikimedia.org/wiki/File:Dore_ridinghood.jpg",
     "title": "Contes de Perrault"
+  },
+  "contes-jour-nuit": {
+    "added": true,
+    "candidate_id": "contes-jour-nuit-c1ab5c491e6d",
+    "category": "Illustration",
+    "derived_from": "contes-jour-nuit-7bbd078d1bd6",
+    "file": "candidates/contes-jour-nuit-c1ab5c491e6d.webp",
+    "label": "Le Père · Straightened",
+    "layout": "Scan frame leveled on both axes. Outer paper trimmed by 2.8% zoom.",
+    "native_pixels": [
+      1377,
+      2000
+    ],
+    "note": "Vincent Bocchino, engraved by G. Lemoine. Paul Ollendorff, Paris, 1906.",
+    "original": "originals/contes-jour-nuit-7bbd078d1bd6.jpeg",
+    "original_sha256": "03e58932920015fe84ff4f647203f021134f3f1bd73d85080537038b0e323707",
+    "pixels": [
+      1377,
+      2000
+    ],
+    "review": false,
+    "rights": "Likely US public domain · period scan",
+    "rights_url": "https://cspd.law.duke.edu/publicdomainday/2026",
+    "scan_leaf": 19,
+    "sha256": "c1ab5c491e6db6650b569062dccbdb0fd0983b0965175726d0db1016126acb17",
+    "source": "https://archive.org/details/contesdujouretd00maupuoft/page/n18/mode/1up",
+    "title": "Contes du jour et de la nuit"
+  },
+  "coscienza-di-zeno": {
+    "added": true,
+    "candidate_id": "coscienza-di-zeno-c12a5c72b4f6",
+    "category": "Painting",
+    "credit": "Edvard Munch",
+    "file": "candidates/coscienza-di-zeno-c12a5c72b4f6.webp",
+    "label": "1895 · Self-Portrait with Cigarette",
+    "native_pixels": [
+      3048,
+      4000
+    ],
+    "note": "Full Munch painting for the cigarette motif.",
+    "original": "originals/coscienza-di-zeno-c12a5c72b4f6.jpeg",
+    "original_sha256": "545d568969ba5d3ae09790228b023c64d060b45feeeb718d86247b925a460f4b",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Edvard_Munch_-_Self-Portrait_with_Cigarette_-_NG.M.00470_-_National_Museum_of_Art%2C_Architecture_and_Design.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      1561,
+      2048
+    ],
+    "record": "Edvard Munch - Self-Portrait with Cigarette - NG.M.00470 - National Museum of Art, Architecture and Design.jpg",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_Self-Portrait_with_Cigarette_-_NG.M.00470_-_National_Museum_of_Art,_Architecture_and_Design.jpg",
+    "sha256": "c12a5c72b4f6fb1cbb386420cb864d93c3cc3d951e80e827ce6e0674b25efbc4",
+    "source": "https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_Self-Portrait_with_Cigarette_-_NG.M.00470_-_National_Museum_of_Art,_Architecture_and_Design.jpg",
+    "title": "La coscienza di Zeno"
   },
   "cuentos-de-amor": {
     "candidate_id": "cuentos-de-amor-b1b6c9461a89",
@@ -61,15 +238,39 @@
     "title": "Cuentos de amor"
   },
   "cuentos-de-la-selva": {
-    "candidate_id": "cuentos-de-la-selva-c41ca2c0c3ed",
-    "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Cuentos_de_la_selva_para_los_ni%C3%B1os_%281918%29_cover.jpg",
-    "label": "Cooperativa Editorial Buenos Aires, 1918",
-    "note": "Cooperativa Editorial Buenos Aires. HathiTrust scan via Internet Archive. Historical alternate. Check the file record for reuse terms and credits. File record marks: Public domain, PDM. Often called the first edition. Ferrari documents a competing Otero & García printing, also dated 1918; priority remains unresolved. https://doi.org/10.19130/iifl.anec.2021.5.2.49244",
-    "original_sha256": "c41ca2c0c3edf09858bbce699a83151b3a14bec82f4ea6700fdfd9fe02e4703a",
-    "rights": "Cooperativa Editorial Buenos Aires. HathiTrust scan via Internet Archive. Historical alternate. Check the file record for reuse terms and credits. File record marks: Public domain, PDM. Often called the first edition. Ferrari documents a competing Otero & García printing, also dated 1918; priority remains unresolved. https://doi.org/10.19130/iifl.anec.2021.5.2.49244",
-    "rights_url": "https://commons.wikimedia.org/wiki/File:Cuentos_de_la_selva_para_los_ni%C3%B1os_%281918%29_cover.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Cuentos_de_la_selva_para_los_ni%C3%B1os_%281918%29_cover.jpg",
+    "candidate_id": "cuentos-de-la-selva-9a0467be9f02",
+    "credit": "A. L. Ripley · Duffield",
+    "label": "Parrot and jaguar · South American Jungle Tales, 1922",
+    "note": "Parrot and jaguar · South American Jungle Tales, 1922 · 2:3 catalog crop.",
+    "original_sha256": "9a0467be9f02259c3382810f9962a6a8606db22951aae36d587d6435b1f85b09",
+    "rights": "US public domain. Artist died in 1969. Standard life-plus-70 protection runs through 2039 where applicable.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:South_American_jungle_tales_(IA_southamericanjun00quir).pdf",
+    "sha256": "9c5544a7d278429f4ef720e206a2f8a440f06bb1a47c45f76d651a81c801f735",
+    "source": "https://archive.org/details/southamericanjun00quir/page/n72/mode/1up",
     "title": "Cuentos de la selva"
+  },
+  "cuentos-quiroga": {
+    "candidate_id": "cuentos-quiroga-aa6d1451e1bc",
+    "credit": "Friedrich · reproduced by Soledad Quereilhac, 2010, pp. 428–429",
+    "label": "La gallina degollada · Caras y Caretas 562, 1909",
+    "note": "La gallina degollada · Caras y Caretas 562, 1909 · 2:3 catalog crop.",
+    "original_sha256": "aa6d1451e1bccfc7f169d37c06816fdf5416360f9acdc7501669a76e0e4208cb",
+    "rights": "1909 illustration in US public domain. Attribution to Josef Friedrich is tentative. Reproduction has no separate license identified. Verify before wider distribution.",
+    "rights_url": "https://cspd.law.duke.edu/publicdomainday/2026",
+    "sha256": "e2f81c461b6de4239dcc81d32962f8edcfc44ae8dbb6fbe1e0359a12f9207787",
+    "source": "https://www.ravignanidigital.com.ar/tms/series/tesis_ravig/ltr-005-tesis-quereilhac-2010.pdf#page=428",
+    "title": "Cuentos de amor de locura y de muerte"
+  },
+  "cuore": {
+    "candidate_id": "cuore-e373e3ee1209",
+    "label": "1915 · Cuore / Heart",
+    "note": "English edition. Dark cloth and a heart-shaped vignette. Exposure corrected from the selected scan using a reference-derived tone curve.",
+    "original_sha256": "e373e3ee120922e7053f51362d01e6c48b777029a831ad3be211a0f73fabd8ca",
+    "rights": "Likely US public domain · publication date",
+    "rights_url": "https://archive.org/details/cuoreheartitalia00deamrich",
+    "sha256": "c104babe73768cd4058a50ab3857e4a3511568e212cca471eade3594bd26a97c",
+    "source": "https://archive.org/details/cuoreheartitalia00deamrich",
+    "title": "Cuore"
   },
   "cyrano-de-bergerac": {
     "candidate_id": "cyrano-de-bergerac-5fc325f08608",
@@ -82,6 +283,41 @@
     "source": "https://commons.wikimedia.org/wiki/File:Coquelin_ain%C3%A9.jpg",
     "title": "Cyrano de Bergerac"
   },
+  "demian": {
+    "candidate_id": "demian-7fd84d0b8d1e",
+    "category": "Binding",
+    "file": "candidates/demian-7fd84d0b8d1e.webp",
+    "label": "1923 · Boni & Liveright",
+    "native_pixels": [
+      1122,
+      1600
+    ],
+    "note": "Geometric New York edition translated by N. H. Priday.",
+    "original": "originals/demian-7fd84d0b8d1e.jpeg",
+    "original_sha256": "f3802db3f61cc57eabad40b0f9ee4e621f183b49d8ee47aa556f6b8bbef63a5e",
+    "pixels": [
+      1122,
+      1600
+    ],
+    "review": false,
+    "rights": "Public Domain Mark · archive record",
+    "rights_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "scan_leaf": 1,
+    "sha256": "7fd84d0b8d1ee15b99675730c27050d21e978e9a0a6ba77fbadf6a5d5e47318d",
+    "source": "https://archive.org/details/hessedemian1/page/n0/mode/1up",
+    "title": "Demian"
+  },
+  "der-prozess": {
+    "candidate_id": "der-prozess-788f532b687d",
+    "label": "1925 · German binding",
+    "note": "Same binding as the EPUB. Independent scan with a rights record.",
+    "original_sha256": "788f532b687dadea6ec0c8ff0a0e032b2646a8a0dff69c80774296f5468aa04b",
+    "rights": "Public domain · Commons record",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Kafka_Der_Prozess_1925.jpg",
+    "sha256": "5cc265df400b354d3e6c527328830ad7809435c54ad2a9428629236a7371782e",
+    "source": "https://commons.wikimedia.org/wiki/File:Kafka_Der_Prozess_1925.jpg",
+    "title": "Der Prozess"
+  },
   "die-verwandlung": {
     "candidate_id": "die-verwandlung-505ff177f069",
     "label": "Ottomar Starke · illustrated first-edition wrapper",
@@ -93,14 +329,40 @@
     "title": "Die Verwandlung"
   },
   "don-quijote": {
-    "candidate_id": "don-quijote-6c028c034e6d",
-    "label": "Source EPUB cover",
-    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
-    "original_sha256": "6c028c034e6d2f231d3fa37a2b5a52cdeadff655d3138a8bd08e9689ec04162f",
-    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
-    "rights_url": "https://www.gutenberg.org/ebooks/2000",
-    "source": "https://www.gutenberg.org/ebooks/2000",
+    "candidate_id": "don-quijote-bbaafbf337aa",
+    "credit": "Gustave Doré",
+    "label": "Adventure with the Windmills · 1863",
+    "note": "Adventure with the Windmills · 1863 · 2:3 catalog crop.",
+    "original_sha256": "bbaafbf337aac97d1609ba14cc7fd4841d756dde7c0e13343e79b8437df4ee74",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Adventure_with_the_Windmills.jpg",
+    "sha256": "0f1fc526fea6c500e5174b5acf76b86e2d21c87586f9464aaf5002697029c477",
+    "source": "https://commons.wikimedia.org/wiki/File:Adventure_with_the_Windmills.jpg",
     "title": "Don Quijote"
+  },
+  "dona-perfecta": {
+    "candidate_id": "dona-perfecta-87c4adc827e3",
+    "category": "Binding",
+    "file": "candidates/dona-perfecta-87c4adc827e3.webp",
+    "label": "Ginn · School edition",
+    "native_pixels": [
+      1080,
+      1600
+    ],
+    "note": "Orange Spanish-language edition. The scan lists revisions through 1925. Confirm the printing.",
+    "original": "originals/dona-perfecta-87c4adc827e3.jpeg",
+    "original_sha256": "b101c85a519d439e49a51362e5615141199c9f6024d6ee4e675279312d48867f",
+    "pixels": [
+      1080,
+      1600
+    ],
+    "review": true,
+    "rights": "Check binding date · library scan",
+    "rights_url": "https://cspd.law.duke.edu/publicdomainday/2026",
+    "scan_leaf": 1,
+    "sha256": "87c4adc827e3cb546f8f9f40eaed9d0f6c91196793faf4fc96749841927946b9",
+    "source": "https://archive.org/details/bwb_P7-DSY-548/page/n0/mode/1up",
+    "title": "Doña Perfecta"
   },
   "dorian-gray": {
     "candidate_id": "dorian-gray-75c3797c724f",
@@ -122,6 +384,29 @@
     "source": "https://www.gutenberg.org/ebooks/345",
     "title": "Dracula"
   },
+  "edad-de-oro": {
+    "candidate_id": "edad-de-oro-3ddc6a7ec82f",
+    "category": "Serial",
+    "file": "candidates/edad-de-oro-3ddc6a7ec82f.webp",
+    "label": "1889 · July issue",
+    "native_pixels": [
+      1470,
+      2008
+    ],
+    "note": "Black-and-white facsimile reproduced on PDF page 61. Only the historical wrapper is included.",
+    "original": "originals/edad-de-oro-3ddc6a7ec82f.jpeg",
+    "original_sha256": "36f111362f9629a03da4a171effee81fd006abc37cade44a872196597dc52cf1",
+    "pixels": [
+      1470,
+      2008
+    ],
+    "review": false,
+    "rights": "Likely US public domain · 1889 art only",
+    "rights_url": "https://cspd.law.duke.edu/publicdomainday/2026",
+    "sha256": "3ddc6a7ec82fe1d4841d812bd13c3d9a27491eebeee6a2c28f307b10d810301d",
+    "source": "https://ufdcimages.uflib.ufl.edu/AA/00/07/64/03/00021/AA00076403_00021.pdf#page=61",
+    "title": "La Edad de Oro"
+  },
   "effi-briest": {
     "candidate_id": "effi-briest-9b2149869e40",
     "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Theodor_Fontane_Effi_Briest.jpg",
@@ -133,17 +418,67 @@
     "source": "https://commons.wikimedia.org/wiki/File:Theodor_Fontane_Effi_Briest.jpg",
     "title": "Effi Briest"
   },
+  "fabulas-samaniego": {
+    "candidate_id": "fabulas-samaniego-e9fea8191174",
+    "category": "Binding",
+    "epub_member": "OEBPS/1749058614813857835_cover_lg.jpg",
+    "file": "candidates/fabulas-samaniego-e9fea8191174.webp",
+    "label": "1902 · Armand Colin",
+    "native_pixels": [
+      558,
+      1000
+    ],
+    "note": "Illustrated cover from Gutenberg 55206.",
+    "original": "originals/fabulas-samaniego-e9fea8191174.jpeg",
+    "original_sha256": "889b7964df08e880ea1abf58181ea753fa5da03c7e182c70b5531c61b1a56538",
+    "pixels": [
+      558,
+      1000
+    ],
+    "review": false,
+    "rights": "Likely US public domain · period edition",
+    "rights_url": "https://www.gutenberg.org/policy/permission.html",
+    "sha256": "e9fea819117489c58584a8330fdf3d39c250d34bb3fd9f362b420f6e0f656575",
+    "source": "https://www.gutenberg.org/ebooks/55206",
+    "title": "Fábulas"
+  },
   "faust": {
-    "candidate_id": "faust-2b7ee234d206",
-    "credit": "Odilon Redon · Art Institute of Chicago · 1995.380",
-    "image_url": "https://www.artic.edu/iiif/2/226e9d0c-4a63-0ccd-e518-fdbf3d280f3a/full/1686,/0/default.jpg",
-    "label": "Faust and Mephistopheles · 1880",
-    "note": "Redon’s treatment of Faust and Mephistopheles offers another visual interpretation of the same figures.",
-    "original_sha256": "2b7ee234d206d086771cf951678b0c0bcec9da25684fd46570b3840130fdc098",
-    "rights": "CC0 · museum designates the work public domain",
-    "rights_url": "https://www.artic.edu/open-access/open-access-images",
-    "source": "https://www.artic.edu/artworks/142559",
+    "candidate_id": "faust-d692af98f14e",
+    "credit": "Eugène Delacroix · Cleveland Museum of Art · 1933.145.2",
+    "label": "Méphistophélés in the air · 1828",
+    "note": "Méphistophélés in the air · 1828 · 2:3 catalog crop.",
+    "original_sha256": "d692af98f14e6191e592bc425302474a63247103363152466131a45597797314",
+    "rights": "CC0 · Cleveland Museum of Art",
+    "rights_url": "https://openaccess-api.clevelandart.org/api/artworks/113867",
+    "sha256": "74027c1df1561b09a2590810095dc492406ad48eab52a924e3937bbd234fc423",
+    "source": "https://www.clevelandart.org/art/1933.145.2",
     "title": "Faust"
+  },
+  "four-million": {
+    "candidate_id": "four-million-e917161b1df6",
+    "category": "Binding",
+    "credit": "O. Henry",
+    "file": "candidates/four-million-e917161b1df6.webp",
+    "label": "1906 · The Four Million",
+    "native_pixels": [
+      1500,
+      2217
+    ],
+    "note": "Red cloth, gilt lettering and monogram.",
+    "original": "originals/four-million-e917161b1df6.png",
+    "original_sha256": "c663432f374eebd754a28ef48f7a1cd5350c12b188a91a7c6daf224aeeba8a16",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/TheFourMillion.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      1386,
+      2048
+    ],
+    "record": "TheFourMillion.png",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:TheFourMillion.png",
+    "sha256": "e917161b1df67cc9db2d1d897ab7949e51a58669533bfaee146f597b8597fb27",
+    "source": "https://commons.wikimedia.org/wiki/File:TheFourMillion.png",
+    "title": "The Four Million"
   },
   "frankenstein": {
     "candidate_id": "frankenstein-4d8ece80b004",
@@ -157,13 +492,15 @@
     "title": "Frankenstein"
   },
   "fuente-ovejuna": {
-    "candidate_id": "fuente-ovejuna-295ff12aacd9",
-    "label": "Source EPUB cover",
-    "note": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
-    "original_sha256": "295ff12aacd968f6dc2769717001dba5f64925d297dc92537926c2783a11a5b7",
-    "rights": "Exact image used by the source EPUB. Print edition and image rights require separate verification.",
-    "rights_url": "https://www.gutenberg.org/ebooks/60198",
-    "source": "https://www.gutenberg.org/ebooks/60198",
+    "candidate_id": "fuente-ovejuna-901127acfb01",
+    "credit": "Ivan Bilibin · Old Theatre",
+    "label": "El Comendador · costume design for the play, 1911",
+    "note": "El Comendador · costume design for the play, 1911 · 2:3 catalog crop.",
+    "original_sha256": "901127acfb01f485e9f25a4e648fea170a0921ac322a1f001ef83352c6d7c00f",
+    "rights": "Public domain in Russia and the US per Commons.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Bilibin_Comandor.jpg",
+    "sha256": "d4c0f90ed44002f8d97092ab6eb0c47d7b7d4f027558c3dd6798255bb92034ae",
+    "source": "https://commons.wikimedia.org/wiki/File:Bilibin_Comandor.jpg",
     "title": "Fuente Ovejuna"
   },
   "grimms-maerchen": {
@@ -176,6 +513,66 @@
     "source": "https://www.gutenberg.org/ebooks/77905",
     "title": "Grimms Märchen"
   },
+  "happy-prince": {
+    "candidate_id": "happy-prince-d5df6e8ee1b2",
+    "label": "1920 · Key motif",
+    "note": "",
+    "original_sha256": "d5df6e8ee1b210b71d6b6b4064b16bf6165f2ff87b610b2ef99ec6c07a059a23",
+    "rights": "Public domain · Commons record",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:The_happy_prince_and_other_tales.djvu",
+    "sha256": "e824fbd8cd4e0573dc535c65f6bb0f6f9d8740f4daa3dc68e6fc44d1c4d05c89",
+    "source": "https://commons.wikimedia.org/wiki/File:The_happy_prince_and_other_tales.djvu",
+    "title": "The Happy Prince and Other Tales"
+  },
+  "hauff-maerchen": {
+    "added": true,
+    "candidate_id": "hauff-maerchen-1795eebef10d",
+    "category": "Illustration",
+    "credit": "Theodor Hosemann",
+    "file": "candidates/hauff-maerchen-1795eebef10d.webp",
+    "label": "1869 · The ghost ship",
+    "native_pixels": [
+      3300,
+      4389
+    ],
+    "note": "Theodor Hosemann’s drawing of Achmet and his servant aboard the ship.",
+    "original": "originals/hauff-maerchen-1795eebef10d.jpeg",
+    "original_sha256": "2e23106c61692e19e2201dc636100a59f44efc8606dfda5301e9edaf34cc4a6c",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Gespensterschiff-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      1540,
+      2048
+    ],
+    "record": "Gespensterschiff-1.jpg",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Gespensterschiff-1.jpg",
+    "sha256": "1795eebef10d79bc1f591fb46954db3206dc204d2e31bb3477695270ff15f29f",
+    "source": "https://commons.wikimedia.org/wiki/File:Gespensterschiff-1.jpg",
+    "title": "Märchen-Almanach auf das Jahr 1826"
+  },
+  "heidi": {
+    "candidate_id": "heidi-c12-13",
+    "label": "1887 · Illustrated cover",
+    "note": "German edition. Spyri Heidi Cover 1887.jpg",
+    "original_sha256": "dfb9bc0798d18e2a19f4499ee3247c256adf52081dcccd5aab11f373b199056b",
+    "rights": "Public domain · Commons record",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Spyri_Heidi_Cover_1887.jpg",
+    "sha256": "2ff249beae4cdd92c624cb63823278391c81a949cab8b9d752ebc76c0fc704aa",
+    "source": "https://commons.wikimedia.org/wiki/File:Spyri_Heidi_Cover_1887.jpg",
+    "title": "Heidi"
+  },
+  "hound-of-the-baskervilles": {
+    "candidate_id": "hound-of-the-baskervilles-hound-of-the-baskervilles",
+    "label": "Rehearsal cover",
+    "note": "From the original source EPUB. Cover rights are separate from the text.",
+    "original_sha256": "7aa46a093bd727ce4a73bd1596aafb2ff3e35d8889bb8fe9a7e022952132edf4",
+    "rights": "Review required",
+    "rights_url": "https://www.gutenberg.org/ebooks/2852",
+    "sha256": "7aa46a093bd727ce4a73bd1596aafb2ff3e35d8889bb8fe9a7e022952132edf4",
+    "source": "https://www.gutenberg.org/ebooks/2852",
+    "title": "The Hound of the Baskervilles"
+  },
   "i-promessi-sposi": {
     "candidate_id": "i-promessi-sposi-b8e0e3e7d38f",
     "label": "Ornamented illustrated Italian title page",
@@ -185,6 +582,17 @@
     "rights_url": "https://commons.wikimedia.org/wiki/File:I_promessi_sposi-008.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:I_promessi_sposi-008.jpg",
     "title": "I promessi sposi"
+  },
+  "il-fu-mattia-pascal": {
+    "candidate_id": "il-fu-mattia-pascal-c16-8-9",
+    "label": "1919 · Milan title page",
+    "note": "Interior title page, not a front cover. Pirandello - Il Fu Mattia Pascal, 1919.djvu · scan page 9",
+    "original_sha256": "efeafcc37981b00a44bb65ac6458b38c642940ea0b92dc93f969a1097682650d",
+    "rights": "Public domain · Commons record",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Pirandello_-_Il_Fu_Mattia_Pascal,_1919.djvu",
+    "sha256": "dc64aa195621b1389f623f2a7725880760b36766b0fc6e7eb152c8407f55b58b",
+    "source": "https://commons.wikimedia.org/wiki/File:Pirandello_-_Il_Fu_Mattia_Pascal,_1919.djvu",
+    "title": "Il fu Mattia Pascal"
   },
   "immensee": {
     "candidate_id": "immensee-d2cdd2de807f",
@@ -218,6 +626,32 @@
     "source": "https://www.gutenberg.org/ebooks/43",
     "title": "Strange Case of Dr Jekyll and Mr Hyde"
   },
+  "jungle-book": {
+    "candidate_id": "jungle-book-a96e0e5d17c5",
+    "category": "Binding",
+    "credit": "Rudyard Kipling",
+    "file": "candidates/jungle-book-a96e0e5d17c5.webp",
+    "label": "1894 · Gilt elephant",
+    "native_pixels": [
+      3075,
+      4459
+    ],
+    "note": "Early English edition with the title above the elephant.",
+    "original": "originals/jungle-book-a96e0e5d17c5.jpeg",
+    "original_sha256": "caec50c8f34e35391f5186f8fbac7ef85d72205900bfc1624bdff937d3697de2",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/13/The_Jungle_Book_%281894%29_cover.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      1413,
+      2048
+    ],
+    "record": "The Jungle Book (1894) cover.jpg",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:The_Jungle_Book_(1894)_cover.jpg",
+    "sha256": "a96e0e5d17c5903d5d40e9c4b4e6de781134fb95e567608d70076d96322b0261",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Jungle_Book_(1894)_cover.jpg",
+    "title": "The Jungle Book"
+  },
   "l-indomani": {
     "candidate_id": "l-indomani-ddc045700253",
     "label": "1889 Milano printed wrapper",
@@ -229,26 +663,27 @@
     "title": "L'indomani"
   },
   "la-dame-aux-camelias": {
-    "candidate_id": "la-dame-aux-camelias-0b20311f80e6",
-    "credit": "Alphonse Mucha; Wikimedia Commons",
-    "label": "Stage adaptation poster: Sarah Bernhardt in La Dame aux camélias (1896)",
-    "note": "Made for a performance of the play adapted from the novel.",
-    "original_sha256": "0b20311f80e68b896e986fb251bacceefdae1a41b4e263bd4b2b6c562b81a40d",
-    "rights": "Public domain (Commons file record)",
-    "rights_url": "https://commons.wikimedia.org/wiki/File:Alfons_Mucha_-_1896_-_La_Dame_aux_Cam%C3%A9lias_-_Sarah_Bernhardt.jpg#Licensing",
-    "source": "https://commons.wikimedia.org/wiki/File:Alfons_Mucha_-_1896_-_La_Dame_aux_Cam%C3%A9lias_-_Sarah_Bernhardt.jpg",
+    "candidate_id": "la-dame-aux-camelias-fe740523b170",
+    "credit": "Albert Lynch · Champollion · Maison Quantin",
+    "label": "The walk · The Lady with the Camellias, chapter XVI, 1887",
+    "note": "The walk · The Lady with the Camellias, chapter XVI, 1887 · 2:3 catalog crop.",
+    "original_sha256": "fe740523b170f1ae89d46c5f5bf8dc3d87e1ac1c530a0a78683237c0152b6dbb",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions. Check longer terms for Lynch (d. 1950).",
+    "rights_url": "https://catalogue.bnf.fr/ark:/12148/cb38498288r",
+    "sha256": "b7ac8413c2478c02cab2f5e4b72c2b4528ba7da8a97fd37d4e4b9430433d0dd1",
+    "source": "https://archive.org/details/cu31924027347842/page/n196/mode/1up",
     "title": "La dame aux camélias"
   },
   "lazarillo": {
-    "candidate_id": "lazarillo-5d1f1f0ca411",
-    "credit": "Théodule Ribot (French, 1823–1891). Cleveland Museum of Art, 1980.282. Bequest of Noah L. Butkin",
-    "image_url": "https://openaccess-cdn.clevelandart.org/1980.282/1980.282_print.jpg",
-    "label": "Ribot’s Lazarillo and his blind master, before 1880",
-    "note": "Painting of these specific characters. Ribot’s chiaroscuro lends the pairing a striking silhouette.",
-    "original_sha256": "5d1f1f0ca4110da40fa50e4207ed08895c3f0dd72559742cf8f2ca52b1fb73e6",
-    "rights": "CC0 1.0 (museum open-access collection)",
-    "rights_url": "https://openaccess-api.clevelandart.org/api/artworks/150077",
-    "source": "https://www.clevelandart.org/art/1980.282",
+    "candidate_id": "lazarillo-f8dd6be973c6",
+    "credit": "Maurice Leloir",
+    "label": "The blind master and the boy · Vie de Lazarille de Tormès, facing p. 20, 1886",
+    "note": "The blind master and the boy · Vie de Lazarille de Tormès, facing p. 20, 1886 · 2:3 catalog crop.",
+    "original_sha256": "f8dd6be973c688d008e799426cf5c75693e1d867aa1196fb485f91ea526b5cc3",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Vie_de_Lazarille_de_Torm%C3%A8s_-_p20face.jpg",
+    "sha256": "5c276cc431b91a0de9781766bd7d831ec26f8d27214923a819ea63ea94daa10e",
+    "source": "https://commons.wikimedia.org/wiki/File:Vie_de_Lazarille_de_Torm%C3%A8s_-_p20face.jpg",
     "title": "Lazarillo de Tormes"
   },
   "le-fantome-de-l-opera": {
@@ -270,6 +705,32 @@
     "rights_url": "https://commons.wikimedia.org/wiki/File:Guy_de_Maupassant_le_Horla-edition1908.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Guy_de_Maupassant_le_Horla-edition1908.jpg",
     "title": "Le Horla"
+  },
+  "le-tigri-di-mompracem": {
+    "candidate_id": "le-tigri-di-mompracem-0feef01ff953",
+    "category": "Binding",
+    "credit": "Carlo Linzaghi",
+    "file": "candidates/le-tigri-di-mompracem-0feef01ff953.webp",
+    "label": "1906 · Donath",
+    "native_pixels": [
+      2059,
+      2955
+    ],
+    "note": "Carlo Linzaghi’s illustrated Italian cover.",
+    "original": "originals/le-tigri-di-mompracem-0feef01ff953.jpeg",
+    "original_sha256": "0a2d0383a20c6a05885bcac023aa1855a47d35291422c48d9b1a594d35ca9c30",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Salgari%2C_Le_tigri_di_Mompracem%2C_copertina%2C_1906_-_MuFant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      1428,
+      2048
+    ],
+    "record": "Salgari, Le tigri di Mompracem, copertina, 1906 - MuFant.jpg",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Salgari,_Le_tigri_di_Mompracem,_copertina,_1906_-_MuFant.jpg",
+    "sha256": "0feef01ff953868dcc90d613a3b72812540744450b432ebb5e7f2a21c2569063",
+    "source": "https://commons.wikimedia.org/wiki/File:Salgari,_Le_tigri_di_Mompracem,_copertina,_1906_-_MuFant.jpg",
+    "title": "Le tigri di Mompracem"
   },
   "lettres-de-mon-moulin": {
     "candidate_id": "lettres-de-mon-moulin-0cebda04a9e7",
@@ -293,14 +754,40 @@
     "source": "https://www.clevelandart.org/art/1940.1173",
     "title": "Leyendas"
   },
+  "little-women": {
+    "candidate_id": "little-women-f6c774fef585",
+    "category": "Source",
+    "epub_member": "OEBPS/1835107702014725895_cover.png",
+    "file": "candidates/little-women-f6c774fef585.webp",
+    "label": "The March sisters",
+    "native_pixels": [
+      400,
+      587
+    ],
+    "note": "Illustrated floral cover from Gutenberg 37106. The cover designer and date need confirmation. Small scan — check at display size.",
+    "original": "originals/little-women-f6c774fef585.png",
+    "original_sha256": "5f663d284436845b859cf3a437eb9a07a8531515475846e5c979c037b89c0d93",
+    "pixels": [
+      400,
+      587
+    ],
+    "review": true,
+    "rights": "Check artwork rights · EPUB source only",
+    "rights_url": "https://www.gutenberg.org/policy/permission.html",
+    "sha256": "f6c774fef585868d28f40c192738c54972f331794411b0fff786510673cd3682",
+    "source": "https://www.gutenberg.org/ebooks/37106",
+    "title": "Little Women"
+  },
   "madame-bovary": {
-    "candidate_id": "madame-bovary-bfc06907efe3",
-    "label": "1857 Michel Lévy first-edition title page",
-    "note": "French first edition, volume I. Typographic historical alternative. Commons rights label: Public domain.",
-    "original_sha256": "bfc06907efe3d738a76af26cb08917ba3fd8b686c28263936e087ca2f1d411b4",
-    "rights": "French first edition, volume I. Typographic historical alternative. Commons rights label: Public domain.",
-    "rights_url": "https://commons.wikimedia.org/wiki/File:Madame_Bovary_1857_%28hi-res%29.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Madame_Bovary_1857_%28hi-res%29.jpg",
+    "candidate_id": "madame-bovary-96335e48fa14",
+    "credit": "Alfred de Richemont · Carlo Chessa",
+    "label": "Emma and Rodolphe · Ferroud, 1905",
+    "note": "Emma and Rodolphe · Ferroud, 1905 · 2:3 catalog crop.",
+    "original_sha256": "96335e48fa14a63146407d122fd0d85bda350bb8806d84fe5ee972701d4494be",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Alfred_de_Richemont_-_Madame_Bovary_-_Emma_Bovary_et_Rodolphe.jpg",
+    "sha256": "b589b25dbaca14aae5435a1f924278d8fee2736a9c30523f6a2d43d6f34f6317",
+    "source": "https://commons.wikimedia.org/wiki/File:Alfred_de_Richemont_-_Madame_Bovary_-_Emma_Bovary_et_Rodolphe.jpg",
     "title": "Madame Bovary"
   },
   "marianela": {
@@ -313,6 +800,56 @@
     "source": "https://www.gutenberg.org/ebooks/17340",
     "title": "Marianela"
   },
+  "max-und-moritz": {
+    "candidate_id": "max-und-moritz-5ac65f2adabc",
+    "category": "Illustration",
+    "epub_member": "OEBPS/7568222370514765619_2-05.jpg",
+    "file": "candidates/max-und-moritz-5ac65f2adabc.webp",
+    "label": "1906 · The stove",
+    "native_pixels": [
+      666,
+      1179
+    ],
+    "note": "Color artwork from the 53rd edition, Gutenberg 17161.",
+    "original": "originals/max-und-moritz-5ac65f2adabc.jpeg",
+    "original_sha256": "adb5aed8891bd6014bc983c101904e224efd47234e5f01b0453f3565ae8e711b",
+    "pixels": [
+      666,
+      1179
+    ],
+    "review": false,
+    "rights": "Likely US public domain · period edition",
+    "rights_url": "https://www.gutenberg.org/policy/permission.html",
+    "sha256": "5ac65f2adabc095c5155e7d39625aea94ec3e55097daebd7756da6d77770a37a",
+    "source": "https://www.gutenberg.org/ebooks/17161",
+    "title": "Max und Moritz"
+  },
+  "monte-cristo": {
+    "candidate_id": "monte-cristo-84b7736fd976",
+    "category": "Poster",
+    "credit": "Jules Chéret",
+    "file": "candidates/monte-cristo-84b7736fd976.webp",
+    "label": "1886 · Jules Chéret",
+    "native_pixels": [
+      934,
+      1523
+    ],
+    "note": "Jules Rouff advertisement.",
+    "original": "originals/monte-cristo-84b7736fd976.jpeg",
+    "original_sha256": "964d983fa5bd91e22b8c806ac43fb0135f8959be72328776052eb320d12512e3",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Jules_Ch%C3%A9ret_-_Le_comte_de_Monte-Cristo_%28Alexandre_Dumas%29_-_Jules_Rouff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      934,
+      1523
+    ],
+    "record": "Jules Chéret - Le comte de Monte-Cristo (Alexandre Dumas) - Jules Rouff.jpg",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Jules_Ch%C3%A9ret_-_Le_comte_de_Monte-Cristo_(Alexandre_Dumas)_-_Jules_Rouff.jpg",
+    "sha256": "84b7736fd976b654dbbb8e0380b82c854eb80585a724d9693141ec1f1219302e",
+    "source": "https://commons.wikimedia.org/wiki/File:Jules_Ch%C3%A9ret_-_Le_comte_de_Monte-Cristo_(Alexandre_Dumas)_-_Jules_Rouff.jpg",
+    "title": "Le Comte de Monte-Cristo"
+  },
   "niebla-nivola": {
     "candidate_id": "niebla-nivola-b6dde542447d",
     "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/1914%2C_Niebla_%28nivola%29%2C_editoral_Renacimiento%2C_Miguel_de_Unamuno.jpg",
@@ -323,6 +860,59 @@
     "rights_url": "https://commons.wikimedia.org/wiki/File:1914%2C_Niebla_%28nivola%29%2C_editoral_Renacimiento%2C_Miguel_de_Unamuno.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:1914%2C_Niebla_%28nivola%29%2C_editoral_Renacimiento%2C_Miguel_de_Unamuno.jpg",
     "title": "Niebla"
+  },
+  "noli-me-tangere": {
+    "candidate_id": "noli-me-tangere-b250db54897d",
+    "category": "Wrapper",
+    "credit": "José Rizal",
+    "file": "candidates/noli-me-tangere-b250db54897d.webp",
+    "label": "1887 · Rizal’s cover",
+    "native_pixels": [
+      282,
+      450
+    ],
+    "note": "José Rizal’s symbolic design for the Berlin edition. Small scan — check at display size.",
+    "original": "originals/noli-me-tangere-b250db54897d.jpeg",
+    "original_sha256": "21ac9ca91acaa1e2730d1b2e96c41f1e879d82248bd63148c3584d2866258d5b",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Noli_Me_Tangere.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      282,
+      450
+    ],
+    "record": "Noli Me Tangere.jpg",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Noli_Me_Tangere.jpg",
+    "sha256": "b250db54897df02eb364942b190109dff5b2c6cd0ba14ac0f717695b985cf658",
+    "source": "https://commons.wikimedia.org/wiki/File:Noli_Me_Tangere.jpg",
+    "title": "Noli me tángere"
+  },
+  "novelle-per-un-anno": {
+    "added": true,
+    "candidate_id": "novelle-per-un-anno-940b5e75eb12",
+    "category": "Painting",
+    "credit": "Claude Monet",
+    "file": "candidates/novelle-per-un-anno-940b5e75eb12.webp",
+    "label": "1877 · Arrival of the Normandy train",
+    "native_pixels": [
+      5890,
+      4418
+    ],
+    "note": "A second Monet station painting for the train story. Thematic artwork.",
+    "original": "originals/novelle-per-un-anno-940b5e75eb12.jpeg",
+    "original_sha256": "49d43e61d3a2afc4c668205cc52fa39e254ddf10b18e2ed1584c842f7ee13944",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Claude_Monet_-_Arrival_of_the_Normandy_Train%2C_Gare_Saint-Lazare_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      2048,
+      1537
+    ],
+    "record": "Claude Monet - Arrival of the Normandy Train, Gare Saint-Lazare - Google Art Project.jpg",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Arrival_of_the_Normandy_Train,_Gare_Saint-Lazare_-_Google_Art_Project.jpg",
+    "sha256": "940b5e75eb126fbeef2b1b5774d9ec0c9b291d761646b7aa0865ba9bd7d33de3",
+    "source": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Arrival_of_the_Normandy_Train,_Gare_Saint-Lazare_-_Google_Art_Project.jpg",
+    "title": "Novelle per un anno — Il treno ha fischiato e La giara"
   },
   "piccoli-eroi": {
     "candidate_id": "piccoli-eroi-dccb243c00e0",
@@ -377,6 +967,41 @@
     "source": "https://commons.wikimedia.org/wiki/File:Frank_Bernard_Dicksee_-_Romeo_and_Juliet%2C_1884.jpg",
     "title": "Romeo and Juliet"
   },
+  "schimmelreiter": {
+    "candidate_id": "schimmelreiter-3f18fa19256e",
+    "category": "Source",
+    "epub_member": "OEBPS/7844789623344808732_cover.jpg",
+    "file": "candidates/schimmelreiter-3f18fa19256e.webp",
+    "label": "Portrait title",
+    "native_pixels": [
+      650,
+      1014
+    ],
+    "note": "Gutenberg 74008. Confirm the date of the portrait and design.",
+    "original": "originals/schimmelreiter-3f18fa19256e.jpeg",
+    "original_sha256": "898679d9ffeb28a23ab41713a4d14da1eee348529f2c90d2607b71f087d001e4",
+    "pixels": [
+      650,
+      1014
+    ],
+    "review": true,
+    "rights": "Check artwork rights · EPUB source only",
+    "rights_url": "https://www.gutenberg.org/policy/permission.html",
+    "sha256": "3f18fa19256ef2892f278f03ca46620c2cfa9c6ebc5d6b62b88ccc02abe3f65f",
+    "source": "https://www.gutenberg.org/ebooks/74008",
+    "title": "Der Schimmelreiter"
+  },
+  "secret-garden": {
+    "candidate_id": "secret-garden-secret-garden",
+    "label": "Rehearsal cover",
+    "note": "From the original source EPUB. Cover rights are separate from the text.",
+    "original_sha256": "407bc5a2818ece1e6561d4c662ede55981a25f0bed26fa8e5d08811b2f6fd987",
+    "rights": "Review required",
+    "rights_url": "https://www.gutenberg.org/ebooks/113",
+    "sha256": "407bc5a2818ece1e6561d4c662ede55981a25f0bed26fa8e5d08811b2f6fd987",
+    "source": "https://www.gutenberg.org/ebooks/113",
+    "title": "The Secret Garden"
+  },
   "sei-personaggi-in-cerca-d-autore": {
     "candidate_id": "sei-personaggi-in-cerca-d-autore-52ac235cf541",
     "label": "1921 Bemporad decorated opening leaf",
@@ -407,6 +1032,17 @@
     "rights_url": "https://commons.wikimedia.org/wiki/File:Vorzugsausgabe_der_Erstauflage_von_1922%2C_Originalverlagseinband.JPG",
     "source": "https://commons.wikimedia.org/wiki/File:Vorzugsausgabe_der_Erstauflage_von_1922%2C_Originalverlagseinband.JPG",
     "title": "Siddhartha"
+  },
+  "sombrero-de-tres-picos": {
+    "candidate_id": "sombrero-de-tres-picos-4f2de41f00a6",
+    "label": "Wikimedia Commons · Portada de 1874",
+    "note": "User-selected Spanish title page. D. Appleton y Compañía, New York.",
+    "original_sha256": "4f2de41f00a655d19b725a5bb9014a60f37b83dd73273e72ce7dc4eeea363278",
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:El_sombrero_de_tres_picos_(Portada_de_1874).jpg",
+    "sha256": "bf1235b014680cf4858a40ce5e7474cd5e47d50252f4375a4d055f876636ab49",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/28/El_sombrero_de_tres_picos_(Portada_de_1874).jpg",
+    "title": "El sombrero de tres picos"
   },
   "the-great-gatsby": {
     "candidate_id": "the-great-gatsby-43cfcd197286",
@@ -490,6 +1126,44 @@
     "source": "https://commons.wikimedia.org/wiki/File:Treasure_Island_title_1911.jpg",
     "title": "Treasure Island"
   },
+  "trois-contes": {
+    "candidate_id": "trois-contes-071952a9fcf2",
+    "credit": "Gaston Bussière · Ferroud",
+    "label": "Staircase and parasol · Hérodias, 1913",
+    "note": "Staircase and parasol · Hérodias, 1913 · 2:3 catalog crop.",
+    "original_sha256": "071952a9fcf2ab47467f4f80a2b4d30b8a2d594f41a9274740c07f1ca432400f",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions.",
+    "rights_url": "https://cspd.law.duke.edu/publicdomainday/2026",
+    "sha256": "d39ebb829bcd5bb689bdb1f32d28637126890e2ad3457da5e3531ddf7a1e4317",
+    "source": "https://archive.org/details/herodias00flau/page/n42/mode/1up",
+    "title": "Trois contes"
+  },
+  "trois-mousquetaires": {
+    "candidate_id": "trois-mousquetaires-c1b92c83fe38",
+    "category": "Illustration",
+    "credit": "Jules Huyot / After Maurice Leloir",
+    "file": "candidates/trois-mousquetaires-c1b92c83fe38.webp",
+    "label": "1894 · At the bastion",
+    "native_pixels": [
+      1933,
+      2762
+    ],
+    "note": "Jules Huyot after Maurice Leloir.",
+    "original": "originals/trois-mousquetaires-c1b92c83fe38.jpeg",
+    "original_sha256": "2a8588347a574b06942030f12ef63453a3834f63daba10536ed1edc85aacc3fa",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Maurice_Leloir_-_Les_Trois_Mousquetaires_-_Rochelais_%C3%A9cras%C3%A9s_par_un_pan_de_mur_du_bastion.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      1434,
+      2048
+    ],
+    "record": "Maurice Leloir - Les Trois Mousquetaires - Rochelais écrasés par un pan de mur du bastion.jpg",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Maurice_Leloir_-_Les_Trois_Mousquetaires_-_Rochelais_%C3%A9cras%C3%A9s_par_un_pan_de_mur_du_bastion.jpg",
+    "sha256": "c1b92c83fe38919a266549b60bd443a1c59862f5ce1a0227cbf42348dbe1ec2f",
+    "source": "https://commons.wikimedia.org/wiki/File:Maurice_Leloir_-_Les_Trois_Mousquetaires_-_Rochelais_%C3%A9cras%C3%A9s_par_un_pan_de_mur_du_bastion.jpg",
+    "title": "Les trois mousquetaires"
+  },
   "una-donna": {
     "candidate_id": "una-donna-0b7f56c9cbd0",
     "label": "1921 Bemporad original-language edition",
@@ -500,6 +1174,17 @@
     "source": "https://archive.org/details/unadonnaromanzo00aler_0",
     "title": "Una Donna"
   },
+  "uno-nessuno-e-centomila": {
+    "candidate_id": "uno-nessuno-e-centomila-8d43830421a0",
+    "label": "1936 · Mondadori, Milan",
+    "note": "Interior title page, not a front cover. Interior leaf 7. Verify US rights before use.",
+    "original_sha256": "8d43830421a0558ffc0939956a1056e55fb2d179d1fa0d1f90d2ae8e9034fa79",
+    "rights": "Public domain · Commons record",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Pirandello_-_Uno_nessuno_e_centomila,_Milano,_Mondadori,_1936.djvu",
+    "sha256": "d7cdd5bcebcdb565e0b3f4900ddf2a8f1269aa9afcac127565f7aff92d5f08f9",
+    "source": "https://commons.wikimedia.org/wiki/File:Pirandello_-_Uno_nessuno_e_centomila,_Milano,_Mondadori,_1936.djvu",
+    "title": "Uno, nessuno e centomila"
+  },
   "vecchie-storie-d-amore": {
     "candidate_id": "vecchie-storie-d-amore-7d76a7cc2fa2",
     "label": "Source EPUB cover",
@@ -509,6 +1194,68 @@
     "rights_url": "https://www.gutenberg.org/ebooks/38628",
     "source": "https://www.gutenberg.org/ebooks/38628",
     "title": "Vecchie storie d'amore"
+  },
+  "vingt-mille-lieues": {
+    "candidate_id": "vingt-mille-lieues-578942eea629",
+    "category": "Frontispiece",
+    "credit": "Edouard Riou (1833-1900), Alphonse Marie de Neuville (1835-1885), Jules Verne (author)",
+    "file": "candidates/vingt-mille-lieues-578942eea629.webp",
+    "label": "1871 · Hetzel",
+    "native_pixels": [
+      2286,
+      3511
+    ],
+    "note": "Illustrated French title, Houghton Library, Harvard.",
+    "original": "originals/vingt-mille-lieues-578942eea629.jpeg",
+    "original_sha256": "10bf1ed6cfe8dc37c2b746bf081500f9b2cb5b376fa84ca3cd3a44c7a16582a4",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Houghton_FC8_V5946_869ve_-_Verne%2C_frontispiece.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "pixels": [
+      1334,
+      2048
+    ],
+    "record": "Houghton FC8 V5946 869ve - Verne, frontispiece.jpg",
+    "review": false,
+    "rights": "Public domain · Wikimedia Commons",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Houghton_FC8_V5946_869ve_-_Verne,_frontispiece.jpg",
+    "sha256": "578942eea6294f16db3926ac9755335b6e79194694c7d63b85e88469024b2f4c",
+    "source": "https://commons.wikimedia.org/wiki/File:Houghton_FC8_V5946_869ve_-_Verne,_frontispiece.jpg",
+    "title": "Vingt mille lieues sous les mers"
+  },
+  "vita-dei-campi": {
+    "candidate_id": "vita-dei-campi-aa146ea648b4",
+    "credit": "Arnaldo Ferraguti · Treves",
+    "label": "Two figures at a stone wall · 1897, scan page 4",
+    "note": "Two figures at a stone wall · 1897, scan page 4 · 2:3 catalog crop.",
+    "original_sha256": "aa146ea648b41ce096b0fec692aec48071f0d9701c8ea15cc2a957254c8ac4eb",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Verga_-_Vita_dei_campi,_Treves,_1897_%28page_4_crop%29.jpg",
+    "sha256": "209beacee74be82646d1af7bac7b592592fd4e06c2134a2470a4224780690b2a",
+    "source": "https://commons.wikimedia.org/wiki/File:Verga_-_Vita_dei_campi,_Treves,_1897_%28page_4_crop%29.jpg",
+    "title": "Vita dei campi"
+  },
+  "voyage-centre-terre": {
+    "candidate_id": "voyage-centre-terre-cc0738e1b489",
+    "credit": "Édouard Riou · Hetzel",
+    "label": "Explorers at the underground sea · Toronto copy",
+    "note": "Explorers at the underground sea · Toronto copy · 2:3 catalog crop.",
+    "original_sha256": "cc0738e1b489d8bf34c74f67d8e8a8b4f9b282797a072607c9d086216099a163",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Voyageaucentrede00vernuoft_raw_0151_1.png",
+    "sha256": "43505dfadea29fb29e9d69bbfb3fe80771d81279b9b70de72ed42be7aa32fe8d",
+    "source": "https://commons.wikimedia.org/wiki/File:Voyageaucentrede00vernuoft_raw_0151_1.png",
+    "title": "Voyage au centre de la Terre"
+  },
+  "werther": {
+    "candidate_id": "werther-a503e605184c",
+    "credit": "Tony Johannot · J. Hetzel",
+    "label": "Charlotte distributing bread · Paris, 1845",
+    "note": "Charlotte distributing bread · Paris, 1845 · 2:3 catalog crop.",
+    "original_sha256": "a503e605184c627f5bf8bd6798612694b881057d1a889502cb6c16ac7084f41b",
+    "rights": "Public domain by publication and artist dates in the US and standard life-plus-70 jurisdictions.",
+    "rights_url": "https://commons.wikimedia.org/wiki/File:Goethe_-_Werther,_1845,_trad._Leroux_(page_10_crop).jpg",
+    "sha256": "58d83ab481e3ab73b8011ac9b9188f73e6a8e10cb2b868b38ffaf3b17a8580da",
+    "source": "https://commons.wikimedia.org/wiki/File:Goethe_-_Werther,_1845,_trad._Leroux_(page_10_crop).jpg",
+    "title": "Die Leiden des jungen Werthers"
   },
   "woyzeck": {
     "candidate_id": "woyzeck-537784f63b51",

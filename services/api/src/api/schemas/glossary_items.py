@@ -19,6 +19,7 @@ class GlossaryContextAlignment(BaseModel):
     paragraph: GlossaryContextPair
 
 class GlossaryDefinitionData(BaseModel):
+    sense_key: str | None = None
     # -- Form (clicked word)
     form: str
     pos_form: str | None
@@ -61,6 +62,7 @@ class GlossarySaveRequest(BaseModel):
     usage: GlossaryUsageData
 
 class GlossarySaveResponse(BaseModel):
+    meaning_id: str
     glossary_item_id: int
     already_exists: bool
 
@@ -69,6 +71,7 @@ class GlossarySaveResponse(BaseModel):
 # GET: /api/glossary_items/[glossary_item_id]
 # -------------------------
 class GlossaryLoadResponse(BaseModel):
+    meaning_id: str
     glossary_item_id: int
     document_title: str
     src_lang: str

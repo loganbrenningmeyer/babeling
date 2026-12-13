@@ -1,6 +1,7 @@
 """Build a resumable five-language reader bundle from text, EPUB, or PDF."""
 import argparse
 import fcntl
+from openai import BadRequestError
 import hashlib
 import json
 import mimetypes
@@ -261,6 +262,15 @@ def following_sentence(requests, index):
     return next((s.source for p in requests[index+1].paragraphs for s in p.sentences), "")
 
 
+def review_reason(exc):
+    """Only a blocked response is page-local. Propagate invalid request/schema errors."""
+    if isinstance(exc, BadRequestError):
+        if exc.code != "invalid_response" or "request blocked" not in str(exc).lower():
+            raise exc
+        return "OpenAI blocked the response (invalid_response). Manual review required."
+    return str(exc)
+
+
 def collect_batch(api, job, keys, requests, out, on_page=None, keep_holds=False):
     held = {}
     expected = {f"{i}:{lang}": (i, lang) for i, lang in keys}
@@ -318,11 +328,11 @@ def collect_batch(api, job, keys, requests, out, on_page=None, keep_holds=False)
                     findings = acceptance_errors(requests[i], result, source, lang, next_source)
                     if findings:
                         raise ValueError(f"Full page still has findings after repair: {findings}")
-            except ValueError as exc:
-                held[i, lang] = str(exc)
-                save(out / ".translation-review" / f"{i+1:05}-{lang}.json",
-                     {"draft": result.model_dump(), "findings": findings, "reason": str(exc)})
-                print(f"Rejected page {i+1} ({lang}): {exc}", flush=True)
+            except (ValueError, BadRequestError) as exc:
+                reason = review_reason(exc)
+                held[i, lang] = reason
+                save(review, {"draft": result.model_dump(), "findings": findings, "reason": reason})
+                print(f"{out.name}: held page {i+1} ({lang}): {reason}", flush=True)
                 continue
             save(edition_path(out, i, lang), result.model_dump())
             if on_page:

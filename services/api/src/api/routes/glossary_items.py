@@ -1,9 +1,13 @@
+import sqlite3
+
+from babeling_nlp.learning_target import learning_target, verb_pair
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
 from api.database.db import get_db
+from api.services.vocabulary import resolve_and_lock
 from api.auth.users import get_current_app_user
 from api.database.models import (
     AppUser,
@@ -27,6 +31,54 @@ from api.schemas.glossary_items import (
 
 
 router = APIRouter(prefix="/glossary_items", tags=["glossary_items"])
+
+
+def _stable_gloss(db, item):
+    if not item.meaning_id:
+        return item.gloss
+    return db.scalar(select(GlossaryItem.gloss).where(
+        GlossaryItem.user_id == item.user_id,
+        GlossaryItem.meaning_id == item.meaning_id,
+        GlossaryItem.src_lang == item.src_lang,
+        func.trim(GlossaryItem.gloss) != "",
+    ).order_by(GlossaryItem.id).limit(1)) or item.gloss
+
+
+def _definition(item, gloss):
+    definition = GlossaryDefinitionData.model_validate(item, from_attributes=True)
+    definition.gloss = gloss or item.gloss
+    alignment = definition.context_alignment
+    target = alignment.sentence.tgt
+    ids = target.highlighted_local_word_ids
+    # Older saves can include a subject or negation in an inflected verb answer.
+    # Only adapt the response when the saved lemma identifies one token in both slices.
+    if len(ids) != 2 or item.pos_lemma != "verb" or any(
+        i < 0 or i >= min(len(target.words), len(target.global_word_ids)) for i in ids
+    ):
+        return definition
+    words = [target.words[i] for i in ids]
+    if not verb_pair(words, item.tgt_lang):
+        return definition
+    try:
+        focus = learning_target(words, item.tgt_lang, item.lemma, item.pos_lemma)
+    except (OSError, sqlite3.Error, ValueError):
+        return definition
+    if focus is None or focus[0] != 1:
+        return definition
+    offset, ipa = focus
+    token = target.global_word_ids[ids[offset]]
+    slices = [target, alignment.paragraph.tgt]
+    if any(token not in part.global_word_ids for part in slices):
+        return definition
+    for part in slices:
+        index = part.global_word_ids.index(token)
+        partners = set(part.partner_local_word_ids or []) | set(part.highlighted_local_word_ids)
+        part.partner_local_word_ids = sorted(partners - {index})
+        part.highlighted_local_word_ids = [index]
+    definition.form = words[offset]
+    definition.ipa_form = ipa
+    definition.pos_form = item.pos_lemma
+    return definition
 
 
 def _get_accessible_document(
@@ -83,21 +135,25 @@ def save_glossary(
     # 3) Check if bookmark already exists
     # -------------------------
     # A bookmark identifies this word occurrence / target language for this reader.
-    existing = db.execute(
-        select(GlossaryItem).where(
-            GlossaryItem.user_id == user.id,
-            GlossaryItem.document_id == req.definition.document_id,
-            GlossaryItem.page_id == req.definition.page_id,
-            GlossaryItem.tgt_lang == req.tgt_lang,
-            GlossaryItem.word_id == req.definition.word_id,
-            GlossaryItem.src_sentence == req.definition.src_sentence,
-            GlossaryItem.tgt_sentence == req.definition.tgt_sentence,
-        )
-    ).scalar_one_or_none()
+    user_id = user.id
 
+    def bookmark():
+        return db.execute(
+            select(GlossaryItem).where(
+                GlossaryItem.user_id == user_id,
+                GlossaryItem.document_id == req.definition.document_id,
+                GlossaryItem.page_id == req.definition.page_id,
+                GlossaryItem.tgt_lang == req.tgt_lang,
+                GlossaryItem.word_id == req.definition.word_id,
+                GlossaryItem.src_sentence == req.definition.src_sentence,
+                GlossaryItem.tgt_sentence == req.definition.tgt_sentence,
+            )
+        ).scalars().first()
+
+    existing = bookmark()
     if existing is not None:
         return GlossarySaveResponse(
-            glossary_item_id=existing.id,
+            glossary_item_id=existing.id, meaning_id=existing.meaning_id,
             already_exists=True,
         )
 
@@ -106,6 +162,7 @@ def save_glossary(
     # -------------------------
     row = GlossaryItem(
         user_id=user.id,
+        sense_key=req.definition.sense_key,
         # -- Form (Clicked word)
         form=req.definition.form,
         pos_form=req.definition.pos_form,
@@ -139,6 +196,18 @@ def save_glossary(
     )
 
     try:
+        row.meaning_id = resolve_and_lock(db, row)
+        row.gloss = _stable_gloss(db, row)
+        # Classification may have released the original read transaction.
+        if not _get_accessible_document(db, user_id, row.document_id) or not db.scalar(
+            select(DocumentPage.id).where(DocumentPage.id == row.page_id,
+                                          DocumentPage.document_id == row.document_id)
+        ):
+            raise HTTPException(status_code=404, detail="Page not found")
+        existing = bookmark()
+        if existing:
+            return GlossarySaveResponse(glossary_item_id=existing.id, meaning_id=existing.meaning_id,
+                                        already_exists=True)
         db.add(row)
         db.commit()
         db.refresh(row)
@@ -149,7 +218,7 @@ def save_glossary(
         )
 
     return GlossarySaveResponse(
-        glossary_item_id=row.id,
+        glossary_item_id=row.id, meaning_id=row.meaning_id,
         already_exists=False,
     )
 
@@ -189,34 +258,23 @@ def load_glossary(
         .all()
     )
 
+    # Choose the first saved wording before the client filters or rotates contexts.
+    glosses = {}
+    for item, *_ in sorted(rows, key=lambda row: row[0].id):
+        if item.meaning_id and item.gloss.strip():
+            glosses.setdefault((item.meaning_id, item.src_lang), item.gloss)
+
     return GlossaryItemsLoadResponse(
         glossary_items=[
             GlossaryListEntry(
                 glossary_item_id=item.id,
+                meaning_id=item.meaning_id,
                 document_title=document_title,
                 document_author=document_author,
                 document_original_lang=document_original_lang,
                 src_lang=item.src_lang,
                 tgt_lang=item.tgt_lang,
-                definition=GlossaryDefinitionData(
-                    form=item.form,
-                    pos_form=item.pos_form,
-                    ipa_form=item.ipa_form,
-                    lemma=item.lemma,
-                    pos_lemma=item.pos_lemma,
-                    ipa_lemma=item.ipa_lemma,
-                    gloss=item.gloss,
-                    src_sentence=item.src_sentence,
-                    src_paragraph=item.src_paragraph,
-                    tgt_sentence=item.tgt_sentence,
-                    tgt_paragraph=item.tgt_paragraph,
-                    context_alignment=item.context_alignment,
-                    document_id=item.document_id,
-                    page_id=item.page_id,
-                    par_id=item.par_id,
-                    sent_id=item.sent_id,
-                    word_id=item.word_id,
-                ),
+                definition=_definition(item, glosses.get((item.meaning_id, item.src_lang))),
                 usage=GlossaryUsageData(
                     explanation=item.explanation,
                     examples=item.examples,
@@ -257,28 +315,11 @@ def load_glossary_item(
 
     return GlossaryLoadResponse(
         glossary_item_id=item.id,
+        meaning_id=item.meaning_id,
         document_title=document_title,
         src_lang=item.src_lang,
         tgt_lang=item.tgt_lang,
-        definition=GlossaryDefinitionData(
-            form=item.form,
-            pos_form=item.pos_form,
-            ipa_form=item.ipa_form,
-            lemma=item.lemma,
-            pos_lemma=item.pos_lemma,
-            ipa_lemma=item.ipa_lemma,
-            gloss=item.gloss,
-            src_sentence=item.src_sentence,
-            src_paragraph=item.src_paragraph,
-            tgt_sentence=item.tgt_sentence,
-            tgt_paragraph=item.tgt_paragraph,
-            context_alignment=item.context_alignment,
-            document_id=item.document_id,
-            page_id=item.page_id,
-            par_id=item.par_id,
-            sent_id=item.sent_id,
-            word_id=item.word_id,
-        ),
+        definition=_definition(item, _stable_gloss(db, item)),
         usage=GlossaryUsageData(
             explanation=item.explanation,
             examples=item.examples,

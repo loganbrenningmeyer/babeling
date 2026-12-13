@@ -8,6 +8,9 @@ class AnnotateDomainData(BaseModel):
     par_ids: list[int]
 
 class AnnotateDefinitionData(BaseModel):
+    sense_key: str | None = None
+    learning_index: int | None = None
+    learning_ipa: str | None = None
     # -- Form (clicked word)
     form: str
     pos_form: str
@@ -40,7 +43,9 @@ class AnnotateRequest(BaseModel):
     # Source / target refer to the current study direction, which may swap the stored panes.
     tgt_to_src: dict[int, list[int]]
     tgt_idx: int
+    selection_ids: list[int] | None = None
     partner_ids: list[int] = []
+    dictionary_first: bool = False
 
 class AnnotateResponse(BaseModel):
     definition: AnnotateDefinitionData

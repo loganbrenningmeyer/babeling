@@ -17,6 +17,7 @@ import { displayGutenbergAuthor } from "../browse/feature/types/gutendex";
 import { useRecentDocuments } from "../library/feature/hooks/useRecentDocuments";
 import type { LibraryGlossaryItem } from "../library/feature/types/glossaryItem";
 
+import { groupMeanings, groupWords, wordKey, type VocabularyWord } from "./feature/meanings";
 import { VocabularyCard } from "./feature/components/VocabularyCard";
 import { VocabularyReview } from "./feature/components/VocabularyReview";
 import { VocabularySkeleton } from "./feature/components/VocabularySkeleton";
@@ -31,14 +32,14 @@ function searchable(text: string) {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-function sortEntries(items: LibraryGlossaryItem[], sort: VocabularySort, locale: string, direction: 1 | -1) {
+function sortEntries(items: VocabularyWord[], sort: VocabularySort, locale: string, direction: 1 | -1) {
   // Chronological ordering is applied before grouping.
   if (sort === "recent") return items;
 
   const { compare } = new Intl.Collator(locale, { sensitivity: "base" });
   return [...items].sort((a, b) => direction * (
     (sort === "book" ? compare(a.documentTitle, b.documentTitle) : 0) ||
-    compare(a.definition.form, b.definition.form)
+    compare(a.definition.lemma || a.definition.form, b.definition.lemma || b.definition.form)
   ));
 }
 
@@ -76,17 +77,30 @@ export function VocabularyScreen({ glossaryItems: entries, unsave, listeningDemo
     .sort((a, b) => compare(languageName(a), languageName(b)));
   const selectedLanguages = languageFilter.filter(code => options.includes(code));
   const term = searchable(query.trim());
-  const matchingItems = glossaryItems.filter(({ tgtLang, definition, documentTitle }) =>
+  const matches = glossaryItems.filter(({ tgtLang, definition, documentTitle }) =>
     (!selectedLanguages.length || selectedLanguages.includes(tgtLang)) &&
     (!term || [definition.form, definition.lemma, definition.gloss, documentTitle]
       .some(value => value && searchable(value).includes(term)))
   );
-  const visible = sort === "recent" ? recent.order(matchingItems, item => item.createdAt) : matchingItems;
+  // Open the matched usage first, keeping the other meanings accessible.
+  const ordered = [...(sort === "recent" ? recent.order(matches, item => item.createdAt) : matches)];
+  if (term) {
+    const matchedItems = new Set(matches);
+    const shelfKey = (item: LibraryGlossaryItem) => grouping === "book"
+      ? JSON.stringify([item.definition.documentId, wordKey(item)]) : wordKey(item);
+    const matchedWords = new Set(matches.map(shelfKey));
+    for (const item of glossaryItems) {
+      if (!matchedItems.has(item) && matchedWords.has(shelfKey(item))) ordered.push(item);
+    }
+  }
+  const visible = grouping === "none" ? groupWords(ordered) : [];
+  const matchedIds = new Set(matches.map(item => item.meaningId ?? item.glossaryItemId));
+  const review = groupMeanings(ordered).filter(item => matchedIds.has(item.meaningId ?? item.glossaryItemId));
 
   const groups = new Map<string | number, { label: string; language: string; items: LibraryGlossaryItem[] }>();
   if (grouping !== "none") {
     const byLanguage = grouping === "language";
-    for (const item of visible) {
+    for (const item of ordered) {
       const key = byLanguage ? item.tgtLang : item.definition.documentId;
       const group = groups.get(key);
       if (group) group.items.push(item);
@@ -97,7 +111,9 @@ export function VocabularyScreen({ glossaryItems: entries, unsave, listeningDemo
       });
     }
   }
-  const sections = [...groups.entries()].sort(([, a], [, b]) => compare(a.label, b.label));
+  const sections = [...groups.entries()].map(([key, section]) =>
+    [key, { ...section, items: groupWords(section.items) }] as const
+  ).sort(([, a], [, b]) => compare(a.label, b.label));
   const showLanguage = grouping !== "language" && selectedLanguages.length !== 1;
 
   function toggleLanguage(code: string) {
@@ -115,7 +131,7 @@ export function VocabularyScreen({ glossaryItems: entries, unsave, listeningDemo
             <h1 id="vocabulary-heading" className="type-page-title-serif">{m.vocabulary.heading}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{m.vocabulary.introduction}</p>
           </div>
-          {!waiting && !error && glossaryItems.length > 0 && <VocabularyReview items={visible} listeningDemoClips={listeningDemoClips} />}
+          {!waiting && !error && glossaryItems.length > 0 && <VocabularyReview items={review} listeningDemoClips={listeningDemoClips} />}
         </header>
         {waiting ? <VocabularySkeleton label={m.vocabulary.loading} gridClassName={vocabularyGridClass} /> : !error && glossaryItems.length === 0 ? (
           <EmptyVocabulary />
@@ -198,13 +214,13 @@ function BookDetails({ item }: { item: LibraryGlossaryItem }) {
 }
 
 function VocabularyGrid({ items, showLanguage, onRemove }: {
-  items: LibraryGlossaryItem[];
+  items: VocabularyWord[];
   showLanguage: boolean;
   onRemove: (id: number) => Promise<void>;
 }) {
   return (
     <ul className={vocabularyGridClass}>
-      {items.map(item => <VocabularyCard key={item.glossaryItemId} item={item} showLanguage={showLanguage} onRemove={onRemove} />)}
+      {items.map(item => <VocabularyCard key={item.wordKey} word={item} showLanguage={showLanguage} onRemove={onRemove} />)}
     </ul>
   );
 }

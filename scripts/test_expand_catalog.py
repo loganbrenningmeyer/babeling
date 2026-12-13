@@ -89,6 +89,18 @@ class ExpansionTest(unittest.TestCase):
             result = refine(req, " ".join(before), lang)
             self.assertEqual([s.source for s in result.paragraphs[0].sentences], after)
 
+    def test_pending_and_unsubmitted_reservation(self):
+        index = {self.out: {(0,"fr"): 15, (1,"fr"): 20}}
+        pending = self.out/"pending.json"
+        b.save(pending, [{"keys": [[0,"fr"]], "queue_units": 60}])
+        self.assertEqual(expansion.reserved_tokens(index), 40)
+        b.save(b.edition_path(self.out, 0, "fr"), {})
+        self.assertEqual(expansion.reserved_tokens(index), 40)
+        b.save(pending, [])
+        self.assertEqual(expansion.reserved_tokens(index), 20)
+        b.save(b.edition_path(self.out, 1, "fr"), {})
+        self.assertEqual(expansion.reserved_tokens(index), 0)
+
     def test_guard_preserves_baseline(self):
         path = self.out/"meter.json"
         with patch("expand_catalog.metered", side_effect=[7,26]):

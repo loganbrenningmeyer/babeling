@@ -35,7 +35,7 @@ RUN pip install https://github.com/explosion/spacy-models/releases/download/en_c
  && pip install https://github.com/explosion/spacy-models/releases/download/de_core_news_sm-3.8.0/de_core_news_sm-3.8.0-py3-none-any.whl
 
 # Start command
-# The entrypoint restores the optional dictionary artifact before starting FastAPI.
+# The entrypoint restores the pinned V3 dictionary before starting FastAPI.
 COPY services/api/scripts/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 CMD ["/entrypoint.sh"]

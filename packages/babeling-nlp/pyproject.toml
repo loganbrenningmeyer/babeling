@@ -16,6 +16,7 @@ dependencies = [
   "numpy",
   "google-genai",
   "openai>=2,<3",
+  "pydantic>=2.7,<3",
   "spacy==3.8.0",
 ]
 

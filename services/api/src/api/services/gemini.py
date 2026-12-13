@@ -2,7 +2,7 @@ from api.config import LANGS, PROMPTS_DIR
 from babeling_nlp.gemini_api import GeminiAPI
 
 
-_gemini: dict[tuple[str, str], GeminiAPI] = {}
+_gemini: dict[tuple[str, str, bool], GeminiAPI] = {}
 
 
 def load_prompt(filename: str, src_lang: str, tgt_lang: str) -> str:
@@ -15,11 +15,18 @@ def load_prompt(filename: str, src_lang: str, tgt_lang: str) -> str:
     return prompt
 
 
-def get_gemini(src_lang: str, tgt_lang: str) -> GeminiAPI:
+def annotation_prompt(src_lang: str, tgt_lang: str, dictionary_first: bool) -> str:
+    prompt = load_prompt("annotate.txt", src_lang, tgt_lang)
+    if dictionary_first:
+        prompt += "\n" + load_prompt("annotate_dictionary_first.txt", src_lang, tgt_lang)
+    return prompt
+
+
+def get_gemini(src_lang: str, tgt_lang: str, *, dictionary_first: bool = False) -> GeminiAPI:
     """Reuse the client for this reference and reading language pair."""
-    key = (src_lang, tgt_lang)
+    key = (src_lang, tgt_lang, dictionary_first)
     if key not in _gemini:
         system_translate = load_prompt("translate_segmented.txt", src_lang, tgt_lang)
-        system_explain = load_prompt("annotate.txt", src_lang, tgt_lang)
+        system_explain = annotation_prompt(src_lang, tgt_lang, dictionary_first)
         _gemini[key] = GeminiAPI(system_translate, system_explain)
     return _gemini[key]

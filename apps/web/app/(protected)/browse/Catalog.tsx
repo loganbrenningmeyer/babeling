@@ -65,34 +65,24 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
   const genreLabel = (genre: string) => genreLabels[genre] ?? genre;
   const compareLanguageNames = (a: string, b: string) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, locale);
   const editionSlots = [...TRANSLATION_LANGS].sort(compareLanguageNames);
-  const languages = [...new Set([
-    ...books.flatMap(book => Object.keys(book.editions)),
-    ...(prefs.tgtLang ? [prefs.tgtLang] : []),
-  ])].sort(compareLanguageNames);
-  const [override, setOverride] = useState<string[] | null>(null);
-  const active = override ?? (prefs.tgtLang ? [prefs.tgtLang] : []);
+  const languages = [...new Set(books.map(book => book.original))].sort(compareLanguageNames);
+  const [active, setActive] = useState<string[]>([]);
   const selectedInDisplayOrder = languages.filter(code => active.includes(code));
   const selectedLanguageNames = languageList.format(selectedInDisplayOrder.map(code => names.of(code) ?? code));
   const languageSummary = active.length > 1 ? selectedInDisplayOrder.join(" + ").toUpperCase() : active.length ? names.of(active[0]) : copy.allLanguages;
-  const [referenceFilter, setReferenceFilter] = useState(true);
   const preferredReference = prefs.srcLang;
-  const requiredReference = referenceFilter ? preferredReference : null;
-  const referenceName = preferredReference ? names.of(preferredReference) ?? preferredReference : "";
   const [libraryFilterUser, setLibraryFilterUser] = useState<string | null>(null);
   const hideSaved = Boolean(isSignedIn && userId && libraryFilterUser === userId);
-  const [originals, setOriginals] = useState(false);
   const [list, setList] = useState(false);
   const groupOptions = ["none", "language", "genre"] as const;
   type Grouping = typeof groupOptions[number];
-  const [groupChoice, setGroupChoice] = useState<Grouping | null>(null);
-  const [originalsGroup, setOriginalsGroup] = useState<Grouping>("language");
-  const grouping = originals ? originalsGroup : groupChoice ?? (active.length > 1 ? "language" : "none");
-  const changeGrouping = originals ? setOriginalsGroup : setGroupChoice;
+  const [groupChoice, changeGrouping] = useState<Grouping | null>(null);
+  const grouping = groupChoice ?? (active.length > 1 ? "language" : "none");
   const [sortBy, setSortBy] = useState<"title" | "author">("title");
   const alphabetical = useSortDirection(m.library);
   const groupLabels = {
     none: copy.noGrouping,
-    language: originals ? copy.originalLanguageGroup : copy.readingLanguage,
+    language: copy.originalLanguageGroup,
     genre: copy.byGenre,
   };
   function compareEntries(language: string) {
@@ -126,20 +116,16 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
   const [navigating, startNavigation] = useTransition();
   const opening = requesting || navigating;
   const [error, setError] = useState<"signInRequired" | "unavailable" | "openFailed" | "requestFailed" | "">("");
-  function isHiddenEdition(book: Book, code: string) {
-    return hideSaved && Boolean(library?.[book.id]?.[code]);
+  function isInLibrary(book: Book) {
+    return Boolean(isSignedIn && Object.keys(library?.[book.id] ?? {}).length);
   }
-  function readingLanguages(book: Book) {
-    return Object.keys(book.editions).filter(code => !isHiddenEdition(book, code));
-  }
-  function hasShelfEdition(book: Book, code: string, reference = requiredReference) {
-    const edition = book.editions[code];
-    return edition && (!originals || book.original === code)
-      && !isHiddenEdition(book, code) && (!reference || edition.references.includes(reference));
-  }
-  function matchingLanguages(book: Book, reference = requiredReference) {
-    const candidates = active.length ? active : Object.keys(book.editions);
-    return candidates.filter(code => hasShelfEdition(book, code, reference));
+  function toggleOriginal(code: string) {
+    const next = active.includes(code) ? active.filter(lang => lang !== code) : [...active, code];
+    setActive(next);
+    if (confirmed?.type === "catalog" && next.length && !next.includes(confirmed.book.original)) {
+      confirm(null);
+      setError("");
+    }
   }
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -148,32 +134,23 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       .some(value => value?.toLocaleLowerCase().includes(normalizedQuery))
   ) : books;
   const filtered = matchingBooks.flatMap(book => {
-    const matches = matchingLanguages(book);
-    const language = defaultReadingLanguage(book.editions, matches, preferredReference, prefs.tgtLang, book.original);
+    if (active.length && !active.includes(book.original)) return [];
+    if (hideSaved && isInLibrary(book)) return [];
+    const language = defaultReadingLanguage(book.editions, Object.keys(book.editions), preferredReference, prefs.tgtLang, book.original);
     if (!language) return [];
     return [{ book, language, title: book.editions[language].title }];
   }).sort(compareEntries(active.length === 1 ? active[0] : locale));
-  const referenceHidesMatches = Boolean(requiredReference && !filtered.length
-    && matchingBooks.some(book => matchingLanguages(book, null).length > 0));
-  const hiddenMatches = Boolean(normalizedQuery && !filtered.length && matchingBooks.some(book => Object.keys(book.editions).length));
-  const otherLanguages = hiddenMatches
-    ? languages.filter(code => !active.includes(code) && matchingBooks.some(book => hasShelfEdition(book, code)))
-    : [];
-  const originalHeading = (languageNames: string) => copy.originals.replace("{language}", languageNames);
+  const hiddenMatches = normalizedQuery && !filtered.length && matchingBooks.length > 0;
+  const literatureHeading = (languageNames: string) => copy.literature.replace("{language}", languageNames);
   const singleLanguage = active.length === 1 ? active[0] : "";
   type Shelf = { key: string; heading: string; language: string; entries: typeof filtered };
   let shelves: Shelf[];
   if (grouping === "language") {
     const shelfLanguages = active.length ? selectedInDisplayOrder : languages;
     shelves = shelfLanguages.flatMap(code => {
-      const entries = matchingBooks.flatMap(book => {
-        const edition = book.editions[code];
-        if (!hasShelfEdition(book, code)) return [];
-        return [{ book, language: code, title: edition.title }];
-      }).sort(compareEntries(code));
+      const entries = filtered.filter(({ book }) => book.original === code);
       if (!entries.length && code !== singleLanguage) return [];
-      const label = names.of(code) ?? code;
-      const heading = originals ? originalHeading(label) : label;
+      const heading = literatureHeading(names.of(code) ?? code);
       return [{ key: code, heading, language: code, entries }];
     });
   } else if (grouping === "genre") {
@@ -184,10 +161,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       entries: filtered.filter(({ book }) => genresOf(book).includes(genre)),
     }));
   } else {
-    let heading = copy.allBooks;
-    if (active.length) {
-      heading = originals ? originalHeading(selectedLanguageNames) : selectedLanguageNames;
-    }
+    const heading = active.length ? literatureHeading(selectedLanguageNames) : copy.allBooks;
     shelves = [{ key: "all", heading, language: singleLanguage, entries: filtered }];
   }
   function resolveReference(book: Book, reading: string, current?: string) {
@@ -204,12 +178,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       confirm(null);
       return;
     }
-    // With a saved reference, the card names the edition whose pair the reader is choosing.
-    const reading = preferredReference ? cardLanguage
-      : defaultReadingLanguage(book.editions, readingLanguages(book), null, prefs.tgtLang, book.original);
-    if (reading) {
-      confirm({ type: "catalog", book, cardLanguage, reading, reference: resolveReference(book, reading) });
-    }
+    confirm({ type: "catalog", book, cardLanguage, reading: cardLanguage, reference: resolveReference(book, cardLanguage) });
   }
   async function open() {
     if (opening || confirmed?.type !== "catalog") return;
@@ -253,7 +222,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
             <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={code => names.of(code) ?? code}
               source={{
                 label: copy.readingLanguage,
-                languages: rankedLanguages(readingLanguages(confirmed.book)),
+                languages: rankedLanguages(Object.keys(confirmed.book.editions)),
                 value: confirmed.reading,
                 onChange: code => {
                   confirm({ ...confirmed, reading: code, reference: resolveReference(confirmed.book, code, confirmed.reference) });
@@ -283,31 +252,19 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       <section aria-label={copy.booksLabel} className={`${readingGrid.pageContent} ${confirmed ? "pb-48" : ""}`}>
         <div className={style.languageFilterContainer}>
           <div role="group" aria-label={copy.languageFilters} className={style.languageFilter}>
-            <FittingLanguageOptions label={copy.catalogLanguageFilter} languages={languages} selected={active}
+            <FittingLanguageOptions label={copy.originalLanguageGroup} languages={languages} selected={active}
               name={code => names.of(code) ?? code} summary={languageSummary}
-              onToggle={code => setOverride(active.includes(code) ? active.filter(lang => lang !== code) : [...active, code])} />
-            {preferredReference && (
-              <ReadingFilterToggle label={copy.withReference.replace("{language}", referenceName)} pressed={referenceFilter}
-                onClick={() => {
-                  if (!referenceFilter && confirmed?.type === "catalog"
-                    && !confirmed.book.editions[confirmed.cardLanguage].references.includes(preferredReference)) {
-                    confirm(null);
-                    setError("");
-                  }
-                  setReferenceFilter(!referenceFilter);
-                }} />
-            )}
+              onToggle={toggleOriginal} />
           </div>
         </div>
         <div className={`${readingGrid.toolbarGap} mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}>
           <BookSearch query={query} onChange={setQuery} label={copy.searchCatalog} />
           <div className="flex flex-wrap items-center gap-2">
-            <ReadingFilterToggle label={copy.originalsOnly} pressed={originals} onClick={() => setOriginals(!originals)} />
             {isSignedIn && (
               <ReadingFilterToggle label={copy.hideLibraryBooks} pressed={hideSaved} disabled={!library}
                 onClick={() => {
                   setLibraryFilterUser(hideSaved ? null : userId ?? null);
-                  if (!hideSaved && confirmed?.type === "catalog" && library?.[confirmed.book.id]?.[confirmed.reading]) {
+                  if (!hideSaved && confirmed?.type === "catalog" && isInLibrary(confirmed.book)) {
                     confirm(null);
                   }
                 }} />
@@ -352,11 +309,11 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
               }
             >
               {entries.map(({ book: b, language, title }) => {
-                const saved = isSignedIn ? library?.[b.id]?.[language] : undefined;
+                const saved = isInLibrary(b);
                 const ribbon = saved && <span aria-hidden="true" className={style.libraryRibbon} title={copy.inLibrary} />;
                 const originalLabel = copy.originalLanguage.replace("{language}", names.of(b.original) ?? b.original);
                 const originalLanguage = <OriginalLanguageCode code={b.original} label={originalLabel} />;
-                const alternatePair = preferredReference && !referenceFilter && !b.editions[language].references.includes(preferredReference) && (
+                const alternatePair = preferredReference && !b.editions[language].references.includes(preferredReference) && (
                   <span className="mt-1 block"><LanguagePair reading={language} reference={resolveReference(b, language)} /></span>
                 );
                 return (
@@ -430,7 +387,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                       {list && (
                         <span className={style.rowLanguages}>
                           <span className="sr-only">{copy.readingEditions}: </span>
-                          {editionSlots.map(code => b.editions[code] && !isHiddenEdition(b, code) ? (
+                          {editionSlots.map(code => b.editions[code] ? (
                             <span key={code} className={getLangColors(code)?.text}>
                               <span aria-hidden="true">{code.toUpperCase()}</span>
                               <span className="sr-only">{names.of(code) ?? code} </span>
@@ -450,37 +407,14 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
             </ul>
           </ReadingShelf>
         ))}
-        {referenceHidesMatches ? (
+        {!filtered.length && (
           <div className="py-6">
-            <p role="status">{copy.noReferenceMatches.replace("{language}", referenceName)}</p>
-            <button type="button" className="mt-2 min-h-9 cursor-pointer text-sm text-index-blue underline underline-offset-4"
-              onClick={() => setReferenceFilter(false)}>
-              {selectedLanguageNames
-                ? copy.showAllEditionsIn.replace("{languages}", selectedLanguageNames)
-                : copy.showEditionsWithAnyReference}
-            </button>
-          </div>
-        ) : !filtered.length && (
-          <div className="py-6">
-            <p role="status">{otherLanguages.length
-              ? copy.availableIn.replace("{languages}", languageList.format(otherLanguages.map(code => names.of(code) ?? code)))
-              : hiddenMatches ? copy.hiddenSearchMatches : normalizedQuery ? copy.noSearchResults : hideSaved ? copy.emptyLibraryFilter : copy.empty}</p>
-            {otherLanguages.length > 0 ? (
-              <div className="mt-2 flex flex-wrap gap-x-4">
-                {otherLanguages.map(code => (
-                  <button key={code} type="button" className="min-h-9 cursor-pointer text-sm text-index-blue underline underline-offset-4"
-                    onClick={() => setOverride([...active, code])}>
-                    {copy.showEdition.replace("{language}", names.of(code) ?? code)}
-                  </button>
-                ))}
-              </div>
-            ) : hiddenMatches ? (
+            <p role="status">{hiddenMatches ? copy.hiddenSearchMatches : normalizedQuery ? copy.noSearchResults : hideSaved ? copy.emptyLibraryFilter : copy.empty}</p>
+            {hiddenMatches ? (
               <button type="button" className="mt-2 min-h-9 cursor-pointer text-sm text-index-blue underline underline-offset-4"
                 onClick={() => {
-                  setOverride([]);
-                  setOriginals(false);
+                  setActive([]);
                   setLibraryFilterUser(null);
-                  setReferenceFilter(false);
                 }}>
                 {copy.showAllMatches}
               </button>

@@ -19,9 +19,12 @@ import { partOfSpeechLabel } from "@/app/i18n/partOfSpeech";
 
 // Keep both the clicked form and the dictionary lemma for display and bookmark creation.
 export type DefineEntry = {
+  senseKey?: string | null;
   form: string;
   posForm: string;
   ipaForm: string;
+  learningIndex?: number | null;
+  learningIpa?: string | null;
 
   lemma: string;
   posLemma: string;
@@ -140,7 +143,8 @@ function UsageDropdown({ children }: { children: React.ReactNode }) {
   </div>;
 }
 
-export function UsageDetails({ entry, tgtLang, readingFontClass, collapsible = false }: {
+export function UsageDetails({ entry, tgtLang, readingFontClass, collapsible = false, title }: {
+  title?: string;
   collapsible?: boolean;
   entry: ExplainEntry;
   tgtLang: string;
@@ -167,5 +171,5 @@ export function UsageDetails({ entry, tgtLang, readingFontClass, collapsible = f
   </div>;
 
   if (collapsible) return <UsageDropdown>{content}</UsageDropdown>;
-  return <EntrySection title={m.vocabulary.usage}>{content}</EntrySection>;
+  return <EntrySection title={title ?? m.vocabulary.usage}>{content}</EntrySection>;
 }

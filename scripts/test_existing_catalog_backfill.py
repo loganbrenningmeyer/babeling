@@ -101,7 +101,10 @@ class EntryPointTest(unittest.TestCase):
         build.save(base/"layout.json", {"sha256":checksum})
         row = dict(id="sample", source="en", input_path=str(epub), bundle=str(base), missing=["fr"])
         stack.enter_context(patch.object(backfill, "inventory", return_value=([row],{})))
-        stack.enter_context(patch.object(backfill, "live_catalog", return_value={}))
+        release = self.temp / "release"
+        build.save(release / "production/verification.json", {"books": 1})
+        stack.enter_context(patch.object(backfill, "RELEASE", release))
+        stack.enter_context(patch.object(backfill, "live_catalog", return_value={"books": 1}))
         stack.enter_context(patch.object(backfill, "OUTPUT", self.out))
         self.api = Provider()
         stack.enter_context(patch.object(build.luna_translation, "client", return_value=self.api))

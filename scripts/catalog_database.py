@@ -158,11 +158,16 @@ def publish(db, out, filename, user_id=None, *, edition_revision=None):
     if user_id is not None and db.get(AppUser, user_id) is None:
         raise ValueError(f"No app user with ID {user_id}")
 
+    page_builder = edition_pages
+    if kind == "epub" and any(block.get("display") for page in layout["pages"] for block in page["blocks"]):
+        from catalog_epub_display import formatted_pages
+        page_builder = formatted_pages
+
     documents = {}
     for lang in manifest["languages"]:
         pages = [(number, physical, blocks,
                   "\n\n".join(b["text"] for b in blocks if b["type"] == "text" and b.get("text")))
-                 for number, physical, blocks in edition_pages(out, layout, original, lang)]
+                 for number, physical, blocks in page_builder(out, layout, original, lang)]
         full_text = "\n\n".join(p[3] for p in pages if p[3])
         # A generated edition has its own layout and immutable build identity.
         edition_hash = digest(f"catalog-v1:{identity}:{lang}")

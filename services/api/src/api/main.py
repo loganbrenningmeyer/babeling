@@ -18,6 +18,7 @@ from api.routes import (
     page_translations,
     pdf_demo,
     pronounce,
+    reader_dictionary,
     read_progress,
     translate,
     user_preferences,
@@ -34,7 +35,8 @@ if mirror:
     if config.is_file():
         manifest = Path(config.read_text(encoding="utf-8").strip()).expanduser().resolve()
         if manifest.name == "releases.json" and manifest.is_relative_to(Path(mirror).resolve()):
-            os.environ["CATALOG_BUCKET_RELEASES"] = manifest.read_text(encoding="utf-8")
+            from api.services.catalog_storage import load_mirror_releases
+            load_mirror_releases(Path(mirror).resolve(), manifest)
 
 print("Initializing FastAPI...", flush=False)
 app = FastAPI()
@@ -57,10 +59,22 @@ app.add_middleware(
 # Apply legacy schema compatibility / mount API routers
 # -------------------------
 ensure_database_compatibility()
+# The dictionary inspector is a local diagnostic, including unpublished rebuilds.
+if not os.getenv("RAILWAY_ENVIRONMENT_ID") and os.environ["CORS_ORIGINS"].startswith(("http://localhost:", "http://127.0.0.1:")):
+    from api.routes import dictionary
+    from babeling_nlp import define
+
+    # A git-ignored symlink lets a local reader test a build across reloads.
+    local_dictionary = Path(__file__).resolve().parents[4] / "data/reader-local.sqlite"
+    if local_dictionary.is_file():
+        define.DB_PATH = local_dictionary.resolve()
+    app.include_router(dictionary.router)
+
 app.include_router(catalog.router)
 app.include_router(gutenberg_search.router)
 app.include_router(align.router)
 app.include_router(annotate.router)
+app.include_router(reader_dictionary.router)
 app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(glossary_items.router)

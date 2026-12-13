@@ -1,0 +1,74 @@
+.card {
+  margin-top: 0.65rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  font-size: 1rem;
+  line-height: 1.45;
+  display: grid;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.card :global(.prose) {
+  font-size: inherit;
+}
+.meaning {
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--border);
+}
+.meaning strong + i,
+.meaning small {
+  margin-inline-start: 0.4rem;
+}
+.meaning i,
+.meaning small {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+.link {
+  color: var(--index-blue);
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18rem;
+}
+.action {
+  padding: 0.6rem 0.8rem;
+  color: var(--index-blue);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--index-blue) 7%, transparent);
+}
+.action:hover {
+  background: color-mix(in srgb, var(--index-blue) 14%, transparent);
+}
+.meaning[data-match] {
+  border-inline-start: 3px solid var(--index-blue);
+  background: color-mix(in srgb, var(--index-blue) 6%, transparent);
+  padding: 0.45rem 0.65rem;
+}
+.matchLabel {
+  font: 600 0.77rem var(--font-mono);
+  color: var(--index-blue);
+  margin-inline-start: 0.75rem;
+}
+
+.card {
+  min-width: 0;
+  grid-column: 1;
+  align-self: start;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  text-align: start;
+  color: var(--foreground);
+}
+.card button:enabled {
+  cursor: pointer;
+}
+.card button:disabled {
+  opacity: 0.45;
+}
+.action {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}

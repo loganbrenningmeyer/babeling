@@ -174,7 +174,7 @@ function Passage({
       }}
     >
       {fixed && !positioned && (
-        <p className={css.hint}>This rotated page opens in reflow.</p>
+        <p className={css.hint}>This page opens in reflow to keep the text readable.</p>
       )}
       {!page.srcText && (
         <p className={css.hint}>This page contains artwork only.</p>

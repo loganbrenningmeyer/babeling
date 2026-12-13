@@ -24,6 +24,8 @@ def paragraph_errors(source, target):
         ns += len(left)
         nt += len(right)
         key = f'p{source.par_id+1}s{s.sent_id+1}'
+        if s.source.strip() and not t.target.strip():
+            yield f'{key}: Empty translation slot. Restore all content, including standalone punctuation.'
         if set(re.findall(r"\bp[1-9]\d*s[1-9]\d*\b", t.target)) - set(re.findall(r"\bp[1-9]\d*s[1-9]\d*\b", s.source)):
             yield f'{key}: the target includes an internal sentence identifier absent from its source. Return only the translation.'
         if s.source.strip() in ("—", "–") and right:
@@ -109,6 +111,16 @@ def copied_prose(source, target, src, tgt):
     for s, t in zip(source.sentences, target.sentences, strict=True):
         tokens = lexical_words(s.source)
         if len(tokens) >= 10 and tokens == lexical_words(t.target):
+            # Preserve ciphers, enumerated quoted terms, and annotated
+            # foreign proverbs. Quotation marks alone never excuse prose.
+            if len(tokens) >= 20 and all(len(w) == 1 and w.isalpha() for w in tokens):
+                continue
+            if re.fullmatch(r"(?:[‘«“]\w+(?: \w+)?[,.;]?[’»”][,.; ]*){4,}", s.source.strip()):
+                continue
+            following = next((a.source for a in source.sentences if a.sent_id == s.sent_id + 1), "")
+            if (re.match(r"^\{\d+\}\s+", s.source) and re.fullmatch(
+                    r"[–—-]\s*(?:proverbe|proverbio|proverb|Sprichwort)\s+\w+\.?", following, re.I)):
+                continue
             distinctive = set(tokens)
             if len((distinctive & left) - right) >= 3 and len((distinctive & right) - left) <= 1:
                 yield f'p{source.par_id+1}s{s.sent_id+1} repeats the entire source-language sentence. Translate its words here.'
@@ -163,10 +175,20 @@ def request_review(prompt, payload, schema, name):
     return json.loads(response.output_text)
 
 
+def grounded_excerpt(finding, target):
+    excerpt = " ".join(finding["excerpt"].split())
+    return bool(excerpt and excerpt in " ".join(target.split()))
+
+
+def withdrawn_claim(evidence):
+    return bool(re.search(r"(?:^|[.!?;]\s+)(?:no coverage error|no meaning is missing or added|not a duplicated translation)\.?$", evidence.strip(), re.I))
+
+
 def confirmed_finding(payload, key, src, tgt, claim, adjacent_to=()):
     """Independently check the named slot before granting permission to rewrite it."""
     schema = {"type": "object", "properties": {"contradiction": {"type": "boolean"},
-              "evidence": {"type": "string"}}, "required": ["contradiction", "evidence"],
+              "excerpt": {"type": "string"}, "evidence": {"type": "string"}},
+              "required": ["contradiction", "excerpt", "evidence"],
               "additionalProperties": False}
     prompt = (f"Check {src} to {tgt} passage data independently. Only judge {key}. "
               "Compare both original and translated neighbors. Could this line reasonably stand "
@@ -174,14 +196,28 @@ def confirmed_finding(payload, key, src, tgt, claim, adjacent_to=()):
               "licensed by the translated antecedent, setting, and politeness forms. Read the preceding exchange before deciding if a paraphrase is equivalent. A neighbor is faulty "
               "only if its own target adds, loses or misassigns a specific clause. A quoted excerpt "
               "or another slot being incorrect is insufficient. Answer true only for a demonstrable "
-              "contradiction and identify the missing or extra meaning under this exact key.")
+              "contradiction and identify the missing or extra meaning under this exact key. "
+              "For a contradiction copy the relevant target words verbatim into excerpt, including "
+              "the closest surviving wording for an omission. Never quote a hypothetical alternative.")
     if adjacent_to:
         prompt += (" This is an unchanged neighbor. Confirm only content displaced across a boundary with "
                    "one of these repaired keys: " + ", ".join(sorted(adjacent_to)) +
                    ". Name the partner and the specific shared or displaced clause. An unrelated stylistic "
                    "or grammatical concern in this neighbor cannot establish displacement.")
     result = request_review(prompt, {"passage": payload, "claim_to_verify": claim}, schema, "confirm_slot")
-    return result["evidence"].strip() if result["contradiction"] else ""
+    if not result["contradiction"] or withdrawn_claim(result["evidence"]):
+        return ""
+    if "excerpt" in result and not grounded_excerpt(result, payload[key][1]):
+        # One fresh read, without the ungrounded claim. Never let an invented
+        # quotation or a different draft authorize a change.
+        result = request_review(prompt + " Ignore prior claims. Recheck the current key alone "
+                                "in context and copy a literal substring of its translation.",
+                                {"passage": payload, "key": key}, schema, "confirm_slot")
+        if not result["contradiction"] or withdrawn_claim(result["evidence"]):
+            return ""
+        if not grounded_excerpt(result, payload[key][1]):
+            raise ValueError(f"{key}: review cites text absent from the current translation")
+    return result["evidence"].strip()
 
 
 NEGATIVE_REPLY = {"en": "no", "es": "no", "it": "no", "fr": "non", "de": "nein"}
@@ -510,9 +546,10 @@ def review_repair(request, edition, changed, src, tgt, *, quotation_only=False, 
         "type": "object",
         "properties": {
             "key": {"type": "string", "enum": reported_keys},
+            "excerpt": {"type": "string"},
             "evidence": {"type": "string"},
         },
-        "required": ["key", "evidence"],
+        "required": ["key", "excerpt", "evidence"],
         "additionalProperties": False,
     }
     schema = {
@@ -521,6 +558,9 @@ def review_repair(request, edition, changed, src, tgt, *, quotation_only=False, 
         "required": ["issues"],
         "additionalProperties": False,
     }
+    prompt += (" For each issue copy verbatim into excerpt the exact affected target words "
+               "under that key, or the adjacent surviving target words for an omission. "
+               "Do not flag supported repetition, valid paraphrases or stylistic alternatives.")
     result = request_review(prompt, payload, schema, "coverage_review")
     issues = {}
     for finding in result['issues']:
@@ -529,6 +569,12 @@ def review_repair(request, edition, changed, src, tgt, *, quotation_only=False, 
             raise ValueError('Invalid bilingual coverage review finding.')
         pid = int(key[1:key.index('s')])-1
         evidence = finding["evidence"]
+        if withdrawn_claim(evidence):
+            continue
+        if "excerpt" in finding and not grounded_excerpt(finding, payload[key][1]):
+            evidence = confirmed_finding(payload, key, src, tgt, evidence)
+            if not evidence:
+                continue
         if check_edges and editable is not None and key not in editable:
             context = {f"p{p+1}s{s+1}": [left, right] for p, s, left, right in slots}
             evidence = confirmed_finding(context, key, src, tgt, evidence, adjacent_to=editable)
@@ -581,6 +627,12 @@ def passage_candidates(request, edition):
         if (len(source) >= 3 and len(target) >= len(source) + 3
                 and target[:len(source)] == source):
             focus.add(key)
+    # Ask for contextual evidence when a long line collapses to a stray
+    # token or a short interjection absorbs a neighboring clause.
+    for i, (key, source, target) in enumerate(rows):
+        if ((len(source) >= 8 and len(target) <= 2)
+                or (len(source) <= 2 and len(target) >= 11)):
+            focus.update(row[0] for row in rows[max(0, i-1):i+2])
     # A substantial clause may have crossed a sentence boundary in either direction.
     for first, second in zip(rows, rows[1:]):
         for short, long in ((first, second), (second, first)):

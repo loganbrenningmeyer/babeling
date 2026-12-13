@@ -4,7 +4,7 @@ import re
 TITLE = {
     "fr": r"Mr|Mrs|Mlle|Mme|M|Dr",
     "it": r"Dott|Dr|Sig|Prof",
-    "es": r"Sr|Sra|Srta|Dr|Dña|Ud",
+    "es": r"Excmo|Excma|Sr|Sra|Srta|Dr|Dña|Ud",
     "en": r"Mr|Mrs|Ms|Dr|Prof",
     "de": r"Hr|Fr|Dr|Prof",
 }
@@ -42,6 +42,35 @@ def refine(request, raw, lang):
                 cuts.add(match.end())
             for match in re.finditer(r"\?\s*¡[^!?¿¡\n]+!\s+(?=[A-ZÁÉÍÓÚÜÑ])", text):
                 cuts.add(match.end())
+            # Split dates and titles create untranslatable fragments such as RR.
+            for match in re.finditer(r"\b(?:(?:ant\.\s*(?:de\s+)?|antes de\.\s*)J\.\s*C\.|VV\.\s*RR\.|V\.\s*E\.)", text, re.I):
+                cuts = {c for c in cuts if not match.start() < c < match.end()}
+            for match in re.finditer(r"\bV\.\s+(?=[a-záéíóúñü])", text):
+                cuts.discard(match.end())
+        if lang == "en":
+            # In “Go! ’Tis time” the apostrophe starts the second sentence.
+            for match in re.finditer(r"(?<=[.!?])\s+([’'])\s*(?=(?:Tis|Twas|Twill|Twould)\b)", text):
+                if any(match.start() < c <= match.end() for c in cuts):
+                    cuts = {c for c in cuts if not match.start() < c <= match.end()}
+                    cuts.add(match.start(1))
+        if lang == "de":
+            for match in re.finditer(r"\b[IVXLCDM]+\.\s+(?=Jahrhundert\w*\b)", text, re.I):
+                cuts.discard(match.end())
+        # A segmentation cut before the subject of a short question can
+        # leave a single pronoun with no standalone equivalent in another language.
+        if lang in ("de", "fr"):
+            subject = (r"(?:du|ihr|Sie|er|sie|es|wir)" if lang == "de"
+                       else r"(?:Votre|Son|Sa)\s+(?:Éminence|Altesse|Majesté|Excellence)")
+            for match in re.finditer(r"(?<=[^\W\d_])\s+(?=" + subject + r"\s*\?)", text):
+                cuts.discard(match.end())
+        if lang == "es":
+            for match in re.finditer(r"\bVV\.\s*RR\.\s*(?=[a-záéíóúñü!?])", text):
+                cuts.discard(match.end())
+        # Keep orphan opening punctuation with its clause within this paragraph.
+        ordered = sorted(cuts)
+        for a, b in zip(ordered, ordered[1:]):
+            if re.fullmatch(r"[¡¿«“„‘]+", text[a:b].strip()):
+                cuts.discard(b)
         if cuts == {i - starts[0] for i in starts}:
             continue
         bounds = sorted(cuts) + [len(text)]

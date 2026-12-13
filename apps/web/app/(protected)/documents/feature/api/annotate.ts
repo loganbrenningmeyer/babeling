@@ -23,8 +23,11 @@ function toDomainDTO(d: AnnotateDomainData): AnnotateDomainDataDTO {
 function toDefinition(data: AnnotateDefinitionDataDTO) {
   return {
     form: data.form,
+    senseKey: data.sense_key,
     posForm: data.pos_form,
     ipaForm: data.ipa_form,
+    learningIndex: data.learning_index,
+    learningIpa: data.learning_ipa,
     lemma: data.lemma,
     posLemma: data.pos_lemma,
     ipaLemma: data.ipa_lemma,
@@ -36,7 +39,10 @@ function toDefinition(data: AnnotateDefinitionDataDTO) {
   };
 }
 
-type PreviewHandler = (definition: AnnotateResponse["definition"]) => void;
+type PreviewHandler = (
+  definition: AnnotateResponse["definition"],
+  usage?: AnnotateResponse["usage"],
+) => void;
 
 async function readCard(response: Response, onPreview: PreviewHandler): Promise<AnnotateResponseDTO> {
   if (!response.body) throw new Error("Missing annotation response");
@@ -49,12 +55,12 @@ async function readCard(response: Response, onPreview: PreviewHandler): Promise<
       buffer += value;
       let newline: number;
       while ((newline = buffer.indexOf("\n")) !== -1) {
-        const event: AnnotateResponseDTO | { preview: AnnotateDefinitionDataDTO } | { error: string } =
+        const event: AnnotateResponseDTO | { preview: AnnotateDefinitionDataDTO; usage?: AnnotateResponseDTO["usage"] } | { error: string } =
           JSON.parse(buffer.slice(0, newline));
         buffer = buffer.slice(newline + 1);
         if ("error" in event) throw new Error(event.error);
         if ("definition" in event) return event;
-        onPreview(toDefinition(event.preview));
+        onPreview(toDefinition(event.preview), event.usage);
       }
     }
   } finally {
@@ -69,11 +75,13 @@ async function readCard(response: Response, onPreview: PreviewHandler): Promise<
 export async function annotate(args: AnnotateArgs, onPreview?: PreviewHandler): Promise<AnnotateResponse> {
   // Send the selected page-wide target index and the link map for the displayed panes.
   const body: AnnotateRequestDTO = {
+    dictionary_first: args.dictionaryFirst,
     src_lang: args.srcLang,
     tgt_lang: args.tgtLang,
     src: toDomainDTO(args.src),
     tgt: toDomainDTO(args.tgt),
     tgt_to_src: args.tgtToSrc,
+    selection_ids: args.selectionIds,
     partner_ids: args.partnerIds,
     tgt_idx: args.tgtIdx,
   };

@@ -125,8 +125,10 @@ def coordinator_runtimes():
             runtimes[ROOT / 'work/catalog-parser-backfill-v2/bundles'] = parts[0]
         elif any(Path(arg).name == 'existing_catalog_backfill.py' for arg in parts) and 'run' in parts:
             runtimes[ROOT / 'work/catalog-existing-backfill/bundles'] = parts[0]
+        elif any(Path(arg).name == 'resume_expansion20b.py' for arg in parts) and 'run' in parts:
+            runtimes[ROOT / 'work/expansion20b/bundles'] = parts[0]
         elif any(Path(arg).name == 'expand_catalog.py' for arg in parts) and 'run' in parts:
-            folder = 'expansion20' if '--first20' in parts else 'expansion40'
+            folder = 'expansion20b' if '--second20' in parts else 'expansion20' if '--first20' in parts else 'expansion40'
             runtimes[ROOT / 'work' / folder / 'bundles'] = parts[0]
     return runtimes
 
@@ -199,7 +201,7 @@ def backfill_sources():
 
 def dashboard(screen, backfill=False, migration=False, expansion=False):
     if expansion:
-        run = ROOT / ("work/expansion20" if expansion == 20 else "work/expansion40")
+        run = ROOT / ("work/expansion20b" if expansion == "second" else "work/expansion20" if expansion == 20 else "work/expansion40")
         baseline = []
         names = {}
         for item in json.loads((run / "selection.json").read_text()):
@@ -280,6 +282,8 @@ def dashboard(screen, backfill=False, migration=False, expansion=False):
         status = "Build complete" if finished == len(all_rows) else ", ".join(problems) or "Running"
         runtime = runtimes.get(run / "bundles") or (main.summary[0] if main.summary else "—")
         heading = "CATALOG EXPANSION" if expansion else "CORRECTED CATALOG" if migration else "EXISTING CATALOG BACKFILL" if backfill else "EPUB CATALOG"
+        if expansion == "second":
+            heading += " · SECOND 20"
         put(0, f"{heading}   {status}   |   Runtime {runtime}", curses.A_BOLD)
         live = [r for r in all_rows if r.heartbeat]
         if live:
@@ -355,6 +359,7 @@ def dashboard(screen, backfill=False, migration=False, expansion=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--second20", dest="expansion", action="store_const", const="second")
     group.add_argument("--expansion20", dest="expansion", action="store_const", const=20, help="Watch the first 20 books")
     group.add_argument("--expansion", action="store_const", const=40, help="Watch the 40-book all-pairs expansion")
     parser.add_argument("--backfill", action="store_true", help="Watch missing pairs for the published 50 titles")

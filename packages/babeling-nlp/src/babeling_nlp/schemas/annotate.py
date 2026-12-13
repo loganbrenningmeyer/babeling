@@ -8,6 +8,8 @@ class ExplainExample(BaseModel):
 
 # Gemini returns a selected lemma / pronunciation and an explanation in context.
 class ExplainDefineOut(BaseModel):
+    sense_id: str
+    learning_form: str
     lemma: str
     pos_lemma: str
     pos_form: str

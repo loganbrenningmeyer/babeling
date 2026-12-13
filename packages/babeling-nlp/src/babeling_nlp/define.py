@@ -1,50 +1,10 @@
-import os
 import json
+import os
 import re
 import sqlite3
-from sqlite3 import Cursor
+from contextlib import closing
 from pathlib import Path
-from typing import Any
-
-"""
-[Database Format]
-
-[Forms]
-dict_forms(
-  lang   TEXT,
-  form   TEXT,   -- surface form: "accueils", "suis", "reading"
-  lemma  TEXT    -- base form: "accueil", "être", "read"
-)
-
-('fr', 'accueils', 'accueil')
-('fr', 'suis', 'être')
-('fr', 'suis', 'suivre')
-('en', 'reading', 'read')
-
-[Entries]
-dict_entries(
-  lang        TEXT,
-  lemma       TEXT,
-  pos         TEXT,   -- "noun", "verb", etc.
-  ipa         TEXT,   -- one canonical IPA
-  senses_json TEXT,   -- JSON list of senses
-  raw_json    TEXT    -- optional, for debugging
-)
-
-PRIMARY KEY (lang, lemma, pos)
-
-senses = [
-  {
-    "gloss": "Cérémonie ou prestation réservée à un nouvel arrivant...",
-    "tags": [],
-    "examples": []
-  },
-  {
-    "gloss": "Lieu où sont accueillies les personnes.",
-    "tags": []
-  }
-]
-"""
+from sqlite3 import Cursor
 
 DB_PATH = Path(os.environ.get("DEFINITIONS_DB_PATH", "/mnt/data/definitions.sqlite"))
 
@@ -53,10 +13,7 @@ def get_lemmas(word: str, lang: str, cur: Cursor) -> list[str]:
     """
     Return the original word first / append any distinct lemmas from dict_forms.
     """
-    cur.execute(
-        "SELECT lemma FROM dict_forms WHERE lang=? AND form=?",
-        (lang, word)
-    )
+    cur.execute("SELECT lemma FROM dict_forms WHERE lang=? AND form=?", (lang, word))
     lemmas = [row[0] for row in cur.fetchall()]
 
     out = []
@@ -67,146 +24,146 @@ def get_lemmas(word: str, lang: str, cur: Cursor) -> list[str]:
     return out
 
 
-def get_lemma_entries(lemmas: list[str], lang: str, cur: Cursor, max_senses: int | None = 10) -> list[dict]:
-    """
-    Returns definition info for the possible lemmas / lang for use
-    in determining the proper lemma / POS in the context of the text
-    """
-    cur.execute(
-        f"""
-        SELECT lemma, pos, senses_json, gloss_lang
-        FROM dict_entries
-        WHERE lang=? AND lemma IN ({','.join('?' for _ in lemmas)})
-        """,
-        [lang, *lemmas]
-    )
-    rows = cur.fetchall()
+def get_definition_candidates(
+    word: str, lang: str, *, max_senses: int | None = 10
+) -> list[dict]:
+    with closing(
+        sqlite3.connect(DB_PATH.resolve().as_uri() + "?mode=ro", uri=True)
+    ) as db:
+        return lookup_candidates(db.cursor(), word, lang, max_senses)
 
+
+def selection_candidates(form: str, words: list[str], lang: str) -> list[dict]:
+    """Prefer whole expressions, retaining lexical candidates for inflected groups."""
+    with closing(sqlite3.connect(DB_PATH.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        cur = db.cursor()
+        entries = lookup_candidates(cur, form, lang, 10)
+        # Bound prompt size on long alignment groups. Keep distinct homograph records.
+        components = list(dict.fromkeys(w for w in words if any(c.isalpha() for c in w)))
+        for word in components[:8]:
+            for entry in lookup_candidates(cur, word, lang, 10):
+                # A component's surface IPA does not describe the whole selection.
+                component = {**entry, "direct": False, "form_ipa": None}
+                if component not in entries and entry not in entries:
+                    entries.append(component)
+        return entries
+
+
+def lookup_candidates(
+    cur: Cursor, word: str, lang: str, max_senses: int | None = None
+) -> list[dict]:
+    key = word.lower()
+    if cur.execute("PRAGMA user_version").fetchone()[0] != 3:
+        raise ValueError("Expected a V3 dictionary (SQLite user_version=3)")
+    lemmas = get_lemmas(key, lang, cur)
+
+    links = {
+        (lemma, pos): ipa
+        for lemma, pos, ipa in cur.execute(
+            "SELECT lemma,pos,ipa FROM dict_form_entries WHERE lang=? AND form=?",
+            (lang, key),
+        )
+    }
+    rows = cur.execute(
+        f"""SELECT lemma,spelling,pos,gloss_lang,source_id,ipa,senses_json
+            FROM dict_entries WHERE lang=? AND lemma IN ({",".join("?" for _ in lemmas)})
+            ORDER BY lemma,pos,gloss_lang,source_id""",
+        [lang, *lemmas],
+    ).fetchall()
+    matched = {base for base, _, pos, *_ in rows if (base, pos) in links}
     entries = []
-    for lemma, pos, senses_json, gloss_lang in rows:
-        # -------------------------
-        # Limit entry glosses to max_senses
-        # -------------------------
-        senses = json.loads(senses_json)
-        glosses = [s["gloss"] for s in senses[:max_senses]]
-
-        entries.append({
-            "lemma": lemma,
-            "pos": pos,
-            "glosses": glosses,
-            "gloss_lang": gloss_lang
-        })
-    
+    seen = set()
+    for base, spelling, pos, edition, source, ipa, raw in rows:
+        direct = base == key
+        # Participles can be indexed as adjectives under a verb headword.
+        participle = base not in matched and pos == "verb" and (base, "adj") in links
+        if not direct and (base, pos) not in links and not participle:
+            continue
+        # Sentence-initial capitals can still denote a common word.
+        if word.islower() and spelling != base and lang != "de":
+            continue
+        senses = []
+        for sense in json.loads(raw):
+            signature = (
+                spelling,
+                pos,
+                edition,
+                ipa,
+                sense["gloss"],
+                tuple(sense.get("tags", [])),
+            )
+            if signature in seen:
+                continue
+            seen.add(signature)
+            item = {
+                "id": f"{edition}:{source}:{sense['ordinal']}",
+                "gloss": sense["gloss"],
+            }
+            if sense.get("tags"):
+                item["tags"] = sense["tags"]
+            senses.append(item)
+        if senses:
+            entries.append(
+                {
+                    "lemma": spelling,
+                    "pos": pos,
+                    "gloss_lang": edition,
+                    "senses": senses[:max_senses],
+                    "ipa": ipa,
+                    "form_ipa": links.get((base, pos)),
+                    "direct": direct,
+                }
+            )
+    # Native homograph records provide a sense-to-sound mapping that some
+    # translated editions lose. Show it to the selector only where it matters.
+    variants = {}
+    for entry in entries:
+        if is_valid_ipa(entry["ipa"]):
+            variants.setdefault((entry["lemma"], entry["pos"]), set()).add(
+                entry["ipa"].replace(".", "")
+            )
+    for entry in entries:
+        if (
+            entry["gloss_lang"] == lang
+            and is_valid_ipa(entry["ipa"])
+            and len(variants[(entry["lemma"], entry["pos"])]) > 1
+        ):
+            entry["headword_ipa"] = entry["ipa"]
+    entries.sort(key=lambda e: (not e["direct"], e["lemma"] != word))
     return entries
 
 
-def get_definition_candidates(word: str, lang: str, *, max_senses: int | None = 10) -> list[dict]:
-    """
-    Given a word / lang, gets definition info for all candidate lemmas 
-    that map to the word
+def model_candidates(candidates: list[dict], reference: str) -> list[dict]:
+    """Keep source identity and pronunciation together through the model round trip."""
+    ordered = sorted(candidates, key=lambda e: e["gloss_lang"] != reference)
+    return [{**e, "senses": e["senses"][:10]} for e in ordered]
 
-    Returns:
-        candidates (list[dict]): List of definition info for each candidate lemma
-            - {"lemma": str, "pos": str, "glosses": list[str], "gloss_lang": str}
-    """
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
 
-    word = word.lower()
-
-    # -------------------------
-    # Determine lemma(s)
-    # -------------------------
-    lemmas = get_lemmas(word, lang, cur)
-
-    # -------------------------
-    # Get candidate definition info
-    # -------------------------
-    candidates = get_lemma_entries(lemmas, lang, cur, max_senses)
-
-    return candidates
-
+def prompt_candidates(candidates: list[dict]) -> list[dict]:
+    return [
+        {k: v for k, v in e.items() if k not in ("ipa", "form_ipa", "direct")}
+        for e in candidates
+    ]
 
 
 def dictionary_preview(candidates: list[dict], reference_lang: str) -> dict | None:
     """Return only dictionary fields shared by every possible reading."""
+
     def agreed(values):
         values = {(value or "").strip() for value in values}
         return values.pop() if len(values) == 1 else ""
 
     lemma = agreed(entry["lemma"] for entry in candidates)
     pos = agreed(entry["pos"] for entry in candidates)
-    gloss = ""
-    if all(entry["gloss_lang"] == reference_lang and entry["glosses"] for entry in candidates):
-        gloss = agreed(gloss for entry in candidates for gloss in entry["glosses"])
-    if lemma or pos or gloss:
-        return {"lemma": lemma, "pos_form": pos, "pos_lemma": pos, "gloss": gloss}
+    # Filtered candidates may omit alternatives. Wait for contextual gloss selection.
+    if lemma or pos:
+        return {"lemma": lemma, "pos_form": pos, "pos_lemma": pos, "gloss": ""}
     return None
 
 
-def get_lemma_ipa(lemma: str, pos: str, lang: str) -> str:
-    """Look up pronunciation for the selected lemma / part of speech."""
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    cur.execute(
-        """
-        SELECT ipa
-        FROM dict_entries
-        WHERE lang=? AND lemma=? AND pos=?
-        """,
-        (lang, lemma, pos)
-    )
-    row = cur.fetchone()
-
-    if row and row[0]:
-        ipa = row[0]
-        return ipa if is_valid_ipa(ipa) else None
-    else:
-        return None
+IPA_LETTER_RE = re.compile(r"[a-zæŋœøɐ-ʯ]", re.IGNORECASE)
 
 
-def get_form_ipa(form: str, lang: str, lemma: str | None = None, pos: str | None = None) -> str | None:
-    """
-    Return IPA for a surface form if available in dict_form_entries.
-    If lemma/pos are provided, the lookup is constrained; otherwise returns
-    the first IPA found for the (lang, form).
-    """
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-
-    form = form.lower()
-
-    if lemma and pos:
-        cur.execute(
-            """
-            SELECT ipa
-            FROM dict_form_entries
-            WHERE lang=? AND form=? AND lemma=? AND pos=?
-            """,
-            (lang, form, lemma, pos)
-        )
-    else:
-        cur.execute(
-            """
-            SELECT ipa
-            FROM dict_form_entries
-            WHERE lang=? AND form=?
-            LIMIT 1
-            """,
-            (lang, form)
-        )
-
-    row = cur.fetchone()
-
-    if row and row[0]:
-        ipa = row[0]
-        return ipa if is_valid_ipa(ipa) else None
-    else:
-        return None
-
-
-IPA_LETTER_RE = re.compile(r"[a-zɑæʃʒŋœøɥɲ]", re.IGNORECASE)
 def is_valid_ipa(ipa: str) -> bool:
     if not ipa:
         return False

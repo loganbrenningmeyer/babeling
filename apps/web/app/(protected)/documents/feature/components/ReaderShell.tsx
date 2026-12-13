@@ -3,7 +3,7 @@
 import { useAuth } from "@clerk/nextjs";
 import { useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PageTurns } from "@/app/components/PageTurns";
-import { ChevronDown, ChevronLeft, ChevronRight, LoaderCircle, Volume2, VolumeOff, Opacity, ScanText, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose } from "lucide-react";
+import { ChevronDown, LoaderCircle, Volume2, VolumeOff, Opacity, ScanText, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose } from "lucide-react";
 
 import type { LoadedDocumentImage, SavedPage } from "../types/document";
 import type { TranslateResponse } from "../types/translate";
@@ -21,6 +21,9 @@ import layout from "./Reader/ReaderLayout.module.css";
 import { PassageReveal } from "./Reader/PassageLoading";
 import { TextSurface } from "@/app/components/TextSurface";
 import { InlineAnnotation } from "./Annotate/InlineAnnotation";
+import { DictionaryCard } from "./Annotate/DictionaryCard";
+import { useDictionaryPage } from "../hooks/useDictionaryPage";
+import { readerFonts } from "@/lib/reader-font";
 import type { DefineEntry, ExplainEntry } from "./Annotate/AnnotateCard";
 import { ScopeControl } from "@/components/ScopeControl/ScopeControl";
 import { PlaybackRateSettings } from "./Pronounce/PlaybackRateSettings";
@@ -101,6 +104,8 @@ type ReaderShellProps = {
 
     // Annotate Card
     explanationLoading: boolean;
+    explanationError?: boolean;
+    onExplain?: () => void;
     explainData: ExplainEntry | null;
     defineData: DefineEntry | null;
     isBookmarked: boolean | null;
@@ -151,6 +156,10 @@ export function ReaderShell({
   const studyPane = isSwapped ? originalPane : translatedPane;
   const helpPane = isSwapped ? translatedPane : originalPane;
   const annotateTgtLang = studyPane.lang;
+  const dictionary = useDictionaryPage(
+    !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
+    isSwapped, studyPane.lang, helpPane.lang
+  );
   const subscribeToViewport = useCallback((notify: () => void) => {
     const mobile = window.matchMedia(mobileReaderQuery);
     const restorePairedView = () => {
@@ -478,19 +487,27 @@ export function ReaderShell({
                       interaction.onTargetWordClick(index, word);
                     }}
                     onCloseAnnotation={() => interaction.onPopoverOpenChange(false)}
-                    annotation={interaction.popoverOpen && interaction.anchorEl && (
-                      <InlineAnnotation key={definitionIndex}
-                        anchor={interaction.anchorEl}
-                        readerFont={readerFont}
-                        loading={interaction.explanationLoading || !session}
-                        defineData={interaction.defineData}
-                        explainData={interaction.explainData}
-                        tgtLang={annotateTgtLang}
-                        referenceLang={helpPane.lang}
-                        isBookmarked={interaction.isBookmarked}
+                    annotation={interaction.popoverOpen && session && interaction.selectedIndex !== null && (
+                      interaction.onExplain ? <DictionaryCard key={interaction.selectedIndex}
+                        alignment={session.alignment} swapped={isSwapped} index={interaction.selectedIndex}
+                        entries={dictionary} reading={studyPane.lang} reference={helpPane.lang}
+                        readingFontClass={readerFonts[readerFont].className}
+                        busy={interaction.explanationLoading} error={interaction.explanationError}
+                        definition={interaction.defineData} usage={interaction.explainData}
+                        saved={interaction.isBookmarked}
                         onToggleBookmark={interaction.onToggleBookmark}
-                        onOpenChange={interaction.onPopoverOpenChange}
-                      />
+                        onExplain={interaction.onExplain}
+                        onClose={() => interaction.onPopoverOpenChange(false)}
+                      /> : (
+                        <InlineAnnotation key={interaction.selectedIndex} anchor={interaction.anchorEl}
+                          readerFont={readerFont} loading={interaction.explanationLoading}
+                          defineData={interaction.defineData} explainData={interaction.explainData}
+                          tgtLang={studyPane.lang} referenceLang={helpPane.lang}
+                          isBookmarked={interaction.isBookmarked}
+                          onToggleBookmark={interaction.onToggleBookmark}
+                          onOpenChange={interaction.onPopoverOpenChange}
+                        />
+                      )
                     )}
                     selectedIndex={interaction.selectedIndex}
                     selectedSourceIndices={interaction.selectedSourceIndices}

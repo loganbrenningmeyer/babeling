@@ -1,16 +1,16 @@
-import os
 import json
+import os
+
 from google import genai
 from google.genai import types
 from pydantic import ValidationError
 
-
 from babeling_nlp.annotation import annotation_input, reader_card
+from babeling_nlp.schemas.annotate import ExplainDefineOut
 from babeling_nlp.schemas.translate import (
     TranslationRequestPayload,
     TranslationResponsePayload,
 )
-from babeling_nlp.schemas.annotate import ExplainDefineOut
 
 
 class InvalidTranslationPayload(ValueError):
@@ -90,7 +90,7 @@ class GeminiAPI:
                 response_mime_type="application/json",
                 response_schema=ExplainDefineOut,
                 temperature=0.1,
-                max_output_tokens=256,
+                max_output_tokens=1024,
                 thinking_config=types.ThinkingConfig(thinking_level="minimal"),
             ),
         )
@@ -103,4 +103,4 @@ class GeminiAPI:
         # -------------------------
         # Query database for lemma / form IPA
         # -------------------------
-        return reader_card(data, tgt_word, tgt_lang)
+        return reader_card(data, tgt_word, tgt_lang, candidates)

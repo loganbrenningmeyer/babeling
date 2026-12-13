@@ -1,16 +1,19 @@
-import json, gzip
+"""Offline raw edition importer. For the reader database use scripts/rebuild_dictionary.sh."""
+import argparse
+import gzip
+import json
 import sqlite3
 from sqlite3 import Cursor
 from pathlib import Path
-from typing import Iterator, Any
-from tqdm import tqdm
+from typing import Any, Iterator
 
 
 def init_db(db_path: Path):
     """
-    Initializes SQLite3 database (does not wipe if already exists)
+    Create a fresh artifact. Never append to a legacy or partially built database.
     """
     db_path.parent.mkdir(parents=True, exist_ok=True)
+    db_path.touch(exist_ok=False)
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
 
@@ -23,8 +26,8 @@ def init_db(db_path: Path):
                 ipa TEXT,
                 senses_json TEXT NOT NULL,
                 raw_json TEXT,
-                gloss_lang TEXT,
-                PRIMARY KEY (lang, lemma, pos))
+                gloss_lang TEXT NOT NULL,
+                PRIMARY KEY (lang, lemma, pos, gloss_lang))
     """)
 
     # -- Create lookup index by (lang, lemma) -> ("fr", "accueil")
@@ -41,9 +44,6 @@ def init_db(db_path: Path):
         PRIMARY KEY (lang, form, lemma)
     )            
     """)
-
-    # -- Create lookup index for dict_forms by (lang, form)
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_forms_lang_form ON dict_forms(lang, form)")
 
     # -- Optional: IPA/POS for form pages (surface forms)
     cur.execute("""
@@ -70,15 +70,14 @@ def iter_jsonl_gz(path: Path) -> Iterator[dict[str, Any]]:
     Returns iterator over JSONL gz file
     """
     with gzip.open(path, "rt", encoding="utf-8") as f:
-        for line in tqdm(f, desc=path.name):
+        for number, line in enumerate(f, 1):
             line = line.strip()
             if not line:
                 continue
             try:
                 yield json.loads(line)
-            # -- Ignore corrupted lines    
-            except json.JSONDecodeError:
-                continue
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{number}: invalid JSON") from exc
 
 
 # =========================
@@ -154,8 +153,10 @@ def store_form(entry: dict, cur: Cursor):
         # -- Optional: store surface-form IPA/POS if available
         cur.execute(
             """
-            INSERT OR REPLACE INTO dict_form_entries (lang, form, lemma, pos, ipa)
+            INSERT INTO dict_form_entries (lang, form, lemma, pos, ipa)
             VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(lang, form, lemma, pos) DO UPDATE SET ipa=excluded.ipa
+            WHERE dict_form_entries.ipa IS NULL
             """,
             (lang, form, lemma, pos, ipa)
         )
@@ -299,17 +300,36 @@ def store_def(entry: dict, cur: Cursor, gloss_lang: str, store_raw: bool=False):
     lemma = entry["word"].lower()
     pos = entry["pos"]
     ipa = extract_def_ipa(entry)
-    senses_json = json.dumps(extract_def_senses(entry), ensure_ascii=False)
+    senses = extract_def_senses(entry)
+    senses_json = json.dumps(senses, ensure_ascii=False, separators=(",", ":"))
     raw_json = json.dumps(entry, ensure_ascii=False) if store_raw else None
 
     cur.execute(
         """
-        INSERT OR REPLACE INTO dict_entries
+        INSERT INTO dict_entries
         (lang, lemma, pos, ipa, senses_json, raw_json, gloss_lang)
         VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(lang, lemma, pos, gloss_lang) DO NOTHING
         """,
         (lang, lemma, pos, ipa, senses_json, raw_json, gloss_lang)
     )
+
+    # Different etymologies can produce multiple records even in one edition.
+    if cur.rowcount == 0:
+        key = (lang, lemma, pos, gloss_lang)
+        existing, = cur.execute(
+            "SELECT senses_json FROM dict_entries WHERE lang=? AND lemma=? AND pos=? AND gloss_lang=?",
+            key,
+        ).fetchone()
+        merged = json.loads(existing)
+        for sense in senses:
+            if sense not in merged:
+                merged.append(sense)
+        cur.execute(
+            """UPDATE dict_entries SET senses_json=?, ipa=COALESCE(ipa, ?)
+               WHERE lang=? AND lemma=? AND pos=? AND gloss_lang=?""",
+            (json.dumps(merged, ensure_ascii=False, separators=(",", ":")), ipa, *key),
+        )
 
     # -------------------------
     # Store lemma's forms
@@ -358,17 +378,36 @@ def parse_wiktionary(json_path: Path, db_path: Path, source_lang: str, batch_siz
 
 
 def main():
-    db_path = Path.home() / "data" / "babeling" / "definitions_with_forms.sqlite"
+    parser = argparse.ArgumentParser(description="Build a new multilingual Wiktionary SQLite file.")
+    parser.add_argument("--input-dir", type=Path, default=Path.home() / "data" / "babeling")
+    parser.add_argument("--output", type=Path, required=True, help="New path, never an existing database")
+    parser.add_argument("--editions", nargs="+", default=["en", "fr", "es", "it", "de"])
+    args = parser.parse_args()
+    inputs = {lang: args.input_dir / f"{lang}-extract.jsonl.gz" for lang in args.editions}
+    if "en" in inputs and not inputs["en"].exists():
+        inputs["en"] = args.input_dir / "raw-wiktextract-data.jsonl.gz"
+    for path in inputs.values():
+        if not path.is_file():
+            parser.error(f"Missing edition: {path}")
+    if args.output.exists():
+        parser.error(f"Refusing to overwrite {args.output}")
+    staging = args.output.with_name(args.output.name + ".partial")
+    init_db(staging)
+    for lang, path in inputs.items():
+        print(f"Importing {path}")
+        parse_wiktionary(path, staging, lang)
+    with sqlite3.connect(staging) as db:
+        db.execute("PRAGMA journal_mode=DELETE")
+        if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+            raise RuntimeError("Dictionary integrity check failed")
+        for lang in inputs:
+            if not db.execute("SELECT 1 FROM dict_entries WHERE gloss_lang=? LIMIT 1", (lang,)).fetchone():
+                raise RuntimeError(f"No definitions imported for {lang}")
+    db.close()
+    args.output.hardlink_to(staging)
+    staging.unlink()
+    print(f"Verified {args.output}")
 
-    init_db(db_path)
-
-    source_langs = ["en", "fr", "es", "it", "de"]
-    # Each dump supplies glosses in its edition's language / entries keep their own language code.
-    for source_lang in source_langs:
-        json_path = Path.home() / "data" / "babeling" / f"{source_lang}-extract.jsonl.gz"
-
-        parse_wiktionary(json_path, db_path, source_lang)
-    
 
 if __name__ == "__main__":
     main()

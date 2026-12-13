@@ -4,6 +4,9 @@ node_modules/
 .next/
 out/
 artifacts/*
+!artifacts/binaryalign/
+artifacts/binaryalign/*
+!artifacts/binaryalign/pilot-06/
 *.ckpt
 .DS_Store
 Icon?
@@ -25,3 +28,7 @@ work/
 .env.*
 !.env.example
 !.env.sample
+!/docs/pilot-06-integration.md
+!/scripts/lexicon/README.md
+/packages/*/build/
+/services/api/build/

@@ -4,7 +4,7 @@ import logging
 import sqlite3
 
 import modal
-from babeling_nlp.define import DB_PATH
+from babeling_nlp import define
 from babeling_nlp.word_links import prune_cross_links
 from babeling_nlp.phrase_alignment import (
     english_phrase_parser,
@@ -25,7 +25,7 @@ def apply_reader_phrase_links(
 ) -> bool:
     """Fill missing source verb-phrase links in place / report whether any links changed."""
     try:
-        headwords = verb_phrases(DB_PATH, src_lang)
+        headwords = verb_phrases(define.DB_PATH, src_lang)
         if not headwords:
             return False
         source_nlp = get_segmenter(src_lang).nlp
@@ -173,7 +173,7 @@ def apply_selective_reverse(
     dictionary_available = True
     if needs_phrase:
         try:
-            phrases = verb_phrases(DB_PATH, target_language)
+            phrases = verb_phrases(define.DB_PATH, target_language)
             parser = (
                 english_phrase_parser()
                 if target_language == "en"

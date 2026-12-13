@@ -10,7 +10,8 @@ import { TypingIndicator } from "../Reader/PassageLoading";
 import { useAnnotationSpeech } from "./useAnnotationSpeech";
 import { UsageDetails, WordMetadata, type DefineEntry, type ExplainEntry } from "./AnnotateCard";
 
-export function InlineAnnotation({ anchor, readerFont = "lora", compact = false, collapseUsage = false, loading, defineData, explainData, tgtLang, referenceLang, isBookmarked, onToggleBookmark, onOpenChange }: {
+export function InlineAnnotation({ anchor, selectionForm, readerFont = "lora", compact = false, collapseUsage = false, loading, defineData, explainData, tgtLang, referenceLang, isBookmarked, onToggleBookmark, onOpenChange }: {
+  selectionForm?: string;
   anchor: HTMLElement | null;
   readerFont?: ReaderFont;
   compact?: boolean;
@@ -28,7 +29,7 @@ export function InlineAnnotation({ anchor, readerFont = "lora", compact = false,
   const labels = m.reader.annotationCard;
   const bookmarkLabel = isBookmarked ? labels.removeFromGlossary : labels.saveToGlossary;
   const titleId = useId();
-  const form = anchor?.textContent || defineData?.form || "";
+  const form = selectionForm || defineData?.form || anchor?.textContent || "";
   const readingFontClass = readerFonts[readerFont].className;
 
   const headword = useAnnotationSpeech(form);
@@ -79,7 +80,7 @@ export function InlineAnnotation({ anchor, readerFont = "lora", compact = false,
           )}
         </div>
       </EntrySection>
-      {loading && defineData?.gloss && (
+      {loading && defineData?.gloss && !explainData && (
         <EntrySection title={m.vocabulary.usage}>
           <div className="px-3 py-2"><TypingIndicator label={labels.lookingUp} /></div>
         </EntrySection>

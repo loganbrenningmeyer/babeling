@@ -7,6 +7,7 @@ import {
 } from "@/app/(protected)/documents/feature/types/glossaryItem";
 
 export type LibraryGlossaryItem = {
+  meaningId?: string;
   glossaryItemId: number;
   documentTitle: string;
   documentAuthor?: string | null;
@@ -24,6 +25,7 @@ export type LibraryGlossaryItemsResponse = {
 };
 
 export type LibraryGlossaryItemDTO = {
+  meaning_id?: string;
   glossary_item_id: number;
   document_title: string;
   document_author?: string | null;
@@ -43,6 +45,7 @@ export function fromLibraryGlossaryItemDTO(
   dto: LibraryGlossaryItemDTO
 ): LibraryGlossaryItem {
   return {
+    meaningId: dto.meaning_id,
     glossaryItemId: dto.glossary_item_id,
     documentTitle: dto.document_title,
     documentAuthor: dto.document_author,
@@ -56,6 +59,7 @@ export function fromLibraryGlossaryItemDTO(
       lemma: dto.definition.lemma,
       posLemma: dto.definition.pos_lemma,
       ipaLemma: dto.definition.ipa_lemma,
+      senseKey: dto.definition.sense_key,
       gloss: dto.definition.gloss,
       srcSentence: dto.definition.src_sentence,
       srcParagraph: dto.definition.src_paragraph,

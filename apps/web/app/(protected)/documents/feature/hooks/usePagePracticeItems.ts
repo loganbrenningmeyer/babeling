@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReaderSession } from "../types/readerSession";
 import type { PracticeItem } from "@/app/(protected)/practice/feature/types/practiceItem";
 
+import { studySelection } from "../lib/readerUnit";
 import { annotate } from "../api/annotate";
 import { loadGlossaryItems } from "../api/glossaryItems";
 import { makeAnnotateArgs } from "../types/annotate";
@@ -72,7 +73,8 @@ function getPagePracticeCandidateWordIds(args: {
   const eligibleCandidateIds: number[] = [];
 
   for (let wordId = 0; wordId < tgt.words.length; wordId += 1) {
-    const form = tgt.words[wordId];
+    const { ids, form } = studySelection(session.alignment, isSwapped, wordId);
+    if (ids[0] !== wordId) continue;
 
     if (!isPracticeableToken(form)) continue;
     if (excludedWordIds.has(wordId)) continue;

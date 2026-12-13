@@ -39,6 +39,22 @@ class HybridTest(unittest.TestCase):
         marks = [m for row in layout['pagination']['sections'].values() for m in row]
         return pages, marks, reqs, layout
 
+    def test_touching_initial_preserves_real_spaces(self):
+        pages, _, _, _ = self.make(
+            '<p><span class="dropcap">M</span>RS. Lynde.</p>'
+            '<p><span class="drop-cap">A</span> new day.</p>')
+        self.assertIn("MRS. Lynde", "".join(pages))
+        self.assertIn("A new day", "".join(pages))
+
+    def test_editorial_line_markers(self):
+        pages, marks, _, _ = self.make(
+            '<p>Before <span class="linenum">103-15</span> after 104-16 '
+            '<span class="linenum">Verse 25</span> remains.</p>')
+        self.assertFalse(marks)
+        self.assertNotIn("103-15", "".join(pages))
+        self.assertIn("104-16", "".join(pages))
+        self.assertIn("Verse 25", "".join(pages))
+
     def test_formal_sources(self):
         data = BytesIO()
         with ZipFile(data,'w') as z:

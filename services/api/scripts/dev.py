@@ -10,6 +10,10 @@ from api.database.dev_tunnel import database_connection, stop_process_group
 
 
 def main():
+    if sys.argv[1:] == ["--database"]:
+        from database_viewer import launch
+        return launch()
+
     # A local opt-in, never part of the deployed API or the Next.js environment.
     config = Path.home() / ".config/babeling/catalog-mirror"
     if config.is_file() and not os.getenv("CATALOG_BUCKET_RELEASES"):

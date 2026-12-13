@@ -11,9 +11,17 @@ For a new machine:
 
 - Install web dependencies with `npm ci --prefix apps/web` from the repo root.
 - Install the API and NLP packages in your Babeling Python environment with `python -m pip install -e ./packages/babeling-nlp -e ./services/api`. The launcher uses an active virtualenv or non-base Conda environment. With Conda available and neither active, it selects the environment named `babeling`. Otherwise it uses `python3`.
-- For Railway Postgres, run `railway login` and `railway link` from the repo root, select the intended project and environment, and configure Railway SSH access. Export the app's development settings in your shell, including `NEXT_PUBLIC_API_URL=http://localhost:8000` and a PostgreSQL `DATABASE_URL` with your credentials, database name and host `127.0.0.1:15432` or `localhost:15432`.
+- For Railway Postgres, run `railway login` and `railway link` from the repo root, select the intended project and environment, and configure Railway SSH access. Export the app's development settings in your shell, including `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000` and a PostgreSQL `DATABASE_URL` with your credentials, database name and host `127.0.0.1:15432` or `localhost:15432`.
 
 When the database URL points at that local port, the API launcher opens the Postgres tunnel or reuses an existing one and waits for a successful database query before starting Uvicorn. If another process holds that port and the database check fails, the launcher opens a fresh tunnel on an available port and passes its URL to the API.
+
+### Browse the database
+
+Run `npm run db` from the repository root in the same environment as `npm run dev`. A browser tab opens on a private loopback port. Keep the terminal link secret and stop the viewer with Ctrl+C. The viewer uses `DATABASE_URL`, including the Railway tunnel when configured. **Deletions affect the connected database immediately.**
+
+Open **Accounts → Open → Vocabulary** to delete one word or reset all words in a source language. Search only filters the table. **Library → Remove** clears membership, progress and personal translations for that reader while preserving vocabulary and shared documents. **Progress** clears one reading direction. Deleting an app account leaves the Clerk identity intact. **Documents** is a read-only inventory of stored pages, translation counts and published catalog languages. Refresh existing reader tabs after changes.
+
+Open **Catalog → Edit cover** to compare a new JPEG, PNG or WebP with the stored cover. Search by title in any edition, author or catalog ID. **Save cover** updates all current language editions in the connected database. Refresh Browse and Library to see the change. Use a still image up to 10 MB and 25 megapixels. The viewer saves a WebP copy within 1600 × 2400 pixels while preserving proportions. Repository artwork and the cover manifest stay unchanged, so republishing or running the editorial cover backfill can replace this edit.
 
 ### Gutenberg book search
 
@@ -153,3 +161,11 @@ projection width and saved cutoff. For this checkpoint the packaging message sho
 show 0.725. Check a newly aligned reader page after deployment.
 
 The previous teacher deployment is `babeling-align-cpu-trial`. To roll back to it, point `ALIGN_APP` in `services/api/src/api/modal_worker.py` to that app and redeploy the API.
+
+### Reader dictionary and vocabulary
+
+Use Python 3.11 or newer to run `bash scripts/rebuild_dictionary.sh`. It downloads the five extracts and compiles a verified V3 database under the new build directory at `v3/definitions.sqlite`. The standalone `scripts/wiktionary.py` importer is for inspecting raw editions only.
+
+Set `DEFINITIONS_DB_PATH` to the V3 SQLite file. The API container validates the mounted file at startup and restores the checksum-pinned backup from the private catalog bucket if the file is missing. Apply `services/api/migrations/011_vocabulary_meanings.sql` to existing PostgreSQL databases before deploying the vocabulary API. The web server uses `NEXT_PUBLIC_API_URL` for the API origin and the existing Clerk backend token for reader requests.
+
+For the optional second catalog expansion, set `BABELING_EXPANSION_PROFILE` to the dedicated Modal workspace before running `bash scripts/expand_catalog20b.sh preflight`. The web and API services do not need this setting.

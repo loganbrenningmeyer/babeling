@@ -48,8 +48,6 @@ type MessagesSchema = {
     heading: string;
     browseCatalog: string;
     introduction: string;
-    availableIn: string;
-    showEdition: string;
     hiddenSearchMatches: string;
     showAllMatches: string;
     addText: string;
@@ -59,12 +57,9 @@ type MessagesSchema = {
     searchHint: string;
     allBooks: string;
     allBooksIn: string;
-    catalogLanguageFilter: string;
+    literature: string;
     languageFilters: string;
-    withReference: string;
     noReferenceMatches: string;
-    showAllEditionsIn: string;
-    showEditionsWithAnyReference: string;
     readingLanguage: string;
     pages: string;
     hideLibraryBooks: string;
@@ -215,6 +210,20 @@ type MessagesSchema = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      dictionary: string;
+      alignedWith: string;
+      usedHere: string;
+      otherMeaning: string;
+      otherMeanings: string;
+      fewer: string;
+      word: string;
+      noEntry: string;
+      inSentence: string;
+      explain: string;
+      explaining: string;
+      retryExplain: string;
+      explainError: string;
+      saveError: string;
       details: string;
       lookingUp: string;
       pronounceWord: string;
@@ -359,6 +368,12 @@ type MessagesSchema = {
       reviewedMany: string;
       back: string;
     };
+    meanings: string;
+    meaningCount: string;
+    moreMeanings: string;
+    contexts: string;
+    previousContext: string;
+    nextContext: string;
     inContext: string;
     usage: string;
     search: string;
@@ -489,8 +504,6 @@ export const en = {
     heading: "The catalog",
     browseCatalog: "Browse the catalog",
     introduction: "Pick something a little beyond your comfort zone.",
-    availableIn: "Matching editions are available in {languages}.",
-    showEdition: "Show editions in {language}",
     hiddenSearchMatches: "Your filters are hiding matching books.",
     showAllMatches: "Show all matches",
     addText: "Add your own text",
@@ -500,12 +513,9 @@ export const en = {
     searchHint: "Title, author, or genre",
     allBooks: "All books",
     allBooksIn: "All books in",
-    catalogLanguageFilter: "Available in",
+    literature: "{language} literature",
     languageFilters: "Language filters",
-    withReference: "With {language} reference",
     noReferenceMatches: "No matching editions pair with {language}.",
-    showAllEditionsIn: "Show all {languages} editions",
-    showEditionsWithAnyReference: "Show editions with any reference",
     readingLanguage: "Reading language",
     pages: "Pages",
     hideLibraryBooks: "Hide books in my library",
@@ -684,6 +694,20 @@ export const en = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      dictionary: "Dictionary",
+      alignedWith: "Aligned with",
+      usedHere: "Used here",
+      otherMeaning: "Show {n} other meaning",
+      otherMeanings: "Show {n} other meanings",
+      fewer: "Show fewer meanings",
+      word: "Word",
+      noEntry: "No dictionary match for this form.",
+      inSentence: "In this sentence",
+      explain: "Explain in context",
+      explaining: "Reading this sentence…",
+      retryExplain: "Try explanation again",
+      explainError: "Couldn’t load the explanation.",
+      saveError: "Couldn’t update vocabulary.",
       details: "Details",
       lookingUp: "Looking up definition",
       pronounceWord: "Pronounce word",
@@ -695,9 +719,9 @@ export const en = {
       baseForm: "From",
       sentence: "Sentence",
       paragraph: "Paragraph",
-      saveToGlossary: "Save to glossary",
-      removeFromGlossary: "Remove from glossary",
-      savedToGlossary: "Saved “{word}” to glossary",
+      saveToGlossary: "Save to vocabulary",
+      removeFromGlossary: "Remove from vocabulary",
+      savedToGlossary: "Saved “{word}” to vocabulary",
       definition: "Definition",
       defUnavailable: "Definition unavailable",
     },
@@ -810,8 +834,8 @@ export const en = {
       hearInContext: "Hear in context",
       fillBlank: "Fill in the blank",
       reverseRecall: "Reverse recall",
-      blankPrompt: "What’s missing from this sentence?",
-      reversePrompt: "How would you say this in {language}?",
+      blankPrompt: "Which form completes this sentence?",
+      reversePrompt: "What’s the dictionary form in {language}?",
       showAnswer: "Show answer",
       hint: "Sentence hint",
       blank: "blank",
@@ -828,6 +852,12 @@ export const en = {
       reviewedMany: "You reviewed {count} entries.",
       back: "Back to vocabulary",
     },
+    meanings: "Meanings",
+    meaningCount: "{count} meanings",
+    moreMeanings: "+{count} more",
+    contexts: "{count} contexts",
+    previousContext: "Previous context",
+    nextContext: "Next context",
     inContext: "In context",
     usage: "Usage",
     search: "Search vocabulary",
@@ -958,8 +988,6 @@ export const es = {
     heading: "El catálogo",
     browseCatalog: "Explorar el catálogo",
     introduction: "Elige algo que te saque un poco de tu zona de confort.",
-    availableIn: "Hay ediciones que coinciden con tu búsqueda en {languages}.",
-    showEdition: "Ver ediciones en {language}",
     hiddenSearchMatches: "Tus filtros ocultan libros que coinciden con tu búsqueda.",
     showAllMatches: "Ver todas las coincidencias",
     addText: "Añade tu propio texto",
@@ -969,12 +997,9 @@ export const es = {
     searchHint: "Título, autor o género",
     allBooks: "Todos los libros",
     allBooksIn: "Todos los libros en",
-    catalogLanguageFilter: "Disponible en",
+    literature: "Literatura en {language}",
     languageFilters: "Filtros de idioma",
-    withReference: "Con referencia en {language}",
     noReferenceMatches: "Ninguna de estas ediciones tiene una referencia en {language}.",
-    showAllEditionsIn: "Ver todas las ediciones en {languages}",
-    showEditionsWithAnyReference: "Ver ediciones con cualquier idioma de referencia",
     readingLanguage: "Idioma de lectura",
     pages: "Páginas",
     hideLibraryBooks: "Ocultar libros de mi biblioteca",
@@ -1153,6 +1178,20 @@ export const es = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      dictionary: "Diccionario",
+      alignedWith: "Alineado con",
+      usedHere: "En este contexto",
+      otherMeaning: "Mostrar {n} significado más",
+      otherMeanings: "Mostrar {n} significados más",
+      fewer: "Mostrar menos significados",
+      word: "Palabra",
+      noEntry: "No se encontró esta forma en el diccionario.",
+      inSentence: "En esta oración",
+      explain: "Explicar en contexto",
+      explaining: "Leyendo la oración…",
+      retryExplain: "Volver a intentar",
+      explainError: "No se pudo cargar la explicación.",
+      saveError: "No se pudo actualizar el vocabulario.",
       details: "Detalles",
       lookingUp: "Buscando la definición",
       pronounceWord: "Pronunciar palabra",
@@ -1164,9 +1203,9 @@ export const es = {
       baseForm: "De",
       sentence: "Oración",
       paragraph: "Párrafo",
-      saveToGlossary: "Guardar en el glosario",
-      removeFromGlossary: "Quitar del glosario",
-      savedToGlossary: "«{word}» se ha guardado en el glosario",
+      saveToGlossary: "Guardar en el vocabulario",
+      removeFromGlossary: "Quitar del vocabulario",
+      savedToGlossary: "«{word}» se ha guardado en el vocabulario",
       definition: "Definición",
       defUnavailable: "Definición no disponible",
     },
@@ -1279,8 +1318,8 @@ export const es = {
       hearInContext: "Escuchar en contexto",
       fillBlank: "Completar la frase",
       reverseRecall: "Recuerdo inverso",
-      blankPrompt: "¿Qué falta en esta frase?",
-      reversePrompt: "¿Cómo se dice esto en {language}?",
+      blankPrompt: "¿Qué forma completa esta frase?",
+      reversePrompt: "¿Cuál es la forma de diccionario en {language}?",
       showAnswer: "Mostrar respuesta",
       hint: "Pista en contexto",
       blank: "espacio en blanco",
@@ -1297,6 +1336,12 @@ export const es = {
       reviewedMany: "Has repasado {count} entradas.",
       back: "Volver al vocabulario",
     },
+    meanings: "Significados",
+    meaningCount: "{count} significados",
+    moreMeanings: "+{count} más",
+    contexts: "{count} contextos",
+    previousContext: "Contexto anterior",
+    nextContext: "Contexto siguiente",
     inContext: "En contexto",
     usage: "Uso",
     search: "Buscar vocabulario",
@@ -1427,8 +1472,6 @@ export const fr = {
     heading: "Le catalogue",
     browseCatalog: "Parcourir le catalogue",
     introduction: "Choisissez une lecture qui vous fait sortir un peu de votre zone de confort.",
-    availableIn: "Des éditions correspondent à votre recherche en {languages}.",
-    showEdition: "Voir les éditions en {language}",
     hiddenSearchMatches: "Vos filtres masquent des livres correspondant à votre recherche.",
     showAllMatches: "Afficher tous les résultats",
     addText: "Ajouter votre propre texte",
@@ -1438,12 +1481,9 @@ export const fr = {
     searchHint: "Titre, auteur ou genre",
     allBooks: "Tous les livres",
     allBooksIn: "Tous les livres en",
-    catalogLanguageFilter: "Disponible en",
+    literature: "Littérature en {language}",
     languageFilters: "Filtres de langue",
-    withReference: "Avec une référence en {language}",
     noReferenceMatches: "Aucune de ces éditions ne propose de référence en {language}.",
-    showAllEditionsIn: "Voir toutes les éditions en {languages}",
-    showEditionsWithAnyReference: "Voir les éditions dans toutes les langues de référence",
     readingLanguage: "Langue de lecture",
     pages: "Pages",
     hideLibraryBooks: "Masquer les livres de ma bibliothèque",
@@ -1622,6 +1662,20 @@ export const fr = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      dictionary: "Dictionnaire",
+      alignedWith: "Aligné avec",
+      usedHere: "Sens ici",
+      otherMeaning: "Afficher {n} autre sens",
+      otherMeanings: "Afficher {n} autres sens",
+      fewer: "Afficher moins de sens",
+      word: "Mot",
+      noEntry: "Aucune entrée pour cette forme.",
+      inSentence: "Dans cette phrase",
+      explain: "Expliquer en contexte",
+      explaining: "Lecture de la phrase…",
+      retryExplain: "Réessayer",
+      explainError: "Impossible de charger l’explication.",
+      saveError: "Impossible de mettre à jour le vocabulaire.",
       details: "Détails",
       lookingUp: "Recherche de la définition",
       pronounceWord: "Prononcer le mot",
@@ -1633,9 +1687,9 @@ export const fr = {
       baseForm: "Forme de",
       sentence: "Phrase",
       paragraph: "Paragraphe",
-      saveToGlossary: "Ajouter au glossaire",
-      removeFromGlossary: "Retirer du glossaire",
-      savedToGlossary: "« {word} » a été enregistré dans le glossaire",
+      saveToGlossary: "Ajouter au vocabulaire",
+      removeFromGlossary: "Retirer du vocabulaire",
+      savedToGlossary: "« {word} » a été enregistré dans le vocabulaire",
       definition: "Définition",
       defUnavailable: "Définition non disponible",
     },
@@ -1748,8 +1802,8 @@ export const fr = {
       hearInContext: "Écouter en contexte",
       fillBlank: "Texte à trous",
       reverseRecall: "Rappel inversé",
-      blankPrompt: "Que manque-t-il dans cette phrase ?",
-      reversePrompt: "Comment diriez-vous cela en {language} ?",
+      blankPrompt: "Quelle forme complète cette phrase ?",
+      reversePrompt: "Quelle est la forme du dictionnaire en {language} ?",
       showAnswer: "Afficher la réponse",
       hint: "Indice en contexte",
       blank: "mot manquant",
@@ -1766,6 +1820,12 @@ export const fr = {
       reviewedMany: "Vous avez révisé {count} entrées.",
       back: "Retour au vocabulaire",
     },
+    meanings: "Sens",
+    meaningCount: "{count} sens",
+    moreMeanings: "+{count} autres",
+    contexts: "{count} contextes",
+    previousContext: "Contexte précédent",
+    nextContext: "Contexte suivant",
     inContext: "En contexte",
     usage: "Emploi",
     search: "Rechercher dans le vocabulaire",
@@ -1896,8 +1956,6 @@ export const de = {
     heading: "Der Katalog",
     browseCatalog: "Katalog durchsuchen",
     introduction: "Such dir etwas aus, das dich ein wenig aus deiner Komfortzone lockt.",
-    availableIn: "Passende Ausgaben gibt es in diesen Sprachen: {languages}.",
-    showEdition: "Ausgaben anzeigen ({language})",
     hiddenSearchMatches: "Deine Filter blenden passende Bücher aus.",
     showAllMatches: "Alle Treffer anzeigen",
     addText: "Eigenen Text hinzufügen",
@@ -1907,12 +1965,9 @@ export const de = {
     searchHint: "Titel, Autor oder Genre",
     allBooks: "Alle Bücher",
     allBooksIn: "Alle Bücher auf",
-    catalogLanguageFilter: "Verfügbar auf",
+    literature: "Literatur auf {language}",
     languageFilters: "Sprachfilter",
-    withReference: "Mit Referenz auf {language}",
     noReferenceMatches: "Keine dieser Ausgaben bietet eine Referenz auf {language}.",
-    showAllEditionsIn: "Alle Ausgaben auf {languages} anzeigen",
-    showEditionsWithAnyReference: "Ausgaben mit beliebiger Referenzsprache anzeigen",
     readingLanguage: "Lesesprache",
     pages: "Seiten",
     hideLibraryBooks: "Bücher in meiner Bibliothek ausblenden",
@@ -2091,6 +2146,20 @@ export const de = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      dictionary: "Wörterbuch",
+      alignedWith: "Zugeordnet zu",
+      usedHere: "Hier gemeint",
+      otherMeaning: "{n} weitere Bedeutung anzeigen",
+      otherMeanings: "{n} weitere Bedeutungen anzeigen",
+      fewer: "Weniger Bedeutungen anzeigen",
+      word: "Wort",
+      noEntry: "Kein Eintrag für diese Form.",
+      inSentence: "In diesem Satz",
+      explain: "Im Kontext erklären",
+      explaining: "Satz wird gelesen…",
+      retryExplain: "Erneut versuchen",
+      explainError: "Die Erklärung konnte nicht geladen werden.",
+      saveError: "Der Wortschatz konnte nicht aktualisiert werden.",
       details: "Details",
       lookingUp: "Definition wird gesucht",
       pronounceWord: "Wort anhören",
@@ -2102,9 +2171,9 @@ export const de = {
       baseForm: "Grundform:",
       sentence: "Satz",
       paragraph: "Absatz",
-      saveToGlossary: "Im Glossar speichern",
-      removeFromGlossary: "Aus dem Glossar entfernen",
-      savedToGlossary: "„{word}“ im Glossar gespeichert",
+      saveToGlossary: "Im Wortschatz speichern",
+      removeFromGlossary: "Aus dem Wortschatz entfernen",
+      savedToGlossary: "„{word}“ im Wortschatz gespeichert",
       definition: "Definition",
       defUnavailable: "Definition nicht verfügbar",
     },
@@ -2217,8 +2286,8 @@ export const de = {
       hearInContext: "Im Kontext hören",
       fillBlank: "Lückentext",
       reverseRecall: "Umgekehrtes Erinnern",
-      blankPrompt: "Was fehlt in diesem Satz?",
-      reversePrompt: "Wie sagt man das auf {language}?",
+      blankPrompt: "Welche Form vervollständigt diesen Satz?",
+      reversePrompt: "Wie lautet die Grundform auf {language}?",
       showAnswer: "Antwort anzeigen",
       hint: "Satz als Hinweis",
       blank: "Lücke",
@@ -2235,6 +2304,12 @@ export const de = {
       reviewedMany: "Du hast {count} Einträge wiederholt.",
       back: "Zurück zum Wortschatz",
     },
+    meanings: "Bedeutungen",
+    meaningCount: "{count} Bedeutungen",
+    moreMeanings: "+{count} weitere",
+    contexts: "{count} Kontexte",
+    previousContext: "Vorheriger Kontext",
+    nextContext: "Nächster Kontext",
     inContext: "Im Kontext",
     usage: "Gebrauch",
     search: "Wortschatz durchsuchen",
@@ -2365,8 +2440,6 @@ export const it = {
     heading: "Il catalogo",
     browseCatalog: "Sfoglia il catalogo",
     introduction: "Scegli qualcosa che ti faccia uscire un po’ dalla tua zona di comfort.",
-    availableIn: "Ci sono edizioni corrispondenti in {languages}.",
-    showEdition: "Mostra le edizioni in {language}",
     hiddenSearchMatches: "I filtri nascondono libri che corrispondono alla ricerca.",
     showAllMatches: "Mostra tutti i risultati",
     addText: "Aggiungi un tuo testo",
@@ -2376,12 +2449,9 @@ export const it = {
     searchHint: "Titolo, autore o genere",
     allBooks: "Tutti i libri",
     allBooksIn: "Tutti i libri in",
-    catalogLanguageFilter: "Disponibile in",
+    literature: "Letteratura in {language}",
     languageFilters: "Filtri per lingua",
-    withReference: "Con riferimento in {language}",
     noReferenceMatches: "Nessuna di queste edizioni offre un riferimento in {language}.",
-    showAllEditionsIn: "Mostra tutte le edizioni in {languages}",
-    showEditionsWithAnyReference: "Mostra le edizioni con qualsiasi lingua di riferimento",
     readingLanguage: "Lingua di lettura",
     pages: "Pagine",
     hideLibraryBooks: "Nascondi i libri della mia biblioteca",
@@ -2560,6 +2630,20 @@ export const it = {
 
     // ---- ( Annotation Card )
     annotationCard: {
+      dictionary: "Dizionario",
+      alignedWith: "Allineato con",
+      usedHere: "Qui significa",
+      otherMeaning: "Mostra {n} altro significato",
+      otherMeanings: "Mostra {n} altri significati",
+      fewer: "Mostra meno significati",
+      word: "Parola",
+      noEntry: "Nessuna voce per questa forma.",
+      inSentence: "In questa frase",
+      explain: "Spiega nel contesto",
+      explaining: "Lettura della frase…",
+      retryExplain: "Riprova",
+      explainError: "Impossibile caricare la spiegazione.",
+      saveError: "Impossibile aggiornare il vocabolario.",
       details: "Dettagli",
       lookingUp: "Ricerca della definizione",
       pronounceWord: "Ascolta la parola",
@@ -2571,9 +2655,9 @@ export const it = {
       baseForm: "Da",
       sentence: "Frase",
       paragraph: "Paragrafo",
-      saveToGlossary: "Salva nel glossario",
-      removeFromGlossary: "Rimuovi dal glossario",
-      savedToGlossary: "«{word}» salvato nel glossario",
+      saveToGlossary: "Salva nel vocabolario",
+      removeFromGlossary: "Rimuovi dal vocabolario",
+      savedToGlossary: "«{word}» salvato nel vocabolario",
       definition: "Definizione",
       defUnavailable: "Definizione non disponibile",
     },
@@ -2686,8 +2770,8 @@ export const it = {
       hearInContext: "Ascolta nel contesto",
       fillBlank: "Completa la frase",
       reverseRecall: "Richiamo inverso",
-      blankPrompt: "Cosa manca in questa frase?",
-      reversePrompt: "Come si dice in {language}?",
+      blankPrompt: "Quale forma completa questa frase?",
+      reversePrompt: "Qual è la forma del dizionario in {language}?",
       showAnswer: "Mostra risposta",
       hint: "Frase di aiuto",
       blank: "spazio vuoto",
@@ -2704,6 +2788,12 @@ export const it = {
       reviewedMany: "Hai ripassato {count} voci.",
       back: "Torna al vocabolario",
     },
+    meanings: "Significati",
+    meaningCount: "{count} significati",
+    moreMeanings: "+{count} altri",
+    contexts: "{count} contesti",
+    previousContext: "Contesto precedente",
+    nextContext: "Contesto successivo",
     inContext: "Nel contesto",
     usage: "Uso",
     search: "Cerca nel vocabolario",

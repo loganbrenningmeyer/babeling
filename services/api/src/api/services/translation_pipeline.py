@@ -122,6 +122,14 @@ def adjacent_duplicate_pair(
             previous_source = src_par.sentences[i].source
             current_source = _normalize_sentence(src_par.sentences[i + 1].source)
             # Preserve deliberate repetition, including an earlier quoted occurrence.
+            # Dialogue tags and ellipses can hide a repeated source clause
+            # from the splitter. Require a punctuation boundary before it.
+            # A vocative can contain its own comma ("Oh, Mr. Cuthbert!").
+            # Match the entire tail, still requiring a real clause boundary.
+            normalized = _normalize_sentence(previous_source)
+            if (len(current_source.split()) >= 2 and normalized.endswith(current_source)
+                    and normalized[:-len(current_source)].rstrip().endswith(tuple(",;:!?—–…"))):
+                continue
             if current_source == _normalize_sentence(previous_source) or any(
                 current_source == _normalize_sentence(part)
                 for part in Segmenter.split_sents_punct(previous_source)

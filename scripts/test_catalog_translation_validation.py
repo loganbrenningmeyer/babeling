@@ -18,6 +18,108 @@ def edition(lines):
 
 
 class ValidationTest(unittest.TestCase):
+    def test_deliberate_vocative_tail(self):
+        req = source_request(edition(["Mrs. Spencer says—oh, Mr. Cuthbert!", "Oh, Mr. Cuthbert!!"]))
+        target = edition(["La señora Spencer dice... ¡Oh, señor Cuthbert!", "¡¡Oh, señor Cuthbert!!"])
+        self.assertFalse(coverage_errors(req, target, "en", "es"))
+
+    def test_fragment_boundaries(self):
+        from catalog_boundaries import refine
+        for lang, parts, expected in [
+            ("es", ["En 272 ant.", "de J. C.", "Después."], ["En 272 ant. de J. C.", "Después."]),
+            ("es", ["Pasen VV.", "RR.", "por aquí."], ["Pasen VV. RR. por aquí."]),
+            ("es", ["El servidor de V.", "E., dijo."], ["El servidor de V. E., dijo."]),
+            ("de", ["Verstehst", "du?", "Ja."], ["Verstehst du?", "Ja."]),
+            ("fr", ["Que dit", "Votre Altesse?"], ["Que dit Votre Altesse?"]),
+            ("en", ["Really? ’", "Tis true."], ["Really?", "’Tis true."]),
+            ("de", ["Ich.", "Sie?"], ["Ich.", "Sie?"]),
+        ]:
+            req = refine(source_request(edition(parts)), " ".join(parts).replace("’ Tis", "’Tis"), lang)
+            self.assertEqual([s.source for s in req.paragraphs[0].sentences], expected)
+
+    def test_wrong_draft_cannot_authorize_rewrite(self):
+        import catalog_translation_validation as v
+        self.assertTrue(v.withdrawn_claim("The question is preserved; no coverage error."))
+        claim = dict(contradiction=True, excerpt="Ihr", evidence="Wrong possessive.")
+        passage = {"p1s1": ["my book", "mein Buch"]}
+        with patch.object(v, "request_review", side_effect=[
+                claim, dict(contradiction=False, evidence="", excerpt="")]) as call:
+            self.assertEqual(v.confirmed_finding(passage, "p1s1", "en", "de", "Wrong"), "")
+            self.assertEqual(call.call_count, 2)
+        with patch.object(v, "request_review", return_value=claim):
+            with self.assertRaisesRegex(ValueError, "absent"):
+                v.confirmed_finding(passage, "p1s1", "en", "de", "Wrong")
+
+    def test_suspicious_coverage_triggers_context_review(self):
+        import catalog_translation_validation as v
+        req = source_request(edition(["Yes.", "Why are you looking at me like that?", "Now?"]))
+        self.assertEqual(set(v.passage_candidates(req, edition(["Ja.", "U", "Jetzt?"]))),
+                         {"p1s1", "p1s2", "p1s3"})
+
+    def test_boundary_continuations(self):
+        from catalog_boundaries import refine
+        for lang, parts in [("es", ["¿Le gusta a V.", "la casa?"]),
+                            ("de", ["DES XX.", "JAHRHUNDERTS"]),
+                            ("es", ["¡", "Esos también!"])]:
+            req = refine(source_request(edition(parts)), " ".join(parts).replace("’ Tis", "’Tis"), lang)
+            self.assertEqual([s.source for s in req.paragraphs[0].sentences], [" ".join(parts)])
+
+    def test_displacement_and_isolated_blank(self):
+        from repair_catalog import sentence_repair_scope
+        req = source_request(edition(["One.", "Look!", "he whispered softly.", "Just look!"]))
+        findings = {0: "p1s4: Blank translation: restore this source slot."}
+        draft = edition(["Uno.", "¡Mira! susurró suavemente.", "¡Solo mira!", ""])
+        self.assertEqual(sentence_repair_scope(req, draft, findings), {0: {1, 2, 3}})
+        draft = edition(["Uno.", "¡Mira!", "susurró en voz baja.", ""])
+        self.assertEqual(sentence_repair_scope(req, draft, findings), {0: {3}})
+
+    def test_preserved_material_and_ordinary_copy(self):
+        cipher = "a b c d e f g h i j k l m n o p q r s t u v w x y z"
+        for parts in [[cipher], ["{27} Me dicas vriardâ de jorpoy, bus ne sino braco.", "– Proverbe bohémien."]]:
+            self.assertFalse(coverage_errors(source_request(edition(parts)), edition(parts), "fr", "de"))
+        clues = ["‘You,’ ‘your,’ ‘your,’ ‘life,’ ‘reason,’ ‘value,’ ‘keep away,’ ‘from the.’"]
+        self.assertFalse(coverage_errors(source_request(edition(clues)), edition(clues), "en", "es"))
+        prose = ["“You have seen the house and you know what is in it.”"]
+        self.assertIn("repeats", coverage_errors(source_request(edition(prose)), edition(prose), "en", "de")[0])
+
+    def test_repetition_and_retracted_claim(self):
+        from catalog_translation_validation import withdrawn_claim
+        src = source_request(edition(["dit-il, où allons-nous?", "où allons-nous?"]))
+        tgt = edition(["Dijo. ¿Adónde vamos?", "¿Adónde vamos?"])
+        self.assertFalse(coverage_errors(src, tgt))
+        src.paragraphs[0].sentences[1].source = "Où êtes-vous?"
+        self.assertIn("ends with", coverage_errors(src, tgt)[0])
+        self.assertTrue(withdrawn_claim("Natural wording. No coverage error."))
+        self.assertFalse(withdrawn_claim("No coverage error here, but the next clause is missing."))
+
+    def test_nonblank_punctuation_slot(self):
+        source = source_request(edition(["«"]))
+        self.assertIn("Empty translation slot", coverage_errors(source, edition([""]))[0])
+        self.assertFalse(coverage_errors(source, edition(["—"])))
+
+    def test_blocked_review_is_local_to_one_page(self):
+        import httpx
+        from openai import BadRequestError
+        source = source_request(edition(["Hello"]))
+        job = SimpleNamespace(output_file_id="file")
+        api = Mock()
+        body = {"status":"completed", "output":[{"content":[{"type":"output_text","text":'{"p1s1":"Bonjour"}'}]}]}
+        api.files.content.return_value.text = "\n".join(json.dumps({
+            "custom_id":f"{i}:fr","response":{"status_code":200,"body":body}}) for i in range(2))
+        error = BadRequestError("Request blocked.", response=httpx.Response(
+            400, request=httpx.Request("POST","https://example.org")), body={"code":"invalid_response"})
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            save(out/"manifest.json", {"source":"en"})
+            with patch("build_catalog.acceptance_errors", side_effect=[error,{}]) as review:
+                for _ in range(2):
+                    held = collect_batch(api, job, [[0,"fr"],[1,"fr"]], [source,source], out, keep_holds=True)
+                    self.assertEqual(set(held), {(0,"fr")})
+                self.assertEqual(review.call_count,2)
+            self.assertTrue(edition_path(out,1,"fr").exists())
+            self.assertFalse(edition_path(out,0,"fr").exists())
+            self.assertTrue((out/".translation-review/00001-fr.json").exists())
+
     def test_participant_requires_confirmation(self):
         import catalog_translation_validation as validator
         source = source_request(edition(["Ton autre amie est là."]))
@@ -39,7 +141,7 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(scan(["one"], [line+" "+line]), {"p1s1"})
         self.assertEqual(scan(["one", "two", "three"], [line, a, b]), {"p1s1","p1s2","p1s3"})
         self.assertFalse(scan([line, line], [line, line]))
-        self.assertFalse(scan(["no"], ["non non non non non non non non non non non non"]))
+        self.assertTrue(scan(["no"], ["non non non non non non non non non non non non"]))
         self.assertEqual(scan([line,"end"], ["fin",line]), {"p1s1","p1s2"})
         self.assertFalse(scan([line,"end"], [line,"fin"]))
         self.assertEqual(scan(["allá se precian casados"], ["allá se precian casados là si vantano i mariti"]), {"p1s1"})
@@ -325,7 +427,7 @@ class ValidationTest(unittest.TestCase):
                 {"p1s2": keep, "p1s3": keep, "spill": []}]) as review:
             self.assertEqual(review_duplicate_pairs(req, target, "en", "fr"), {0: "p1s1: Lost Christine."})
             self.assertEqual([c.args[2]["required"] for c in review.call_args_list],
-                             [["p1s1", "p1s2", "spill"], ["contradiction", "evidence"], ["p1s2", "p1s3", "spill"]])
+                             [["p1s1", "p1s2", "spill"], ["contradiction", "excerpt", "evidence"], ["p1s2", "p1s3", "spill"]])
         with patch("catalog_translation_validation.request_review", return_value={"p1s1": keep}):
             with self.assertRaisesRegex(ValueError, "verdict"):
                 review_duplicate_pairs(req, target, "en", "fr")

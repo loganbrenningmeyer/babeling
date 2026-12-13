@@ -1,1 +1,9 @@
 services/api/.local/
+**/build/
+**/__pycache__/
+**/*.egg-info/
+**/.pytest_cache/
+**/.env
+**/.env.*
+services/api/scripts/database_viewer.py
+services/api/scripts/db_view/

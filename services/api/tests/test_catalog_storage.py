@@ -134,3 +134,29 @@ class CatalogStorageTest(unittest.TestCase):
         self.assertEqual(storage.bucket_cover(self.db, book_id="book"), b"published")
         self.release.cover.return_value = b"other"
         self.assertIsNone(storage.bucket_cover(self.db, cover_id=self.identity.editorial_cover_id))
+
+
+class LocalMirrorTest(unittest.TestCase):
+    def test_expansion_extends_snapshot_and_uses_archive_successor(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as folder, patch.dict(os.environ):
+            os.environ.pop("CATALOG_ARCHIVE_SHA256", None)
+            root = Path(folder)
+            manifest = root / "releases.json"
+            manifest.write_text(json.dumps({"pilot": {"release": "chosen"}}))
+            for name, old, new in [("z", "a", "b"), ("a", "b", "c")]:
+                release = root / "releases" / name
+                release.mkdir(parents=True)
+                pins = {"pilot": {"release": "other"}, name: {"release": new}}
+                (release / "published.json").write_text(json.dumps({"pins": pins, "archive": new * 64}))
+                (release / "archivepins.json").write_text(json.dumps({"old": old * 64, "new": new * 64}))
+            archive = root / "archive/v1"
+            archive.mkdir(parents=True)
+            (archive / ("c" * 64)).touch()
+            storage.load_mirror_releases(root, manifest)
+            pins = json.loads(os.environ["CATALOG_BUCKET_RELEASES"])
+            self.assertEqual(pins["pilot"]["release"], "chosen")
+            self.assertEqual(set(pins), {"pilot", "a", "z"})
+            self.assertEqual(os.environ["CATALOG_ARCHIVE_SHA256"], "c" * 64)

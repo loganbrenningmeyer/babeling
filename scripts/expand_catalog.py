@@ -130,31 +130,80 @@ def audit(book):
                 layout=sha((out/"layout.json").read_bytes()))
 
 
+def reserved_tokens(index):
+    """Count each pending batch in full, even while its pages are being saved."""
+    total = 0
+    for out, costs in index.items():
+        pending = build.read(out/"pending.json")
+        covered = set()
+        for batch in pending:
+            keys = {tuple(k) for k in batch["keys"]}
+            require(keys <= costs.keys(), "Unrecognized first-run request")
+            total += max(coordinator.estimated_tokens(batch["queue_units"]),
+                         sum(costs[k] for k in keys))
+            covered.update(keys)
+        # Includes any unsubmitted, interrupted or retryable requests.
+        total += sum(cost for (i, lang), cost in costs.items()
+                     if (i, lang) not in covered and not build.edition_path(out, i, lang).exists())
+    return total
+
+
+def first_run_index(first):
+    plan = build.read(first/"preflight.json")
+    require(plan["selection"] == sha((first/"selection.json").read_bytes()), "First selection changed")
+    signatures = {r["id"]: r["signature"] for r in plan["books"]}
+    index = {}
+    for r in build.read(first/"selection.json"):
+        out = first/"bundles"/r["id"]
+        # Read immutable prepared inputs only. Never run recovery in the live folder.
+        requests, prompts, manifest = coordinator.resume_epub(
+            D/"bundles"/r["id"], first/"editions"/r["file"], r["source"], r["targets"])
+        require(manifest["signature"] == signatures[r["id"]] == build.read(out/"manifest.json")["signature"],
+                "First run request signature mismatch")
+        keys = [(i, lang) for lang in prompts for i in range(len(requests))]
+        costs = {}
+        for start in range(0, len(keys), 100):
+            group = keys[start:start+100]
+            lines = build.translation_batch(requests, prompts, group, 1).splitlines(keepends=True)
+            costs.update((k, coordinator.estimated_tokens(len(line))) for k, line in zip(group, lines, strict=True))
+        index[out] = costs
+    return index
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["prepare", "preflight", "run"])
-    parser.add_argument("--first20", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--first20", action="store_true")
+    group.add_argument("--second20", action="store_true")
     args = parser.parse_args()
     action = args.action
-    directory = ROOT / "work/expansion20" if args.first20 else D
+    first, second = ROOT/"work/expansion20", ROOT/"work/expansion20b"
+    directory = first if args.first20 else second if args.second20 else D
     profile = "s7maestrobroccoli" if args.first20 else "babelingtestuser"
     deployment = (DEPLOYMENT[0], "ap-ZfMNQQxKT9p3HjsSs0EPZl", "fu-M447zUnXOoxAValpw1z8dK") if args.first20 else DEPLOYMENT
-    per_language = 4 if args.first20 else 8
+    per_language = 4 if args.first20 or args.second20 else 8
     selection = directory / "selection.json"
     rows = build.read(selection)
     require(Counter(r["source"] for r in rows) == Counter({l:per_language for l in LANGUAGES})
             and len({r["id"] for r in rows}) == len(rows) == per_language * len(LANGUAGES) and all(
                 r["file"] == r["id"]+".epub" and len(r["targets"]) == 4 and
                 set(r["targets"]) == set(LANGUAGES)-{r["source"]} for r in rows), "Unexpected title matrix")
+    if args.second20:
+        initial = build.read(first/"selection.json")
+        require(rows == [r for r in build.read(D/"selection.json") if r not in initial]
+                and {r["id"] for r in rows}.isdisjoint(r["id"] for r in initial),
+                "Expected the remaining 20 titles only")
     with ExitStack() as locks:
         lock = locks.enter_context((directory / "run.lock").open("a"))
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if action == "run":
-            # Both selections contain the same 20 titles. Never launch overlapping paid runs.
-            shared = locks.enter_context((ROOT / "work/expansion-selection.lock").open("a"))
-            fcntl.flock(shared, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            other = ROOT / ("work/expansion40" if args.first20 else "work/expansion20")
-            require(not (other/"meter.json").exists(), "Overlapping expansion already started. Review its batches.")
+            # Independent half locks allow the two halves but exclude the original full run.
+            for half in ([directory] if directory != D else [first, second]):
+                shared = locks.enter_context((ROOT/"work"/(half.name+".selection.lock")).open("a"))
+                fcntl.flock(shared, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            for other in ([D] if directory != D else [first, second]):
+                require(not (other/"meter.json").exists(), "Overlapping expansion already started.")
         if action == "prepare":
             for r in rows:
                 out = directory/"bundles"/r["id"]
@@ -188,6 +237,12 @@ def main():
         plan = dict(sidecars=sidecars, books=reports, selection=sha(selection.read_bytes()), providers=evidence,
                     expected=runtime.worker_files(identity), code={str(p.resolve().relative_to(ROOT)):sha(p.read_bytes()) for p in code})
         print({k:sum(r[k] for r in reports) for k in ("pages","translations","alignments","queue_estimate")})
+        reserve = None
+        if args.second20:
+            index = first_run_index(first)
+            def reserve():
+                return reserved_tokens(index)
+            print("First-run reservation", reserve(), flush=True)
         path = directory / "preflight.json"
         if action == "preflight":
             require(not (directory/"meter.json").exists(), "Cannot replace a started plan")
@@ -207,7 +262,7 @@ def main():
             return check_alignment(req, runtime.score_with(worker, req, reader=pilot.MODEL), "Pilot worker")
 
         coordinator.run(books, api, score, 8, QUEUE_TOKENS, started=started, keep_holds=True,
-                        verify_artifacts=verify_artifacts, before_submit=budget.check)
+                        verify_artifacts=verify_artifacts, before_submit=budget.check, reserve_tokens=reserve)
 
 
 if __name__ == "__main__":

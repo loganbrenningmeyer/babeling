@@ -1,4 +1,4 @@
-import { readerUnit } from "../lib/readerUnit";
+import { readerUnit, studySelection } from "../lib/readerUnit";
 import type { ReaderSession } from "./readerSession";
 import type { DefineEntry, ExplainEntry } from "../components/Annotate/AnnotateCard";
 
@@ -14,9 +14,12 @@ export type AnnotateDomainData = {
 };
 
 export type AnnotateDefinitionData = {
+  senseKey?: string | null;
   form: string;
   posForm: string;
   ipaForm: string;
+  learningIndex?: number | null;
+  learningIpa?: string | null;
 
   lemma: string;
   posLemma: string;
@@ -56,9 +59,12 @@ export type AnnotateDomainDataDTO = {
 };
 
 export type AnnotateDefinitionDataDTO = {
+  sense_key?: string | null;
   form: string;
   pos_form: string;
   ipa_form: string;
+  learning_index?: number | null;
+  learning_ipa?: string | null;
 
   lemma: string;
   pos_lemma: string;
@@ -83,6 +89,7 @@ export type AnnotateResponseDTO = {
 };
 
 export type AnnotateRequestDTO = {
+  dictionary_first?: boolean;
   src_lang: string;
   tgt_lang: string;
 
@@ -91,6 +98,7 @@ export type AnnotateRequestDTO = {
 
   tgt_to_src: Record<number, number[]> | Record<string, number[]>;
   tgt_idx: number;
+  selection_ids?: number[];
   partner_ids?: number[];
 }
 
@@ -101,6 +109,7 @@ export type AnnotateRequestDTO = {
 // -- toAnnotateEntries(): Converts annotate() API call response to DefineEntry / ExplainEntry
 // =========================
 export type AnnotateArgs = {
+  dictionaryFirst?: boolean;
   srcLang: string;
   tgtLang: string;
 
@@ -108,6 +117,7 @@ export type AnnotateArgs = {
   tgt: AnnotateDomainData;
 
   tgtToSrc: Record<number, number[]>;
+  selectionIds?: number[];
   partnerIds?: number[];
   tgtIdx: number;
 };
@@ -143,6 +153,7 @@ export function makeAnnotateArgs(args: {
       parIds: tgtBlock.parIds,
     },
     tgtToSrc: targetToSourceMap,
+    selectionIds: studySelection(session.alignment, isSwapped, tgtIdx).ids,
     partnerIds: readerUnit(session.alignment, false, isSwapped, tgtIdx).slice(1),
     tgtIdx,
   };
@@ -159,8 +170,11 @@ export function toAnnotateEntries(res: AnnotateResponse): {
     },
     defineData: {
       form: res.definition.form,
+      senseKey: res.definition.senseKey,
       posForm: res.definition.posForm,
       ipaForm: res.definition.ipaForm,
+      learningIndex: res.definition.learningIndex,
+      learningIpa: res.definition.learningIpa,
 
       lemma: res.definition.lemma,
       posLemma: res.definition.posLemma,

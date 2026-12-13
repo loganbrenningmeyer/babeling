@@ -1,6 +1,6 @@
 "use client";
 
-import { readerUnit } from "./readerUnit";
+import { studySelection } from "./readerUnit";
 import type { ReaderSession } from "../types/readerSession";
 import type { TokenBlock } from "../types/pageTranslation";
 import type {
@@ -80,6 +80,7 @@ export function buildGlossaryContextAlignment(args: {
   session: ReaderSession;
   tgtIdx: number;
   isSwapped: boolean;
+  learningIndex?: number | null;
 }): GlossaryContextAlignment {
   const { session, tgtIdx, isSwapped } = args;
   // The clicked word indexes the displayed target, so swap the link map with the panes.
@@ -93,8 +94,10 @@ export function buildGlossaryContextAlignment(args: {
   const parId = tgt.parIds[tgtIdx];
 
   const srcAlignedGlobal = new Set(targetToSource[tgtIdx] ?? []);
-  const tgtClickedGlobal = new Set([tgtIdx]);
-  const partners = new Set(readerUnit(session.alignment, false, isSwapped, tgtIdx).slice(1));
+  const group = studySelection(session.alignment, isSwapped, tgtIdx).ids;
+  const focus = args.learningIndex;
+  const selected = new Set(focus != null && group.includes(focus) ? [focus] : group);
+  const partners = new Set(group.filter(id => !selected.has(id)));
 
   return {
     sentence: {
@@ -106,7 +109,7 @@ export function buildGlossaryContextAlignment(args: {
       tgt: buildContextTokenSlice({
         block: tgt,
         sliceGlobalWordIds: tgt.sentToWordIds[sentId],
-        highlightedGlobalWordIds: tgtClickedGlobal,
+        highlightedGlobalWordIds: selected,
         partnerGlobalWordIds: partners,
       }),
     },
@@ -119,7 +122,7 @@ export function buildGlossaryContextAlignment(args: {
       tgt: buildContextTokenSlice({
         block: tgt,
         sliceGlobalWordIds: tgt.parToWordIds[parId],
-        highlightedGlobalWordIds: tgtClickedGlobal,
+        highlightedGlobalWordIds: selected,
         partnerGlobalWordIds: partners,
       }),
     },
@@ -166,7 +169,12 @@ export function buildGlossaryItemSaveRequest(args: {
   const parId = logicalTargetBlock.parIds[lockedTargetIndex];
   if (sentId == null || parId == null) return null;
 
+  // The bookmark belongs to the alignment even when only one word is studied.
+  const group = studySelection(session.alignment, isSwapped, lockedTargetIndex).ids;
+  const focus = defineData.learningIndex != null && group.includes(defineData.learningIndex)
+    ? defineData.learningIndex : null;
   const contextAlignment = buildGlossaryContextAlignment({
+    learningIndex: focus,
     session,
     tgtIdx: lockedTargetIndex,
     isSwapped,
@@ -176,9 +184,10 @@ export function buildGlossaryItemSaveRequest(args: {
     srcLang: logicalSrcLang,
     tgtLang: logicalTgtLang,
     definition: {
-      form: defineData.form,
+      form: focus == null ? defineData.form : logicalTargetBlock.words[focus],
+      senseKey: defineData.senseKey,
       posForm: defineData.posForm || null,
-      ipaForm: defineData.ipaForm || null,
+      ipaForm: (focus == null ? defineData.ipaForm : defineData.learningIpa) || null,
       lemma: defineData.lemma || null,
       posLemma: defineData.posLemma || null,
       ipaLemma: defineData.ipaLemma || null,
@@ -192,7 +201,7 @@ export function buildGlossaryItemSaveRequest(args: {
       pageId,
       parId,
       sentId,
-      wordId: lockedTargetIndex,
+      wordId: group[0],
     },
     usage: {
       explanation: explainData.explanation,
@@ -251,6 +260,7 @@ export function buildPracticeItemFromAnnotateResponse(args: {
     tgtLang: logicalTgtLang,
     definition: {
       form: annotateResponse.definition.form,
+      senseKey: annotateResponse.definition.senseKey,
       posForm: annotateResponse.definition.posForm || null,
       ipaForm: annotateResponse.definition.ipaForm || null,
       lemma: annotateResponse.definition.lemma || null,

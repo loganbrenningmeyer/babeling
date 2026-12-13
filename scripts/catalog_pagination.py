@@ -94,6 +94,20 @@ class References:
             declared = ('pagebreak' in tag.get('epub:type', '').split()
                         or tag.get('role') == 'doc-pagebreak')
             classes = {c.lower() for c in tag.get('class', [])}
+            # The EPUB text extractor separates adjacent nodes with a space.
+            # Rejoin only an explicitly styled initial touching its continuation.
+            if tag.name == 'span' and classes & {'dropcap', 'drop-cap', 'drop_cap'}:
+                initial, following = tag.string, tag.next_sibling
+                if (type(initial) is NavigableString and len(initial) == 1 and initial.isalpha()
+                        and type(following) is NavigableString and following[:1].isalpha()):
+                    following.replace_with(str(initial) + str(following))
+                    tag.clear()
+            # Editorial line references are neither prose nor page boundaries.
+            if tag.name == 'span' and 'linenum' in classes and re.fullmatch(
+                    r"\d+(?:\s*[-–]\s*\d+)?", tag.get_text(strip=True)):
+                tag.clear()
+                self.removed += 1
+                continue
             folio = bool(classes & {'pagenum', 'pagenumber', 'x-ebookmaker-pageno', 'page-num'})
             label = self.targets.get((path, anchor)) if anchor else None
             if not (match or declared or folio or label):

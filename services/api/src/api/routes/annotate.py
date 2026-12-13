@@ -1,22 +1,47 @@
 import json
 import logging
 
-from fastapi import APIRouter, Depends, Request
+from babeling_nlp.define import (
+    dictionary_preview,
+    get_definition_candidates,
+    model_candidates,
+    selection_candidates,
+)
+from babeling_nlp.utils import extract_text_group, mark_words
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from api.database.auth import get_current_clerk_user_id
 from api.schemas.annotate import (
+    AnnotateDefinitionData,
     AnnotateRequest,
     AnnotateResponse,
-    AnnotateDefinitionData,
     AnnotateUsageData,
 )
-from babeling_nlp.define import dictionary_preview, get_definition_candidates
-from babeling_nlp.utils import mark_words, extract_text_group
-from api.services.annotation import generate_card
-
+from api.services.annotation import card_events, generate_card
+from babeling_nlp.learning_target import learning_target, concise_gloss, verb_focus
 
 router = APIRouter(dependencies=[Depends(get_current_clerk_user_id)], prefix="/annotate", tags=["annotate"])
+
+
+def selection(req: AnnotateRequest) -> list[int]:
+    ids = sorted(set(req.selection_ids or [req.tgt_idx]))
+    if req.tgt_idx not in ids or any(i < 0 or i >= len(req.tgt.words) for i in ids):
+        raise HTTPException(422, "Invalid selection")
+    if len(ids) > 1:
+        links = set(req.tgt_to_src.get(req.tgt_idx, []))
+        if not links or any(req.tgt.sent_ids[i] != req.tgt.sent_ids[req.tgt_idx]
+                            or set(req.tgt_to_src.get(i, [])) != links for i in ids):
+            raise HTTPException(422, "Selection must share a sentence and alignment")
+    return ids
+
+
+def selection_form(tgt, ids: list[int]) -> str:
+    form = tgt.words[ids[0]]
+    for prev, i in zip(ids, ids[1:]):
+        form += (tgt.spaces[prev] if i == prev + 1 else " … ") + tgt.words[i]
+    return form
+
 
 @router.post("")
 def annotate(req: AnnotateRequest, request: Request):
@@ -24,6 +49,12 @@ def annotate(req: AnnotateRequest, request: Request):
     # Extract source / target sentence / paragraph
     # -------------------------
     # Both panes share these IDs, even when the reader studies the original text.
+    selection_ids = selection(req)
+    ids = selection_ids
+    if req.dictionary_first and len(ids) == 2 and ids[1] == ids[0] + 1:
+        focus = verb_focus([req.tgt.words[i] for i in ids], req.tgt_lang)
+        if focus is not None:
+            ids = [ids[focus]]
     sent_id = req.tgt.sent_ids[req.tgt_idx]
     par_id = req.tgt.par_ids[req.tgt_idx]
 
@@ -44,10 +75,10 @@ def annotate(req: AnnotateRequest, request: Request):
     # Mark source / target words in sentence
     # -------------------------
     src_idxs = set(req.tgt_to_src.get(req.tgt_idx, []))
-    tgt_idxs = {req.tgt_idx}
+    tgt_idxs = set(ids)
 
     src_marked = mark_words(req.src.words, src_idxs, "SOURCE")
-    partners = set(req.partner_ids) - tgt_idxs
+    partners = (set(req.partner_ids) | set(selection_ids)) - tgt_idxs
     tgt_marked = mark_words(req.tgt.words, partners, "PARTNER")
     tgt_marked = mark_words(tgt_marked, tgt_idxs, "TARGET")
 
@@ -61,33 +92,71 @@ def annotate(req: AnnotateRequest, request: Request):
     # -------------------------
     # Get definition candidate info
     # -------------------------
-    tgt_word = req.tgt.words[req.tgt_idx]
+    tgt_word = selection_form(req.tgt, ids)
     streaming = request.headers.get("accept") == "application/x-ndjson"
-    candidates = get_definition_candidates(tgt_word, req.tgt_lang, max_senses=None if streaming else 10)
-    context = dict(src_sentence=src_sentence, src_paragraph=src_paragraph,
-                   tgt_sentence=tgt_sentence, tgt_paragraph=tgt_paragraph)
+    def spelling(word):
+        return word.replace("’", "'") if req.dictionary_first else word
 
-    def complete():
-        card = generate_card(
-            src_lang=req.src_lang, tgt_lang=req.tgt_lang, tgt_word=tgt_word,
-            candidates=[{**entry, "glosses": entry["glosses"][:10]} for entry in candidates],
-            src_marked_sent=src_marked_sent, tgt_marked_sent=tgt_marked_sent,
-        )
+    negative_pair = (
+        req.dictionary_first and req.tgt_lang == "fr" and len(ids) == 2
+        and spelling(req.tgt.words[ids[0]]).casefold() in {"ne", "n'"}
+        and req.tgt.words[ids[1]].casefold() == "pas"
+    )
+    if negative_pair:
+        candidates = get_definition_candidates("ne ... pas", "fr")
+    elif len(ids) > 1:
+        candidates = selection_candidates(spelling(tgt_word), [spelling(req.tgt.words[i]) for i in ids], req.tgt_lang)
+    else:
+        candidates = get_definition_candidates(spelling(tgt_word), req.tgt_lang, max_senses=None if streaming else 10)
+    context = {"src_sentence": src_sentence, "src_paragraph": src_paragraph,
+                   "tgt_sentence": tgt_sentence, "tgt_paragraph": tgt_paragraph}
+
+    args = {
+        "src_lang": req.src_lang, "tgt_lang": req.tgt_lang, "tgt_word": tgt_word,
+        "candidates": model_candidates(candidates, req.src_lang),
+        "src_marked_sent": src_marked_sent, "tgt_marked_sent": tgt_marked_sent,
+    }
+
+    if req.dictionary_first:
+        args["dictionary_first"] = True
+
+    def complete(card):
+        definition = dict(card["definition"])
+        if req.dictionary_first:
+            definition["gloss"] = concise_gloss(definition, candidates, req.tgt_lang, req.src_lang)
+            if negative_pair:
+                if definition["lemma"] not in {"ne ... pas", "ne … pas"}:
+                    definition.update(sense_key=None, ipa_lemma="")
+                definition.update(lemma="ne … pas", pos_lemma="adv")
+            elif ids != selection_ids:
+                definition.update(learning_index=ids[0], learning_ipa=definition["ipa_form"])
+            elif len(ids) > 1:
+                focus = learning_target(
+                    [req.tgt.words[i] for i in ids], req.tgt_lang, definition["lemma"],
+                    definition["pos_lemma"], card.get("learning_form", ""),
+                )
+                if focus is not None:
+                    offset, ipa = focus
+                    definition.update(learning_index=ids[offset], learning_ipa=ipa)
         return AnnotateResponse(
-            definition=AnnotateDefinitionData(**card["definition"], **context),
+            definition=AnnotateDefinitionData(**definition, **context),
             usage=AnnotateUsageData(**card["usage"]),
         )
 
     if not streaming:
-        return complete()
+        return complete(generate_card(**args))
 
     def events():
-        preview = dictionary_preview(candidates, req.src_lang)
+        preview = dictionary_preview(candidates, req.src_lang) if len(ids) == 1 else None
         if preview:
             yield json.dumps({"preview": {"form": tgt_word, **preview, **context,
                                           "ipa_form": "", "ipa_lemma": ""}}) + "\n"
         try:
-            yield complete().model_dump_json() + "\n"
+            for event in card_events(**args):
+                if "preview" in event:
+                    yield json.dumps({**event, "preview": {**event["preview"], **context}}) + "\n"
+                else:
+                    yield complete(event).model_dump_json() + "\n"
         except Exception:
             logging.getLogger(__name__).exception("Reader annotation failed")
             yield json.dumps({"error": "Could not complete the annotation"}) + "\n"
