@@ -419,7 +419,7 @@ export function HoverText({
       )}
     >
       {listen ? (
-        <ListenText lines={lines} presentation={presentation} clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
+        <ListenText wordLanguage={wordLanguage} lines={lines} presentation={presentation} clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
           isPreviewed={isPreviewed} highlightClassName={highlightClassName} />
       ) : renderLines(lines, tokens.length, renderTokens)}
       {listen && annotationRow}

@@ -14,11 +14,12 @@ export type ListenSelection = {
   onPlay: (text: string, observe: ObservePronunciation) => void;
 };
 
-export function ListenText({ lines, presentation, clusters, words, spaces, offset, listen, isPreviewed, highlightClassName }: {
+export function ListenText({ lines, presentation, clusters, words, wordLanguage, spaces, offset, listen, isPreviewed, highlightClassName }: {
   lines?: ReturnType<typeof clusterLines>;
   presentation?: ReturnType<typeof tokenPresentation>;
   clusters: Cluster[];
   words: string[];
+  wordLanguage?: string;
   spaces: string[];
   offset: number;
   listen: ListenSelection;
@@ -90,11 +91,14 @@ export function ListenText({ lines, presentation, clusters, words, spaces, offse
                 data-preview-underline={isPreviewed(cluster.anchorLocalIndex) || undefined}
                 className={cn("inline-block", styles.ink)}
                 data-speaking={spoken && cluster.start >= spoken.start && cluster.end <= spoken.end || undefined}>
-                {cluster.beforeWord}
-                {cue && cluster.wordText && cluster.start >= cue.first && cluster.start <= cue.last
-                  ? <span className={highlightClassName}>{cluster.wordText.includes("BBLMATH") ? <FormulaWord text={cluster.wordText} /> : cluster.wordText.includes("BBLMATH") ? <FormulaWord text={cluster.wordText}/> : cluster.wordText}</span>
-                  : cluster.wordText.includes("BBLMATH") ? <FormulaWord text={cluster.wordText}/> : cluster.wordText}
-                {cluster.afterWord}
+                {/* Match HoverText’s language and punctuation boundaries so toggling Listen preserves kerning and line breaks. */}
+                {cluster.beforeWord && <span>{cluster.beforeWord}</span>}
+                {cluster.wordText && (
+                  <span lang={wordLanguage} className={cue && cluster.start >= cue.first && cluster.start <= cue.last ? highlightClassName : undefined}>
+                    {cluster.wordText.includes("BBLMATH") ? <FormulaWord text={cluster.wordText} /> : cluster.wordText}
+                  </span>
+                )}
+                {cluster.afterWord && <span>{cluster.afterWord}</span>}
               </span>
               {cluster !== fragmentEnd && afterSpace(cluster, fragment[i + 1])}
             </Fragment>
