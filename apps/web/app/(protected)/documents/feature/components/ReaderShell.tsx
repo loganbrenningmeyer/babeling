@@ -181,6 +181,7 @@ export function ReaderShell({
   const spokenPane = listenPane === "help" ? helpPane : studyPane;
   const blurHelp = sourceBlurEnabled && focusedPane !== "help";
   const readerRef = useRef<HTMLDivElement>(null);
+  const [listenEnabled, setListenEnabled] = useState(false);
   const scrollAnchor = useRef<{ scroller: HTMLElement; row: HTMLElement; offset: number } | null>(null);
 
   function rememberPassage(nextFocus?: ReaderPane | null) {
@@ -247,10 +248,9 @@ export function ReaderShell({
       disconnect();
     });
     return disconnect;
-  }, [focusedPane, isSwapped, pageIndex]);
+  }, [focusedPane, isSwapped, pageIndex, listenEnabled]);
 
   const [definitionIndex, setDefinitionIndex] = useState<number>();
-  const [listenEnabled, setListenEnabled] = useState(false);
   const [listenScope, setListenScope] = useState<BlurMode>(() => {
     try {
       const saved = window.localStorage.getItem(listenScopeKey);
@@ -300,6 +300,8 @@ export function ReaderShell({
   }
 
   function enableListen(enabled: boolean) {
+    // WebKit can shift the scroller when Listen replaces the visible word nodes.
+    rememberPassage();
     setListenEnabled(enabled);
     if (!enabled || player.activeKey !== null) stop();
     if (enabled) interaction.onPopoverOpenChange(false);
