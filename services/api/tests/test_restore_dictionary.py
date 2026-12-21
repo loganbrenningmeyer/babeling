@@ -12,6 +12,7 @@ from services.api.scripts import restore_dictionary
 
 class RestoreDictionaryTest(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ, BABELING_ARABIC_BETA="0"))
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "definitions.sqlite"
@@ -49,3 +50,24 @@ class RestoreDictionaryTest(unittest.TestCase):
             self.assertEqual(self.path.read_bytes(), data)
             restore_dictionary.restore(self.path)
             self.assertEqual(bucket.client.return_value.download_file.call_count, 2)
+
+    def test_beta_preserves_an_existing_unpinned_volume(self):
+        self.path.write_bytes(b"previous release")
+        with patch.dict(os.environ, BABELING_ARABIC_BETA="1"):
+            with self.assertRaisesRegex(RuntimeError, "fresh release path"):
+                restore_dictionary.restore(self.path)
+        self.assertEqual(self.path.read_bytes(), b"previous release")
+
+    def test_beta_requires_readings_even_for_a_pinned_v3(self):
+        db = sqlite3.connect(self.path)
+        db.executescript("""
+            PRAGMA user_version=3;
+            CREATE TABLE dict_entries(spelling, source_id);
+            CREATE TABLE ar_reading(form, vocalized, ipa, kind, evidence_id);
+        """)
+        db.close()
+        digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
+        with patch.dict(os.environ, BABELING_ARABIC_BETA="1"), patch.object(
+            restore_dictionary, "ARABIC_SHA256", digest
+        ), self.assertRaisesRegex(RuntimeError, "Missing Arabic"):
+            restore_dictionary.restore(self.path)

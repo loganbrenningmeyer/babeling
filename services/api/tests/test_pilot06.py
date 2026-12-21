@@ -19,7 +19,17 @@ from api.services.binaryalign_model import _local_aligner, score_page
 class Integration(unittest.TestCase):
     def test_reader_pages(self):
         a = _local_aligner()
+        ar = "وصل القطار إلى باريس."
+        partners = {
+            "en": "The train arrived in Paris.",
+            "fr": "Le train est arrivé à Paris.",
+            "it": "Il treno è arrivato a Parigi.",
+            "es": "El tren llegó a París.",
+            "de": "Der Zug kam in Paris an.",
+        }
         for l, r, x, y in [
+            *(("ar", lang, ar, text) for lang, text in partners.items()),
+            *((lang, "ar", text, ar) for lang, text in partners.items()),
             ("en", "es", "Members vote.", "Los miembros votan."),
             ("fr", "de", "Je ne sais pas.", "Ich weiß es nicht."),
             ("it", "en", "Il caffè è pronto.", "The coffee is ready."),
@@ -46,6 +56,10 @@ class Integration(unittest.TestCase):
                 side_effect=AssertionError,
             ):
                 result = reader_alignment(req, model)
+            if "ar" in (l, r):
+                self.assertTrue(result.align.src_to_tgt, (l, r))
+                side = result.src if l == "ar" else result.tgt
+                self.assertEqual("".join(side.words).replace(" ", ""), ar.replace(" ", "") * 2)
             data = result.model_dump(by_alias=True, mode="json")
             self.assertEqual(data["readerAlignmentVersion"], 5)
             self.assertEqual(model.reader_model, "pilot-06-251-v1")

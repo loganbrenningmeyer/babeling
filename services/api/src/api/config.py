@@ -1,11 +1,12 @@
 import os
 from pathlib import Path
 
-
 # -------------------------
 # Supported / Default Languages
 # -------------------------
+ARABIC_BETA = os.getenv("BABELING_ARABIC_BETA") == "1"
 LANGS = {
+    "ar": "Modern Standard Arabic",
     "en": "English",
     "fr": "French",
     "es": "Spanish",
@@ -32,6 +33,7 @@ if ALIGN_BACKEND not in ("local", "modal"):
 # -------------------------
 SPEECHIFY_API_KEY = os.environ.get("SPEECHIFY_API_KEY")
 SPEECHIFY_VOICES = {
+    "ar": ("ar-AE", "aseel"),
     "en": ("en-US", "geffen_32"),
     "fr": ("fr-FR", "isabelle-agent"),
     "es": ("es-ES", "vega"),

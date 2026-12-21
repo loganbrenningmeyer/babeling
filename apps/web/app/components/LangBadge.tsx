@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 import { LANG_COLOR_BY_CODE } from "@/types/langs";
-import { LangLabels, toUiLang } from "../i18n/messages";
+import { LangLabels, getLangLabel } from "../i18n/messages";
 
 export function LangBadge({ 
   lang,
@@ -22,7 +22,7 @@ export function LangBadge({
   };
 
   // Compact layouts use the language code / callers can opt into a localized name.
-  const text = (useLabel && labels) ? labels[toUiLang(lang)] : lang.toUpperCase();
+  const text = (useLabel && labels) ? getLangLabel(lang, labels) : lang.toUpperCase();
 
   return (
     <div 

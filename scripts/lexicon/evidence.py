@@ -77,7 +77,7 @@ def row(edition, line, d):
     )
 
 
-def extract(args):
+def extract(args, *, editions=None):
     lang, root, dest = args
     temp = dest / (lang + ".partial")
     temp.touch(exist_ok=False)
@@ -87,7 +87,7 @@ def extract(args):
     table, index = SCHEMA.split("CREATE INDEX", 1)
     db.executescript(table)
     counts = {}
-    for edition in sorted(LANGS):
+    for edition in sorted(LANGS if editions is None else editions):
         path = root / edition / (lang + ".gz")
         meta = json.loads((path.parent / "manifest.json").read_text())
         if checksum(path) != meta["parts"][lang]:

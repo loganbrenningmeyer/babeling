@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 async function postHandler(req: Request) {
   const auth = await getBackendToken();
   if ("error" in auth) return auth.error;
-  const { text, tgt_lang, include_word_timings, headword } = await requestBody(req);
+  const { text, tgt_lang, arabic_source, include_word_timings, headword } = await requestBody(req);
 
   const base = getApiBaseUrl();
   if ("error" in base) return base.error;
@@ -18,6 +18,7 @@ async function postHandler(req: Request) {
     body: JSON.stringify({
       text,
       tgt_lang,
+      arabic_source: tgt_lang === "ar" ? arabic_source : undefined,
       headword: headword === true,
       include_word_timings: include_word_timings === true,
     }),

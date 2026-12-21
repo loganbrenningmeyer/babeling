@@ -67,7 +67,7 @@ type ParagraphGridProps = {
   pageFooter?: React.ReactNode;
   speakingReferenceParagraph?: number | null;
   listenScope: BlurMode | null;
-  onListen: (text: string, observe: ObservePronunciation, side: ReaderPane, paragraph: number) => void;
+  onListen: (text: string, observe: ObservePronunciation, side: ReaderPane, paragraph: number, wordIndex?: number) => void;
 
   className?: string;
 };
@@ -280,6 +280,7 @@ export function ParagraphGrid({
   const [studySheet,setStudySheet]=useState<HTMLDivElement|null>(null);
   const [helpSheet,setHelpSheet]=useState<HTMLDivElement|null>(null);
   const textRegions = useMemo(() => pdf?.layout.regions.filter(r => r.kind === "text"), [pdf?.layout]);
+  const arabicPair = passageLanguages?.study === "ar" || passageLanguages?.reference === "ar";
   const studyBorder = passageLanguages && getLangColors(passageLanguages.study)?.border;
   const referenceBorder = passageLanguages && getLangColors(passageLanguages.reference)?.border;
   const { readerFont } = useUserPreferences();
@@ -516,7 +517,7 @@ export function ParagraphGrid({
                 listen={listenScope && expandedPane !== "help" ? {
                   scope: listenScope,
                   sentIds: (isSwapped ? session.alignment.src : session.alignment.tgt).sentIds,
-                  onPlay: (text, observe) => onListen(text, observe, "study", row.parId),
+                  onPlay: (text, observe, index) => onListen(text, observe, "study", row.parId, index),
                 } : undefined}
                 onHover={onTargetHover}
                 highlightClassName={targetHighlightClassName}
@@ -526,6 +527,7 @@ export function ParagraphGrid({
                 highlightIndices={tap ? studyUnit(tap.index) : targetHighlightIndices}
                 onWordClick={activateStudyWord}
                 keyboardWords={keyboardStudyWords}
+                selectableSpaces={arabicPair}
                 wordLanguage={passageLanguages?.study}
                 className={blockStyle.textClassName}
               />
@@ -545,9 +547,10 @@ export function ParagraphGrid({
                 listen={listenScope && (expandedPane === "help" || (!expandedPane && row.parId === speakingReferenceParagraph)) ? {
                   scope: listenScope,
                   sentIds: sourceBlock.sentIds,
-                  onPlay: (text, observe) => onListen(text, observe, "help", row.parId),
+                  onPlay: (text, observe, index) => onListen(text, observe, "help", row.parId, index),
                 } : undefined}
                 onHover={onSourceHover}
+                selectableSpaces={arabicPair}
                 wordLanguage={passageLanguages?.reference}
                 onBlurPreview={canPreviewBlur ? onBlurPreview : undefined}
                 highlightClassName={sourceHighlightClassName}
@@ -572,12 +575,14 @@ export function ParagraphGrid({
             if (!paragraph) return null;
             const renderText = (value: string | null, isHelp: boolean) => {
               if (value === null) return null;
+              const lang = isHelp ? passageLanguages?.reference : passageLanguages?.study;
+              const rtl = lang === "ar";
               return (
-                <p className={cn(
+                <p lang={lang} dir={rtl ? "rtl" : "ltr"} data-arabic-passage={rtl || undefined} className={cn(
                   readerFonts[readerFont].className, "whitespace-pre-wrap text-left",
                   isHelp ? referenceTextClass : blockStyle.textClassName,
                   isHelp && hideHelp && ["select-none", layout.blurredText],
-                )} style={{ textAlign: row.display?.align, ...firstLineStyle(
+                )} style={{ textAlign: rtl ? "start" : row.display?.align, ...firstLineStyle(
                   row.display?.verse && isHelp === isSwapped ? undefined : row.display?.paragraph?.indent) }}><PreviewRuns text={value}
                   display={isHelp !== isSwapped ? row.display : translatedDisplay} /></p>
               );

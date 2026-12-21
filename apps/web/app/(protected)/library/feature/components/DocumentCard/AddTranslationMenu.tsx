@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, Plus } from "lucide-react";
-import type { TRANSLATION_LANGS } from "@/types/langs";
+import { getLangLabel } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
 import { saveReadProgress } from "@/app/(protected)/documents/feature/api/readProgress";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -10,7 +10,7 @@ export function AddTranslationMenu({ documentId, languages, triggerClassName, sh
   documentId: number;
   triggerClassName: string;
   showLabel?: boolean;
-  languages: (typeof TRANSLATION_LANGS)[number][];
+  languages: string[];
 }) {
   const m = useMessages();
   const router = useRouter();
@@ -56,7 +56,7 @@ export function AddTranslationMenu({ documentId, languages, triggerClassName, sh
               key={lang}
               onSelect={() => void openLanguage(lang)}
             >
-              {m.langs[lang]}
+              {getLangLabel(lang, m.langs)}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

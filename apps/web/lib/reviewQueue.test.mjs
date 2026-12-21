@@ -20,3 +20,13 @@ separate.definition.contextAlignment.sentence.tgt.highlightedLocalWordIds = [1, 
 assert.equal(blankAnswer(separate), "");
 assert.equal(hasChoices(blankAnswer(separate), phrase.blankChoices), false);
 assert.equal(hasChoices("Chante", ["chante", "joue", "marche"]), false);
+
+const arabic = structuredClone(phrase);
+Object.assign(arabic.definition.contextAlignment.sentence.tgt, {
+  words: ["كَتَبَ", "سامي", "رسالة", "."],
+  spaces: [" ", " ", "", ""],
+  highlightedLocalWordIds: [0],
+});
+assert.equal(blankAnswer(arabic), "كَتَبَ");
+assert.equal(hasChoices("كَتَبَ", ["كتب", "حمل", "قرأ"]), false);
+assert.equal(hasChoices("كَتَبَ", ["رسم", "حمل", "قرأ"]), true);

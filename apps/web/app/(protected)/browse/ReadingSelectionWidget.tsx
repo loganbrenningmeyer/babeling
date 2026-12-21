@@ -58,8 +58,8 @@ export function ReadingSelectionWidget({ kind, title, author, languagePicker, pa
           {coverUrl ? <BookCover key={coverUrl} url={coverUrl} style={coverStyle} pdf={pdfCover} />
             : <Icon aria-hidden size={32} strokeWidth={1.5} className="shrink-0 text-muted-foreground" />}
           <div className="min-w-0">
-            <DialogTitle className="line-clamp-4 break-words font-serif text-2xl leading-tight">{title}</DialogTitle>
-            {author && <p className="mt-1 text-sm text-muted-foreground">{author}</p>}
+            <DialogTitle dir="auto" className="line-clamp-4 break-words font-serif text-2xl leading-tight">{title}</DialogTitle>
+            {author && <p dir="auto" className="mt-1 text-sm text-muted-foreground">{author}</p>}
             {pages && <p className="mt-2 text-xs text-muted-foreground">{browse.pages} · {pages}</p>}
           </div>
         </div>
@@ -80,8 +80,8 @@ export function ReadingSelectionWidget({ kind, title, author, languagePicker, pa
           <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0 text-muted-foreground" />
         )}
         <div className="flex min-w-0 flex-col">
-          <p className={`line-clamp-2 break-words font-serif text-xl leading-tight ${kind === "book" ? "italic" : ""}`} title={title}>{title}</p>
-          {author && <p className="mt-1 truncate font-sans text-sm text-muted-foreground">{author}</p>}
+          <p className={`line-clamp-2 break-words font-serif text-xl leading-tight ${kind === "book" ? "italic" : ""}`} dir="auto" title={title}>{title}</p>
+          {author && <p dir="auto" className="mt-1 truncate font-sans text-sm text-muted-foreground">{author}</p>}
           {languagePicker}
         </div>
         <button

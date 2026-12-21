@@ -10,7 +10,7 @@ def strip_control_chars(
     if text is None:
         return None
 
-    allowed = {"\t"}
+    allowed = {"\t", "\u200c", "\u200d"}  # Preserve joining controls, not direction overrides.
     if preserve_newlines:
         allowed.update({"\n", "\r"})
 

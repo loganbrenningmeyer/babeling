@@ -1,5 +1,6 @@
 import json
 from api.errors import safe_error
+from api.routes.arabic import check_arabic_pair
 
 from babeling_nlp.define import (
     dictionary_preview,
@@ -50,6 +51,7 @@ def annotate(req: AnnotateRequest, request: Request):
     # Extract source / target sentence / paragraph
     # -------------------------
     # Both panes share these IDs, even when the reader studies the original text.
+    check_arabic_pair(req.tgt_lang, req.src_lang)
     selection_ids = selection(req)
     ids = selection_ids
     whole = req.dictionary_first and req.whole_expression and len(ids) > 1
@@ -119,12 +121,16 @@ def annotate(req: AnnotateRequest, request: Request):
         candidates = selection_candidates(spelling(tgt_word), words, req.tgt_lang)
     else:
         candidates = get_definition_candidates(spelling(tgt_word), req.tgt_lang, max_senses=None if streaming else 10)
+    if "ar" in (req.src_lang, req.tgt_lang):
+        # Use only the requested gloss edition. A missing sense falls back to
+        # the marked sentences, never an unrelated translation or guessed stem.
+        candidates = [c for c in candidates if c["gloss_lang"] == req.src_lang]
     context = {"src_sentence": src_sentence, "src_paragraph": src_paragraph,
                    "tgt_sentence": tgt_sentence, "tgt_paragraph": tgt_paragraph}
 
     args = {
         "src_lang": req.src_lang, "tgt_lang": req.tgt_lang, "tgt_word": tgt_word,
-        "candidates": model_candidates(candidates, req.src_lang),
+        "candidates": model_candidates(candidates, req.src_lang) if candidates else [],
         "src_marked_sent": src_marked_sent, "tgt_marked_sent": tgt_marked_sent,
     }
 
@@ -163,7 +169,7 @@ def annotate(req: AnnotateRequest, request: Request):
         return complete(generate_card(**args))
 
     def events():
-        preview = dictionary_preview(candidates, req.src_lang) if len(ids) == 1 else None
+        preview = dictionary_preview(candidates, req.src_lang) if candidates and len(ids) == 1 else None
         if preview:
             yield json.dumps({"preview": {"form": tgt_word, **preview, **context,
                                           "ipa_form": "", "ipa_lemma": ""}}) + "\n"

@@ -16,6 +16,7 @@ export type LibraryDocument = {
   originalLang?: string | null;
   srcText: string;
   srcLang: string;
+  sourceKind?: string;
   totalPages: number;
   coverImageSrc: string | null;
   lastOpenedAt: string | null;
@@ -34,6 +35,7 @@ export type LibraryDocumentDTO = {
   author: string | null;
   src_text: string;
   src_lang: string;
+  source_kind?: string;
   total_pages: number;
   catalog_title?: string | null;
   catalog_author?: string | null;
@@ -67,6 +69,7 @@ export function fromLibraryDocumentDTO(
     originalLang: dto.original_lang,
     srcText: dto.src_text,
     srcLang: dto.src_lang,
+    sourceKind: dto.source_kind,
     totalPages: dto.total_pages,
     coverImageSrc: dto.cover_url,
     lastOpenedAt: dto.last_opened_at,

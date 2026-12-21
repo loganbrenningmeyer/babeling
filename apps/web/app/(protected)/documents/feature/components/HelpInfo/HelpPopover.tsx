@@ -61,7 +61,7 @@ export function HelpPopover({ pageStyle, inert, mobile }: {
 }) {
   const { reader, langs } = useMessages();
   const { touch, shortcutsLabel, shortcutsBlur, pageNav, sourceNav } = reader.helpPopover;
-  const localize = (text: string, language: Language) => text.replace("{language}", langs[language]);
+  const localize = (text: string, language: Language) => text.replace("{language}", language === "ar" ? "العربية" : langs[language]);
   const label = mobile ? touch.label : shortcutsLabel;
   const Icon = mobile ? CircleQuestionMark : Keyboard;
 

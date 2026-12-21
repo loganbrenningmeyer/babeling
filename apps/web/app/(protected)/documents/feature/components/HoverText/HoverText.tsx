@@ -50,6 +50,7 @@ type HoverTextProps = {
   onWordClick?: (index: number, el: HTMLElement, detail: number, observe: ObserveDefinitionPassage) => void;
   keyboardWords?: boolean;
   wordLanguage?: string;
+  selectableSpaces?: boolean;
   blur?: BlurConfig;
   listen?: ListenSelection;
   disabled?: boolean;
@@ -97,6 +98,7 @@ export function HoverText({
   onWordClick,
   keyboardWords = false,
   wordLanguage,
+  selectableSpaces = false,
   blur,
   listen,
   disabled,
@@ -235,7 +237,9 @@ export function HoverText({
   // -------------------------
   // (source): blur / (target): explain
   // -------------------------
+  const rtl = wordLanguage === "ar";
   const handleClick = (i: number, e: React.MouseEvent) => {
+    if (selectableSpaces && window.getSelection()?.isCollapsed === false) return;
     // If blur is enabled, click toggles blur
     if (!onWordClick && window.matchMedia("(width < 48rem)").matches) onHover?.(i);
     if (blur) toggleBlur(i);
@@ -301,7 +305,7 @@ export function HoverText({
     const joinNext = markClass && marks[position + 1] === markClass
       && !c.afterWord && !clusters[position + 1]?.beforeWord && !/[\r\n]/.test(c.afterSpace);
     const isBlurred = isConcealed(position);
-    const glyphClass = isBlurred ? cn("inline-block", layout.blurredText) : undefined;
+    const glyphClass = isBlurred ? cn(!rtl && "inline-block", layout.blurredText) : undefined;
     const previewWord = !isBlurred && isPreviewed(c.anchorLocalIndex);
     const previewSpace = !isBlurred && !isConcealed(position + 1) && position + 1 < clusters.length
       && isPreviewed(c.end) && isPreviewed(c.end + 1);
@@ -314,7 +318,7 @@ export function HoverText({
           data-speaking={speaking || undefined}
           data-study-sentence={sentenceIds?.[baseIndex]}
           data-preview-underline={previewWord || undefined}
-          className={cn("inline-block", (sentenceIds || previewWord) && listenStyles.ink)}
+          className={cn(!rtl && "inline-block", (sentenceIds || previewWord) && listenStyles.ink)}
         >
           {c.beforeWord && <span className={glyphClass}>{c.beforeWord}</span>}
           {c.wordText && (
@@ -353,7 +357,7 @@ export function HoverText({
 
         <span aria-hidden data-held-word={(joinNext && markClass === selectionMark) || undefined} data-speaking={(speaking && c.end < spoken.end) || undefined}
           data-preview-underline={previewSpace || undefined}
-          className={cn("select-none whitespace-pre-wrap", (sentenceIds || previewSpace) && listenStyles.ink, joinNext && markClass)}>
+          className={cn(!selectableSpaces && "select-none", "whitespace-pre-wrap", (sentenceIds || previewSpace) && listenStyles.ink, joinNext && markClass)}>
           {renderSpace(lines && presentation?.lineStarts?.has(c.end + 1) ? "" : c.afterSpace)}
         </span>
       </span>
@@ -361,12 +365,12 @@ export function HoverText({
   });
   // The text line already contributes half its leading at the edge facing the card.
   const annotationRow = annotation && (
-    <div ref={annotationSlot} data-annotation="" key="definition" className="relative flow-root text-start indent-0 py-[calc(0.5lh_-_0.5em)] whitespace-normal font-sans font-normal not-italic tracking-normal">
+    <div dir="ltr" ref={annotationSlot} data-annotation="" key="definition" className="relative flow-root text-start indent-0 py-[calc(0.5lh_-_0.5em)] whitespace-normal font-sans font-normal not-italic tracking-normal">
       <div className="ml-[var(--card-left)] mr-[var(--card-right)]">{annotation}</div>
     </div>
   );
   return (
-    <div ref={passage} style={{ textAlign: align, ...firstLineStyle(paragraphIndent) }} role={hasNote ? undefined : "paragraph"}
+    <div ref={passage} lang={wordLanguage} dir={rtl ? "rtl" : "ltr"} data-arabic-passage={rtl || undefined} style={{ textAlign: rtl ? "start" : align, ...firstLineStyle(paragraphIndent) }} role={hasNote ? undefined : "paragraph"}
       onClick={areaBlur && (event => {
         if (event.target instanceof Element && event.target.closest("[data-blur-word]")) return;
         if (window.getSelection()?.isCollapsed === false) return;

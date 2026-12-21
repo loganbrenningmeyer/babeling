@@ -36,6 +36,7 @@ import {
 } from "../feature/lib/sections";
 import { useMessages } from "@/app/hooks/useMessages";
 import { readsOriginalByDefault, readerTargetLanguage } from "@/lib/langs";
+import { contentCode } from "@/types/langs";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import { useReaderInteraction } from "../feature/hooks/useReaderInteraction";
 
@@ -504,14 +505,14 @@ export default function ReaderPageClient({
                   </Button>
                   <div className="flex min-w-0 flex-1 items-baseline gap-2">
                     {documentTitle !== undefined && (
-                      <span className={`min-w-0 truncate font-serif text-xl italic ${chapterTitle ? "max-md:hidden" : ""}`} title={documentTitle}>
+                      <span className={`min-w-0 truncate font-serif text-xl italic ${chapterTitle ? "max-md:hidden" : ""}`} dir="auto" title={documentTitle}>
                         {documentTitle}
                       </span>
                     )}
                     {chapterTitle && (
                       <>
                         <span aria-hidden="true" className="hidden text-muted-foreground md:inline">·</span>
-                        <span className="min-w-0 truncate font-sans text-sm text-muted-foreground" title={chapterTitle}>
+                        <span className="min-w-0 truncate font-sans text-sm text-muted-foreground" dir="auto" title={chapterTitle}>
                           {chapterTitle}
                         </span>
                       </>
@@ -522,8 +523,8 @@ export default function ReaderPageClient({
               <HelpPopover pageStyle={pageStyle} inert={drawerOpen}
                 mobile={phone || native ? {
                   swipe: pageCount > 1 && !(pdfFixed && canPositionPdf),
-                  reading: toUiLang(isSwapped ? readerSource : tgtLang),
-                  reference: toUiLang(isSwapped ? tgtLang : readerSource),
+                  reading: contentCode(isSwapped ? readerSource : tgtLang),
+                  reference: contentCode(isSwapped ? tgtLang : readerSource),
                 } : undefined}
               />
               <ReaderTypeSettings pageStyle={pageStyle} pageStylePreference={pageStylePreference} onPageStyleChange={choosePageStyle}

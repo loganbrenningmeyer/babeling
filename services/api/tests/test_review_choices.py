@@ -5,6 +5,11 @@ from api.services import review_choices as review
 
 
 class ReviewChoices(unittest.TestCase):
+    def test_arabic_review_preserves_marks_but_rejects_duplicate_spellings(self):
+        self.assertEqual(review.blank_key({"sentence": "[كَتَبَ] سامي رسالة."}), "كَتَبَ")
+        self.assertEqual(review.normalize("كَـتَبَ"), review.normalize("كتب"))
+        self.assertNotEqual(review.normalize("أكل"), review.normalize("اكل"))
+
     def test_blind_audit_and_allow_list(self):
         def respond(prompt, data, schema):
             if prompt == review.GENERATE:

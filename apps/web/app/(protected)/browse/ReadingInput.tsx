@@ -20,16 +20,10 @@ import { createFileDocument, createTextDocument, UploadFailure } from "./feature
 // =========================
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
-import { readsOriginalByDefault } from "@/lib/langs";
+import { importLanguages, readsOriginalByDefault } from "@/lib/langs";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 
 import type { InputSelection } from "./feature/components/TabbedInputCard";
-import { TRANSLATION_LANGS } from "@/types/langs";
-
-function supportedLanguage(value: string | null) {
-  const code = value?.toLowerCase().split("-")[0];
-  return TRANSLATION_LANGS.find(language => language === code);
-}
 
 export function ReadingInput({ selection, onDismiss }: { selection: InputSelection; onDismiss?: () => void }) {
   const router = useRouter();
@@ -76,7 +70,12 @@ export function ReadingInput({ selection, onDismiss }: { selection: InputSelecti
   const preview = useUploadPreview(srcFile);
   const pdf = preview.pdf;
   const metadata = pdf ?? preview.epub;
-  const fileLanguage = supportedLanguage(metadata?.language ?? null);
+  const choices = importLanguages(srcFile ? srcFile.name.split(".").pop()?.toLowerCase() : book ? "epub" : "txt");
+  function supportedLanguage(value?: string | null) {
+    const code = value?.trim().toLowerCase().split(/[-_]/)[0];
+    return choices.find(language => language === (code === "ara" ? "ar" : code));
+  }
+  const fileLanguage = supportedLanguage(metadata?.language);
   const [sampleResult, setSampleResult] = useState<{ metadata: NonNullable<typeof metadata>; language?: string }>();
   useEffect(() => {
     if (!metadata?.sample || fileLanguage) return;
@@ -99,20 +98,20 @@ export function ReadingInput({ selection, onDismiss }: { selection: InputSelecti
   const referenceLanguage = supportedLanguage(prefSrcLang);
   const browserSource = supportedLanguage(browserLang);
   const bookLanguages = [...new Set(book?.languages.map(supportedLanguage).filter(language => language !== undefined))];
-  const detectedSource = detected?.selection === selection ? detected.language : undefined;
-  const defaultSource = bookLanguages[0] ?? fileLanguage ?? suggestion?.language ?? detectedSource ?? readingLanguage
+  const detectedSource = detected?.selection === selection ? supportedLanguage(detected.language) : undefined;
+  const defaultSource = bookLanguages[0] ?? fileLanguage ?? supportedLanguage(suggestion?.language) ?? detectedSource ?? readingLanguage
     ?? (browserSource !== referenceLanguage ? browserSource : undefined)
     ?? (referenceLanguage === "en" ? "es" : "en");
   const localPair = languageOverride?.selection === selection ? languageOverride : undefined;
   const srcLang = localPair?.source ?? defaultSource;
-  const targets = rankedLanguages(TRANSLATION_LANGS.filter(language => language !== srcLang));
+  const targets = rankedLanguages(choices.filter(language => language !== srcLang));
   const suggestedTarget = srcLang === referenceLanguage ? readingLanguage : referenceLanguage ?? readingLanguage;
   const defaultTarget = suggestedTarget && suggestedTarget !== srcLang
     ? suggestedTarget
     : targets[0];
   const tgtLang = localPair?.target ?? defaultTarget;
-  const name = (code: string) => getLangLabel(code, m.langs);
-  const languages = [...TRANSLATION_LANGS].sort((a, b) => name(a).localeCompare(name(b), toUiLang(uiLang)));
+  const name = (code: string) => code === "ar" ? `${new Intl.DisplayNames([toUiLang(uiLang)], { type: "language" }).of(code)} · Beta` : getLangLabel(code, m.langs);
+  const languages = [...choices].sort((a, b) => name(a).localeCompare(name(b), toUiLang(uiLang)));
 
   function changeLanguages(source: string, target?: string) {
     setLanguageOverride({ selection, source, target });

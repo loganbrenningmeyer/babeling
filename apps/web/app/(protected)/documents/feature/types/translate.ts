@@ -3,6 +3,7 @@
 // -------------------------
 export type TranslateSentence = {
   sentId: number;
+  sourceGap?: string | null;
   source: string;
   target: string;
 };
@@ -24,6 +25,7 @@ export type TranslateResponse = {
 // -------------------------
 export type TranslateSentenceDTO = {
   sent_id: number;
+  source_gap?: string | null;
   source: string;
   target: string;
 };

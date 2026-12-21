@@ -15,10 +15,10 @@ export function VocabularyExamples({ item, renderReading }: {
       {item.usage.examples.map((example, index) => (
         <li key={index} className="col-span-full grid min-w-0 grid-cols-subgrid break-words">
           {index > 0 && <hr aria-hidden="true" className="col-span-full mx-4 mb-3 border-border" />}
-          <div lang={item.tgtLang} className={`col-span-full min-w-0 border-l-2 pl-3 font-serif text-lg leading-relaxed ${readingRule}`}>
+          <div dir="auto" lang={item.tgtLang} className={`col-span-full min-w-0 border-l-2 pl-3 font-serif text-lg leading-relaxed ${readingRule}`}>
             {renderReading ? renderReading(example.target, index) : <p><ExampleText text={example.target} /></p>}
           </div>
-          <p lang={item.srcLang} className={`col-start-1 mt-2 ml-6 min-w-0 border-r-2 pr-2 text-right font-serif text-base leading-relaxed ${referenceRule}`}>
+          <p dir="auto" lang={item.srcLang} className={`col-start-1 mt-2 ml-6 min-w-0 border-r-2 pr-2 text-right font-serif text-base leading-relaxed ${referenceRule}`}>
             <ExampleText text={example.source} />
           </p>
         </li>

@@ -4,12 +4,13 @@ import sqlite3
 from contextlib import closing
 from functools import cache
 
-from babeling_nlp import define, preview_ranking
+from babeling_nlp import arabic_lookup, arabic_pronunciation, define, preview_ranking
 from babeling_nlp.annotation import dictionary_sense_key
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from api.database.auth import get_current_clerk_user_id
+from api.routes.arabic import check_arabic_pair
 
 router = APIRouter(
     prefix="/reader-dictionary", dependencies=[Depends(get_current_clerk_user_id)]
@@ -32,7 +33,9 @@ class PreviewPage(BaseModel):
 @router.post("")
 def reader_preview(page: PreviewPage, lang: str, reference: str):
     """Look up each spelling once, then rank each occurrence in context."""
-    if lang not in SUPPORTED or reference not in SUPPORTED:
+    if "ar" in (lang, reference):
+        check_arabic_pair(lang, reference)
+    elif lang not in SUPPORTED or reference not in SUPPORTED:
         raise HTTPException(422, "Unsupported language")
     for pane in (page.study, page.translation):
         if (
@@ -66,6 +69,11 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
         sqlite3.connect(define.DB_PATH.resolve().as_uri() + "?mode=ro", uri=True)
     ) as db:
         cur = db.cursor()
+        with_audio = lang == "ar" and arabic_pronunciation.has_readings(db)
+
+        @cache
+        def reading(word, source):
+            return arabic_pronunciation.reading(db, word, source)
 
         @cache
         def candidates(word):
@@ -85,7 +93,45 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
                 (page.translation.words[j], *translation[j][:2])
                 for j in sorted(page.links.get(i, []))
             ]
-            return preview_ranking.rank(candidates(form), tag, aligned, reference)
+            entries = candidates(form)
+            if lang == "ar":
+                keys = list(arabic_lookup.keys(form))
+                entries = [
+                    dict(e, arabic_surface=True) for k in keys for e in candidates(k)
+                ]
+                if aligned:
+                    for stem in dict.fromkeys(arabic_lookup.stems(form)):
+                        if stem not in keys:
+                            entries.extend(
+                                dict(e, requires_alignment=True)
+                                for e in candidates(stem)
+                            )
+            elif reference == "ar" and tag[0]:
+                # Sparse Arabic-edition entries may only cover an unrelated
+                # homograph (noun "saw" for the past tense of "see").
+                compatible = preview_ranking.POS.get(tag[0])
+                if tag[1] and tag[1] != form.casefold():
+                    entries = entries + candidates(tag[1])
+                if compatible:
+                    entries = [
+                        e
+                        for e in entries
+                        if e["pos"] in compatible
+                        or (e["pos"] == "unknown" and tag[0] in preview_ranking.CONTENT)
+                    ]
+            result = preview_ranking.rank(
+                entries, tag, aligned, reference, include_readings=with_audio
+            )
+            if lang == "ar" and result:
+                choices = result.pop("reading_candidates", [])
+                sound = (
+                    arabic_pronunciation.select_reading(reading, form, choices)
+                    if with_audio
+                    else None
+                )
+                result["pronunciation"] = sound
+                result["ipa"] = sound["ipa"] if sound else None
+            return result
 
         return {
             "words": {

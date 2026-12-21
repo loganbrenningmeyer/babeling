@@ -105,6 +105,10 @@ if local_api and loopback:
     from api.routes import dictionary
 
     app.include_router(dictionary.router)
+    if os.getenv("BABELING_ARABIC_BETA") == "1":
+        from api.routes.arabic_demo import router as arabic_demo_router
+
+        app.include_router(arabic_demo_router)
 
 app.include_router(catalog.router)
 app.include_router(gutenberg_search.router)

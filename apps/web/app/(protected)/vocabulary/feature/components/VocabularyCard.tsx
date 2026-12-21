@@ -1,3 +1,4 @@
+import { useVocabularyReading } from "../useVocabularyReading";
 import dictionaryStyles from "../../Vocabulary.module.css";
 import styles from "../../../Collections.module.css";
 import { useState, type ReactNode } from "react";
@@ -37,7 +38,7 @@ function MeaningLine({ meaning, number }: { meaning: LibraryGlossaryItem; number
     <span className="font-mono text-xs text-muted-foreground">{number}.</span>
     <span className="min-w-0 break-words font-serif text-lg leading-snug">
       {pos && <i className="mr-2 font-sans text-sm text-muted-foreground">{pos}</i>}
-      {meaning.definition.gloss}
+      <bdi lang={meaning.srcLang}>{meaning.definition.gloss}</bdi>
     </span>
   </>;
 }
@@ -105,7 +106,7 @@ export function VocabularyCard({ word, showLanguage, onRemove }: {
           <DialogTrigger asChild>
             <button type="button" className="group flex min-h-40 h-full w-full cursor-pointer flex-col border border-border-strong bg-card [[data-page-style=softWhite]_&]:bg-subtle dark:bg-popover px-4 pt-4 text-left hover:border-foreground/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-index-blue sm:px-5">
               <span className="flex w-full items-baseline justify-between gap-3 pe-9">
-                <span lang={item.tgtLang} className="min-w-0 break-words font-serif text-2xl font-bold leading-tight">
+                <span dir="auto" lang={item.tgtLang} className="min-w-0 break-words font-serif text-2xl font-bold leading-tight">
                   {definition.lemma || definition.form}
                 </span>
                 {showLanguage && <span className={`shrink-0 font-mono text-xs ${getLangColors(item.tgtLang)?.text ?? ""}`}>
@@ -125,7 +126,7 @@ export function VocabularyCard({ word, showLanguage, onRemove }: {
                 </span>
               ) : <>
                 <i className="mt-1 text-sm text-muted-foreground">{partOfSpeech(meanings[0])}</i>
-                <span className="my-3 max-w-full break-words font-serif text-xl">{definition.gloss}</span>
+                <span className="my-3 max-w-full break-words font-serif text-xl"><bdi lang={item.srcLang}>{definition.gloss}</bdi></span>
               </>}
               <span className="mt-auto flex w-full items-center justify-between gap-4 border-t border-border py-2.5 text-muted-foreground">
                 <cite className="min-w-0 break-words font-serif text-sm">{summary || word.documentTitle}</cite>
@@ -212,6 +213,9 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation, dicti
   const partners = useVocabularyPartners(item);
   const lemma = definition.lemma || definition.form;
   const headword = useAnnotationSpeech(lemma);
+  const sound = useVocabularyReading(item, dictionary ? undefined : lemma);
+  const formSound = useVocabularyReading(item, definition.form === lemma ? undefined : definition.form);
+  const formIpa = item.tgtLang === "ar" ? formSound?.ipa : definition.ipaForm;
   const fallback = useAnnotationSpeech(definition.tgtSentence || "");
   const { spoken, observePassage } = useSpokenPassage();
   const clusters = buildClusters(sentence.tgt.words, sentence.tgt.spaces);
@@ -224,14 +228,14 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation, dicti
   ];
 
   function sentenceButton(text: string, key: string, playLabel: string, observe?: ObservePronunciation) {
-    if (!text.trim()) return null;
+    if (!text.trim() || (key === "form" && item.tgtLang === "ar" && !formSound)) return null;
     const audioKey = item.glossaryItemId + ":" + key;
     const active = player.activeKey === audioKey;
     const label = active ? m.reader.annotationCard.stopPronunciation : playLabel;
     return (
       <button type="button" title={label} aria-label={`${label} · ${text}`} aria-pressed={active}
         className="inline-flex size-7 cursor-pointer items-center justify-center align-middle text-muted-foreground"
-        onClick={() => active ? player.stop() : void player.play(text, item.tgtLang, observe, audioKey, undefined, key === "form")}>
+        onClick={() => active ? player.stop() : void player.play(text, item.tgtLang, observe, audioKey, undefined, key === "form", key === "form" ? formSound : undefined)}>
         <PronunciationIcon active={active} />
       </button>
     );
@@ -248,7 +252,7 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation, dicti
 
   const explanation = (usage.explanation || usage.examples.length > 0) && (
     <div className="space-y-3 break-words p-3 text-base leading-relaxed">
-      {usage.explanation && <ReactMarkdown>{usage.explanation}</ReactMarkdown>}
+      {usage.explanation && <div lang={item.srcLang} dir="auto"><ReactMarkdown>{usage.explanation}</ReactMarkdown></div>}
       {usage.examples.length > 0 && <VocabularyExamples item={item} renderReading={(text, index) => (
         <SpokenExample text={text} lang={item.tgtLang}
           button={(sentence, observe) => sentenceButton(sentence, `example-${index}`, m.reader.annotationCard.playExample, observe)} />
@@ -264,8 +268,8 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation, dicti
           <div className="flex min-w-0 flex-wrap items-center gap-x-2">
             <span className={`type-ui-label ${dictionaryStyles.sectionLabel}`}>{m.vocabulary.inContext}</span>
             {showForm && <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2">
-              <strong lang={item.tgtLang} className="font-serif text-lg">{definition.form}</strong>
-              {definition.ipaForm && <span className="text-muted-foreground">{definition.ipaForm}</span>}
+              <strong dir="auto" lang={item.tgtLang} className="font-serif text-lg">{definition.form}</strong>
+              {formIpa && <span className="text-muted-foreground">{formIpa}</span>}
               {sentenceButton(definition.form, "form", m.reader.annotationCard.pronounceWord)}
             </span>}
           </div>
@@ -274,11 +278,11 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation, dicti
               clusters.length ? observePassage(clusters) : fallback.observe)}
           </span>
         </div>
-        <div lang={item.tgtLang} className={`mt-1 border-l-2 pl-3 font-serif text-xl ${getLangColors(item.tgtLang)?.border ?? "border-border-strong"}`}>
+        <div dir="auto" lang={item.tgtLang} className={`mt-1 border-l-2 pl-3 font-serif text-xl ${getLangColors(item.tgtLang)?.border ?? "border-border-strong"}`}>
           {renderPassage(sentence.tgt, item.tgtLang, definition.tgtSentence)}
         </div>
         <div className="mt-2 ml-6">
-          <div lang={item.srcLang} className={`ml-auto w-fit border-r-2 pr-3 text-start text-muted-foreground ${getLangColors(item.srcLang)?.border ?? "border-border-strong"}`}>
+          <div dir="auto" lang={item.srcLang} className={`ml-auto w-fit border-r-2 pr-3 text-start text-muted-foreground ${getLangColors(item.srcLang)?.border ?? "border-border-strong"}`}>
             {renderPassage(sentence.src, item.srcLang, definition.srcSentence)}
           </div>
         </div>
@@ -301,28 +305,28 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation, dicti
     <div className="flex h-[min(32rem,75dvh)] flex-col font-sans md:block md:h-auto md:max-h-[calc(100dvh-4rem)] md:overflow-y-auto md:overscroll-contain md:p-8">
       <header className="shrink-0 px-5 pt-5 pr-16 max-md:max-h-[35%] max-md:overflow-y-auto no-scrollbar md:p-0 md:pr-10">
         <div className="flex items-center gap-1 pe-10">
-          <DialogTitle lang={item.tgtLang} className="min-w-0 break-words font-serif text-3xl font-bold">{headword.content}</DialogTitle>
+          <DialogTitle dir="auto" lang={item.tgtLang} className="min-w-0 break-words font-serif text-3xl font-bold">{headword.content}</DialogTitle>
         </div>
         {failure}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar px-5 pb-5 md:contents">
         <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
           <i>{pos}</i>
-          <span>{definition.ipaLemma || (!definition.lemma && definition.ipaForm)}</span>
-          <PronounceButton observe={headword.observe} iconOnly text={lemma} tgtLang={item.tgtLang} label={m.reader.annotationCard.pronounceWord}
+          <span>{item.tgtLang === "ar" ? sound?.ipa : definition.ipaLemma || (!definition.lemma && definition.ipaForm)}</span>
+          <PronounceButton reading={sound} observe={headword.observe} iconOnly text={lemma} tgtLang={item.tgtLang} label={m.reader.annotationCard.pronounceWord}
               className="size-8 justify-center rounded-none border-0 p-0" />
         </div>
         {player.error && <p role="status" className="text-sm">{player.error === "busy" ? m.reader.listen.busy : m.reader.listen.unavailable}</p>}
-        <DialogDescription className={selector ? "sr-only" : "mt-1 break-words font-serif text-xl font-medium text-foreground"}>{definition.gloss}</DialogDescription>
+        <DialogDescription className={selector ? "sr-only" : "mt-1 break-words font-serif text-xl font-medium text-foreground"}><bdi lang={item.srcLang}>{definition.gloss}</bdi></DialogDescription>
 
         <div className="mt-5 space-y-4">
           {selector}
           <EntrySection title={m.vocabulary.inContext} action={navigation}>
             <div className="flex flex-wrap items-center gap-2 px-3 pt-2">
-              <strong lang={item.tgtLang} className="font-serif text-lg">{definition.form}</strong>
+              <strong dir="auto" lang={item.tgtLang} className="font-serif text-lg">{definition.form}</strong>
               {star}
               {definition.form !== lemma && <>
-                <span className="text-sm text-muted-foreground">{definition.ipaForm}</span>
+                <span className="text-sm text-muted-foreground">{formIpa}</span>
                 {sentenceButton(definition.form, "form", m.reader.annotationCard.pronounceWord)}
               </>}
             </div>
@@ -336,7 +340,7 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation, dicti
                       clusters.length ? observePassage(clusters) : fallback.observe
                     )}
                   </div>
-                  <div lang={lang} className="break-words font-serif text-lg leading-relaxed">
+                  <div dir="auto" lang={lang} className="break-words font-serif text-lg leading-relaxed">
                     {renderPassage(slice, lang, text)}
                   </div>
                 </div>
@@ -362,7 +366,7 @@ function SpokenExample({ text, lang, button }: {
   button: (sentence: string, observe?: ObservePronunciation) => React.ReactNode;
 }) {
   const speech = useAnnotationSpeech(text, true);
-  return <p lang={lang} className="font-serif text-lg">
+  return <p dir="auto" lang={lang} className="font-serif text-lg">
     {speech.content}{" "}{button(speech.sentence, speech.observe)}
   </p>;
 }

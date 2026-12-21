@@ -8,6 +8,7 @@ import unicodedata
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
+from babeling_nlp.arabic_lookup import MARKS as ARABIC_MARKS
 from sqlalchemy import func, select, update
 
 from api.database.db import SessionLocal
@@ -47,7 +48,8 @@ def ask(prompt, data, schema):
 
 
 def normalize(s):
-    return " ".join(unicodedata.normalize("NFKC", s).casefold().split()).strip(" .!?…")
+    bare = ARABIC_MARKS.sub("", unicodedata.normalize("NFKC", s))
+    return " ".join(bare.casefold().split()).strip(" .!?…؟")
 
 
 def generate(card):
@@ -91,7 +93,8 @@ def blank_key(card):
     if not match:
         return None
     value = match[1].strip()
-    return value if value and len(value) <= 70 and value[0].isalpha() and value[-1].isalpha() else None
+    bare = ARABIC_MARKS.sub("", value)
+    return value if bare and len(value) <= 70 and value[0].isalpha() and bare[-1].isalpha() else None
 
 
 def generate_both(card):
@@ -114,7 +117,7 @@ concepts that plausibly fit ALL neighboring words and the situation but clearly 
                 value = raw.strip()
                 if not normalize(value) or len(value) > 100 or "\n" in value:
                     continue
-                if name == "blank" and (not value.isalpha() and not re.fullmatch(r"[\w’' -]+", value)
+                if name == "blank" and (not re.fullmatch(r"[\w’' -]+", ARABIC_MARKS.sub("", value))
                                         or value[0].isupper() != key[0].isupper()):
                     continue
                 pools[name].setdefault(normalize(value), value)

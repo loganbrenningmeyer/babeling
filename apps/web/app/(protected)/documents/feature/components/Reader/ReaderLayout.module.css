@@ -471,3 +471,10 @@ button[aria-expanded="true"] > .disclosureChevron {
     --reader-focus-characters: 42;
   }
 }
+
+/* A filter on atomic boxes reverses Latin word runs inside RTL text. */
+[data-arabic-passage] .blurredText {
+  filter: none;
+  color: transparent;
+  text-shadow: 0 0 var(--blur-sm) color-mix(in srgb, var(--foreground) 80%, transparent);
+}

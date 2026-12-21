@@ -17,7 +17,7 @@ export function blankAnswer(item: LibraryGlossaryItem) {
 export function hasChoices(key: string, alternatives?: string[] | null) {
   return !!key && Array.isArray(alternatives) && alternatives.length === 3 &&
     alternatives.every(a => typeof a === "string" && a.trim()) &&
-    new Set([key, ...alternatives].map(a => a.normalize("NFKC").trim().toLowerCase())).size === 4;
+    new Set([key, ...alternatives].map(a => a.normalize("NFKC").replace(/[ـً-ْٰ]/gu, "").trim().toLowerCase())).size === 4;
 }
 
 export function shuffledAnswers(item: LibraryGlossaryItem, blank = false) {

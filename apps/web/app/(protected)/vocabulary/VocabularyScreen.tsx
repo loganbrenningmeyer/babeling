@@ -16,6 +16,7 @@ import readingGrid from "@/app/components/ReadingGrid.module.css";
 import { useMessages } from "@/app/hooks/useMessages";
 import { useSortDirection } from "@/app/hooks/useSortDirection";
 import { useChronologicalSort } from "@/app/hooks/useChronologicalSort";
+import { contentCode } from "@/types/langs";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { LanguageOptions } from "../browse/feature/components/LanguageOptions";
@@ -35,7 +36,7 @@ type VocabularySort = (typeof sortOptions)[number];
 type VocabularyGroup = (typeof groupOptions)[number];
 
 function searchable(text: string) {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return text.normalize("NFD").replace(/[\p{M}ـ]/gu, "").toLowerCase();
 }
 
 function sortEntries(items: VocabularyWord[], sort: VocabularySort, locale: string, direction: 1 | -1) {
@@ -356,7 +357,7 @@ export function VocabularyScreen({
             {dictionary && visible.length ? (
               <VocabularyDictionary
                 key={JSON.stringify([lang, term, selectedBook])}
-                words={sortEntries(visible, "word", toUiLang(lang), 1)}
+                words={sortEntries(visible, "word", contentCode(lang), 1)}
                 lang={lang}
                 onRemove={removeWord}
               />
@@ -386,7 +387,7 @@ export function VocabularyScreen({
                         items={sortEntries(
                           items,
                           sort,
-                          sort === "word" && language ? toUiLang(language) : locale,
+                          sort === "word" && language ? contentCode(language) : locale,
                           alphabetical.direction
                         )}
                         showLanguage={showLanguage}

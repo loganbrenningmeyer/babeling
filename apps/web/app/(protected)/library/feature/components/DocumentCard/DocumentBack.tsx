@@ -11,14 +11,13 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { AddTranslationMenu } from "./AddTranslationMenu";
-import { TRANSLATION_LANGS } from "@/types/langs";
 import { ContinueInButton } from "./ContinueInButton";
 
 import { LibraryDocument } from "../../types/document";
 import { LibraryTranslation } from "../../types/translation";
 
 import { formatRelativeTime } from "@/lib/string";
-import { getLangColors } from "@/lib/langs";
+import { getLangColors, importLanguages } from "@/lib/langs";
 import { useMessages } from "@/app/hooks/useMessages";
 
 const tabShape = "inline-flex h-8 w-14 flex-none items-center justify-center rounded-t-md rounded-b-none border-x border-t border-b-0 border-border/50";
@@ -37,7 +36,8 @@ export function DocumentBack({
   retry: () => void,
 }) {
   const m = useMessages();
-  const availableLanguages = TRANSLATION_LANGS.filter((lang) =>
+  const choices = importLanguages(document.catalogBookId ? undefined : document.sourceKind);
+  const availableLanguages = choices.filter((lang) =>
     lang !== document.srcLang && !translations.some((translation) => translation.tgtLang === lang)
   );
   // -------------------------

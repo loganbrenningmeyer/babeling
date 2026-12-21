@@ -23,6 +23,10 @@ class PauseCutTest(unittest.TestCase):
             with self.subTest(lengths=lengths):
                 self.assertIsNone(pause_cut(np.repeat(levels, lengths), 1000, marked_start=0.5))
 
+    def test_low_level_noise_in_arabic_cue_gap(self):
+        samples = np.repeat([4000, 0, 90, 0, 4000], [650, 150, 20, 180, 550])
+        self.assertIsNone(pause_cut(samples, 1000, marked_start=1.0))
+        self.assertEqual(pause_cut(samples, 1000, marked_start=1.0, silence_db=-45), 950)
 
 class PronunciationTailTest(unittest.TestCase):
     def test_removes_detached_breath_even_if_it_crosses_speech_threshold(self):
@@ -57,3 +61,40 @@ class PronunciationTailTest(unittest.TestCase):
             response = pronounce(PronounceRequest(text="en effet", tgt_lang="fr", headword=headword))
             self.assertEqual(response.body, expected)
         trim.assert_called_once_with(b"original", [], "en effet")
+
+
+class ArabicPassageTest(unittest.TestCase):
+    @patch("api.routes.pronounce.config.ARABIC_BETA", True)
+    @patch("api.routes.pronounce.SPEECHIFY_API_KEY", "test")
+    @patch("api.routes.pronounce.request_audio")
+    def test_passage_preserves_input_and_timings(self, request):
+        from api.routes.pronounce import SPEECH_URL
+
+        marks = [{"word": "ذَهَبَ", "start": 0, "end": 0.505}]
+        request.return_value = (b"mp3", marks)
+        text = "ذَهَبَ سامي إلى السوق."
+        result = pronounce(PronounceRequest(text=text, tgt_lang="ar", include_word_timings=True))
+        self.assertEqual(result, {"audioContent": "bXAz", "wordTimings": marks})
+        request.assert_called_once_with(SPEECH_URL, {
+            "input": text, "model": "simba-3.5", "voice_id": "aseel",
+            "language": "ar-AE", "output_format": "mp3_24000_64",
+        }, None, "")
+
+    @patch("api.routes.pronounce.config.ARABIC_BETA", True)
+    @patch("api.routes.pronounce.SPEECHIFY_API_KEY", "test")
+    @patch("api.routes.pronounce.request_audio")
+    def test_headword_without_reading_cannot_fall_back_to_passage(self, request):
+        from fastapi import HTTPException
+
+        with self.assertRaises(HTTPException) as error:
+            pronounce(PronounceRequest(text="كتب", tgt_lang="ar", headword=True))
+        self.assertEqual(error.exception.status_code, 422)
+        request.assert_not_called()
+
+    @patch("api.routes.pronounce.config.ARABIC_BETA", False)
+    def test_passage_is_gated(self):
+        from fastapi import HTTPException
+
+        with self.assertRaises(HTTPException) as error:
+            pronounce(PronounceRequest(text="قرأ سامي.", tgt_lang="ar"))
+        self.assertEqual(error.exception.status_code, 403)

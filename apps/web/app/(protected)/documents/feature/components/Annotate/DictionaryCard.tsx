@@ -20,7 +20,10 @@ import { useAnnotationSpeech } from "./useAnnotationSpeech";
 import { PronounceButton } from "../Pronounce/PronounceButton";
 import css from "./DictionaryCard.module.css";
 
+import type { ArabicReading } from "@/app/hooks/usePronunciation";
+
 type Preview = {
+  pronunciation?: ArabicReading | null;
   ipa: string | null;
   visible: 1 | 2;
   meanings: {
@@ -77,8 +80,8 @@ function Meanings({
           key={row.id}
         >
           <div>
-            <strong className="font-serif text-lg">{row.lemma}</strong>{" "}
-            <i>{partOfSpeechLabel(row.pos, uiLang) || row.pos}</i>{" "}
+            <strong className="font-serif text-lg"><bdi>{row.lemma}</bdi></strong>{" "}
+            {row.pos !== "unknown" && <i>{partOfSpeechLabel(row.pos, uiLang) || row.pos}</i>}{" "}
             {row.gloss_lang !== reference && (
               <small>
                 {new Intl.DisplayNames([uiLang], { type: "language" }).of(
@@ -91,13 +94,13 @@ function Meanings({
             )}
           </div>
           {others.length ? (
-            <ol className={css.senses} lang={row.gloss_lang}>
+            <ol className={css.senses} lang={row.gloss_lang} dir={row.gloss_lang === "ar" ? "rtl" : "ltr"}>
               {[row, ...others].map((sense) => (
                 <li key={sense.id}>{sense.gloss}</li>
               ))}
             </ol>
           ) : (
-            <p lang={row.gloss_lang}>{row.gloss}</p>
+            <p lang={row.gloss_lang} dir={row.gloss_lang === "ar" ? "rtl" : "ltr"}>{row.gloss}</p>
           )}
         </div>
       ))}
@@ -204,7 +207,10 @@ export function DictionaryCard({
   }, [bookmarkTarget, onBookmarkTarget]);
   const whole = sel.ids.length > 1 ? phrase : entries?.words[key];
   const preview = active === null ? whole : entries?.words[active];
-  const ipa = form === sel.form ? whole?.ipa : null;
+  const sound = reading === "ar" ? preview?.pronunciation ?? undefined : undefined;
+  const spokenWord = sound && active !== null ? (swapped ? a.src : a.tgt).words[active] : form;
+  const ipa = reading === "ar" ? preview?.ipa : form === sel.form ? whole?.ipa : null;
+  const showAudio = reading === "ar" ? sound && (isSignedIn || sound.demoClip) : isSignedIn;
   const selected = definition?.senseKey;
   function heading() {
     if (!parts.length || !entries) return headword.content;
@@ -256,19 +262,23 @@ export function DictionaryCard({
       >
         <div className="p-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <strong lang={reading} className={`${readingFontClass} rounded px-0.5 text-3xl ${active === null || !parts.length || !entries ? getLangColors(reading)?.highlight ?? "" : ""}`}>
+            <strong dir="auto" lang={reading} className={`${readingFontClass} rounded px-0.5 text-3xl ${active === null || !parts.length || !entries ? getLangColors(reading)?.highlight ?? "" : ""}`}>
               {heading()}
             </strong>
-            {isSignedIn && (
+            {sound?.vocalized && sound.vocalized !== spokenWord && (
+              <bdi lang="ar" dir="rtl" className="text-2xl text-index-blue">{sound.vocalized}</bdi>
+            )}
+            {showAudio && (
               <PronounceButton
                 iconOnly
                 label={labels.pronounceWord}
-                observe={headword.observe}
-                text={form}
+                observe={multi && sound ? undefined : headword.observe}
+                reading={sound}
+                text={spokenWord}
                 tgtLang={reading}
               />
             )}
-            {ipa && <span className="text-muted-foreground">/{ipa}/</span>}
+            {ipa && <span dir="ltr" className="text-muted-foreground">/{ipa}/</span>}
             {isSignedIn && (
               <button
                 className="ml-auto"
@@ -290,6 +300,7 @@ export function DictionaryCard({
               {labels.alignedWith}{" "}
               <span
                 lang={reference}
+                dir="auto"
                 className={`rounded px-0.5 font-serif text-lg font-semibold text-foreground ${getLangColors(reference)?.highlight ?? ""}`}
               >
                 {aligned}
@@ -317,7 +328,7 @@ export function DictionaryCard({
               active === null ||
               definition?.learningIndex === active ||
               (sel.ids.length === 1 && active === index)) ? (
-            <p className="my-2" lang={reference}>
+            <p className="my-2" lang={reference} dir="auto">
               {contextual}
             </p>
           ) : (
@@ -327,12 +338,13 @@ export function DictionaryCard({
       </EntrySection>
       {definition && usage ? (
         <>
-          <UsageDetails
+          <div lang={reference} dir={reference === "ar" ? "rtl" : "ltr"}><UsageDetails
             title={labels.inSentence}
             entry={usage}
             tgtLang={reading}
             readingFontClass={readingFontClass}
           />
+          </div>
           {demo && saved && (
             <p className="px-3 py-1 text-sm text-index-blue">
               Starred for this page only.

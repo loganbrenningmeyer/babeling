@@ -1,6 +1,7 @@
 from collections import defaultdict
 from uuid import uuid4
 
+from api.routes.arabic import check_arabic_pair
 from api.services.catalog_pairs import saved_pair
 from api.services.catalog_reading import catalog_skips, document_skips, folio
 from api.services.personal_translations import refresh_visited_pages
@@ -111,6 +112,7 @@ def get_library_documents(
                 author=doc.source_file_author,
                 src_text=source_text,
                 src_lang=doc.src_lang,
+                source_kind=doc.source_kind,
                 total_pages=doc.total_pages - len(skipped),
                 catalog_book_id=book.book_id if book else None,
                 catalog_title=book.title if book else None,
@@ -246,7 +248,8 @@ def retranslate_document(
     document_id: int, tgt_lang: str, background_tasks: BackgroundTasks,
     db: Session = Depends(get_db), user: AppUser = Depends(get_current_app_user),
 ):
-    if _get_accessible_document(db, user.id, document_id) is None:
+    document = _get_accessible_document(db, user.id, document_id)
+    if document is None:
         raise HTTPException(404, "Document not found")
     progress = db.scalar(select(DocumentReadProgress).where(
         DocumentReadProgress.user_id == user.id, DocumentReadProgress.document_id == document_id,
@@ -254,6 +257,7 @@ def retranslate_document(
     ).with_for_update())
     if progress is None:
         raise HTTPException(404, "Translation not found")
+    check_arabic_pair(document.src_lang, tgt_lang, document.source_kind)
     edition = str(uuid4())
     progress.translation_edition = edition
     page_ids = list(db.scalars(select(ReaderPage.page_id).where(ReaderPage.progress_id == progress.id)))

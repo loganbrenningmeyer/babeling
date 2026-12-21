@@ -37,7 +37,7 @@ export function isHyphenSuffix(token: string | undefined) {
 export function buildClusters(words: string[], spaces: string[]): Cluster[] {
   const LEADING_PUNCT = new Set(['"', "'", "“", "‘", "(", "[", "{"]);
   const TRAILING_PUNCT = new Set([
-    ",", ".", ";", ":", "!", "?", "…", "...",
+    "،", "؛", "؟", "۔", "٪", ",", ".", ";", ":", "!", "?", "…", "...",
     '"', "'", "”", "’",
     ")", "]", "}", "%",
   ]);

@@ -14,7 +14,7 @@ import type { ReaderSession } from "../types/readerSession";
 import { blurScopes, type BlurMode } from "../types/blur";
 import {
   LangLabels,
-  toUiLang,
+  getLangLabel,
   type UiLang,
   type messages,
 } from "@/app/i18n/messages";
@@ -24,7 +24,7 @@ import layout from "./Reader/ReaderLayout.module.css";
 import { PassageReveal } from "./Reader/PassageLoading";
 import { TextSurface } from "@/app/components/TextSurface";
 import { InlineAnnotation } from "./Annotate/InlineAnnotation";
-import { DictionaryCard } from "./Annotate/DictionaryCard";
+import { DictionaryCard, type DictionaryPage } from "./Annotate/DictionaryCard";
 import { useDictionaryPage } from "../hooks/useDictionaryPage";
 import { readerFonts } from "@/lib/reader-font";
 import type { DefineEntry, ExplainEntry } from "./Annotate/AnnotateCard";
@@ -33,7 +33,7 @@ import { PlaybackRateSettings } from "./Pronounce/PlaybackRateSettings";
 import { DefinitionPlayback } from "./Pronounce/DefinitionPlayback";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
-import { LANG_COLOR_BY_CODE } from "@/types/langs";
+import { contentCode, LANG_COLOR_BY_CODE } from "@/types/langs";
 
 import { PdfContext } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 
@@ -51,6 +51,8 @@ const paneIcons = {
 export type ReaderMsgs = (typeof messages)[UiLang]["reader"];
 
 type ReaderShellProps = {
+  sampleDictionary?: DictionaryPage | null;
+  sampleReferenceDictionary?: DictionaryPage | null;
   srcLang: string;
   srcLangReady: boolean;
   tgtLang: string;
@@ -124,6 +126,8 @@ type ReaderShellProps = {
 };
 
 export function ReaderShell({
+  sampleDictionary,
+  sampleReferenceDictionary,
   srcLang,
   srcLangReady,
   tgtLang,
@@ -157,15 +161,16 @@ export function ReaderShell({
   const { isSignedIn } = useAuth();
   const guest = useContext(GuestAccess);
   const { readerFont } = useUserPreferences();
-  const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(srcLang)];
-  const tgtLangColors = LANG_COLOR_BY_CODE[toUiLang(tgtLang)];
+  const srcLangColors = LANG_COLOR_BY_CODE[contentCode(srcLang)];
+  const tgtLangColors = LANG_COLOR_BY_CODE[contentCode(tgtLang)];
   // Original / translated describe the stored text. Study / help follow the reader's direction.
-  const originalPane = { lang: srcLang, label: langLabels[toUiLang(srcLang)], colors: srcLangColors };
-  const translatedPane = { lang: tgtLang, label: langLabels[toUiLang(tgtLang)], colors: tgtLangColors };
+  const originalPane = { lang: srcLang, label: getLangLabel(srcLang, langLabels), colors: srcLangColors };
+  const translatedPane = { lang: tgtLang, label: getLangLabel(tgtLang, langLabels), colors: tgtLangColors };
   const studyPane = isSwapped ? originalPane : translatedPane;
   const helpPane = isSwapped ? translatedPane : originalPane;
+  const arabicPair = srcLang === "ar" || tgtLang === "ar";
   const dictionary = useDictionaryPage(
-    !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
+    sampleDictionary === undefined && !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
     isSwapped, studyPane.lang, helpPane.lang, nextAlignment
   );
   const subscribeToViewport = useCallback((notify: () => void) => {
@@ -268,6 +273,13 @@ export function ReaderShell({
     }
   });
   const [spokenParagraph, setSpokenParagraph] = useState<number | null>(null);
+  const studyEntries = sampleDictionary === undefined ? dictionary.entries : sampleDictionary;
+  // Word listening needs the sense at this occurrence, even in an expanded reference pane.
+  const referenceDictionary = useDictionaryPage(
+    sampleReferenceDictionary === undefined && !guest && listenEnabled && listenScope === "word"
+      && helpPane.lang === "ar" && !loading ? session?.alignment : undefined,
+    !isSwapped, helpPane.lang, studyPane.lang
+  );
   const player = usePronunciation();
   const { play, stop, loading: audioLoading, error: audioError } = player;
   // Definition clips use compound keys. Only Listen uses a language as its key.
@@ -490,7 +502,7 @@ export function ReaderShell({
                   <ParagraphGrid
                     pageFooter={inlineNavigation && pageCount > 1 ? appNavigation : undefined}
                     hiddenRows={currentPage?.hiddenRows}
-                    keyboardStudyWords={!!pdf}
+                    keyboardStudyWords={!!pdf || arabicPair}
                     className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
                     key={`${currentPage?.id}|${tgtLang}`}
                     session={session}
@@ -523,7 +535,7 @@ export function ReaderShell({
                     annotation={interaction.popoverOpen && session && interaction.selectedIndex !== null && (
                       interaction.onExplain ? <DictionaryCard key={interaction.selectedIndex}
                         alignment={session.alignment} swapped={isSwapped} index={interaction.selectedIndex}
-                        entries={dictionary.entries} retryDictionary={dictionary.retry} retryBookmark={interaction.retryBookmark} reading={studyPane.lang} reference={helpPane.lang}
+                        entries={studyEntries} retryDictionary={dictionary.retry} retryBookmark={interaction.retryBookmark} reading={studyPane.lang} reference={helpPane.lang}
                         readingFontClass={readerFonts[readerFont].className}
                         busy={interaction.explanationLoading} error={interaction.explanationError}
                         definition={interaction.defineData} usage={interaction.explainData}
@@ -547,14 +559,22 @@ export function ReaderShell({
                     selectedSourceIndices={interaction.selectedSourceIndices}
                     speakingReferenceParagraph={speakingLanguage === helpPane.lang ? spokenParagraph : null}
                     listenScope={listenEnabled ? listenScope : null}
-                    onListen={(text, observe, side, paragraph) => {
+                    onListen={(text, observe, side, paragraph, wordIndex) => {
                       const language = side === "study" ? studyPane.lang : helpPane.lang;
                       if (guest) {
                         guest.request({kind: "pronunciation", text, language, swapped: isSwapped});
                         return;
                       }
                       setSpokenParagraph(paragraph);
-                      void play(text, language, observe, language);
+                      if (language === "ar" && wordIndex !== undefined) {
+                        const entries = side === "study" ? studyEntries : sampleReferenceDictionary ?? referenceDictionary.entries;
+                        const reading = entries?.words[wordIndex]?.pronunciation;
+                        const original = (side === "study") === isSwapped;
+                        const pane = original ? session?.alignment.src : session?.alignment.tgt;
+                        void play(pane?.words[wordIndex] ?? text, language, observe, language, undefined, true, reading ?? undefined);
+                      } else {
+                        void play(text, language, observe, language);
+                      }
                     }}
                     expandedPane={focusedPane}
                   />

@@ -25,6 +25,7 @@ class AlignMapsPayload(_AlignmentFields):
 
 class AlignRequestSentence(BaseModel):
     sent_id: int
+    source_gap: str | None = Field(default=None, pattern=r"^\s*$")
     source: str
     target: str
 

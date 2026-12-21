@@ -17,6 +17,7 @@ from api.database.models import (
 )
 from api.database.models import DocumentReadProgress, GlossaryItem
 from api.database.models.document_read_progress import ReaderPage
+from api.routes.read_progress import SaveReadProgressRequest, save_read_progress
 from api.routes.library import delete_library_document
 from api.database.models.catalog import CatalogPreviousEdition
 from api.parsing.epub import EpubBlock, EpubDocument, EpubImage, EpubSection
@@ -52,6 +53,81 @@ class EpubReuploadTests(unittest.TestCase):
         db.flush()
 
         self.db, self.user = db, user
+
+    def test_arabic_epub_and_txt_import_translation_and_reopen(self):
+        from api.routes.library import get_library_documents
+
+        first = "كَتَبَ سامي رسالةً قصيرةً في ٢٠٢٤."
+        last = "هل قرأت كتاب Babeling؟"
+        book = epub.EpubBook()
+        book.set_title("رسالة قصيرة")
+        book.set_language("ar-EG")
+        book.set_direction("rtl")
+        chapters = []
+        for name, title, text in [("z", "البداية", first), ("a", "النهاية", last)]:
+            chapter = epub.EpubHtml(title=title, file_name=f"{name}.xhtml", lang="ar")
+            chapter.content = f'<div dir="rtl"><h1>{title}</h1><p>{text}</p></div>'
+            book.add_item(chapter)
+            chapters.append(chapter)
+        book.add_item(epub.EpubNcx())
+        book.spine = book.toc = chapters
+        archive = BytesIO()
+        epub.write_epub(archive, book)
+
+        for kind, data in [("epub", archive.getvalue()), ("txt", f"{first}\n\n{last}".encode())]:
+            with self.subTest(kind=kind):
+                def upload():
+                    file = UploadFile(BytesIO(data), filename=f"test.{kind.upper()}")
+                    return create_document_with_file("رسالة قصيرة", "ar", file, self.db, self.user)
+
+                with patch("api.config.ARABIC_BETA", False), self.assertRaises(HTTPException) as error:
+                    upload()
+                self.assertEqual(error.exception.status_code, 403)
+
+                with patch("api.config.ARABIC_BETA", True):
+                    result = upload()
+                    self.assertEqual(upload().document_id, result.document_id)
+                    doc = self.db.get(Document, result.document_id)
+                    self.assertEqual((doc.src_lang, doc.source_kind), ("ar", kind))
+                    self.assertLess(doc.src_text.index(first), doc.src_text.index(last))
+                    if kind == "epub":
+                        self.assertEqual(doc.source_file_language, "ar-EG")
+                        self.assertEqual(doc.total_pages, 2)
+                    progress = SaveReadProgressRequest(document_id=doc.id, tgt_lang="it", current_page_number=doc.total_pages)
+                    save_read_progress(progress, self.db, self.user)
+
+                with patch("api.config.ARABIC_BETA", False):
+                    self.assertEqual(load_document(doc.id, self.db, self.user).src_lang, "ar")
+                    save_read_progress(progress, self.db, self.user)
+                    library = get_library_documents(self.db, self.user, preview=True)
+                    item = next(d for d in library.documents if d.id == doc.id)
+                    self.assertEqual(item.source_kind, kind)
+                    self.assertEqual(item.bookmarks[0].page, doc.total_pages)
+                    with self.assertRaises(HTTPException) as error:
+                        save_read_progress(progress.model_copy(update={"tgt_lang": "es"}), self.db, self.user)
+                    self.assertEqual(error.exception.status_code, 403)
+
+    def test_gutenberg_footer_only_toc_keeps_arabic_work_before_license(self):
+        # Project Gutenberg 43007 has no chapter anchors, only a license link.
+        book = epub.EpubBook()
+        book.set_language("ar")
+        book.set_title("كتاب")
+        chapter = epub.EpubHtml(title="كتاب", file_name="body.xhtml")
+        chapter.content = """
+            <div id="pg-header" class="pg-boilerplate"><p>Header</p></div>
+            <p dir="rtl">هذه قصة قصيرة.</p>
+            <h2 id="pg-footer-heading">License</h2><p>Rights</p>
+        """
+        book.add_item(chapter)
+        book.add_item(epub.EpubNcx())
+        book.spine = [chapter]
+        book.toc = [epub.Link("body.xhtml#pg-footer-heading", "License", "license")]
+        archive = BytesIO()
+        epub.write_epub(archive, book)
+        from api.parsing.epub import EpubParser
+        pages = EpubParser().build_document(epub_bytes=archive.getvalue()).build_pages()
+        self.assertEqual(pages[0].get_page_text(), "هذه قصة قصيرة.")
+        self.assertIn("Rights", pages[1].get_page_text())
 
     def test_corrected_source_language_is_preserved_for_each_upload_format(self):
         text = "The original English book has an introduction and several chapters."
@@ -91,6 +167,14 @@ class EpubReuploadTests(unittest.TestCase):
                 self.assertEqual(corrected.reader.src_lang, "en")
                 saved = load_document(corrected.document_id, self.db, self.user)
                 self.assertEqual(saved.src_lang, "en")
+                with patch("api.config.ARABIC_BETA", True):
+                    request = SaveReadProgressRequest(document_id=corrected.document_id, tgt_lang="ar", current_page_number=1)
+                    if extension == "pdf":
+                        with self.assertRaises(HTTPException) as error:
+                            save_read_progress(request, self.db, self.user)
+                        self.assertEqual(error.exception.status_code, 422)
+                    else:
+                        self.assertEqual(save_read_progress(request, self.db, self.user).tgt_lang, "ar")
                 self.assertIn("original English", self.db.get(Document, corrected.document_id).src_text)
 
     def test_delete_shared_legacy_upload_and_reparse_identical_file(self):
@@ -287,6 +371,12 @@ class EpubReuploadTests(unittest.TestCase):
             self.assertEqual(upload().document_id, document.id)
             rebuild.assert_not_called()
         self.assertIsNone(rows[1].display)
+
+        with patch("api.config.ARABIC_BETA", True), self.assertRaises(HTTPException) as error:
+            save_read_progress(SaveReadProgressRequest(
+                document_id=document.id, tgt_lang="ar", current_page_number=1,
+            ), self.db, self.user)
+        self.assertEqual(error.exception.status_code, 422)
 
     def test_exact_reupload_fills_image_gaps_once(self):
         db, user = self.db, self.user

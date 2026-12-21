@@ -38,6 +38,7 @@ export function toTranslation(data: TranslateResponseDTO): TranslateResponse {
       parId: p.par_id,
       sentences: p.sentences.map((s) => ({
         sentId: s.sent_id,
+        sourceGap: s.source_gap,
         source: s.source,
         target: s.target,
       })),

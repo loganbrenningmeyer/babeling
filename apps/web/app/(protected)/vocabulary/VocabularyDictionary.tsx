@@ -1,3 +1,4 @@
+import { useVocabularyReading } from "./feature/useVocabularyReading";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMessages } from "@/app/hooks/useMessages";
@@ -9,11 +10,33 @@ import {
   DictionaryPassage,
   partOfSpeech,
 } from "./feature/components/VocabularyCard";
-import type { VocabularyWord } from "./feature/meanings";
+import type { VocabularyWord, VocabularyMeaning } from "./feature/meanings";
 import s from "./Vocabulary.module.css";
 
 const head = (word: VocabularyWord) =>
   word.definition.lemma || word.definition.form;
+
+// The same unvocalized spelling can have a different sound for each meaning.
+function MeaningPronunciation({ meaning }: { meaning: VocabularyMeaning }) {
+  const m = useMessages();
+  const text = meaning.definition.lemma || meaning.definition.form;
+  const sound = useVocabularyReading(meaning, text);
+  if (!sound) return null;
+  return (
+    <div className={s.phonetic}>
+      <bdi lang="ar">{sound.vocalized || text}</bdi>
+      <PronounceButton
+        iconOnly
+        reading={sound}
+        text={text}
+        tgtLang="ar"
+        label={m.reader.annotationCard.pronounceWord}
+        className="size-8 justify-center border-0 p-0"
+      />
+      {sound.ipa}
+    </div>
+  );
+}
 
 function DictionaryEntry({
   word,
@@ -26,14 +49,17 @@ function DictionaryEntry({
   const player = usePronunciation();
   const speech = useAnnotationSpeech(head(word));
   const pos = new Set(word.meanings.map(partOfSpeech));
-  const ipa =
+  const byMeaning = word.tgtLang === "ar" && word.meanings.length > 1;
+  const sound = useVocabularyReading(word, byMeaning ? undefined : head(word));
+  const ipa = word.tgtLang === "ar" ? sound?.ipa :
     word.definition.ipaLemma ||
     (!word.definition.lemma && word.definition.ipaForm);
   return (
     <DefinitionPlayback.Provider value={{ player }}>
-      <h2 lang={word.tgtLang}>
+      <h2 dir="auto" lang={word.tgtLang}>
         <span className="min-w-0 break-words">{speech.content}</span>
         <PronounceButton
+          reading={sound}
           iconOnly
           observe={speech.observe}
           text={head(word)}
@@ -50,6 +76,7 @@ function DictionaryEntry({
         </p>
       )}
       <div className={s.phonetic}>
+        {sound?.vocalized && <bdi lang="ar">{sound.vocalized}</bdi>}
         {ipa}
         {pos.size === 1 && <i>{partOfSpeech(word)}</i>}
       </div>
@@ -64,9 +91,10 @@ function DictionaryEntry({
             )}
             <span>
               {pos.size > 1 && <i>{partOfSpeech(meaning)} </i>}
-              {meaning.definition.gloss}
+              <bdi lang={meaning.srcLang}>{meaning.definition.gloss}</bdi>
             </span>
           </h3>
+          {byMeaning && <MeaningPronunciation meaning={meaning} />}
           <div className={s.contextGroup}>
             {meaning.contexts.map((item) => (
               <DictionaryPassage
@@ -145,7 +173,7 @@ export function VocabularyDictionary({
 
   return (
     <>
-      <nav className={s.alpha} aria-label={m.vocabulary.initial}>
+      <nav dir={lang === "ar" ? "rtl" : undefined} className={s.alpha} aria-label={m.vocabulary.initial}>
         {["", ...alphabet].map((c) => (
           <button
             key={c}
@@ -188,7 +216,7 @@ export function VocabularyDictionary({
                 aria-current={word === current}
                 onClick={() => choose(word)}
               >
-                {head(word)}
+                <bdi>{head(word)}</bdi>
                 {word === current && <ChevronRight size={16} />}
               </button>
             ))}

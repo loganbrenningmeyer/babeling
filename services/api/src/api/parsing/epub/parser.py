@@ -490,6 +490,14 @@ class EpubParser:
                 if fallback is None:
                     continue
                 entries = [fallback]
+            elif entries[0]["fragment"] == "pg-footer-heading":
+                # A chapterless Gutenberg ebook can index only the license.
+                # Keep the unindexed work before it in logical reading order.
+                entries = [{
+                    **entries[0],
+                    "fragment": None,
+                    "title": self.get_metadata(book, "title") or entries[0]["path"],
+                }, *entries]
 
             for i, entry in enumerate(entries):
                 # -- Get next spine TOC entry (to extract text between current -> next)
@@ -529,6 +537,11 @@ class EpubParser:
 
         # -- Create BeautifulSoup xml parser
         soup = BeautifulSoup(doc.get_body_content(), "lxml")
+
+        if end_entry and end_entry["fragment"] == "pg-footer-heading" and start_entry["fragment"] is None:
+            header = soup.select_one("#pg-header.pg-boilerplate")
+            if header:
+                header.decompose()
 
         styles = document_styles(book, doc, soup, resolve_src)
 

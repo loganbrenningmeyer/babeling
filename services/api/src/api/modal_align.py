@@ -12,7 +12,7 @@ image = (
     modal.Image.from_registry("pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime")
     .pip_install(
         "transformers==4.57.3", "sentencepiece", "protobuf", "numpy<2",
-        "spacy==3.8.0", "pydantic>=2", "click>=8,<9",
+        "spacy==3.8.0", "regex>=2024.11.6", "pydantic>=2", "click>=8,<9",
         *(f"https://github.com/explosion/spacy-models/releases/download/{model}-3.8.0/{model}-3.8.0-py3-none-any.whl"
           for model in ("en_core_web_sm", "fr_core_news_sm", "es_core_news_sm", "it_core_news_sm", "de_core_news_sm")),
     )

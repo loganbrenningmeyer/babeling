@@ -4,7 +4,12 @@ export type WordTiming = { word: string; start: number; end: number };
 export type SpeechCue = { start: number; end: number; first: number; last: number };
 
 function spokenLetters(text: string) {
-  return text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+  return text.normalize("NFKC").toLowerCase()
+    // Audio marks can omit Arabic vowels, elongation or use Western digits.
+    // Fold only the matching string, preserving reader text and token IDs.
+    .replace(/[\u0640\u064B-\u065F\u0670]/gu, "")
+    .replace(/[٠-٩۰-۹]/gu, digit => String(digit.charCodeAt(0) & 15))
+    .replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 }
 
 // Align inside the selected passage, in reading order. One displayed cluster may

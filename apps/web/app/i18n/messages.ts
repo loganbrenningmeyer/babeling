@@ -3115,7 +3115,7 @@ export function getLangLabel(
   code: string,
   langs: Record<UiLang, string>,
 ) {
-  return isUiLang(code) ? langs[code] : code;
+  return code === "ar" ? "العربية" : isUiLang(code) ? langs[code] : code;
 }
 
 /**************************

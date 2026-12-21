@@ -86,7 +86,7 @@ function AnnotationExample({ example, tgtLang, readingFontClass }: {
   const visible = preview || pinned;
 
   return (
-    <li className="relative ps-[11px] before:absolute before:[inset-inline-start:0] before:top-[calc(0.5lh_-_1.5px)] before:size-[3px] before:bg-index-blue/50">
+    <li dir={tgtLang === "ar" ? "rtl" : "ltr"} className="relative ps-[11px] before:absolute before:[inset-inline-start:0] before:top-[calc(0.5lh_-_1.5px)] before:size-[3px] before:bg-index-blue/50">
       <Popover open={visible} onOpenChange={open => {
         if (!open) { setPreview(false); setPinned(false); }
       }}>
@@ -118,7 +118,7 @@ function AnnotationExample({ example, tgtLang, readingFontClass }: {
             // The slide-in crosses the example's edge and can interrupt its hover.
             !pinned && "pointer-events-none data-[state=open]:animate-none data-[state=closed]:animate-none"
           )}>
-          <ExampleText text={example.source} />
+          <span dir="auto"><ExampleText text={example.source} /></span>
         </PopoverContent>
       </Popover>
       <button type="button" title={audioLabel} aria-label={`${audioLabel} · ${sentence}`}

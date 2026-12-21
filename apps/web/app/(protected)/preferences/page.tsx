@@ -13,7 +13,7 @@ import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { isReaderFont, readerFontGroups, readerFonts } from "@/lib/reader-font";
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { ARABIC_BETA, TRANSLATION_LANGS } from "@/types/langs";
 
 type Option = { value: string; label: string; display?: ReactNode };
 type OptionGroup = { heading: string; options: Option[] };
@@ -73,12 +73,17 @@ export default function PreferencesPage() {
   const m = useMessages();
   const p = m.preferences;
   const resolvedUiLang = toUiLang(uiLang);
+  const arabicLabel = new Intl.DisplayNames([resolvedUiLang], { type: "language" }).of("ar") ?? "العربية";
   const languageOptions = [
     { value: "none", label: p.noPreference },
     ...TRANSLATION_LANGS.map(code => ({
       value: code, label: m.langs[code],
       display: <LanguageOptionLabel catalogStyle code={code} label={m.langs[code]} />,
     })),
+    ...(ARABIC_BETA ? [{
+      value: "ar", label: arabicLabel,
+      display: <span data-language-name="" className="font-mono text-teal-700 dark:text-teal-300">{arabicLabel} · Beta</span>,
+    }] : []),
   ];
   const themes = [
     { value: "system", label: p.themeSystem, icon: Monitor },
@@ -105,10 +110,10 @@ export default function PreferencesPage() {
         <header className={layout.masthead}><h1 className="type-page-title">{m.nav.preferences}</h1></header>
         <PreferenceSection title={p.languageDefaultsTitle}>
           <PreferenceField id="preferred-src-lang" label={p.preferredSourceLabel} description={p.preferredSourceDescription}
-            value={srcLang ?? "none"} disabled={loading} groups={[{ heading: p.preferredSourceLabel, options: languageOptions }]}
+            value={srcLang === "ar" && !ARABIC_BETA ? "none" : srcLang ?? "none"} disabled={loading} groups={[{ heading: p.preferredSourceLabel, options: languageOptions }]}
             onChange={value => setSrcLang(value === "none" ? null : value)} />
           <PreferenceField id="preferred-tgt-lang" label={m.browse.readingLanguage} description={p.preferredTargetDescription}
-            value={tgtLang ?? "none"} disabled={loading} groups={[{ heading: m.browse.readingLanguage, options: languageOptions }]}
+            value={tgtLang === "ar" && !ARABIC_BETA ? "none" : tgtLang ?? "none"} disabled={loading} groups={[{ heading: m.browse.readingLanguage, options: languageOptions }]}
             onChange={value => setTgtLang(value === "none" ? null : value)} />
           <PreferenceField id="preferred-ui-lang" label={p.interfaceLanguageLabel} description={p.interfaceLanguageDescription}
             value={resolvedUiLang} disabled={loading} onChange={setUiLang}

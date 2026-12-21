@@ -1,5 +1,7 @@
 "use client";
 
+import { useVocabularyReading } from "../useVocabularyReading";
+
 import styles from "../../../Collections.module.css";
 import { useVocabularyPartners } from "../useVocabularyPartners";
 import { useMessages } from "@/app/hooks/useMessages";
@@ -97,6 +99,11 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
   const promptHeight = useRef<number | null>(null);
   const revealAnimation = useRef<Animation | null>(null);
   const { item, mode } = queue[0] ?? {};
+  const expression = item?.definition.form.trim() || item?.definition.lemma?.trim() || "";
+  const lemma = item?.definition.lemma?.trim() || expression;
+  const word = mode === "reverseRecall" ? lemma
+    : mode === "fillBlank" && item ? blankAnswer(item) || expression : expression;
+  const sound = useVocabularyReading(item, word);
   const partners = useVocabularyPartners(revealed ? item : undefined);
   const completedCount = items.length - queue.length;
 
@@ -270,7 +277,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
   const d = item.definition;
   const { tgt: passage, src: reference } = d.contextAlignment.sentence;
   const referenceSentence = reference.words.length || d.srcSentence.trim() ? (
-    <div lang={item.srcLang} className="break-words font-serif text-lg leading-relaxed">
+    <div dir="auto" lang={item.srcLang} className="break-words font-serif text-lg leading-relaxed">
       {reference.words.length
         ? <HighlightedTokenSlice slice={reference} className="leading-relaxed" highlightClassName={getLangColors(item.srcLang)?.highlight ?? "bg-index-blue/15"} />
         : <p>{d.srcSentence}</p>}
@@ -279,19 +286,18 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
   const readingColors = getLangColors(item.tgtLang);
   const hasHighlight = canMask(passage);
   const { explanation, examples } = item.usage;
-  const expression = d.form.trim() || d.lemma?.trim() || "";
   const contextText = d.tgtSentence.trim() || passage.words
     .map((word, index) => word + (passage.spaces[index] ?? "")).join("").trim();
   const readingLanguage = item.tgtLang;
 
   function listenButton(text: string, key: string, playLabel: string, detail?: number) {
-    if (!revealed || !text) return null;
+    if (!revealed || !text || (key === "word" && readingLanguage === "ar" && !sound)) return null;
     const active = audio.activeKey === key;
     const label = active ? audioLabels.stopPronunciation : playLabel;
     return <button type="button" title={label} aria-label={detail === undefined ? label : `${label} · ${detail}`}
       aria-pressed={active}
       className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center text-muted-foreground hover:text-index-blue focus-visible:outline-2 focus-visible:outline-index-blue aria-pressed:text-index-blue"
-      onClick={() => active ? audio.stop() : void audio.play(text, readingLanguage, undefined, key, undefined, key === "word")}>
+      onClick={() => active ? audio.stop() : void audio.play(text, readingLanguage, undefined, key, undefined, key === "word", key === "word" ? sound : undefined)}>
       <PronunciationIcon active={active} />
     </button>;
   }
@@ -306,13 +312,11 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
   const feedbackPanel = !selected ? "bg-index-blue/15"
     : correct ? "bg-emerald-100 dark:bg-emerald-950" : "bg-red-100 dark:bg-red-950";
   const language = getLangLabel(readingLanguage, m.langs);
-  const listening = mode === "listeningRecall";
+  const listening = mode === "listeningRecall" && (readingLanguage !== "ar" || !!sound);
   const title = listening ? copy.listeningPrompt
     : reverse ? copy.reversePrompt.replace("{language}", language)
     : cloze ? copy.blankPrompt
     : passage.highlightedLocalWordIds.length > 1 ? copy.expressionPrompt : copy.prompt;
-  const lemma = d.lemma?.trim() || expression;
-  const word = reverse ? lemma : cloze && answerKey ? answerKey : expression;
   const wordFirst = cloze || reverse || !d.gloss.trim();
   const pos = d.posLemma || d.posForm;
   const largeText = "text-[clamp(1.6875rem,1.03125rem_+_1.5vw,2.4375rem)] leading-none font-bold tracking-tight";
@@ -320,12 +324,12 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
 
   const wordRow = (
     <div className="flex items-center gap-1">
-      <p id="review-expression" lang={readingLanguage} className={`min-w-0 ${wordFirst ? largeText : smallText}`}>{word}</p>
+      <p id="review-expression" dir="auto" lang={readingLanguage} className={`min-w-0 ${wordFirst ? largeText : smallText}`}>{word}</p>
       {listenButton(word, "word", audioLabels.pronounceWord)}
     </div>
   );
   const glossRow = d.gloss.trim() && (
-    <p id="review-gloss" lang={item.srcLang} className={wordFirst ? smallText : largeText}>{d.gloss}</p>
+    <p id="review-gloss" dir="auto" lang={item.srcLang} className={wordFirst ? smallText : largeText}>{d.gloss}</p>
   );
   const answerLabels = !glossRow ? "review-expression"
     : wordFirst ? "review-expression review-gloss" : "review-gloss review-expression";
@@ -338,7 +342,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
         <div className={`${feedbackPanel} px-4 py-4 sm:px-5 sm:py-5`}>
           {selected && <p id="choice-result" className="mb-3 text-sm font-semibold">
             {correct ? <span className="text-emerald-900 dark:text-emerald-200">✓ {copy.correctChoice}</span>
-              : <span className="text-red-900 dark:text-red-200">✗ {copy.incorrectChoice} · <s lang={choiceLanguage}>{selected}</s></span>}
+              : <span className="text-red-900 dark:text-red-200">✗ {copy.incorrectChoice} · <s dir="auto" lang={choiceLanguage}>{selected}</s></span>}
           </p>}
           <h3 id="review-meaning" className="sr-only">{copy.meaning}</h3>
           <div className="space-y-1 break-words font-serif">
@@ -347,11 +351,11 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
             {lemma !== expression && (
               <p className="text-sm text-muted-foreground">
                 {reverse ? m.vocabulary.inContext : m.reader.annotationCard.baseForm}{" "}
-                <strong lang={readingLanguage}>{reverse ? expression : lemma}</strong>
+                <strong dir="auto" lang={readingLanguage}>{reverse ? expression : lemma}</strong>
               </p>
             )}
           </div>
-          {explanation && <div lang={item.srcLang} className="mt-2 space-y-2 break-words leading-relaxed">
+          {explanation && <div dir="auto" lang={item.srcLang} className="mt-2 space-y-2 break-words leading-relaxed">
             <ReactMarkdown>{explanation}</ReactMarkdown>
           </div>}
         </div>
@@ -370,11 +374,11 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
       </section>
       {!revealed && (cloze || reverse) && <div className={`border-l-2 pl-3 text-left ${getLangColors(item.srcLang)?.border}`}>
         <p className={`mb-2 font-mono text-xs uppercase tracking-wide ${getLangColors(item.srcLang)?.text}`}>{getLangLabel(item.srcLang, m.langs)}</p>
-        <p lang={item.srcLang} className="break-words font-serif text-3xl font-semibold">{d.gloss}</p>
+        <p dir="auto" lang={item.srcLang} className="break-words font-serif text-3xl font-semibold">{d.gloss}</p>
         {reverse && pos && <p className="mt-1 text-sm italic text-muted-foreground">{pos}</p>}
       </div>}
       {listening && !revealed && !audio.error ? (
-        <ListeningPrompt audio={audio} setSpeed={setListeningSpeed} readingLanguage={readingLanguage} expression={expression}
+        <ListeningPrompt sound={sound} audio={audio} setSpeed={setListeningSpeed} readingLanguage={readingLanguage} expression={expression}
           contextText={contextText} playRef={nextActionRef} />
       ) : reverse && !revealed ? <>
         {referenceSentence && <div className="bg-index-blue/10">
@@ -389,7 +393,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
             <p className={`font-mono text-xs uppercase tracking-wide ${readingColors?.text}`}>{language}</p>
             {listenButton(contextText, "context", audioLabels.playSentence)}
           </div>
-          <div lang={readingLanguage} className="break-words font-serif text-[22px] leading-snug">
+          <div dir="auto" lang={readingLanguage} className="break-words font-serif text-[22px] leading-snug">
             {cloze && !revealed ? <BlankSentence slice={passage} label={copy.blank} />
               : hasHighlight ? <HighlightedTokenSlice slice={passage} className="leading-snug" highlightClassName={readingColors?.highlight ?? "bg-index-blue/15"}
                   partnerIds={partners} partnerClassName={readingColors?.partnerHighlight} /> : <>
@@ -410,7 +414,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
           className="flex min-h-14 cursor-pointer items-center gap-3 border border-border-strong px-4 py-3 text-left font-serif text-xl hover:border-index-blue hover:bg-index-blue/10 focus-visible:outline-2 focus-visible:outline-index-blue"
           onClick={() => { setSelected(answer); reveal(); }}>
           <span aria-hidden className="font-mono text-sm text-index-blue">{"ABCD"[index]}</span>
-          <span className="min-w-0 break-words">{answer}</span>
+          <bdi className="min-w-0 break-words">{answer}</bdi>
         </button>)}
       </div>}
       <cite className="block text-xs text-muted-foreground">{item.documentTitle}</cite>
@@ -458,7 +462,8 @@ function ReviewDisclosure({ id, label, tone = "blue", expanded, onToggle, childr
   </div>;
 }
 
-function ListeningPrompt({ audio, setSpeed, readingLanguage, expression, contextText, playRef }: {
+function ListeningPrompt({ sound, audio, setSpeed, readingLanguage, expression, contextText, playRef }: {
+  sound?: ReturnType<typeof useVocabularyReading>;
   audio: ReturnType<typeof usePronunciation>;
   setSpeed: (speed: PlaybackSpeed) => void;
   readingLanguage: string;
@@ -475,7 +480,7 @@ function ListeningPrompt({ audio, setSpeed, readingLanguage, expression, context
   function toggle(key: "word" | "context") {
     if (activeKey === key) return stop();
     const text = key === "context" ? contextText : expression;
-    void play(text, readingLanguage, undefined, key, undefined, key === "word");
+    void play(text, readingLanguage, undefined, key, undefined, key === "word", key === "word" ? sound : undefined);
   }
 
   return (

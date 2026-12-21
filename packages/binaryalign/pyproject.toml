@@ -18,6 +18,7 @@ dependencies = [
     "safetensors",
     "sentencepiece",
     "protobuf",
+    "regex>=2024.11.6",
     "spacy==3.8.0"
 ]
 

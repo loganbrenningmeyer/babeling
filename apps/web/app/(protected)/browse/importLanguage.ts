@@ -1,6 +1,6 @@
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { ARABIC_BETA, TRANSLATION_LANGS } from "@/types/langs";
 
-type Language = (typeof TRANSLATION_LANGS)[number];
+type Language = "ar" | (typeof TRANSLATION_LANGS)[number];
 export type LanguageSuggestion = Promise<Language | undefined>;
 
 let worker: Worker | undefined;
@@ -54,6 +54,10 @@ async function readSample(input: File | string) {
 export async function detectImportLanguage(input: File | string): LanguageSuggestion {
   try {
     const sample = await readSample(input);
+    if (ARABIC_BETA && (typeof input === "string" || input.name.toLowerCase().endsWith(".txt"))) {
+      const letters = sample.match(/\p{L}/gu) ?? [];
+      if (letters.length >= 3 && letters.filter(c => /\p{Script=Arabic}/u.test(c)).length > letters.length / 2) return "ar";
+    }
     const instance = getWorker();
     const id = nextId++;
     return await new Promise<Language | undefined>(resolve => {

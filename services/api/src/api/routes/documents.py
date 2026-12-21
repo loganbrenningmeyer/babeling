@@ -24,6 +24,7 @@ from api.services.catalog_reading import reading_view
 from api.database.models.catalog import reader_catalog_editions
 from api.database.db import get_db
 from api.auth.users import get_current_app_user
+from api.routes.arabic import check_arabic_upload
 from api.database.models import (
     AppUser,
     CatalogBook,
@@ -212,6 +213,7 @@ def _save_text_document(
     # -------------------------
     # Normalize text / dedupe text by hash
     # -------------------------
+    check_arabic_upload(src_lang, "txt")
     normalized_text = _normalize_text_for_hash(text)
     text_hash = _text_sha256(normalized_text)
 
@@ -1057,6 +1059,7 @@ def create_document_with_file(
     filename = file.filename or "unknown"
     suffix = Path(filename).suffix.lower()
 
+    check_arabic_upload(src_lang, suffix.removeprefix("."))
     # -- Read file as bytes
     contents = file.file.read()
 

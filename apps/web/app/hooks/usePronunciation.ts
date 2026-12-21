@@ -26,6 +26,14 @@ function waitForRetry(header: string | null, signal: AbortSignal) {
   });
 }
 
+export type ArabicReading = {
+  source: number;
+  vocalized: string | null;
+  ipa: string | null;
+  guidance: "ipa" | "vowels" | "plain";
+  demoClip?: string;
+};
+
 type PronunciationError = "busy" | "unavailable";
 
 type LocalClip = { url: string; timings?: WordTiming[] };
@@ -72,7 +80,7 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
     setError(null);
   }, [cleanup]);
 
-  const play = useCallback(async (text: string, tgtLang?: string, observe?: ObservePronunciation, key?: string, fixedRate?: PlaybackSpeed, headword = false) => {
+  const play = useCallback(async (text: string, tgtLang?: string, observe?: ObservePronunciation, key?: string, fixedRate?: PlaybackSpeed, headword = false, reading?: ArabicReading) => {
     stop();
     const request = new AbortController();
     requestRef.current = request;
@@ -87,10 +95,13 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
     };
 
     try {
+      if (headword && tgtLang === "ar" && !reading) return fail("unavailable");
       const onPlaying = observe?.(request.signal);
       let url: string;
       let timings: WordTiming[] = [];
-      if (resolveLocalClip) {
+      if (process.env.NODE_ENV === "development" && reading?.demoClip && /^[a-f0-9]{24}$/.test(reading.demoClip)) {
+        url = "/preview/arabic/pronunciation/clips/" + reading.demoClip;
+      } else if (resolveLocalClip) {
         const clip = resolveLocalClip(text, tgtLang);
         if (!clip) {
           fail("unavailable");
@@ -102,7 +113,7 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
         const fetchAudio = () => fetch("/api/pronounce", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, tgt_lang: tgtLang, headword, include_word_timings: observe ? true : undefined }),
+          body: JSON.stringify({ text, tgt_lang: tgtLang, headword, arabic_source: reading?.source, include_word_timings: observe ? true : undefined }),
           signal: deadline(45000, request.signal),
         });
         let res = await fetchAudio();
