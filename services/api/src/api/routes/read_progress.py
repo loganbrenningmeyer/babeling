@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.dialects.postgresql import insert
 from api.database.models.document_read_progress import ReaderPage
+from api.services.catalog_reading import document_skips, folio
 from api.database.models import DocumentPage
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -75,7 +76,10 @@ def save_read_progress(
         raise HTTPException(status_code=400, detail="Invalid current_page_number")
     
     # -- Compute completion %
-    completion_percent = int((req.current_page_number * 100) / total_pages)
+    skipped = document_skips(db, req.document_id)
+    visible = total_pages - len(skipped)
+    position = folio(req.current_page_number, total_pages, skipped)
+    completion_percent = int((position * 100) / visible)
     completion_percent = max(0, min(100, completion_percent))
     now = datetime.now(timezone.utc)
 
@@ -100,7 +104,7 @@ def save_read_progress(
                 completion_percent=completion_percent,
                 started_at=now,
                 last_read_at=now,
-                completed_at=now if req.current_page_number == total_pages else None,
+                completed_at=now if position == visible else None,
             )
             db.add(row)
         elif not req.create_only:
@@ -108,7 +112,7 @@ def save_read_progress(
             row.completion_percent = completion_percent
             row.last_read_at = now
             # Remember the first completion even when the reader revisits an earlier page.
-            if req.current_page_number == total_pages and row.completed_at is None:
+            if position == visible and row.completed_at is None:
                 row.completed_at = now
         
         # -------------------------

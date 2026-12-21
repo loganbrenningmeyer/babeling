@@ -462,6 +462,7 @@ export function ReaderShell({
                 pageLabel={msgs.general.loadingPage} loadingLabel={loadingStage && msgs.footer[loadingStage]}>
                 {!loading && (
                   <ParagraphGrid
+                    hiddenRows={currentPage?.hiddenRows}
                     keyboardStudyWords={!!pdf}
                     className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
                     key={`${currentPage?.id}|${tgtLang}`}

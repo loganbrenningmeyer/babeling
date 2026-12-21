@@ -16,6 +16,8 @@ import { PdfContext } from "../feature/components/Reader/PdfLayout";
 import { PdfSettings,useSavedPdf } from "../feature/components/Reader/SavedPdf";
 import { ReaderShell } from "../feature/components/ReaderShell";
 import type { ReaderPane } from "../feature/components/Reader/ParagraphGrid";
+import { readingSequence } from "../feature/lib/readingView";
+import { licenseUrl } from "../feature/components/Navigation/AboutEdition";
 import { TOCSheet } from "../feature/components/Navigation/TOCSheet";
 
 import { BlurMode } from "../feature/types/blur";
@@ -123,9 +125,14 @@ export default function ReaderPageClient({
     prefSrcLang, prefTgtLang, prefsLoading,
   );
   const documentTitle = document ? document.title ?? m.reader.toc.untitledDocument : undefined;
-  const pageCount = document?.totalPages ?? 0;
-  const pageIndex = Math.max(0, Math.min(published?.document.pages[0]?.pageNumber ?? requestedPage, pageCount) - 1);
-  const currentPage = document?.pages.find(page => page.pageNumber === pageIndex + 1) ?? null;
+  const sequence = useMemo(() => readingSequence(document?.totalPages ?? 0, document?.readingView),
+    [document?.totalPages, document?.readingView]);
+  const pageCount = sequence.count;
+  const physical = published?.document.pages[0]?.pageNumber ?? requestedPage;
+  const pageIndex = sequence.indexOf(physical);
+  const resolved = sequence.pages[pageIndex];
+  const currentPage = document?.pages.find(page => page.pageNumber === resolved) ?? null;
+  const sections = useMemo(() => sequence.contents(document?.sections ?? []), [sequence, document?.sections]);
   const pdf = useSavedPdf(document?.documentId,currentPage);
   const [pdfFixed,setPdfFixed]=useState(true);
   const [pdfZoom,setPdfZoom]=useState(100);
@@ -135,13 +142,13 @@ export default function ReaderPageClient({
 
   const chapterTitle = useMemo(() => {
     if (!document) return null;
-    const section = getCurrentDisplaySection(pageIndex + 1, document.sections);
+    const section = getCurrentDisplaySection(pageIndex + 1, sections);
     if (!section) return null;
     const heading = section.title?.trim()
-      || getSectionParent(section, document.sections)?.title?.trim()
+      || getSectionParent(section, sections)?.title?.trim()
       || null;
     return heading === document.title?.trim() ? null : heading;
-  }, [document, pageIndex]);
+  }, [document, pageIndex, sections]);
 
   // -------------------------
   // Begin ReaderSession for the current document / pageIndex / tgtLang
@@ -334,7 +341,7 @@ export default function ReaderPageClient({
     blurSyncKeyRef.current = nextKey;
   }, [session, currentPage?.id, tgtLang, isSwapped, updateCachedUi]);
 
-  const setPage = useCallback(
+  const setPhysicalPage = useCallback(
     (nextIndex: number) => {
       if (published) { published.setPage(nextIndex + 1); return; }
       const sp = new URLSearchParams();
@@ -345,6 +352,15 @@ export default function ReaderPageClient({
     },
     [tgtLang, published]
   );
+
+  const setPage = useCallback((index: number) => {
+    const number = sequence.pages[index];
+    if (number) setPhysicalPage(number - 1);
+  }, [sequence, setPhysicalPage]);
+
+  useEffect(() => {
+    if (resolved && resolved !== physical) setPhysicalPage(resolved - 1);
+  }, [physical, resolved, setPhysicalPage]);
 
   const onPrevPage = useCallback(() => {
     setPage(Math.max(0, pageIndex - 1));
@@ -396,7 +412,7 @@ export default function ReaderPageClient({
     if (!tgtLang) return;
     if (!currentPage || pageCount <= 0) return;
 
-    const currentPageNumber = pageIndex + 1;  // DB pages are 1-indexed
+    const currentPageNumber = currentPage.pageNumber;  // DB pages are 1-indexed
 
     progressQueue.current = progressQueue.current.then(async () => {
       await saveReadProgress({ documentId: document.documentId, tgtLang, currentPageNumber });
@@ -425,7 +441,9 @@ export default function ReaderPageClient({
       >
         <TOCSheet
           open={contentsOpen}
-          sections={document?.sections ?? []}
+          sections={sections}
+          bookId={document?.readingView ? document.catalogBookId : null}
+          uiLang={uiLang}
           documentTitle={documentTitle}
           documentAuthor={document?.author}
           originalLanguage={document?.originalLang ? {
@@ -503,6 +521,12 @@ export default function ReaderPageClient({
             </div>
           </div>
 
+          {pageIndex === 0 && document?.readingView?.notice && (
+            <div lang="en" className="mx-auto max-h-[22dvh] max-w-4xl shrink-0 overflow-y-auto border-y px-5 py-2 text-sm leading-snug">
+              {document.readingView.notice}{" "}
+              <a className="underline" href={licenseUrl} target="_blank" rel="noreferrer">Project Gutenberg License</a>
+            </div>
+          )}
           {directionSaveFailed && (
             <p role="alert" className="px-4 text-center text-sm text-destructive">
               {m.reader.footer.swapSaveError}

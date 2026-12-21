@@ -1,3 +1,4 @@
+import { readingSequence } from "@/app/(protected)/documents/feature/lib/readingView";
 import { notFound, redirect } from "next/navigation";
 import { getApiBaseUrl } from "@/lib/server-api";
 import type { Book } from "@/app/(protected)/browse/Catalog";
@@ -26,7 +27,7 @@ export default async function Page({
   const { reading, reference } = query;
   if (!reading || !reference) {
     const res = await fetch(`${base.API_BASE_URL}/catalog`, {
-      next: { revalidate: 300 },
+      cache: "no-store",
     });
     if (!res.ok) throw new Error("Could not load catalog.");
     const books: Book[] = await res.json();
@@ -59,6 +60,13 @@ export default async function Page({
   if (res.status === 404) notFound();
   if (!res.ok) throw new Error("Could not load the published page.");
   const data: PublishedPage = await res.json();
+  const document = decodeDocument(data.document);
+  const sequence = readingSequence(document.totalPages, document.readingView);
+  const resolved = sequence.pages[sequence.indexOf(page)];
+  if (resolved && resolved !== page) {
+    if (query.resume) pair.set("resume", query.resume);
+    redirect(`/read/${encodeURIComponent(book)}?${pair}&page=${resolved}`);
+  }
   return (
     <GuestReader
       key={`${book}-${pair}`}
@@ -66,7 +74,7 @@ export default async function Page({
       reading={reading}
       reference={reference}
       page={page}
-      document={decodeDocument(data.document)}
+      document={document}
       translatedText={data.reference}
       alignment={data.alignment}
       resume={query.resume}

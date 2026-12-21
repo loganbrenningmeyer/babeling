@@ -41,7 +41,7 @@ export function DocumentFront({
   // Preview the last-read translation when available / fall back to the original passage.
   const sampleText = truncate(recentTranslation?.tgtText ?? document.srcText, 100);
   const sampleMetaLabel = recentTranslation
-    ? `${m.library.pageAbbrev} ${recentTranslation.currentPageNumber}`
+    ? `${m.library.pageAbbrev} ${recentTranslation.folio ?? recentTranslation.currentPageNumber}`
     : `${document.totalPages} ${m.library.pages}`;
   const sampleTime = recentTranslation
     ? formatRelativeTime(recentTranslation.lastOpenedAt)

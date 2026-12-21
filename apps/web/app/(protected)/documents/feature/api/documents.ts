@@ -37,6 +37,7 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
   const pages = (data.pages ?? []).map((p) => ({
     id: p.id,
     pageNumber: p.page_number,
+    hiddenRows: data.reading_view?.hide[p.page_number],
     srcText: p.src_text,
     pdfLayoutId: p.pdf_layout_id,
     sectionId: p.section_id ?? null,
@@ -75,6 +76,7 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
     title: data.title,
     author: data.author,
     sourceKind: data.source_kind,
+    readingView: data.reading_view,
     catalogBookId: data.catalog_book_id ?? null,
     coverImageSrc: data.cover_url,
     originalLang: data.original_lang ?? (data.catalog_book_id ? null : data.src_lang),

@@ -1,6 +1,7 @@
 export type Bookmark = {
   tgtLang: string;
   currentPageNumber: number;
+  folio?: number;
   lastReadAt: string;
   studyOriginal: boolean | null;
 };
@@ -42,7 +43,7 @@ export type LibraryDocumentDTO = {
   cover_image_id: number | null;
   last_opened_at: string | null;
   latest_tgt_lang: string | null;
-  bookmarks?: { tgt_lang: string; page: number; last_read_at: string; study_original: boolean | null }[];
+  bookmarks?: { tgt_lang: string; page: number; folio?: number; last_read_at: string; study_original: boolean | null }[];
 };
 
 export type LibraryDocumentResponseDTO = {
@@ -67,7 +68,7 @@ export function fromLibraryDocumentDTO(
     lastOpenedAt: dto.last_opened_at,
     latestTgtLang: dto.latest_tgt_lang,
     bookmarks: dto.bookmarks?.map(b => ({
-      tgtLang: b.tgt_lang, currentPageNumber: b.page, lastReadAt: b.last_read_at, studyOriginal: b.study_original,
+      tgtLang: b.tgt_lang, currentPageNumber: b.page, folio: b.folio, lastReadAt: b.last_read_at, studyOriginal: b.study_original,
     })),
   };
 }

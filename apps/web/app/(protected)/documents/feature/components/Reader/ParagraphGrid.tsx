@@ -35,6 +35,7 @@ type ParagraphGridProps = {
   hideHelp: boolean;
   documentId: number;
   imageBase?: string;
+  hiddenRows?: import("../../types/document").HiddenRows;
   pageBlocks: SavedPageBlock[];
   documentImages: LoadedDocumentImage[];
   isSwapped: boolean;
@@ -238,6 +239,7 @@ export function ParagraphGrid({
   sourceText,
   hideHelp,
   documentId, imageBase,
+  hiddenRows,
   pageBlocks,
   documentImages,
   isSwapped,
@@ -381,8 +383,13 @@ export function ParagraphGrid({
   }
 
   const rows = useMemo(
-    () => buildRows(pageBlocks, orderedParIds),
-    [pageBlocks, orderedParIds]
+    () => {
+      const all = buildRows(pageBlocks, orderedParIds);
+      if (!hiddenRows || hiddenRows[0] !== orderedParIds.length) return all;
+      const hidden = new Set(hiddenRows[1].map(i => orderedParIds[i]));
+      return all.filter(row => row.kind === "image" || !hidden.has(row.parId));
+    },
+    [pageBlocks, orderedParIds, hiddenRows]
   );
   const translatedDisplays = useMemo(() => {
     const displays = new Map<number, SavedPageBlock["display"]>();

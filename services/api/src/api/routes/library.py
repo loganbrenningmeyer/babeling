@@ -2,6 +2,7 @@ from collections import defaultdict
 from uuid import uuid4
 
 from api.services.catalog_pairs import saved_pair
+from api.services.catalog_reading import catalog_skips, document_skips, folio
 from api.services.personal_translations import refresh_visited_pages
 from api.database.models.document_read_progress import ReaderPage
 from fastapi import BackgroundTasks, APIRouter, Depends, HTTPException, Response
@@ -94,7 +95,12 @@ def get_library_documents(
         for progress_row in progress_rows:
             progress_by_document[progress_row.document_id].append(progress_row)
 
+    layouts, held = catalog_skips(db) if rows else ({}, set())
+    skips = {doc_id: skip for (_, _, doc_id), skip in layouts.items()}
     for doc, user_doc, book, edition_title in rows:
+        if book and book.book_id in held:
+            continue
+        skipped = skips.get(doc.id, [])
         progress = progress_by_document[doc.id]
         directions = user_doc.study_directions or {}
         documents.append(
@@ -104,7 +110,7 @@ def get_library_documents(
                 author=doc.source_file_author,
                 src_text=doc.src_text,
                 src_lang=doc.src_lang,
-                total_pages=doc.total_pages,
+                total_pages=doc.total_pages - len(skipped),
                 catalog_book_id=book.book_id if book else None,
                 catalog_title=book.title if book else None,
                 catalog_author=book.author if book else None,
@@ -118,6 +124,7 @@ def get_library_documents(
                 ),
                 latest_tgt_lang=progress[0].tgt_lang if progress else None,
                 bookmarks=[dict(tgt_lang=r.tgt_lang, page=r.current_page_number,
+                                folio=folio(r.current_page_number, doc.total_pages, skipped),
                                 last_read_at=r.last_read_at.isoformat(),
                                 study_original=directions.get(r.tgt_lang, user_doc.study_original)) for r in progress],
             )
@@ -159,6 +166,7 @@ def get_library_document_translations(
     if not progress_rows:
         return LibraryTranslationResponse(translations=[])
 
+    skipped = document_skips(db, doc.id)
     # Preview the current page first. On an image-only or untranslated page, fall
     # back to another personal page, then the most recent shared translation.
     preview_text = func.coalesce(ReaderPage.translated_text, PageTranslation.translated_text)
@@ -221,9 +229,11 @@ def get_library_document_translations(
                 last_opened_at=(
                     progress.last_read_at.isoformat() if progress.last_read_at else None
                 ),
-                completion_percent=int(progress.completion_percent),
+                completion_percent=(folio(progress.current_page_number, doc.total_pages, skipped) * 100
+                                    // (doc.total_pages - len(skipped))) if skipped else int(progress.completion_percent),
+                folio=folio(progress.current_page_number, doc.total_pages, skipped),
                 current_page_number=int(progress.current_page_number),
-                total_pages=doc.total_pages,
+                total_pages=doc.total_pages - len(skipped),
             )
         )
     

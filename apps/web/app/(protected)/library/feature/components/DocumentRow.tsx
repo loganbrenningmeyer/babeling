@@ -51,7 +51,7 @@ export function ContinueReadingBanner({ work }: { work: LibraryWork }) {
             <LanguagePair reading={reading} reference={reference} />
             <span className="inline-flex items-center gap-2">
               <span aria-hidden="true" className="text-xs text-muted-foreground">·</span>
-              <Folio page={recent.currentPageNumber} total={document.totalPages} />
+              <Folio page={recent.folio ?? recent.currentPageNumber} total={document.totalPages} />
             </span>
           </div>
         </div>
@@ -103,7 +103,7 @@ export function DocumentRow({ work, onDeleted }: EntryProps) {
           </p>
         </div>
         <div className="col-start-2 justify-self-end md:col-auto">
-          <Folio page={recent?.currentPageNumber ?? 1} total={document.totalPages} />
+          <Folio page={recent?.folio ?? recent?.currentPageNumber ?? 1} total={document.totalPages} />
         </div>
         <div className="pointer-events-none relative z-20 flex items-center gap-2 justify-self-end">
           <DeleteUpload work={work} onDeleted={onDeleted} />

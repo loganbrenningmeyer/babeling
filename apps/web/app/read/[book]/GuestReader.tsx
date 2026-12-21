@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { openEdition } from "@/app/(protected)/browse/open";
+import { readingSequence } from "@/app/(protected)/documents/feature/lib/readingView";
 import ReaderPageClient from "@/app/(protected)/documents/[documentId]/ReaderPageClient";
 import { saveStudyDirection } from "@/app/(protected)/documents/feature/api/documents";
 import { saveReadProgress } from "@/app/(protected)/documents/feature/api/readProgress";
@@ -65,6 +66,7 @@ export function GuestReader({
   const router = useRouter();
   const clerk = useClerk();
   const { isSignedIn } = useAuth();
+  const sequence = readingSequence(edition.totalPages, edition.readingView);
   const current = edition.pages[0];
   const session = useMemo(
     () =>
@@ -314,7 +316,7 @@ export function GuestReader({
           </div>
           <DialogDescription className="grid gap-1 px-5 py-5 text-foreground">
             <cite className="type-book-title break-words">{edition.title}</cite>
-            <span className="type-metadata text-muted-foreground">Page {page} of {edition.totalPages}</span>
+            <span className="type-metadata text-muted-foreground">Page {sequence.indexOf(page) + 1} of {sequence.count}</span>
           </DialogDescription>
           <DialogFooter className="gap-2 border-t border-border px-4 py-3 sm:justify-end">
             <button

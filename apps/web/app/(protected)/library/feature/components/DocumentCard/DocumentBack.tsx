@@ -162,7 +162,7 @@ export function DocumentBack({
                         {m.library.progress.toUpperCase()}
                       </h3>
                       <div>
-                        <span className="text-md font-serif font-semibold">{m.library.pageAbbrev} {t.currentPageNumber}</span>
+                        <span className="text-md font-serif font-semibold">{m.library.pageAbbrev} {t.folio ?? t.currentPageNumber}</span>
                         <span className="text-xs font-serif font-normal"> {m.library.of} {document.totalPages}</span>
                       </div>
                     </div>
@@ -182,7 +182,7 @@ export function DocumentBack({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-3 text-[11px] font-medium tracking-wide text-muted-foreground/80">
                       <span className="rounded-xs border border-border px-2">
-                        {m.library.pageAbbrev} {t.currentPageNumber}
+                        {m.library.pageAbbrev} {t.folio ?? t.currentPageNumber}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Clock size={12} />

@@ -21,6 +21,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from api.services.catalog_payloads import catalog_image
 from api.services.catalog_storage import saved_bucket_document
+from api.services.catalog_reading import reading_view
 from api.database.models.catalog import reader_catalog_editions
 from api.database.db import get_db
 from api.auth.users import get_current_app_user
@@ -1233,6 +1234,7 @@ def load_document(
     else:
         reader = reader_document(db, doc, page_number, book_id, original_lang, membership)
     if book_id:
+        reader.reading_view = reading_view(db, book_id, doc.id)
         apply_catalog_title(reader, doc.title, title)
     return reader
 

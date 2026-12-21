@@ -32,11 +32,13 @@ export function useDocumentLoader(documentId: number | null, pageNumber: number)
   const totalPages = document?.totalPages ?? 0;
   const loadNextPage = useCallback(async (signal: AbortSignal) => {
     if (!cache || signal.aborted || pageNumber >= totalPages) return null;
-    const next = pageNumber + 1;
+    let next = pageNumber + 1;
+    while (document?.readingView?.skip.includes(next)) next++;
+    if (next > totalPages) return null;
     const loaded = await cache.load(next);
     if (signal.aborted) return null;
     return loaded.pages.find(page => page.pageNumber === next) ?? null;
-  }, [cache, pageNumber, totalPages]);
+  }, [cache, pageNumber, totalPages, document?.readingView]);
 
   return {
     document,

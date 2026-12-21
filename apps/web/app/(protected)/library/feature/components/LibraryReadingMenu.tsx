@@ -29,7 +29,7 @@ export function LibraryReadingMenu({ work, cover }: { work: LibraryWork; cover?:
     return {
       reading,
       reference: reference === reading ? undefined : reference,
-      page: bookmark.currentPageNumber,
+      page: bookmark.folio ?? bookmark.currentPageNumber,
       href: readingHref(bookmark.document.id, bookmark),
     };
   });
