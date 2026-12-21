@@ -20,7 +20,13 @@ type Edition = {
   original_lang: string;
 };
 
-export const licenseUrl = "https://www.gutenberg.org/policy/license.html";
+const wikiCredit = {
+  en: "Wikisource contributors. Reformatted and translated for Babeling. Licensed contributions and their adaptations",
+  fr: "Contributeurs de Wikisource. Mise en page, extraits et traductions pour Babeling. Contributions sous licence et adaptations",
+  es: "Colaboradores de Wikisource. Edición, selección y traducción para Babeling. Contribuciones bajo licencia y adaptaciones",
+  it: "Collaboratori di Wikisource. Impaginazione, selezione e traduzione per Babeling. Contributi sotto licenza e adattamenti",
+  de: "Wikisource-Mitwirkende. Für Babeling formatiert, ausgewählt und übersetzt. Lizenzierte Beiträge und Bearbeitungen",
+};
 
 export function AboutEdition({ bookId, lang, title }: { bookId: string; lang: UiLang; title?: string }) {
   const [heading, source, license, credits, notes, glossary, supplement, retry, selection] = labels[lang];
@@ -38,7 +44,6 @@ export function AboutEdition({ bookId, lang, title }: { bookId: string; lang: Ui
   }
 
   const groups: [string, string[]][] = [
-    [license, ["PG header", "PG end", "PG license"]],
     [credits, ["Edition metadata", "Illustration credit", "Transcription"]],
     [notes, ["Notes", "Commentary"]],
     [glossary, ["Glossary"]],
@@ -55,11 +60,26 @@ export function AboutEdition({ bookId, lang, title }: { bookId: string; lang: Ui
         {failed ? <button className="underline" onClick={load}>{retry}</button> : !data ? <div role="status">…</div> : (
           <div className="text-sm leading-relaxed">
             <p className="font-medium">{source} · {data.source_family}</p>
-            {data.source_urls.filter(url => /^https?:\/\//.test(url)).map(url => (
+            {data.source_urls.filter(url => /^https?:\/\//.test(url) && !url.includes("?oldid=") && data.source_family !== "Liber Liber").map(url => (
               <a className="block wrap-anywhere underline" key={url} href={url} target="_blank" rel="noreferrer">{url}</a>
             ))}
-            {data.source_family === "Project Gutenberg" && (
-              <a className="block pt-2 underline" href={licenseUrl} target="_blank" rel="noreferrer">Project Gutenberg · {license}</a>
+            {data.source_family === "Wikisource" && (
+              <>
+                <p className="mt-3">{wikiCredit[lang]} ·{" "}
+                  <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
+                </p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer">{source} · Wikisource</summary>
+                  {data.source_urls.filter(url => url.startsWith("https://it.wikisource.org/wiki/") && url.includes("?oldid=")).map(url => (
+                    <a className="block wrap-anywhere underline" key={url} href={url} target="_blank" rel="noreferrer">
+                      {url.split("/").pop()?.replaceAll("_", " ").replace("?oldid=", " · ")}
+                    </a>
+                  ))}
+                </details>
+              </>
+            )}
+            {data.source_family === "Liber Liber" && (
+              <a className="block pt-2 underline" href="https://liberliber.it/opere/libri/licenze/" target="_blank" rel="noreferrer">{license} · Liber Liber</a>
             )}
             <div className="mt-4 divide-y border-y">
               {groups.map(([label, keys]) => {
@@ -68,7 +88,7 @@ export function AboutEdition({ bookId, lang, title }: { bookId: string; lang: Ui
                   <details key={label}>
                     <summary className="cursor-pointer py-3 font-medium">{label}</summary>
                     <div className="space-y-3 pb-4 whitespace-pre-wrap wrap-anywhere">
-                      {entries.map((entry, i) => <p lang={label === license ? "en" : data.original_lang} key={i}>{entry}</p>)}
+                      {entries.map((entry, i) => <p lang={data.original_lang} key={i}>{entry}</p>)}
                     </div>
                   </details>
                 );

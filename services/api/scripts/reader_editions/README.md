@@ -1,6 +1,6 @@
 # Catalog reading editions
 
-Apply migration 012 before deploying the API. To temporarily withdraw a book, run
+Apply migrations 012 and 013 before deploying the API. To temporarily withdraw a book, run
 `SELECT catalog_set_hold('carmen', 'Licensing review');` in a transaction.
 The routine saves only its published pairs. The guard rejects attempts to publish
 new pairs on a hold. After rights review, restore those same pairs with
@@ -21,3 +21,9 @@ Visible folios map to physical page numbers for URLs and bookmarks. On mixed
 pages the reader excludes only the reviewed rows when the paragraph count matches.
 Both panes retain original token IDs. Offline consumers of document_pages must
 apply the same skip and hide fields before narration or vocabulary extraction.
+
+The independent reading editions use a factual source acknowledgement in
+About this edition. Keep the provider's header, footer and license under
+source_notices for internal review. Do not republish them as branding or
+treat a credit as permission to reuse commercial restrictions, artwork or
+other protected contributions. Review new inputs before using this policy.

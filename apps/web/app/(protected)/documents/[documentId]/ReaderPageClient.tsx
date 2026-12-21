@@ -17,7 +17,6 @@ import { PdfSettings,useSavedPdf } from "../feature/components/Reader/SavedPdf";
 import { ReaderShell } from "../feature/components/ReaderShell";
 import type { ReaderPane } from "../feature/components/Reader/ParagraphGrid";
 import { readingSequence } from "../feature/lib/readingView";
-import { licenseUrl } from "../feature/components/Navigation/AboutEdition";
 import { TOCSheet } from "../feature/components/Navigation/TOCSheet";
 
 import { BlurMode } from "../feature/types/blur";
@@ -521,12 +520,6 @@ export default function ReaderPageClient({
             </div>
           </div>
 
-          {pageIndex === 0 && document?.readingView?.notice && (
-            <div lang="en" className="mx-auto max-h-[22dvh] max-w-4xl shrink-0 overflow-y-auto border-y px-5 py-2 text-sm leading-snug">
-              {document.readingView.notice}{" "}
-              <a className="underline" href={licenseUrl} target="_blank" rel="noreferrer">Project Gutenberg License</a>
-            </div>
-          )}
           {directionSaveFailed && (
             <p role="alert" className="px-4 text-center text-sm text-destructive">
               {m.reader.footer.swapSaveError}

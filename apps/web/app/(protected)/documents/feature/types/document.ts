@@ -2,7 +2,7 @@
 // Frontend return types
 // -------------------------
 export type HiddenRows = [expectedRows: number, ordinals: number[]];
-export type ReadingView = { notice?: string; skip: number[]; hide: Record<string, HiddenRows> };
+export type ReadingView = { skip: number[]; hide: Record<string, HiddenRows> };
 
 export type SavedPage = {
   hiddenRows?: HiddenRows;

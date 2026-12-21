@@ -60,12 +60,8 @@ def publish(db):
     views, metadata = {}, []
     for book, record in records.items():
         views[book], notes = compile_view(record, sources[book])
-        metadata.append((book, record["source"], record["urls"], record["rights"], Jsonb(notes)))
-    # Preserve the actual notice from the source edition, including immediate license access in the UI.
-    notice = next(t for t in metadata_notes(sources) if t.startswith("This eBook is for the use of anyone anywhere") and "located" in t)
-    for book, record in records.items():
-        if record["source"] == "Project Gutenberg":
-            views[book]["notice"] = notice
+        archived = {key: notes.pop(key) for key in ("PG license", "PG header", "PG end") if key in notes}
+        metadata.append((book, record["source"], record["urls"], record["rights"], Jsonb(notes), Jsonb(archived)))
     expected = {}
     layouts = []
     for book, doc, total in documents:
@@ -85,22 +81,17 @@ def publish(db):
         raise ValueError("Missing mixed pages")
     with db.cursor() as cursor:
         cursor.executemany("""
-            INSERT INTO catalog_publication(book_id,source_family,source_urls,rights_note,edition_notes)
-            VALUES (%s,%s,%s,%s,%s) ON CONFLICT(book_id) DO UPDATE SET
+            INSERT INTO catalog_publication(book_id,source_family,source_urls,rights_note,edition_notes,source_notices)
+            VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT(book_id) DO UPDATE SET
               source_family=excluded.source_family, source_urls=excluded.source_urls,
               rights_note=coalesce(catalog_publication.rights_note,excluded.rights_note),
-              edition_notes=excluded.edition_notes, updated_at=now()""", metadata)
+              edition_notes=excluded.edition_notes, source_notices=excluded.source_notices, updated_at=now()""", metadata)
         cursor.executemany("""
             INSERT INTO catalog_reading_view(document_id,build_signature,revision,layout)
             VALUES (%s,%s,'core-v1',%s) ON CONFLICT(document_id) DO UPDATE SET
               build_signature=excluded.build_signature, revision=excluded.revision,
               layout=excluded.layout""", layouts)
     return len(layouts)
-
-
-def metadata_notes(sources):
-    for page in sources["alice-in-wonderland"]:
-        yield from page.split("\n\n")
 
 
 if __name__ == "__main__":
