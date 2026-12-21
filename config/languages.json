@@ -150,6 +150,28 @@
     }
   },
   {
+    "code": "pt",
+    "name": "Brazilian Portuguese",
+    "native": "Português (Brasil)",
+    "direction": "ltr",
+    "palette": "teal",
+    "beta": "PORTUGUESE",
+    "alias": "por",
+    "capabilities": ["txt", "epub", "eld", "morphology", "betaWorker", "interface", "listeningRecall"],
+    "segmenter": {
+      "engine": "spacy",
+      "model": "pt_core_news_sm",
+      "opening": "“«—",
+      "closing": "”»"
+    },
+    "speech": {
+      "locale": "pt-BR",
+      "voice": "bruna",
+      "model": "simba-3.0",
+      "wordPrefix": "A palavra: "
+    }
+  },
+  {
     "code": "ja",
     "name": "Japanese",
     "native": "日本語",
@@ -209,27 +231,5 @@
     ],
     "segmenter": { "engine": "arabic" },
     "speech": { "locale": "ar-AE", "voice": "aseel", "model": "simba-3.5" }
-  },
-  {
-    "code": "pt",
-    "name": "Brazilian Portuguese",
-    "native": "Português (Brasil)",
-    "direction": "ltr",
-    "palette": "teal",
-    "beta": "PORTUGUESE",
-    "alias": "por",
-    "capabilities": ["txt", "epub", "eld", "morphology", "betaWorker", "interface", "listeningRecall"],
-    "segmenter": {
-      "engine": "spacy",
-      "model": "pt_core_news_sm",
-      "opening": "“«—",
-      "closing": "”»"
-    },
-    "speech": {
-      "locale": "pt-BR",
-      "voice": "bruna",
-      "model": "simba-3.0",
-      "wordPrefix": "A palavra: "
-    }
   }
 ]

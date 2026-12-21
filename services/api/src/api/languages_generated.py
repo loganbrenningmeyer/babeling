@@ -4,20 +4,20 @@ LANGS = {'en': 'English',
  'fr': 'French',
  'de': 'German',
  'it': 'Italian',
+ 'pt': 'Brazilian Portuguese',
  'ja': 'Japanese',
  'ko': 'Korean',
- 'ar': 'Modern Standard Arabic',
- 'pt': 'Brazilian Portuguese'}
-BETA_FLAGS = {'ja': 'JAPANESE', 'ko': 'KOREAN', 'ar': 'ARABIC', 'pt': 'PORTUGUESE'}
+ 'ar': 'Modern Standard Arabic'}
+BETA_FLAGS = {'pt': 'PORTUGUESE', 'ja': 'JAPANESE', 'ko': 'KOREAN', 'ar': 'ARABIC'}
 IMPORT_KINDS = {'en': ('txt', 'epub', 'pdf'),
  'es': ('txt', 'epub', 'pdf'),
  'fr': ('txt', 'epub', 'pdf'),
  'de': ('txt', 'epub', 'pdf'),
  'it': ('txt', 'epub', 'pdf'),
+ 'pt': ('txt', 'epub'),
  'ja': ('txt', 'epub'),
  'ko': ('txt', 'epub'),
- 'ar': ('txt', 'epub'),
- 'pt': ('txt', 'epub')}
+ 'ar': ('txt', 'epub')}
 CATALOG_BUILD_LANGS = {'en': 'English',
  'es': 'Spanish',
  'fr': 'French',
@@ -27,26 +27,26 @@ CATALOG_BUILD_LANGS = {'en': 'English',
  'ko': 'Korean',
  'ar': 'Modern Standard Arabic'}
 CATALOG_LANGS = ('en', 'es', 'fr', 'de', 'it')
-BETA_WORKER_LANGS = ('ja', 'ko', 'pt')
-MORPHOLOGY_LANGS = ('ja', 'ko', 'pt')
+BETA_WORKER_LANGS = ('pt', 'ja', 'ko')
+MORPHOLOGY_LANGS = ('pt', 'ja', 'ko')
 SPEECHIFY_VOICES = {'en': ('en-US', 'geffen_32'),
  'es': ('es-ES', 'vega'),
  'fr': ('fr-FR', 'isabelle-agent'),
  'de': ('de-DE', 'henrik-agent'),
  'it': ('it-IT', 'benedetta-agent'),
+ 'pt': ('pt-BR', 'bruna'),
  'ja': ('ja-JP', 'saku'),
  'ko': ('ko-KR', 'da-on'),
- 'ar': ('ar-AE', 'aseel'),
- 'pt': ('pt-BR', 'bruna')}
+ 'ar': ('ar-AE', 'aseel')}
 SPEECH_MODELS = {'en': 'simba-3.0',
  'es': 'simba-3.0',
  'fr': 'simba-3.0',
  'de': 'simba-3.0',
  'it': 'simba-3.0',
+ 'pt': 'simba-3.0',
  'ja': 'simba-3.5',
  'ko': 'simba-3.5',
- 'ar': 'simba-3.5',
- 'pt': 'simba-3.0'}
+ 'ar': 'simba-3.5'}
 WORD_PREFIXES = {'en': 'The word: ',
  'es': 'La palabra: ',
  'fr': 'Le mot : ',
@@ -64,7 +64,7 @@ SEGMENTERS = {'en': 'spacy',
  'fr': 'spacy',
  'de': 'spacy',
  'it': 'spacy',
+ 'pt': 'spacy',
  'ja': 'japanese',
  'ko': 'korean',
- 'ar': 'arabic',
- 'pt': 'spacy'}
+ 'ar': 'arabic'}
