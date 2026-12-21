@@ -186,6 +186,7 @@ export function DictionaryCard({
     ? headingTokens.filter((t) => letters.test(t.word)).map((t) => t.id)
     : [];
   const phrase = sel.ids.length > 1 ? entries?.groups[key] : undefined;
+  const arabicPair = reading === "ar" || reference === "ar";
   const contextual = usage && definition?.gloss;
   const hasPhrase = !!phrase;
   // The parent keys the card by the original click. Browsing within it never
@@ -193,7 +194,7 @@ export function DictionaryCard({
   const [choice, setChoice] = useState<number | null | undefined>(undefined);
   const clicked = parts.includes(index) ? index : (parts[0] ?? null);
   const active = choice === undefined ? (hasPhrase ? null : clicked) : choice;
-  const bookmarkTarget = multi ? active : index;
+  const bookmarkTarget = multi ? (arabicPair ? null : active) : index;
   useLayoutEffect(() => {
     onBookmarkTarget?.(bookmarkTarget);
   }, [bookmarkTarget, onBookmarkTarget]);
@@ -254,7 +255,7 @@ export function DictionaryCard({
             <strong lang={reading} className={`${readingFontClass} text-3xl`}>
               {heading()}
             </strong>
-            {isSignedIn && (
+            {isSignedIn && !arabicPair && (
               <PronounceButton
                 iconOnly
                 label={labels.pronounceWord}
@@ -270,7 +271,7 @@ export function DictionaryCard({
                 title={bookmarkLabel}
                 aria-label={bookmarkLabel}
                 aria-pressed={!!saved}
-                disabled={busy || saved === null || (multi && !entries)}
+                disabled={busy || saved === null || (multi && !entries && !arabicPair)}
                 onClick={onToggleBookmark}
               >
                 <Star
@@ -291,7 +292,7 @@ export function DictionaryCard({
               </span>
             </p>
           )}
-          {entries === undefined ? (
+          {arabicPair ? (contextual && <p lang={reference} dir="auto" className="my-2">{contextual}</p>) : entries === undefined ? (
             <p role="status">{labels.lookingUp}…</p>
           ) : !entries ? (
             <p role="alert">{labels.defUnavailable}</p>
@@ -317,12 +318,13 @@ export function DictionaryCard({
       </EntrySection>
       {definition && usage ? (
         <>
-          <UsageDetails
+          <div lang={reference} dir={reference === "ar" ? "rtl" : "ltr"}><UsageDetails
             title={labels.inSentence}
             entry={usage}
             tgtLang={reading}
             readingFontClass={readingFontClass}
           />
+          </div>
           {demo && saved && (
             <p className="px-3 py-1 text-sm text-index-blue">
               Starred for this page only.

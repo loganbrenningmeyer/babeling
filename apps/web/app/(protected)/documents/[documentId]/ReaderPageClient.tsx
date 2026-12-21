@@ -32,6 +32,7 @@ import {
 } from "../feature/lib/sections";
 import { useMessages } from "@/app/hooks/useMessages";
 import { readsOriginalByDefault, readerTargetLanguage } from "@/lib/langs";
+import { contentCode } from "@/types/langs";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import { useReaderInteraction } from "../feature/hooks/useReaderInteraction";
 
@@ -467,8 +468,8 @@ export default function ReaderPageClient({
               </div>
               <HelpPopover pageStyle={pageStyle} inert={phone && contentsOpen}
                 mobile={phone ? {
-                  reading: toUiLang(isSwapped ? readerSource : tgtLang),
-                  reference: toUiLang(isSwapped ? tgtLang : readerSource),
+                  reading: contentCode(isSwapped ? readerSource : tgtLang),
+                  reference: contentCode(isSwapped ? tgtLang : readerSource),
                 } : undefined}
               />
               <ReaderTypeSettings pageStyle={pageStyle} pageStylePreference={pageStylePreference} onPageStyleChange={choosePageStyle}

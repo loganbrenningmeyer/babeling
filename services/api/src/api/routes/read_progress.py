@@ -15,6 +15,7 @@ from api.database.models import (
     DocumentReadProgress,
     UserDocuments,
 )
+from api.routes.arabic import check_arabic_pair
 from api.schemas.read_progress import (
     SaveReadProgressRequest,
     SaveReadProgressResponse,
@@ -92,6 +93,8 @@ def save_read_progress(
 
     try:
         if row is None:
+            document = db.get(Document, req.document_id)
+            check_arabic_pair(document.src_lang, req.tgt_lang, document.source_kind)
             row = DocumentReadProgress(
                 user_id=user.id,
                 document_id=req.document_id,

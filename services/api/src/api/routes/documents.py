@@ -206,6 +206,9 @@ def _save_text_document(
     # -------------------------
     # Normalize text / dedupe text by hash
     # -------------------------
+    from api.config import ARABIC_BETA
+    if src_lang == "ar" and not ARABIC_BETA:
+        raise HTTPException(403, "Arabic beta is disabled")
     normalized_text = _normalize_text_for_hash(text)
     text_hash = _text_sha256(normalized_text)
 
@@ -1085,6 +1088,8 @@ def create_document_with_file(
     filename = file.filename or "unknown"
     suffix = Path(filename).suffix.lower()
 
+    if src_lang == "ar" and suffix != ".txt":
+        raise HTTPException(422, "Arabic beta accepts plain text only")
     # -- Read file as bytes
     contents = file.file.read()
 

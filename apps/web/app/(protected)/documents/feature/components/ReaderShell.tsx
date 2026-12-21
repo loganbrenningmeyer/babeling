@@ -11,7 +11,7 @@ import type { ReaderSession } from "../types/readerSession";
 import { blurScopes, type BlurMode } from "../types/blur";
 import {
   LangLabels,
-  toUiLang,
+  getLangLabel,
   type UiLang,
   type messages,
 } from "@/app/i18n/messages";
@@ -30,7 +30,7 @@ import { PlaybackRateSettings } from "./Pronounce/PlaybackRateSettings";
 import { DefinitionPlayback } from "./Pronounce/DefinitionPlayback";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
-import { LANG_COLOR_BY_CODE } from "@/types/langs";
+import { contentCode, LANG_COLOR_BY_CODE } from "@/types/langs";
 
 import { PdfContext } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 
@@ -151,16 +151,17 @@ export function ReaderShell({
   const { isSignedIn } = useAuth();
   const guest = useContext(GuestAccess);
   const { readerFont } = useUserPreferences();
-  const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(srcLang)];
-  const tgtLangColors = LANG_COLOR_BY_CODE[toUiLang(tgtLang)];
+  const srcLangColors = LANG_COLOR_BY_CODE[contentCode(srcLang)];
+  const tgtLangColors = LANG_COLOR_BY_CODE[contentCode(tgtLang)];
   // Original / translated describe the stored text. Study / help follow the reader's direction.
-  const originalPane = { lang: srcLang, label: langLabels[toUiLang(srcLang)], colors: srcLangColors };
-  const translatedPane = { lang: tgtLang, label: langLabels[toUiLang(tgtLang)], colors: tgtLangColors };
+  const originalPane = { lang: srcLang, label: getLangLabel(srcLang, langLabels), colors: srcLangColors };
+  const translatedPane = { lang: tgtLang, label: getLangLabel(tgtLang, langLabels), colors: tgtLangColors };
   const studyPane = isSwapped ? originalPane : translatedPane;
   const helpPane = isSwapped ? translatedPane : originalPane;
   const annotateTgtLang = studyPane.lang;
+  const arabicPair = srcLang === "ar" || tgtLang === "ar";
   const dictionary = useDictionaryPage(
-    !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
+    !arabicPair && !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
     isSwapped, studyPane.lang, helpPane.lang, nextAlignment
   );
   const subscribeToViewport = useCallback((notify: () => void) => {
@@ -280,7 +281,7 @@ export function ReaderShell({
         const word = readerRef.current?.querySelector<HTMLElement>(`[data-study-index="${action.index}"]`);
         word?.scrollIntoView({block:"nearest"});
         word?.click();
-      } else if (action.kind === "pronunciation") {
+      } else if (action.kind === "pronunciation" && action.language !== "ar") {
         setListenEnabled(true);
         void play(action.text, action.language);
       }
@@ -392,7 +393,7 @@ export function ReaderShell({
             onClick={() => toggleMobilePane(side)}
             className={`hidden min-w-0 cursor-pointer items-center gap-1 focus-visible:outline-2 focus-visible:outline-ring max-md:inline-flex pointer-events-auto ${side === "study" ? "flex-row-reverse" : ""} ${tagClassName}`}
           >
-            <span className="truncate">{pane.label}</span>
+            <span className="truncate">{pane.lang === "ar" ? "AR" : pane.label}</span>
             <ChevronDown aria-hidden="true" className={`${layout.disclosureChevron} size-3.5 shrink-0`} />
           </button>
         )}
@@ -408,7 +409,7 @@ export function ReaderShell({
             onScopeChange={onBlurModeChange}
           />
         )}
-        {side === listenPane && (
+        {!arabicPair && side === listenPane && (
           <ScopeControl
             scopes={blurScopes}
             icon={listenEnabled && audioLoading ? <LoaderCircle className="size-4 motion-safe:animate-spin" /> : <ListenIcon className="size-4" />}
@@ -462,7 +463,7 @@ export function ReaderShell({
                 pageLabel={msgs.general.loadingPage} loadingLabel={loadingStage && msgs.footer[loadingStage]}>
                 {!loading && (
                   <ParagraphGrid
-                    keyboardStudyWords={!!pdf}
+                    keyboardStudyWords={!!pdf || arabicPair}
                     className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
                     key={`${currentPage?.id}|${tgtLang}`}
                     session={session}
@@ -495,7 +496,7 @@ export function ReaderShell({
                     annotation={interaction.popoverOpen && session && interaction.selectedIndex !== null && (
                       interaction.onExplain ? <DictionaryCard key={interaction.selectedIndex}
                         alignment={session.alignment} swapped={isSwapped} index={interaction.selectedIndex}
-                        entries={dictionary} reading={studyPane.lang} reference={helpPane.lang}
+                        isSignedIn={guest ? false : !!isSignedIn} entries={dictionary} reading={studyPane.lang} reference={helpPane.lang}
                         readingFontClass={readerFonts[readerFont].className}
                         busy={interaction.explanationLoading} error={interaction.explanationError}
                         definition={interaction.defineData} usage={interaction.explainData}
@@ -517,7 +518,7 @@ export function ReaderShell({
                     )}
                     selectedIndex={interaction.selectedIndex}
                     selectedSourceIndices={interaction.selectedSourceIndices}
-                    listenScope={listenEnabled ? listenScope : null}
+                    listenScope={!arabicPair && listenEnabled ? listenScope : null}
                     onListen={(text, observe) => {
                       if (guest) guest.request({kind: "pronunciation", text, language: spokenPane.lang, swapped: isSwapped});
                       else void play(text, spokenPane.lang, observe);

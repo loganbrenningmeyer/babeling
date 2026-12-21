@@ -217,7 +217,7 @@ export function useAnnotatePopover({
 
     const task = annotate({
       ...args,
-      dictionaryFirst: true,
+      dictionaryFirst: srcLang !== "ar" && tgtLang !== "ar",
       wholeExpression: target === null,
       selectionIds: target === null ? args.selectionIds : [target],
     }).then(toAnnotateEntries).then(result => {

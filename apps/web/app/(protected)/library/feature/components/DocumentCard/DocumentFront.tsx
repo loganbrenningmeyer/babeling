@@ -12,11 +12,11 @@ import { LangBadge } from "@/app/components/LangBadge";
 
 import { LibraryDocument } from "../../types/document";
 import { LibraryTranslation } from "../../types/translation";
-import { LANG_COLOR_BY_CODE } from "@/types/langs";
+import { contentCode, LANG_COLOR_BY_CODE } from "@/types/langs";
 
 import { formatRelativeTime, truncate } from "@/lib/string";
 
-import { toUiLang } from "@/app/i18n/messages";
+
 import { useMessages } from "@/app/hooks/useMessages";
 
 
@@ -32,7 +32,7 @@ export function DocumentFront({
   translationsLoading: boolean,
 }) {
   const m = useMessages();
-  const srcLangColors = LANG_COLOR_BY_CODE[toUiLang(document.srcLang)];
+  const srcLangColors = LANG_COLOR_BY_CODE[contentCode(document.srcLang)];
   const srcAccent = srcLangColors.accent;
   const srcHoverBorder = srcLangColors.hoverBorder;
 

@@ -682,3 +682,17 @@ body:has([data-reader-maximized]) [data-app-nav] {
   border: 1px solid color-mix(in srgb, var(--border-strong) 75%, var(--foreground));
   border-left: 3px solid var(--index-blue);
 }
+
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("/fonts/naskh.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+[data-arabic-passage], [data-annotation] [lang="ar"], textarea:dir(rtl) {
+  font-family: "Noto Naskh Arabic", serif;
+  letter-spacing: normal;
+  line-height: 1.95;
+  text-align: start;
+}
+[data-annotation] [lang="ar"] { direction: rtl; unicode-bidi: isolate; }

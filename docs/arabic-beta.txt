@@ -1,0 +1,45 @@
+Arabic beta
+
+Run npm run dev:arabic from the repo root in the usual Babeling development environment.
+The launcher uses the source packages in this checkout, the local API on port 8117 and Next on 3117.
+It selects Pilot 06-251 and requires the existing student at
+artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt. Never commit that checkpoint.
+The normal database, Clerk and translation provider settings still apply. Imports save real documents.
+
+Try /preview/arabic without signing in. It uses saved output from an Arabic to English
+translation and local Pilot 06 pass in the real ReaderShell. Hover over أعطتني, select
+New York Express, reverse the reading direction, and try the blur controls.
+The sample does not save progress. Live explanations require sign-in.
+
+Use /browse?input=paste for the normal signed-in flow. Paste this example or upload UTF-8 plain text.
+
+قالت ليلى: «أين كتابي؟» أعطتني كتابها، ثم عادت إلى البيت.
+
+وصل قطار New York Express في الساعة ١٢:٣٠.
+
+Check that AR is selected, choose a partner, open the reader and try Explain.
+Reopen from Library, reverse the study direction and check highlights on repeated words.
+Try a Latin-language source with AR as the target as well. Reversing the study
+direction reuses the stored translation and is distinct from reversing model input.
+
+Deployment
+The beta script uses local inference. For a hosted rollout deploy the updated Modal worker
+and API with BINARYALIGN_READER_MODEL=pilot-06 and the matching word-pair student.
+Set BABELING_ARABIC_BETA=1 on the API, then build the web app with NEXT_PUBLIC_ARABIC_BETA=1.
+The flags are deployment-wide. Turn off the web flag first to remove new selections.
+The API flag gates new readings and direct translation and alignment requests. Previously
+saved pages remain readable. No schema migration is needed.
+
+The token and sentence surfaces operate on normalized paragraphs. source_gap carries exact
+internal whitespace from Arabic source sentences through the alignment request.
+Paragraphs and generated translations use Babeling's regular separators. Saved v5 token IDs
+stay in logical order independently of pane direction. Dedicated Arabic dictionary entries,
+Arabic speech, catalog editions, PDF and EPUB imports are outside this beta.
+
+Local checks with the Babeling Python environment
+  export PYTHONPATH="$PWD/packages/binaryalign/src:$PWD/packages/babeling-nlp/src:$PWD/services/api/src"
+  export BABELING_PROMPTS_DIR="$PWD/services/api/prompts"
+  python -m unittest discover -s packages/binaryalign/tests
+  python -m unittest discover -s services/api/tests -p 'test_arabic_beta.py'
+  node --test apps/web/lib/textClusters.test.mjs
+  (cd apps/web && node_modules/.bin/tsc --noEmit)

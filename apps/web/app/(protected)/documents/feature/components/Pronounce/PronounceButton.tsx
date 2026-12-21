@@ -22,6 +22,7 @@ type PronounceProps = {
 
 export function PronounceButton(props: PronounceProps) {
   const shared = useContext(DefinitionPlayback);
+  if (props.tgtLang === "ar") return null;
   return shared
     ? <PronounceControl {...props} {...shared} fixedRate={1} />
     : <StandalonePronounceButton {...props} />;

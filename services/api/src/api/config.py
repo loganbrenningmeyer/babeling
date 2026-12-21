@@ -5,7 +5,9 @@ from pathlib import Path
 # -------------------------
 # Supported / Default Languages
 # -------------------------
+ARABIC_BETA = os.getenv("BABELING_ARABIC_BETA") == "1"
 LANGS = {
+    "ar": "Modern Standard Arabic",
     "en": "English",
     "fr": "French",
     "es": "Spanish",

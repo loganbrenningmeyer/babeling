@@ -26,3 +26,10 @@ test("French spaced and Spanish unspaced quotes retain their inside spacing", ()
     assert.equal(clusters[1].anchorLocalIndex, 2);
   }
 });
+
+test("Arabic punctuation follows the written word without changing the anchor", () => {
+  const clusters = buildClusters(["«", "أين", "كتابي", "؟", "»", "هنا", "،", "نعم", "؛"], ["", " ", "", "", " ", "", " ", "", ""]);
+  assert.deepEqual(clusters.map(c => [c.text, c.anchorLocalIndex]), [
+    ["«أين", 1], ["كتابي؟»", 2], ["هنا،", 5], ["نعم؛", 7],
+  ]);
+});

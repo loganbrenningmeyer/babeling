@@ -108,7 +108,9 @@ def annotate(req: AnnotateRequest, request: Request):
         and spelling(req.tgt.words[ids[0]]).casefold() in {"ne", "n'"}
         and req.tgt.words[ids[1]].casefold() == "pas"
     )
-    if negative_pair:
+    if "ar" in (req.src_lang, req.tgt_lang):
+        candidates = []
+    elif negative_pair:
         candidates = get_definition_candidates("ne ... pas", "fr")
     elif whole:
         candidates = get_definition_candidates(spelling(tgt_word), req.tgt_lang)
@@ -124,7 +126,7 @@ def annotate(req: AnnotateRequest, request: Request):
 
     args = {
         "src_lang": req.src_lang, "tgt_lang": req.tgt_lang, "tgt_word": tgt_word,
-        "candidates": model_candidates(candidates, req.src_lang),
+        "candidates": model_candidates(candidates, req.src_lang) if candidates else [],
         "src_marked_sent": src_marked_sent, "tgt_marked_sent": tgt_marked_sent,
     }
 
@@ -163,7 +165,7 @@ def annotate(req: AnnotateRequest, request: Request):
         return complete(generate_card(**args))
 
     def events():
-        preview = dictionary_preview(candidates, req.src_lang) if len(ids) == 1 else None
+        preview = dictionary_preview(candidates, req.src_lang) if candidates and len(ids) == 1 else None
         if preview:
             yield json.dumps({"preview": {"form": tgt_word, **preview, **context,
                                           "ipa_form": "", "ipa_lemma": ""}}) + "\n"

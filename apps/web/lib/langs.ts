@@ -13,7 +13,7 @@ export function readsOriginalByDefault(source: string | undefined, target: strin
 
 // Library links can omit the target after a progress reset, or contain an old invalid bookmark.
 export function readerTargetLanguage(
-  document: { srcLang: string; originalLang: string | null; catalogBookId: string | null } | null,
+  document: { srcLang: string; originalLang: string | null; catalogBookId: string | null; sourceKind?: string } | null,
   requested: string | undefined,
   preferredReference: string | null,
   preferredReading: string | null,
@@ -22,7 +22,7 @@ export function readerTargetLanguage(
   if (!document) return "";
   const valid = (code: string | null | undefined) => TRANSLATION_LANGS.find(lang =>
     lang === code && lang !== document.srcLang);
-  const explicit = valid(requested);
+  const explicit = requested === "ar" && document.srcLang !== "ar" && !document.catalogBookId && document.sourceKind === "txt" ? "ar" : valid(requested);
   if (explicit) return explicit;
   // A translated catalog edition is paired with the book's original.
   const original = document.catalogBookId && valid(document.originalLang);

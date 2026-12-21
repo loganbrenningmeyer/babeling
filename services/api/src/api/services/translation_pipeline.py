@@ -24,7 +24,7 @@ from api.utils import strip_control_chars
 
 logger = logging.getLogger(__name__)
 _QUOTE_MARKS = "\"'’‘“”„«»‹›—–"
-_SENTENCE_END = ".!?…"
+_SENTENCE_END = ".!?…؟۔"
 _TERMINAL_PUNCTUATION = tuple(_SENTENCE_END)
 
 
@@ -101,6 +101,12 @@ def _normalize_sentence(text: str) -> str:
     return " ".join(text.split()).strip(f" {_QUOTE_MARKS}{_SENTENCE_END}¿¡").lower()
 
 
+def _fallback_sentences(text):
+    if re.search(r"[\u0600-\u06ff]", text):
+        return get_segmenter("ar").split_sents_punct(text)
+    return Segmenter.split_sents_punct(text)
+
+
 def adjacent_duplicate_pair(
     request: TranslationRequestPayload, response: TranslationResponsePayload
 ) -> tuple[int, int, int] | None:
@@ -110,7 +116,7 @@ def adjacent_duplicate_pair(
             # Distinct source interjections can have the same one-word translation.
             if len(current_text.split()) < 2:
                 continue
-            parts = Segmenter.split_sents_punct(previous.target)
+            parts = _fallback_sentences(previous.target)
             if len(parts) < 2 or not any(_normalize_sentence(part) for part in parts[:-1]):
                 continue
             trailing = parts[-1]
@@ -128,11 +134,11 @@ def adjacent_duplicate_pair(
             # Match the entire tail, still requiring a real clause boundary.
             normalized = _normalize_sentence(previous_source)
             if (len(current_source.split()) >= 2 and normalized.endswith(current_source)
-                    and normalized[:-len(current_source)].rstrip().endswith(tuple(",;:!?—–…"))):
+                    and normalized[:-len(current_source)].rstrip().endswith(tuple(",;:!?—–…،؛؟"))):
                 continue
             if current_source == _normalize_sentence(previous_source) or any(
                 current_source == _normalize_sentence(part)
-                for part in Segmenter.split_sents_punct(previous_source)
+                for part in _fallback_sentences(previous_source)
             ):
                 continue
             return src_par.par_id, previous.sent_id, current.sent_id
@@ -151,7 +157,7 @@ def _adjacent_duplicate_issue(
             "only in its own entry and review the dialogue punctuation across both entries.")
 
 
-_CITATION = re.compile(r"\[\s*\d+(?:\s*[,;–—-]\s*\d+)*\s*\]")
+_CITATION = re.compile(r"\[\s*\d+(?:\s*[,;،؛–—-]\s*\d+)*\s*\]")
 
 
 def _citation_sentences(text, segmenter):
@@ -164,10 +170,10 @@ def _citation_sentences(text, segmenter):
         # after a finished sentence may instead begin the next sentence.
         start, end = match.span()
         before = text[:start].rstrip()
-        if before.endswith((".", "!", "?")) and not before.lower().endswith("et al."):
+        if before.endswith((".", "!", "?", "؟", "۔")) and not before.lower().endswith("et al."):
             start += 1
         protected.update(range(start, end))
-        if end < len(text) and text[end] in ".,;:":
+        if end < len(text) and text[end] in ".,;:،؛":
             protected.add(end)
 
     merged = []
@@ -272,6 +278,16 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
                     target.target = source.source
     target_text = build_target_text(response)
     paragraphs = build_translate_paragraphs(request, response)
+
+    if src_lang == "ar":
+        # Preserve missing and repeated separators inside each normalized paragraph.
+        for text, par in zip(get_segmenter("ar").split_pars(sanitized_source_text), paragraphs, strict=True):
+            cursor = 0
+            for previous, current in pairwise(par.sentences):
+                cursor += len(previous.source)
+                start = text.index(current.source, cursor)
+                previous.source_gap = text[cursor:start]
+                cursor = start
 
     return TranslateResponse(
         source_text=sanitized_source_text,

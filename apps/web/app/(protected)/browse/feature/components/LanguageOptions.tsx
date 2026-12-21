@@ -37,6 +37,7 @@ export function LanguageOptions({ label, languages, selected, name, abbreviated,
               "cursor-pointer disabled:cursor-not-allowed disabled:line-through disabled:opacity-50 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue",
             )}>
             {abbreviated ? code.toUpperCase() : name(code)}
+            {abbreviated && code === "ar" && <span aria-hidden="true" className="ms-1 text-[10px]">Beta</span>}
           </button>
         );
       })}

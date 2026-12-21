@@ -428,8 +428,9 @@ class BinaryAlign:
                 else:
                     boundary_ws = ""
 
-                if src_spaces and boundary_ws:
-                    src_spaces[-1] += boundary_ws
+                if src_spaces:
+                    gap = getattr(sent, "source_gap", None)
+                    src_spaces[-1] += boundary_ws if gap is None else gap
                 if tgt_spaces and boundary_ws:
                     tgt_spaces[-1] += boundary_ws
 

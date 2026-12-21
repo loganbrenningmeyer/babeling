@@ -2,8 +2,32 @@ import { toUiLang } from "@/app/i18n/messages";
 
 export const TRANSLATION_LANGS = ["en", "fr", "es", "de", "it"] as const;
 
+export const ARABIC_BETA = process.env.NEXT_PUBLIC_ARABIC_BETA === "1";
+export const TEXT_LANGS: readonly string[] = ARABIC_BETA ? [...TRANSLATION_LANGS, "ar"] : TRANSLATION_LANGS;
+
+// Existing Arabic readings keep their identity even when new imports are off.
+export function contentCode(code: string) {
+  return code === "ar" ? "ar" : toUiLang(code);
+}
+
 // Keep badge, reader highlight, and library colors together for each language.
 export const LANG_COLOR_BY_CODE = {
+  ar: {
+    bg: "bg-teal-50 dark:bg-teal-500/15",
+    chip: "bg-teal-600 text-white border-teal-700 dark:bg-teal-400 dark:text-teal-950 dark:border-teal-300",
+    hoverBg: "hover:bg-teal-50 dark:hover:bg-teal-500/15",
+    text: "text-teal-700 dark:text-teal-300",
+    accent: "bg-teal-600/40 dark:bg-teal-400/18",
+    border: "border-teal-700/40 dark:border-teal-400/35",
+    focusBorder: "focus-visible:border-teal-700/40 dark:focus-visible:border-teal-400/35",
+    hoverBorder:
+      "group-hover/doc-front:border-teal-700/40 group-focus-visible/doc-front:border-teal-700/40 dark:group-hover/doc-front:border-teal-400/35 dark:group-focus-visible/doc-front:border-teal-400/35",
+    glossaryHoverBorder:
+      "group-hover/gloss-front:border-teal-700/40 group-focus-visible/gloss-front:border-teal-700/40 dark:group-hover/gloss-front:border-teal-400/35 dark:group-focus-visible/gloss-front:border-teal-400/35",
+    stroke: "stroke-teal-700 dark:stroke-teal-300",
+    progress: "bg-teal-700 dark:bg-teal-400",
+    highlight: "bg-teal-400/20 hover:bg-teal-400/20 dark:bg-teal-400/20 dark:hover:bg-teal-400/20",
+  },
   en: {
     bg: "bg-blue-50 dark:bg-blue-500/15",
     chip: "bg-blue-600 text-white border-blue-700 dark:bg-blue-400 dark:text-blue-950 dark:border-blue-300",
@@ -101,7 +125,7 @@ const FALLBACK_LANG_SELECT_COLORS = {
  *    language choice (source & target selects, language filter buttons)
  **************************/
 export function getLangSelectColors(lang: string) {
-  const colors = LANG_COLOR_BY_CODE[toUiLang(lang)];
+  const colors = LANG_COLOR_BY_CODE[contentCode(lang)];
   if (!colors) return FALLBACK_LANG_SELECT_COLORS;
 
   return {

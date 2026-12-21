@@ -6,9 +6,9 @@ import { Maximize2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 import type { LibraryGlossaryItem } from "../../types/glossaryItem";
-import { LANG_COLOR_BY_CODE } from "@/types/langs";
+import { contentCode, LANG_COLOR_BY_CODE } from "@/types/langs";
 import { useMessages } from "@/app/hooks/useMessages";
-import { toUiLang } from "@/app/i18n/messages";
+
 
 
 export function GlossaryItemFront({
@@ -18,7 +18,7 @@ export function GlossaryItemFront({
 }) {
   const m = useMessages();
   // Color the tile by the language of the saved word.
-  const langColors = LANG_COLOR_BY_CODE[toUiLang(glossaryItem.tgtLang)];
+  const langColors = LANG_COLOR_BY_CODE[contentCode(glossaryItem.tgtLang)];
   const langAccent = langColors.accent;
   const glossaryHoverBorder = langColors.glossaryHoverBorder;
 

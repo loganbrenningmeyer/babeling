@@ -22,7 +22,7 @@ import { readsOriginalByDefault } from "@/lib/langs";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 
 import type { InputSelection } from "./feature/components/TabbedInputCard";
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { TEXT_LANGS, TRANSLATION_LANGS } from "@/types/langs";
 
 function supportedLanguage(value: string | null) {
   const code = value?.toLowerCase().split("-")[0];
@@ -84,24 +84,26 @@ export function ReadingInput({ selection }: { selection: InputSelection }) {
   const preparingPdf = languageOverride?.selection !== selection
     && (preview.preparingPdf || Boolean(pdf && !pdfLanguage && !currentPdfSuggestion));
   const title = book?.title ?? preview.title ?? srcText.trim().split(/\r?\n/, 1)[0];
+  const choices = selection.type === "text" || srcFile?.name.toLowerCase().endsWith(".txt")
+    ? TEXT_LANGS : TRANSLATION_LANGS;
   const readingLanguage = supportedLanguage(prefTgtLang);
   const referenceLanguage = supportedLanguage(prefSrcLang);
   const browserSource = supportedLanguage(browserLang);
   const bookLanguages = [...new Set(book?.languages.map(supportedLanguage).filter(language => language !== undefined))];
-  const detectedSource = detected?.selection === selection ? detected.language : undefined;
+  const detectedSource = detected?.selection === selection && choices.includes(detected.language) ? detected.language : undefined;
   const defaultSource = bookLanguages[0] ?? pdfLanguage ?? currentPdfSuggestion?.language ?? detectedSource ?? readingLanguage
     ?? (browserSource !== referenceLanguage ? browserSource : undefined)
     ?? (referenceLanguage === "en" ? "es" : "en");
   const localPair = languageOverride?.selection === selection ? languageOverride : undefined;
   const srcLang = localPair?.source ?? defaultSource;
-  const targets = rankedLanguages(TRANSLATION_LANGS.filter(language => language !== srcLang));
+  const targets = rankedLanguages(choices.filter(language => language !== srcLang));
   const suggestedTarget = srcLang === referenceLanguage ? readingLanguage : referenceLanguage ?? readingLanguage;
   const defaultTarget = suggestedTarget && suggestedTarget !== srcLang
     ? suggestedTarget
     : targets[0];
   const tgtLang = localPair?.target ?? defaultTarget;
-  const name = (code: string) => getLangLabel(code, m.langs);
-  const languages = [...TRANSLATION_LANGS].sort((a, b) => name(a).localeCompare(name(b), toUiLang(uiLang)));
+  const name = (code: string) => code === "ar" ? `${new Intl.DisplayNames([toUiLang(uiLang)], { type: "language" }).of(code)} · Beta` : getLangLabel(code, m.langs);
+  const languages = [...choices].sort((a, b) => name(a).localeCompare(name(b), toUiLang(uiLang)));
 
   function changeLanguages(source: string, target?: string) {
     setLanguageOverride({ selection, source, target });

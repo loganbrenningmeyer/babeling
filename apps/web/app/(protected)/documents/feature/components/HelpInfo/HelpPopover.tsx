@@ -61,7 +61,7 @@ export function HelpPopover({ pageStyle, inert, mobile }: {
 }) {
   const { reader, langs } = useMessages();
   const { touch, shortcutsLabel, shortcutsBlur, pageNav, sourceNav } = reader.helpPopover;
-  const localize = (text: string, language: Language) => text.replace("{language}", langs[language]);
+  const localize = (text: string, language: Language) => text.replace("{language}", language === "ar" ? "العربية" : langs[language]);
   const label = mobile ? touch.label : shortcutsLabel;
   const Icon = mobile ? CircleQuestionMark : Keyboard;
 
@@ -82,7 +82,7 @@ export function HelpPopover({ pageStyle, inert, mobile }: {
             <TouchSection language={mobile.reading} heading={localize(touch.controls, mobile.reading)}
               tips={[
                 localize(touch.definition, mobile.reading),
-                <ControlTip key="listen" text={localize(touch.listen, mobile.reading)} icon={Volume2} />,
+                mobile.reading !== "ar" && mobile.reference !== "ar" && <ControlTip key="listen" text={localize(touch.listen, mobile.reading)} icon={Volume2} />,
               ]} />
             <TouchSection language={mobile.reference} heading={localize(touch.controls, mobile.reference)}
               tips={[<ControlTip key="blur" text={localize(touch.blur, mobile.reference)} icon={Opacity} />]} />

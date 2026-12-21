@@ -12,6 +12,10 @@ def load_prompt(filename: str, src_lang: str, tgt_lang: str) -> str:
     prompt = (PROMPTS_DIR / filename).read_text(encoding="utf-8")
     prompt = prompt.replace("<src_lang>", LANGS[src_lang])
     prompt = prompt.replace("<tgt_lang>", LANGS[tgt_lang])
+    if "ar" in (src_lang, tgt_lang):
+        prompt += "\nUse natural Modern Standard Arabic for Arabic output. Preserve names, numbers and citations. Do not add full vocalization."
+        if filename == "annotate.txt":
+            prompt += " Explain attached Arabic particles and pronouns in context when relevant. No dictionary entries are supplied for this pair."
     return prompt
 
 

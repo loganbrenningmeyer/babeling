@@ -19,6 +19,7 @@ export type AlignResponseDTO = AlignmentPayload;
 export function toSentenceDTO(sent: TranslateSentence): TranslateSentenceDTO {
   return {
     sent_id: sent.sentId,
+    source_gap: sent.sourceGap,
     source: sent.source,
     target: sent.target,
   };

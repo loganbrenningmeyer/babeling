@@ -9,6 +9,7 @@ class TranslateRequest(BaseModel):
 
 class TranslateSentence(BaseModel):
     sent_id: int
+    source_gap: str | None = None
     source: str
     target: str
 

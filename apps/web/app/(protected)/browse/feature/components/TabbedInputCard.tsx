@@ -143,7 +143,7 @@ export function TabbedInputCard({
           * ( Paste ): Text input
           * ------------------------- */}
           <TabsContent value="paste" data-input-panel="paste" data-expanded={editorExpanded} className="m-0 flex h-full flex-col bg-card">
-            <Textarea
+            <Textarea dir="auto"
               id={editorId}
               rows={7}
               aria-label={uploadMsgs.tabs.pasteText}

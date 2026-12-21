@@ -7,7 +7,7 @@ import { saveStudyDirection } from "@/app/(protected)/documents/feature/api/docu
 import { saveReadProgress } from "@/app/(protected)/documents/feature/api/readProgress";
 import { useMessages } from "@/app/hooks/useMessages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { TEXT_LANGS, TRANSLATION_LANGS } from "@/types/langs";
 import { readingHref } from "../utils/translations";
 import { readingLanguages, type LibraryWork } from "../utils/works";
 import { ReadingMenu, type ReadingPair } from "./ReadingMenu";
@@ -33,7 +33,8 @@ export function LibraryReadingMenu({ work, cover }: { work: LibraryWork; cover?:
       href: readingHref(bookmark.document.id, bookmark),
     };
   });
-  const available = catalogBookId ? data?.[catalogBookId] ?? [] : TRANSLATION_LANGS.flatMap(language =>
+  const choices = work.recent.sourceKind === "txt" ? TEXT_LANGS : TRANSLATION_LANGS;
+  const available = catalogBookId ? data?.[catalogBookId] ?? [] : choices.flatMap(language =>
     language === srcLang ? [] : [
       { reading: srcLang, reference: language },
       { reading: language, reference: srcLang },

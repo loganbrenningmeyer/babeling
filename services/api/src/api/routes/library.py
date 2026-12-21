@@ -104,6 +104,7 @@ def get_library_documents(
                 author=doc.source_file_author,
                 src_text=doc.src_text,
                 src_lang=doc.src_lang,
+                source_kind=doc.source_kind,
                 total_pages=doc.total_pages,
                 catalog_book_id=book.book_id if book else None,
                 catalog_title=book.title if book else None,

@@ -11,8 +11,8 @@ import { PronounceButton } from "@/app/(protected)/documents/feature/components/
 import { UsageInfo } from "./UsageInfo";
 
 import type { LibraryGlossaryItem } from "../../types/glossaryItem";
-import { LangLabels, toUiLang } from "@/app/i18n/messages";
-import { LANG_COLOR_BY_CODE } from "@/types/langs";
+import { LangLabels } from "@/app/i18n/messages";
+import { contentCode, LANG_COLOR_BY_CODE } from "@/types/langs";
 import { useMessages } from "@/app/hooks/useMessages";
 
 
@@ -28,8 +28,8 @@ export function GlossaryItemBack({
 }) {
   const m = useMessages();
   // Use the saved study direction to match the highlight colors from the reader.
-  const srcHighlightClass = LANG_COLOR_BY_CODE[toUiLang(glossaryItem.srcLang)].highlight;
-  const tgtHighlightClass = LANG_COLOR_BY_CODE[toUiLang(glossaryItem.tgtLang)].highlight;
+  const srcHighlightClass = LANG_COLOR_BY_CODE[contentCode(glossaryItem.srcLang)].highlight;
+  const tgtHighlightClass = LANG_COLOR_BY_CODE[contentCode(glossaryItem.tgtLang)].highlight;
 
   return (
     <div 

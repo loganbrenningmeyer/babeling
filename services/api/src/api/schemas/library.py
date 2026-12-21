@@ -23,6 +23,7 @@ class LibraryDocumentOut(BaseModel):
     title: str
     author: str | None
     src_text: str
+    source_kind: str | None = None
     src_lang: str
     total_pages: int
     catalog_title: str | None = None

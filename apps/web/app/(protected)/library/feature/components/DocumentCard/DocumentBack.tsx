@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { AddTranslationMenu } from "./AddTranslationMenu";
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { TEXT_LANGS, TRANSLATION_LANGS } from "@/types/langs";
 import { ContinueInButton } from "./ContinueInButton";
 
 import { LibraryDocument } from "../../types/document";
@@ -35,7 +35,8 @@ export function DocumentBack({
   error: string | null,
 }) {
   const m = useMessages();
-  const availableLanguages = TRANSLATION_LANGS.filter((lang) =>
+  const choices = document.sourceKind === "txt" && !document.catalogBookId ? TEXT_LANGS : TRANSLATION_LANGS;
+  const availableLanguages = choices.filter((lang) =>
     lang !== document.srcLang && !translations.some((translation) => translation.tgtLang === lang)
   );
   // -------------------------
