@@ -17,7 +17,7 @@ from api.database.models import (
     GlossaryItem,
     UserDocuments,
 )
-from api.database.models.catalog import reader_catalog_editions
+from api.database.models.catalog import reader_catalog_editions, reader_edition_title
 from api.schemas.glossary_items import (
     GlossaryDefinitionData,
     GlossaryUsageData,
@@ -257,7 +257,7 @@ def load_glossary(
         db.execute(
             select(
                 GlossaryItem,
-                Document.title,
+                reader_edition_title(Document),
                 func.coalesce(func.nullif(CatalogBook.author, ""), Document.source_file_author),
                 func.coalesce(CatalogBook.original_lang, Document.src_lang),
             )
@@ -312,7 +312,7 @@ def load_glossary_item(
     # Get GlossaryItem with matching ID
     # -------------------------
     row = db.execute(
-        select(GlossaryItem, Document.title.label("document_title"))
+        select(GlossaryItem, reader_edition_title(Document).label("document_title"))
         .join(Document, Document.id == GlossaryItem.document_id)
         .where(
             GlossaryItem.id == glossary_item_id,

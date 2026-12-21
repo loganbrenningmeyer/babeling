@@ -137,9 +137,10 @@ export default function ReaderPageClient({
     if (!document) return null;
     const section = getCurrentDisplaySection(pageIndex + 1, document.sections);
     if (!section) return null;
-    return section.title?.trim()
+    const heading = section.title?.trim()
       || getSectionParent(section, document.sections)?.title?.trim()
       || null;
+    return heading === document.title?.trim() ? null : heading;
   }, [document, pageIndex]);
 
   // -------------------------

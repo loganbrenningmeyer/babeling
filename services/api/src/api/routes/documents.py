@@ -1203,35 +1203,47 @@ def load_document(
     # Authorize via user_documents ownership
     # -------------------------
     ed = reader_catalog_editions()
-    catalog_book_id = (
-        select(ed.c.book_id)
-        .where(ed.c.document_id == Document.id)
-        .correlate(Document)
-        .order_by(ed.c.book_id)
-        .limit(1)
-        .scalar_subquery()
-    )
     entry = db.execute(
-        select(Document, UserDocuments, CatalogBook.book_id, CatalogBook.original_lang)
+        select(Document, UserDocuments, CatalogBook.book_id, CatalogBook.original_lang,
+               CatalogEdition.display_title)
         .options(defer(Document.src_text))
         .join(UserDocuments, UserDocuments.document_id == Document.id)
-        .outerjoin(CatalogBook, CatalogBook.book_id == catalog_book_id)
+        .outerjoin(ed, ed.c.document_id == Document.id)
+        .outerjoin(CatalogBook, CatalogBook.book_id == ed.c.book_id)
+        # Saved bookmarks can point at an earlier publication of this edition.
+        .outerjoin(CatalogEdition, (CatalogEdition.book_id == ed.c.book_id)
+                   & (CatalogEdition.lang == ed.c.lang))
         .where(Document.id == document_id, UserDocuments.user_id == user.id)
+        .order_by(ed.c.book_id, ed.c.lang)
+        .limit(1)
     ).one_or_none()
     if entry is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    doc, membership, book_id, original_lang = entry
+    doc, membership, book_id, original_lang, edition_title = entry
+    title = membership.custom_title or edition_title or doc.title
+    cached = saved_bucket_document(db, doc, page_number) if book_id else None
+    if cached:
+        # Only the public layout is shared. Never cache a member's settings.
+        reader = DocumentLoadResponse.model_validate({
+            **cached, "title": title,
+            "author": doc.source_file_author, "cover_url": doc.cover_url,
+            "cover_image_id": doc.cover_image_id, "study_original": membership.study_original,
+            "study_directions": membership.study_directions, "original_lang": original_lang,
+        })
+    else:
+        reader = reader_document(db, doc, page_number, book_id, original_lang, membership)
     if book_id:
-        cached = saved_bucket_document(db, doc, page_number)
-        if cached:
-            # Only the public layout is shared. Never cache a member's settings.
-            return DocumentLoadResponse.model_validate({
-                **cached, "title": membership.custom_title or doc.title,
-                "author": doc.source_file_author, "cover_url": doc.cover_url,
-                "cover_image_id": doc.cover_image_id, "study_original": membership.study_original,
-                "study_directions": membership.study_directions, "original_lang": original_lang,
-            })
-    return reader_document(db, doc, page_number, book_id, original_lang, membership)
+        apply_catalog_title(reader, doc.title, title)
+    return reader
+
+
+def apply_catalog_title(reader, source_title, title):
+    reader.title = title
+    # Some EPUBs repeat the import title as the first navigation entry.
+    if reader.sections:
+        first = reader.sections[0]
+        if first.first_page_number == 1 and first.title == source_title:
+            first.title = title
 
 
 def reader_document(db, doc, page_number, book_id, original_lang, membership=None):

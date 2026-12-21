@@ -99,10 +99,22 @@ class ReaderStartTest(unittest.TestCase):
                     original_lang="en", genres=[], build_signature="test",
                 ))
                 db.add(CatalogEdition(book_id="dracula", lang="fr", document_id=doc_id,
-                                      display_title="Dracula"))
+                                      display_title="Dracula (français)"))
                 db.flush()
                 edition = documents.load_document(doc_id, db, reader, page_number=2)
                 self.assertEqual(edition.catalog_book_id, "dracula")
+                self.assertEqual(edition.title, "Dracula (français)")
+                cached = full.model_dump()
+                cached["sections"] = [dict(id=1, title="Book", depth=0, parent_section_id=None,
+                                           order_index=0, first_page_number=1, last_page_number=1)]
+                with patch.object(documents, "saved_bucket_document", return_value=cached):
+                    opened = documents.load_document(doc_id, db, reader)
+                    self.assertEqual(opened.title, edition.title)
+                    self.assertEqual(opened.sections[0].title, edition.title)
+                    membership = db.query(UserDocuments).filter_by(document_id=doc_id, user_id=reader.id).one()
+                    membership.custom_title = "My copy"
+                    self.assertEqual(documents.load_document(doc_id, db, reader).title, "My copy")
+                self.assertEqual(documents.load_document(doc_id, db, reader).title, "My copy")
                 self.assertEqual(edition.src_lang, "fr")
                 self.assertEqual(edition.original_lang, "en")
 

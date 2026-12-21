@@ -58,3 +58,20 @@ def reader_catalog_editions():
     return select(CatalogEdition.book_id, CatalogEdition.lang, CatalogEdition.document_id).union(
         select(CatalogPreviousEdition.book_id, CatalogPreviousEdition.lang, CatalogPreviousEdition.document_id)
     ).subquery()
+
+
+def reader_edition_title(document):
+    """Resolve current and bookmarked publications to their curated edition title."""
+    editions = reader_catalog_editions()
+    title = (
+        select(CatalogEdition.display_title)
+        .select_from(editions)
+        .join(CatalogEdition, (CatalogEdition.book_id == editions.c.book_id)
+              & (CatalogEdition.lang == editions.c.lang))
+        .where(editions.c.document_id == document.id)
+        .correlate(document)
+        .order_by(editions.c.book_id, editions.c.lang)
+        .limit(1)
+        .scalar_subquery()
+    )
+    return func.coalesce(title, document.title)

@@ -6,7 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from api.schemas.align import AlignResponse
-from api.routes.documents import reader_document
+from api.routes.documents import apply_catalog_title, reader_document
 from sqlalchemy.orm import defer
 from api.services.catalog_payloads import database_alignment, catalog_image
 from api.services.catalog_pairs import translated_page
@@ -160,11 +160,15 @@ def published_page(book_id: str, page: int, reading: str, reference: str,
     if response is not None:
         response.headers["X-Catalog-Source"] = "bucket" if cached else "database"
     if cached and cached["document"]["catalog_book_id"] == book_id:
-        cached["document"].update(title=title, author=author)
+        document = cached["document"]
+        document.update(title=title, author=author)
+        sections = document.get("sections")
+        if sections and sections[0]["first_page_number"] == 1 and sections[0]["title"] == doc.title:
+            document["sections"] = [dict(sections[0], title=title), *sections[1:]]
         return cached
     data = database_alignment(db, translation) if translation else None
     reader = reader_document(db, doc, page, book_id, original_lang)
-    reader.title = title
+    apply_catalog_title(reader, doc.title, title)
     reader.author = author
     reader.cover_url = f"/api/catalog/{book_id}/cover"
     return dict(document=reader, reference=translation.translated_text if translation else "",

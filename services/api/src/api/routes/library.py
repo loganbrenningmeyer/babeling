@@ -8,7 +8,7 @@ from fastapi import BackgroundTasks, APIRouter, Depends, HTTPException, Response
 from sqlalchemy import delete, select, func, and_, update
 from sqlalchemy.orm import Session
 
-from api.database.models.catalog import reader_catalog_editions
+from api.database.models.catalog import reader_catalog_editions, reader_edition_title
 from api.database.delete_document import delete_document_rows
 from api.database.db import get_db
 from api.auth.users import get_current_app_user
@@ -77,7 +77,7 @@ def get_library_documents(
         .scalar_subquery()
     )
     rows = db.execute(
-        select(Document, UserDocuments, CatalogBook)
+        select(Document, UserDocuments, CatalogBook, reader_edition_title(Document))
         .join(UserDocuments, UserDocuments.document_id == Document.id)
         .outerjoin(CatalogBook, CatalogBook.book_id == catalog_book_id)
         .where(UserDocuments.user_id == user.id)
@@ -89,18 +89,18 @@ def get_library_documents(
     if rows:
         progress_rows = db.scalars(select(DocumentReadProgress).where(
             DocumentReadProgress.user_id == user.id,
-            DocumentReadProgress.document_id.in_([doc.id for doc, _, _ in rows]),
+            DocumentReadProgress.document_id.in_([doc.id for doc, _, _, _ in rows]),
         ).order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()))
         for progress_row in progress_rows:
             progress_by_document[progress_row.document_id].append(progress_row)
 
-    for doc, user_doc, book in rows:
+    for doc, user_doc, book, edition_title in rows:
         progress = progress_by_document[doc.id]
         directions = user_doc.study_directions or {}
         documents.append(
             LibraryDocumentOut(
                 id=doc.id,
-                title=user_doc.custom_title or doc.title,
+                title=user_doc.custom_title or edition_title,
                 author=doc.source_file_author,
                 src_text=doc.src_text,
                 src_lang=doc.src_lang,
