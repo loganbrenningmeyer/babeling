@@ -18,7 +18,7 @@ import {
   type ReaderPageStylePreference,
 } from "@/app/(protected)/documents/feature/hooks/useReaderPageStyle";
 import { useMessages } from "@/app/hooks/useMessages";
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { enabledLanguages } from "@/types/languageOrder";
 import { PdfContext } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 import {
   json,
@@ -29,6 +29,7 @@ import {
 } from "./pages";
 import css from "./reader.module.css";
 
+const PDF_LANGS = enabledLanguages("pdf");
 const resumeKey = "babeling.pdf-reader.resume.v1";
 const initial = {
   doc: sample,
@@ -268,8 +269,8 @@ export default function PdfDemo() {
         Number.isInteger(raw.n) &&
         raw.n >= 1 &&
         raw.n <= raw.doc.count &&
-        TRANSLATION_LANGS.some((l) => l === raw.src) &&
-        TRANSLATION_LANGS.some((l) => l === raw.tgt)
+        PDF_LANGS.some((l) => l === raw.src) &&
+        PDF_LANGS.some((l) => l === raw.tgt)
       )
         setView({ ...initial, ...raw });
     } catch {}
@@ -366,7 +367,7 @@ export default function PdfDemo() {
                 });
               }}
             >
-              {TRANSLATION_LANGS.map((l) => (
+              {PDF_LANGS.map((l) => (
                 <option key={l} value={l}>
                   {names.of(l)}
                 </option>

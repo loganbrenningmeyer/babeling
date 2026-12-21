@@ -39,12 +39,14 @@ def _pipeline(language):
         return None
 
 
-def preload_pipelines():
+def preload_pipelines(*, enabled=None):
     """Populate the same per-process cache used by reader previews."""
     logger = logging.getLogger(__name__)
     start = perf_counter()
     loaded = 0
     for language in NLP_LANGS:
+        if enabled is not None and not enabled(language):
+            continue
         try:
             if _pipeline(language) is None:
                 logger.warning("Dictionary model unavailable for %s", language)
@@ -59,6 +61,12 @@ def preload_pipelines():
 
 def tag(language, words, spaces):
     """Preserve page indices, even when the tokenizer would split a contraction."""
+    if language == "ja":
+        from .japanese_lookup import analyze
+        return [a.tag for a in analyze(words, spaces)]
+    if language == "ko":
+        from .korean_lookup import analyze
+        return [item.tag for item in analyze(words, spaces)]
     if language == "ar":
         return [("", "")] * len(words)
     nlp = _pipeline(language)
@@ -85,6 +93,8 @@ def _alternatives(gloss, language, part):
     text = re.sub(r"\([^)]*\)", "", gloss.casefold())
     if language == "ar":
         text = MARKS.sub("", text).replace("،", ",").replace("؛", ";")
+    if language == "ja":
+        text = text.replace("、", ",").replace("。", "")
     items = [item.strip(" .!?") for item in re.split("[,;]", text)]
     if language == "en":
         if part == "verb":

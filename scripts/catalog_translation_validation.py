@@ -1,9 +1,11 @@
 """Blocking catalog checks. Literary style and ambiguous coverage remain review-only."""
 import json
+from contextvars import ContextVar
 from difflib import SequenceMatcher
 import re
 
 from babeling_nlp import luna_translation
+from catalog_text import lexical_words, wrong_direction, _ARABIC_MARKS
 from catalog_punctuation import page_punctuation
 from catalog_quotation_scope import quote_candidates, scope_edits
 from spacy.util import get_lang_class
@@ -12,8 +14,11 @@ from api.services.translation_pipeline import _adjacent_duplicate_issue
 from babeling_nlp.schemas.translate import TranslationRequestPayload, TranslationResponsePayload
 
 
-def lexical_words(text):
-    return tuple(re.findall(r"[^\W_]+", text.casefold()))
+_QUESTION_MARKS = str.maketrans("？؟！", "??!")
+
+
+def _marks(text):
+    return re.findall(r"[!?]", text.translate(_QUESTION_MARKS))
 
 
 def paragraph_errors(source, target):
@@ -39,7 +44,7 @@ def paragraph_errors(source, target):
 
 
 # An explicit dramatic cue, optionally followed by a parenthesized stage direction.
-CUE = re.compile(r"^([^\W\d_][^():.!?…\n]{0,55}?)\s*(?:\([^()]*\)\s*)?:", re.UNICODE)
+CUE = re.compile(r"^([^\W\d_][^()（）:：.!?…。！？؟\n]{0,55}?)\s*(?:[(（][^()（）]*[)）]\s*)?[:：]", re.UNICODE)
 
 
 def speaker_slots(request):
@@ -47,7 +52,10 @@ def speaker_slots(request):
     for p in request.paragraphs:
         for sentence in p.sentences:
             match = CUE.match(sentence.source.strip())
-            if match and match[1].strip().isupper():
+            if match and (match[1].strip().isupper() or re.fullmatch(
+                r"(?:王|女王|医者|先生|男|女|語り手|왕|의사|선생님|남자|여자|해설자|الملك|الملكة|الطبيب|الراوي)",
+                match[1].strip(),
+            )):
                 slots[p.par_id, sentence.sent_id] = match[1].strip()
     return slots
 
@@ -106,9 +114,11 @@ def misplaced_names(source, target):
 
 
 def copied_prose(source, target, src, tgt):
-    left = get_lang_class(src).Defaults.stop_words
-    right = get_lang_class(tgt).Defaults.stop_words
     for s, t in zip(source.sentences, target.sentences, strict=True):
+        if wrong_direction(s.source, t.target, src, tgt):
+            yield (f'p{source.par_id+1}s{s.sent_id+1}: output appears to be in {src}. '
+                   f'Use {tgt} and preserve text already in {tgt}.')
+            continue
         tokens = lexical_words(s.source)
         if len(tokens) >= 10 and tokens == lexical_words(t.target):
             # Preserve ciphers, enumerated quoted terms, and annotated
@@ -121,6 +131,8 @@ def copied_prose(source, target, src, tgt):
             if (re.match(r"^\{\d+\}\s+", s.source) and re.fullmatch(
                     r"[–—-]\s*(?:proverbe|proverbio|proverb|Sprichwort)\s+\w+\.?", following, re.I)):
                 continue
+            left = get_lang_class(src).Defaults.stop_words
+            right = get_lang_class(tgt).Defaults.stop_words
             distinctive = set(tokens)
             if len((distinctive & left) - right) >= 3 and len((distinctive & right) - left) <= 1:
                 yield f'p{source.par_id+1}s{s.sent_id+1} repeats the entire source-language sentence. Translate its words here.'
@@ -161,8 +173,14 @@ def repeated_speech_labels(request, edition):
                                     "has the dialogue without that label.")
 
 
+# Catalog runs can supply a bounded, persistent cache for editorial calls.
+review_provider = ContextVar("review_provider", default=None)
+
+
 def request_review(prompt, payload, schema, name):
-    response = luna_translation.client().responses.create(
+    provider = review_provider.get()
+    create = provider if provider is not None else luna_translation.client().responses.create
+    response = create(
         model=luna_translation.MODEL,
         store=False,
         reasoning={"effort": "low"},
@@ -220,7 +238,7 @@ def confirmed_finding(payload, key, src, tgt, claim, adjacent_to=()):
     return result["evidence"].strip()
 
 
-NEGATIVE_REPLY = {"en": "no", "es": "no", "it": "no", "fr": "non", "de": "nein"}
+NEGATIVE_REPLY = {"ja": "いいえ", "ko": "아니요", "ar": "لا", "en": "no", "es": "no", "it": "no", "fr": "non", "de": "nein"}
 ANOTHER = {"en": r"another", "es": r"otr[oa]", "fr": r"autre", "it": r"altr[oa]", "de": r"ander\w*"}
 PERSON_ROLE = {"en": r"driver|doctor|teacher|reader|writer|friend|stranger|visitor|guest",
                "es": r"conductor[a]?|m[eé]dic[oa]|profesor[a]?|amig[oa]|visitante",
@@ -232,6 +250,9 @@ PERSON_ROLE = {"en": r"driver|doctor|teacher|reader|writer|friend|stranger|visit
 # Reviewed literary distinctions. A match requests a bilingual decision, never
 # a literal substitution. Generic equivalents in the target can carry the nuance.
 MEANING_CUES = {
+    "ja": (r"(?:わずか|ほんの|たった).{1,6}(?:時間|週間|日)前", r"説明して片付け", r"生きたまま|まだ生きて"),
+    "ko": (r"(?:불과|겨우) (?:하루|이틀|사흘|나흘|며칠|.{1,8}(?:시간|주|일)) 전", r"설명으로 일축", r"살아 있는 동안|살아 있는 채"),
+    "ar": (r"(?:منذ|قبل) (?:\w+ ){0,2}(?:ساعات|أيام|أسابيع|ساعتين|يومين|أسبوعين) فقط", r"رفضه بتفسير", r"وهو حي|وهي حية|على قيد الحياة"),
     "en": (r"only (?:\w+ ){1,3}(?:hours?|weeks?|days?) (?:before|ago|earlier)", r"explain(?:ed)? away", r"(?:still|while) alive"),
     "fr": (r"(?:à peine|seulement) (?:\w+ ){1,3}(?:heures?|semaines?|jours?)", r"écart\w* (?:par|avec) une explication", r"tout(?:e)? vi(?:f|ve)|encore vivant\w*"),
     "de": (r"(?:erst|nur|noch) vor (?:\w+ ){1,3}(?:Stunden?|Wochen?|Tagen?)", r"wegerklär\w*", r"bei lebendigem Leib|noch lebend"),
@@ -245,11 +266,16 @@ MEANINGS = ("emphasis on how recently it happened", "dismissing something by off
 # When both sides explicitly measure a past interval, withholding its
 # limiting adverb is independently observable. Constrain this to matching units.
 TIME_UNITS = {
+    "ja": ("時間", "週間?", "日"), "ko": ("시간", "주일?", "하루|이틀|사흘|나흘|며칠|일"),
+    "ar": ("ساعات|ساعة|ساعتين", "أسابيع|أسبوع|أسبوعين", "أيام|يوم|يومين"),
     "en": ("hours?", "weeks?", "days?"), "fr": ("heures?", "semaines?", "jours?"),
     "de": ("Stunden?", "Wochen?", "Tage?n?"), "es": ("horas?", "semanas?", "días?"),
     "it": ("or[ae]", "settiman[ae]", "giorn[oi]"),
 }
 RECENCY = {
+    "ja": "わずか|ほんの|たった|だけ|しか|ばかり|つい|僅か|にすぎ",
+    "ko": "불과|겨우|고작|단지|밖에|뿐|얼마 안|지나지 않",
+    "ar": "فقط|مجرد|سوى|إلا|لم يمض",
     "en": r"only|just|merely|barely|scarcely|a mere",
     "fr": r"seulement|à peine|tout juste|pas plus|rien que|que depuis|n[’']y avait que",
     "de": r"erst|nur|gerade|bloß|kaum|noch vor",
@@ -258,22 +284,36 @@ RECENCY = {
 }
 
 
+def _matches(pattern, text, lang):
+    if lang == "ar":
+        text = _ARABIC_MARKS.sub("", text)
+    if lang not in {"ja", "ko"}:
+        pattern = r"\b(?:" + pattern + r")\b"
+    return re.search(pattern, text, re.I)
+
+
 def plain_time_interval(source, target, src, tgt):
-    if re.search(r"\b(?:" + RECENCY[tgt] + r")\b", target, re.I):
+    if _matches(RECENCY[tgt], target, tgt):
         return False
     relation = {"fr": "plus tôt|auparavant", "es": "antes|atrás", "it": "prima|fa",
                 "de": "zuvor|vorher", "en": "earlier|before|ago"}
     for a, b in zip(TIME_UNITS[src], TIME_UNITS[tgt], strict=True):
-        if re.search(r"\b(?:" + a + r")\b", source, re.I) and re.search(
-            r"\b(?:" + b + r")\s+(?:" + relation[tgt] + r")\b", target, re.I
-        ):
+        if not _matches(a, source, src):
+            continue
+        if tgt == "ar":
+            interval = r"(?:منذ|قبل)\s+(?:\w+\s+){0,2}(?:" + b + ")"
+        elif tgt in {"ja", "ko"}:
+            interval = "(?:" + b + (r")\s*前" if tgt == "ja" else r")\s*전")
+        else:
+            interval = r"(?:" + b + r")\s+(?:" + relation[tgt] + ")"
+        if _matches(interval, target, tgt):
             return True
     return False
 
 
 def meaning_slots(request, src):
     return {(p.par_id, s.sent_id): MEANINGS[i] for p in request.paragraphs for s in p.sentences
-            for i, pattern in enumerate(MEANING_CUES[src]) if re.search(r"\b(?:" + pattern + r")\b", s.source, re.I)}
+            for i, pattern in enumerate(MEANING_CUES[src]) if _matches(pattern, s.source, src)}
 
 
 def meaning_errors(request, edition, src, tgt):
@@ -299,16 +339,24 @@ def meaning_errors(request, edition, src, tgt):
 
 
 def role_slots(request, src):
-    pattern = r"\b(?:" + ANOTHER[src] + r")\b(?:\W+\w+){0,2}\W+(?:" + PERSON_ROLE[src] + r")\b"
+    if src == "ja":
+        pattern = r"(?:別の|もう一人の|他の)[^。！？、]{0,8}(?:運転手|医者|教師|友人|客|作家|読者)"
+    elif src == "ko":
+        pattern = r"(?:또 다른|다른)\s+(?:\w+\s+){0,2}(?:운전사|운전자|의사|선생님|친구|손님|작가|독자)"
+    elif src == "ar":
+        pattern = r"\b(?:سائق|طبيب|معلم|صديق|ضيف|زائر|كاتب|قارئ)ة?(?:\s+\w+){0,2}\s+(?:آخر|أخرى)\b"
+    else:
+        pattern = r"\b(?:" + ANOTHER[src] + r")\b(?:\W+\w+){0,2}\W+(?:" + PERSON_ROLE[src] + r")\b"
     return {(p.par_id, s.sent_id) for p in request.paragraphs for s in p.sentences
-            if re.search(pattern, s.source, re.I)}
+            if re.search(pattern, _ARABIC_MARKS.sub("", s.source) if src == "ar" else s.source, re.I)}
 
 
 def context_candidates(request, edition, src, tgt):
     result = {pid for pid, _ in role_slots(request, src)}
     for p, q in zip(request.paragraphs, edition.paragraphs, strict=True):
         for s, t in zip(p.sentences, q.sentences, strict=True):
-            if (s.source.rstrip(" »”’“").endswith("?") and t.target.rstrip(" »”’“").endswith(".")
+            if (s.source.rstrip(" »”’“」』").endswith(("?", "？", "؟"))
+                    and t.target.rstrip(" »”’“」』").endswith((".", "。"))
                     and len(lexical_words(t.target)) >= 2):
                 result.add(p.par_id)
     return result
@@ -352,10 +400,12 @@ def referent_errors(request, edition, src, tgt):
 
 # A repeated short invocation can drop its subject when the second speaker
 # echoes it. Require the source narrator to explicitly identify the repetition.
-ECHO_SUBJECTS = {"en": {"god", "he", "she"}, "fr": {"dieu", "il", "elle"},
+ECHO_SUBJECTS = {"ja": {"神", "彼", "彼女"}, "ar": {"الله", "هو", "هي"}, "ko": {"그는", "그녀는", "신은"},
+                 "en": {"god", "he", "she"}, "fr": {"dieu", "il", "elle"},
                  "it": {"dio", "egli", "ella"}, "es": {"dios", "él", "ella"},
                  "de": {"gott", "er", "sie"}}
-REPEATED = {"en": {"repeated"}, "fr": {"répéta"}, "it": {"ripeté", "ripetè", "ripetette"},
+REPEATED = {"ja": {"繰り返し", "繰り返す"}, "ar": {"كرر", "كررت"}, "ko": {"반복했다", "되풀이했다"},
+            "en": {"repeated"}, "fr": {"répéta"}, "it": {"ripeté", "ripetè", "ripetette"},
             "es": {"repitió"}, "de": {"wiederholte"}}
 
 
@@ -363,7 +413,7 @@ def attributed_echo(first, second, following, src):
     a, b = lexical_words(first), lexical_words(second)
     return (2 <= len(b) <= 5 and a[1:] == b and a[0] in ECHO_SUBJECTS[src]
             and bool(REPEATED[src].intersection(lexical_words(following)[:4]))
-            and re.findall(r"[!?]", first) == re.findall(r"[!?]", second))
+            and _marks(first) == _marks(second))
 
 
 def review_duplicate_pairs(request, edition, src, tgt):
@@ -386,7 +436,7 @@ def review_duplicate_pairs(request, edition, src, tgt):
             continue
         if all(
             lexical_words(a) == (NEGATIVE_REPLY[src],) and lexical_words(b) == (NEGATIVE_REPLY[tgt],)
-            and re.findall(r"[!?]", a) == re.findall(r"[!?]", b)
+            and _marks(a) == _marks(b)
             for a, b in (slots[left], slots[right])
         ):
             continue
@@ -759,7 +809,7 @@ def propose_quote_marks(request, edition, src, tgt, findings, next_source, feedb
         "with only the necessary quote marks and their spacing changed. Preserve everything else.",
         {"passage": passage, "findings": findings, "next_source": next_source, "previous_attempt_problem": feedback}, schema, "quote_marks")
     def content(text):
-        return re.sub(r'\s+', ' ', re.sub(r'[«»‹›“”„‚‘’"—]', '', text)).strip()
+        return re.sub(r'\s+', ' ', re.sub(r'[«»‹›“”„‚‘’"—「」『』]', '', text)).strip()
     draft = edition.model_copy(deep=True)
     if set(patch) != set(keys):
         raise ValueError("Quotation proposal changed sentence keys")

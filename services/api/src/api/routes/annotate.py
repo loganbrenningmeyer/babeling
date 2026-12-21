@@ -1,6 +1,11 @@
 import json
+import sqlite3
+from contextlib import closing
+from functools import cache
+from babeling_nlp import define, korean_lookup, preview_ranking
 from api.errors import safe_error
-from api.routes.arabic import check_arabic_pair
+from api.languages_generated import MORPHOLOGY_LANGS
+from api.routes.reading_languages import check_pair
 
 from babeling_nlp.define import (
     dictionary_preview,
@@ -45,13 +50,34 @@ def selection_form(tgt, ids: list[int]) -> str:
     return form
 
 
+def morphology_candidates(req, ids, form):
+    lang = req.tgt_lang
+    tags = preview_ranking.tag(lang, req.tgt.words, req.tgt.spaces)
+    with closing(sqlite3.connect(define.DB_PATH.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        cur = db.cursor()
+
+        @cache
+        def fetch(key):
+            return define.lookup_candidates(cur, key, lang, 10, reference=req.src_lang)
+
+        result = list(fetch(form)) if len(ids) > 1 else []
+        for i in ids[:8]:
+            word = reader_word(req.tgt.words[i], lang)
+            for entry in korean_lookup.candidates(fetch, word, lang, tags[i]):
+                if len(ids) > 1:
+                    entry = dict(entry, direct=False, form_ipa=None)
+                if entry not in result:
+                    result.append(entry)
+        return result
+
+
 @router.post("")
 def annotate(req: AnnotateRequest, request: Request):
     # -------------------------
     # Extract source / target sentence / paragraph
     # -------------------------
     # Both panes share these IDs, even when the reader studies the original text.
-    check_arabic_pair(req.tgt_lang, req.src_lang)
+    check_pair(req.tgt_lang, req.src_lang)
     selection_ids = selection(req)
     ids = selection_ids
     whole = req.dictionary_first and req.whole_expression and len(ids) > 1
@@ -110,7 +136,9 @@ def annotate(req: AnnotateRequest, request: Request):
         and spelling(req.tgt.words[ids[0]]).casefold() in {"ne", "n'"}
         and req.tgt.words[ids[1]].casefold() == "pas"
     )
-    if negative_pair:
+    if not {req.src_lang, req.tgt_lang}.isdisjoint(MORPHOLOGY_LANGS):
+        candidates = morphology_candidates(req, ids, tgt_word)
+    elif negative_pair:
         candidates = get_definition_candidates("ne ... pas", "fr")
     elif whole:
         candidates = get_definition_candidates(spelling(tgt_word), req.tgt_lang)

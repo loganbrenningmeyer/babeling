@@ -18,6 +18,8 @@ dependencies = [
   "openai>=2,<3",
   "pydantic>=2.7,<3",
   "spacy==3.8.0",
+  "kiwipiepy==0.26.0",
+  "kiwipiepy-model==0.26.0",
 ]
 
 [tool.setuptools]

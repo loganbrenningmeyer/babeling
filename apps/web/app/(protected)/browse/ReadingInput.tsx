@@ -20,8 +20,8 @@ import { createFileDocument, createTextDocument, UploadFailure } from "./feature
 // =========================
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
-import { importLanguages, readsOriginalByDefault } from "@/lib/langs";
-import { getLangLabel, toUiLang } from "@/app/i18n/messages";
+import { importLanguageCode, importLanguages, readsOriginalByDefault } from "@/lib/langs";
+import { getLangLabel } from "@/app/i18n/messages";
 
 import type { InputSelection } from "./feature/components/TabbedInputCard";
 
@@ -73,8 +73,7 @@ export function ReadingInput({ selection, onDismiss }: { selection: InputSelecti
   const metadata = pdf ?? preview.epub;
   const choices = importLanguages(srcFile ? srcFile.name.split(".").pop()?.toLowerCase() : book ? "epub" : "txt");
   function supportedLanguage(value?: string | null) {
-    const code = value?.trim().toLowerCase().split(/[-_]/)[0];
-    return choices.find(language => language === (code === "ara" ? "ar" : code));
+    return importLanguageCode(value, choices);
   }
   const fileLanguage = supportedLanguage(metadata?.language);
   const [sampleResult, setSampleResult] = useState<{ metadata: NonNullable<typeof metadata>; language?: string }>();
@@ -112,7 +111,6 @@ export function ReadingInput({ selection, onDismiss }: { selection: InputSelecti
     : targets[0];
   const tgtLang = localPair?.target ?? defaultTarget;
   const name = (code: string) => getLangLabel(code, m.langs);
-  const languages = [...choices].sort((a, b) => name(a).localeCompare(name(b), toUiLang(uiLang)));
 
   function changeLanguages(source: string, target?: string) {
     setLanguageOverride({ selection, source, target });
@@ -267,7 +265,7 @@ export function ReadingInput({ selection, onDismiss }: { selection: InputSelecti
             readingIsSource={readsOriginalByDefault(srcLang, tgtLang, preferences)}
             source={{
               label: m.upload.textLanguage,
-              languages: bookLanguages.length ? bookLanguages : languages,
+              languages: bookLanguages.length ? rankedLanguages(bookLanguages) : choices,
               value: srcLang,
               onChange: bookLanguages.length === 1
                 ? undefined

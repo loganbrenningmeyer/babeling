@@ -2,6 +2,7 @@
 import re
 
 TITLE = {
+    "ja": r"Mr|Mrs|Dr|Prof", "ko": r"Mr|Mrs|Dr|Prof", "ar": r"Mr|Mrs|Dr|Prof",
     "fr": r"Mr|Mrs|Mlle|Mme|M|Dr",
     "it": r"Dott|Dr|Sig|Prof",
     "es": r"Excmo|Excma|Sr|Sra|Srta|Dr|Dña|Ud",
@@ -69,7 +70,7 @@ def refine(request, raw, lang):
         # Keep orphan opening punctuation with its clause within this paragraph.
         ordered = sorted(cuts)
         for a, b in zip(ordered, ordered[1:]):
-            if re.fullmatch(r"[¡¿«“„‘]+", text[a:b].strip()):
+            if re.fullmatch(r"[¡¿«“„‘「『]+", text[a:b].strip()):
                 cuts.discard(b)
         if cuts == {i - starts[0] for i in starts}:
             continue

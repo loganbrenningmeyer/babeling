@@ -34,7 +34,7 @@ class TranslationFailedError(Exception):
     """Both attempts produced a translation the reader cannot use."""
 
 
-def build_target_text(response: TranslationResponsePayload) -> str:
+def build_target_text(response: TranslationResponsePayload, language=None) -> str:
     paragraphs: list[str] = []
 
     for par in response.paragraphs:
@@ -45,7 +45,7 @@ def build_target_text(response: TranslationResponsePayload) -> str:
         ]
 
         if sent_texts:
-            paragraphs.append(" ".join(sent_texts))
+            paragraphs.append(("" if language == "ja" else " ").join(sent_texts))
 
     return "\n\n".join(paragraphs)
 
@@ -104,6 +104,10 @@ def _normalize_sentence(text: str) -> str:
 
 
 def _fallback_sentences(text):
+    if re.search(r"[ぁ-ヿ]", text):
+        return get_segmenter("ja").split_sents_punct(text)
+    if re.search(r"[가-힣]", text):
+        return get_segmenter("ko").split_sents_punct(text)
     if re.search(r"[\u0600-\u06ff]", text):
         return get_segmenter("ar").split_sents_punct(text)
     return Segmenter.split_sents_punct(text)
@@ -242,6 +246,22 @@ def build_translation_request(source_text: str, src_lang: str) -> TranslationReq
     )
 
 
+def _direction_issue(response, src_lang, tgt_lang):
+    """Catch Japanese prose in a Latin-script translation, allowing names and short quotes."""
+    if src_lang != "ja" or tgt_lang not in {"en", "fr", "de", "it", "es", "pt"}:
+        return None
+    for paragraph in response.paragraphs:
+        for sentence in paragraph.sentences:
+            text = sentence.target
+            japanese = len(re.findall(r"[ぁ-ゖァ-ヺ一-鿿]", text))
+            if (japanese >= 12 and japanese * 2 > sum(c.isalpha() for c in text)
+                    and re.search(r"[ぁ-ゖ]", text)):
+                language = config.LANGS[tgt_lang]
+                return (f"Japanese prose appeared in the {language} output. "
+                        f"Copy existing {language} exactly and translate Japanese into {language}.")
+    return None
+
+
 def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> TranslateResponse:
     # -------------------------
     # Build TranslationRequestPayload
@@ -264,7 +284,9 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
         try:
             instructions = prompt if issue is None else f"{prompt}\nReturn the complete corrected translation. {issue}"
             response = translate_segmented(model_input, instructions)
-            issue = (alignment_issue(request, response) or _adjacent_duplicate_issue(request, response)
+            issue = (alignment_issue(request, response)
+                     or _direction_issue(response, src_lang, tgt_lang)
+                     or _adjacent_duplicate_issue(request, response)
                      or _citation_spill(request, response))
             if issue is None:
                 quote_error = quotation_issue(request, prepared, response)
@@ -289,12 +311,12 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
             for source, target in zip(original.sentences, translated.sentences):
                 if sorted(re.findall(r"BBLMATH\d+X", source.source)) != sorted(re.findall(r"BBLMATH\d+X", target.target)):
                     target.target = source.source
-    target_text = build_target_text(response)
+    target_text = build_target_text(response, tgt_lang)
     paragraphs = build_translate_paragraphs(request, response)
 
-    if src_lang == "ar":
+    if src_lang in config.PERSONAL_ONLY:
         # Preserve missing and repeated separators inside each normalized paragraph.
-        for text, par in zip(get_segmenter("ar").split_pars(sanitized_source_text), paragraphs, strict=True):
+        for text, par in zip(get_segmenter(src_lang).split_pars(sanitized_source_text), paragraphs, strict=True):
             cursor = 0
             for previous, current in pairwise(par.sentences):
                 cursor += len(previous.source)

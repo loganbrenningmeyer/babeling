@@ -108,6 +108,14 @@ export function PdfSettings({
   const group = useId();
   const originalSelected = fixed && available;
   const [title, mode, original, reflow, scale, margins] = {
+    pt: [
+      "Configurações do PDF",
+      "Layout do PDF",
+      "PDF original",
+      "Texto adaptável",
+      "Zoom do PDF",
+      "Cortar margens em branco",
+    ],
     en: [
       "PDF settings",
       "PDF layout",

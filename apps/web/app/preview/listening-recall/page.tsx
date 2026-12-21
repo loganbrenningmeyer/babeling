@@ -1,3 +1,4 @@
+import type { LocalClip } from "@/app/hooks/usePronunciation";
 import { VocabularyScreen } from "../../(protected)/vocabulary/VocabularyScreen";
 import type { LibraryGlossaryItem } from "../../(protected)/library/feature/types/glossaryItem";
 import { sampleAudioClip } from "../reading-setup/sampleReader";
@@ -43,11 +44,11 @@ function sentence(text: string, match: string) {
 }
 
 export default function ListeningPreview() {
-  const clips: Record<string, string> = {};
+  const clips: Record<string, LocalClip> = {};
   const items: LibraryGlossaryItem[] = cards.map(({ form, lemma, gloss, pos, target, source, match, explanation, example }, i) => {
     for (const text of [form, target, example.target]) {
       const clip = sampleAudioClip(text, "fr");
-      if (clip) clips[text] = clip.url;
+      if (clip) clips[text] = clip;
     }
     const pair = { tgt: sentence(target, form), src: sentence(source, match) };
     return {

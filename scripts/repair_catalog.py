@@ -270,13 +270,15 @@ def sentence_repair_scope(request, previous, findings, already_editable=()):
         if count or sid not in scoped.get(pid, ()):
             continue
         par = next(p for p in request.paragraphs if p.par_id == pid)
-        source = next(a.source for a in par.sentences if a.sent_id == sid)
+        # Sentence IDs are page-wide and can have gaps after exclusions.
+        position = next(i for i, a in enumerate(par.sentences) if a.sent_id == sid)
+        source = par.sentences[position].source
         if not words:
             if re.fullmatch(r"[¡¿«“„‘]+", source.strip()) and end+1 < len(slots) and slots[end+1][0] == pid:
                 scoped[pid].add(slots[end+1][1])
             continue
-        if sid and source.isupper() and re.search(r"\b[IVXLCDM]+\.$", par.sentences[sid-1].source):
-            scoped[pid].add(sid-1)
+        if position and source.isupper() and re.search(r"\b[IVXLCDM]+\.$", par.sentences[position-1].source):
+            scoped[pid].add(par.sentences[position-1].sent_id)
             continue
         options = []
         for start in range(max(0, end-15), end):
@@ -366,7 +368,8 @@ def lost_inner_close(request, before, after, src, tgt):
     return issues
 
 
-def retranslate(request, previous, findings, src, tgt, *, next_source="", record_attempt=None):
+def retranslate(request, previous, findings, src, tgt, *, next_source="", record_attempt=None, translate=None):
+    translate = translate or luna_translation.translate_segmented
     if previous is not None and findings and all(
         ": Verified coverage:" in line for reason in findings.values() for line in reason.splitlines()
     ):
@@ -526,7 +529,7 @@ def retranslate(request, previous, findings, src, tgt, *, next_source="", record
                         text = partial.draft[key]
                         if key in partial.missing:
                             one = subset.model_copy(update={"paragraphs": [p.model_copy(update={"sentences": [sentence]})]})
-                            translated = luna_translation.translate_segmented(one, instructions)
+                            translated = translate(one, instructions)
                             if alignment_issue(one, translated):
                                 raise luna_translation.InvalidTranslationPayload("Invalid single-slot translation.")
                             text = translated.paragraphs[0].sentences[0].target
@@ -537,7 +540,7 @@ def retranslate(request, previous, findings, src, tgt, *, next_source="", record
                 draft = TranslationResponsePayload(paragraphs=parts)
                 partial = None
             else:
-                draft = luna_translation.translate_segmented(subset, instructions)
+                draft = translate(subset, instructions)
         except luna_translation.InvalidTranslationPayload as exc:
             feedback = str(exc)
             if partial is None and isinstance(exc, luna_translation.BlankTranslationSlots):

@@ -18,6 +18,7 @@ from fastapi.responses import Response
 from api import config
 from api.config import SPEECHIFY_API_KEY, SPEECHIFY_VOICES
 from api.database.auth import get_current_clerk_user_id
+from api.languages_generated import BETA_FLAGS, SPEECH_MODELS, WORD_PREFIXES
 from api.schemas.pronounce import PronounceRequest
 
 router = APIRouter(
@@ -26,16 +27,6 @@ router = APIRouter(
     tags=["pronounce"],
 )
 SPEECH_URL = "https://api.speechify.ai/v1/audio/stream/with-timestamps"
-
-
-# Match the prompts used in the dictionary-word listening comparison.
-WORD_PREFIXES = {
-    "en": "The word: ",
-    "fr": "Le mot : ",
-    "de": "Das Wort: ",
-    "it": "La parola: ",
-    "es": "La palabra: ",
-}
 
 
 def dictionary_word(text: str) -> str | None:
@@ -310,7 +301,7 @@ def arabic_word(req):
         reading["vocalized"],
         reading["ipa"],
         *SPEECHIFY_VOICES["ar"],
-        "simba-3.5",
+        SPEECH_MODELS["ar"],
     )
 
 
@@ -318,8 +309,8 @@ def arabic_word(req):
 def pronounce(req: PronounceRequest):
     if req.tgt_lang not in SPEECHIFY_VOICES:
         raise HTTPException(422, "Unsupported pronunciation language.")
-    if req.tgt_lang == "ar" and not config.ARABIC_BETA:
-        raise HTTPException(403, "Arabic beta is disabled")
+    if not config.language_enabled(req.tgt_lang):
+        raise HTTPException(403, f"{BETA_FLAGS[req.tgt_lang].title()} beta is disabled")
     if not req.text.strip() or len(req.text) > 20_000:
         raise HTTPException(422, "Select between 1 and 20,000 characters to pronounce.")
     if not SPEECHIFY_API_KEY:
@@ -360,13 +351,12 @@ def regular_speech(req):
     locale, voice_id = SPEECHIFY_VOICES[req.tgt_lang]
     payload = {
         "input": req.text,
-        "model": "simba-3.0",
+        "model": SPEECH_MODELS[req.tgt_lang],
         "language": locale,
         "voice_id": voice_id,
         "output_format": "mp3_24000_64",
     }
-    if req.tgt_lang == "ar":
-        payload["model"] = "simba-3.5"
+    if req.tgt_lang not in WORD_PREFIXES:
         return request_audio(SPEECH_URL, payload, None, "")
     url = SPEECH_URL
     word = dictionary_word(req.text)

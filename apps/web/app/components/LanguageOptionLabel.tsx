@@ -8,6 +8,9 @@ const languageFlags = {
   de: "🇩🇪",
   it: "🇮🇹",
   ar: "🇸🇦",
+  ko: "🇰🇷",
+  ja: "🇯🇵",
+  pt: "🇧🇷",
 } satisfies Record<TextLang, string>;
 
 export const languageTriggerClass = `inline-flex cursor-pointer gap-1 rounded-sm border-0 px-0.5 py-0

@@ -6,7 +6,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
-import { toUiLang } from "@/app/i18n/messages";
+import { getLangLabel } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
 import { TEXT_LANGS } from "@/types/langs";
 
@@ -20,7 +20,7 @@ export function LanguagePhrase({ phrase, value, other, onChange }: {
 }) {
   const m = useMessages();
   const [before, after] = phrase.split("{language}");
-  const language = m.langs[toUiLang(value)];
+  const language = getLangLabel(value, m.langs);
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-1">
       {before.trim()}
@@ -36,11 +36,11 @@ export function LanguagePhrase({ phrase, value, other, onChange }: {
             <SelectItem
               key={lang}
               value={lang}
-              textValue={m.langs[toUiLang(lang)]}
+              textValue={m.langs[lang]}
               disabled={lang === other}
               className="group focus:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             >
-              <LanguageOptionLabel code={lang} label={m.langs[toUiLang(lang)]} />
+              <LanguageOptionLabel code={lang} label={m.langs[lang]} />
             </SelectItem>
           ))}
         </SelectContent>

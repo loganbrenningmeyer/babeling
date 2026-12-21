@@ -17,7 +17,8 @@ from api.database.models import (
     DocumentReadProgress,
     UserDocuments,
 )
-from api.routes.arabic import check_arabic_pair
+from api.config import PERSONAL_ONLY
+from api.routes.reading_languages import check_pair
 from api.schemas.read_progress import (
     SaveReadProgressRequest,
     SaveReadProgressResponse,
@@ -99,11 +100,11 @@ def save_read_progress(
     try:
         if row is None:
             document = db.get(Document, req.document_id)
-            check_arabic_pair(document.src_lang, req.tgt_lang, document.source_kind)
-            if "ar" in (document.src_lang, req.tgt_lang):
+            check_pair(document.src_lang, req.tgt_lang, document.source_kind)
+            if {document.src_lang, req.tgt_lang} & PERSONAL_ONLY:
                 editions = reader_catalog_editions()
                 if db.scalar(select(editions.c.book_id).where(editions.c.document_id == document.id).limit(1)):
-                    raise HTTPException(422, "Arabic beta is unavailable for catalog editions")
+                    raise HTTPException(422, "Personal reading beta is unavailable for catalog editions")
             row = DocumentReadProgress(
                 user_id=user.id,
                 document_id=req.document_id,

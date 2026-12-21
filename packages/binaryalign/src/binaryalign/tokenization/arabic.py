@@ -1,12 +1,11 @@
 """Offset-preserving Modern Standard Arabic segmentation for the bilingual reader."""
 
-from dataclasses import dataclass
-
 import regex as re
 import spacy
-from spacy.tokens import Doc
+
 
 from .segmenter import Segmenter
+from .surface import Surface, SurfaceTokenizer
 
 # Prefer reader-visible words over morphological splits. Protect structured Latin
 # runs but do not interpret "انتهى.بدأ" as a domain name. Keep punctuation outside.
@@ -35,28 +34,6 @@ _TOKEN = re.compile(
 """,
     re.VERBOSE | re.VERSION1,
 )
-
-
-@dataclass(frozen=True)
-class Surface:
-    """Offsets are Python character offsets, end exclusive. Gaps belong to the source."""
-
-    text: str
-    spans: tuple[tuple[int, int], ...]
-
-    @property
-    def leading(self) -> str:
-        return self.text[: self.spans[0][0]] if self.spans else self.text
-
-    def arrays(self) -> tuple[list[str], list[str]]:
-        words, spaces = [], []
-        for i, (start, end) in enumerate(self.spans):
-            following = (
-                self.spans[i + 1][0] if i + 1 < len(self.spans) else len(self.text)
-            )
-            words.append(self.text[start:end])
-            spaces.append(self.text[end:following])
-        return words, spaces
 
 
 def _tokens(text: str) -> Surface:
@@ -329,39 +306,12 @@ def _sentences(surface: Surface) -> Surface:
     return Surface(surface.text, tuple(spans))
 
 
-class _ArabicTokenizer:
-    """Keep direct spaCy callers on the same offsets, even with non-ASCII gaps."""
-
-    def __init__(self, vocab):
-        self.vocab = vocab
-
-    def __call__(self, text):
-        tokens = _tokens(text)
-        starts = {i for i, _ in _sentences(tokens).spans}
-        words, spaces, boundaries = [], [], []
-        if tokens.leading:
-            words.append(tokens.leading)
-            spaces.append(False)
-            boundaries.append(True)
-        for (i, _), word, gap in zip(tokens.spans, *tokens.arrays()):
-            words.append(word)
-            spaces.append(gap == " ")
-            boundaries.append(
-                i in starts and (not tokens.leading or i != tokens.spans[0][0])
-            )
-            if gap and gap != " ":
-                words.append(gap)
-                spaces.append(False)
-                boundaries.append(False)
-        return Doc(self.vocab, words=words, spaces=spaces, sent_starts=boundaries)
-
-
 class ArabicSurface(Segmenter):
     """Explicit opt-in. No trained tagger, parser or morphological splitting."""
 
     def __init__(self):
         self.nlp = spacy.blank("ar")
-        self.nlp.tokenizer = _ArabicTokenizer(self.nlp.vocab)
+        self.nlp.tokenizer = SurfaceTokenizer(self.nlp.vocab, _tokens, _sentences)
 
     def token_surface(self, text: str) -> Surface:
         return _tokens(text)

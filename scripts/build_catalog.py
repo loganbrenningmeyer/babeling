@@ -22,7 +22,7 @@ os.environ.setdefault("BABELING_PROMPTS_DIR", str(ROOT / "services/api/prompts")
 from google import genai
 from google.genai import types
 
-from api.config import LANGS
+from api.languages_generated import CATALOG_BUILD_LANGS as LANGS
 from api.schemas.align import AlignRequest
 from api.services.aligner import align_reader
 from api.services.gemini import load_prompt

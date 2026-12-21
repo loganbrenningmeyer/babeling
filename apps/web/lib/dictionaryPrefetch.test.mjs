@@ -51,3 +51,16 @@ test("observing a prepared page never triggers a visible-only alignment upgrade"
   assert.deepEqual(stages, ["loading", "ready"]);
   assert.deepEqual(methods, ["GET"]);
 });
+
+test("Korean previews request the selected gloss language after swapping", async t => {
+  const page = example();
+  const urls = [];
+  t.mock.method(globalThis, "fetch", async url => {
+    urls.push(url);
+    return Response.json({ words: {}, groups: {}, morphology: { 0: { lemma: "책", parts: ["책", "을"] } } });
+  });
+  const data = await loadDictionaryPage(page, true, "ko", "ar");
+  assert.equal(data.morphology[0].lemma, "책");
+  await loadDictionaryPage(page, false, "ar", "ko");
+  assert.deepEqual(urls, ["/api/reader-dictionary?lang=ko&reference=ar", "/api/reader-dictionary?lang=ar&reference=ko"]);
+});

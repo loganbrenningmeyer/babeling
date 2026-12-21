@@ -1,3 +1,4 @@
+import { supportsLanguage } from "@/types/languageOrder";
 import { FormulaWord } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 import { type clusterLines, renderLines, indentStyle, runStyle, type tokenPresentation } from "../Reader/epubDisplay";
 import { Fragment, useState } from "react";
@@ -90,7 +91,7 @@ export function ListenText({ lines, presentation, clusters, words, wordLanguage,
             <Fragment key={cluster.start}>
               <span data-epub-token="" style={{ ...runStyle(presentation?.styles[cluster.anchorLocalIndex]), ...indentStyle(lines ? undefined : presentation?.indents[cluster.start]) }}
                 data-preview-underline={isPreviewed(cluster.anchorLocalIndex) || undefined}
-                className={cn(wordLanguage !== "ar" && "inline-block", styles.ink)}
+                className={cn(!supportsLanguage("inlineWords", wordLanguage) && "inline-block", styles.ink)}
                 data-speaking={spoken && cluster.start >= spoken.start && cluster.end <= spoken.end || undefined}>
                 {/* Match HoverText’s language and punctuation boundaries so toggling Listen preserves kerning and line breaks. */}
                 {cluster.beforeWord && <span>{cluster.beforeWord}</span>}

@@ -560,6 +560,11 @@ class EpubParser:
 
         # -- Create BeautifulSoup xml parser
         soup = BeautifulSoup(doc.get_body_content(), "lxml")
+        # Keep ruby base text only. Concatenating readings duplicates the visible word.
+        japanese = (self.get_metadata(book, "language") or "").lower().split("-")[0] in {"ja", "jpn"}
+        if japanese:
+            for reading in soup.select("ruby rt, ruby rp"):
+                reading.decompose()
 
         if end_entry and end_entry["fragment"] == "pg-footer-heading" and start_entry["fragment"] is None:
             header = soup.select_one("#pg-header.pg-boilerplate")
@@ -657,7 +662,7 @@ class EpubParser:
                 if self._has_nested_semantic_block(el):
                     continue
 
-                text = norm_text_block(el.get_text(" ", strip=True))
+                text = norm_text_block(el.get_text() if japanese else el.get_text(" ", strip=True))
 
                 if text:
                     blocks.append({"type": "text", "tag": el.name, "text": text,
@@ -668,7 +673,7 @@ class EpubParser:
             # 3. <div> fallback paragraphs
             # -------------------------
             if is_texty_leaf_div(el):
-                text = norm_text_block(el.get_text(" ", strip=True))
+                text = norm_text_block(el.get_text() if japanese else el.get_text(" ", strip=True))
 
                 blocks.append({"type": "text", "tag": "div", "text": text,
                                "display": block_display(el, text, styles)})

@@ -3,19 +3,25 @@
 import re
 
 
-QUOTES = {'en': [('“','”')], 'de': [('»','«'), ('„','“')], 'fr': [('«','»')],
+QUOTES = {'ja': [('「','」'), ('“','”')], 'ko': [('“','”'), ('「','」')],
+          'ar': [('«','»'), ('“','”')],
+          'en': [('“','”')], 'de': [('»','«'), ('„','“')], 'fr': [('«','»')],
           'it': [('«','»'), ('“','”')], 'es': [('«','»'), ('“','”')]}
-SUBJECT = {"en": "I|he|she|they|we", "de": "ich|er|sie|wir",
+SUBJECT = {"ja": "彼は|彼女は|私は", "ko": "그는|그녀는|나는", "ar": "هو|هي|أنا|نحن",
+           "en": "I|he|she|they|we", "de": "ich|er|sie|wir",
            "es": "yo|él|ella|ellos|ellas", "it": "io|lui|lei|loro",
            "fr": "je|il|elle|ils|elles"}
 REPORTING_VERB = {
+    'ar': r'قالت?|سأل[ت]?|أجاب[ت]?|صاح[ت]?|همس[ت]?',
+    'ko': r'(?:라고\s*)?(?:말했다|물었다|대답했다|외쳤다|했다)',
+    'ja': r'と?(?:言った|聞いた|答えた|叫んだ|尋ねた|つぶやいた)',
     'en': r'cried|said|asked|answered|replied|shouted|whispered',
     'fr': r"s[’']écria|dit|demanda|répondit|murmura",
     'de': r'fragte|sagte|rief|antwortete|flüsterte',
     'es': r'gritó|dijo|preguntó|respondió|contestó|susurró',
     'it': r'gridò|disse|domandò|chiese|rispose|sussurrò',
 }
-TERMINAL = " \t\n.,!?;:…"
+TERMINAL = " \t\n.,!?;:…。！？、؟،؛"
 
 
 def quote_end_candidates(lines, lang):
@@ -131,7 +137,7 @@ def leading_pair(line, lang):
             return pair
         # An introductory clause ending with a colon can anchor the same
         # explicit speech in both languages (e.g. "He said to himself: …").
-        intro, colon, speech = line.partition(':')
+        intro, colon, speech = line.partition("：" if "：" in line else ":")
         if colon and not any(mark in intro for marks in QUOTES[lang] for mark in marks) and speech.lstrip().startswith(pair[0]):
             return pair
     return None
@@ -139,7 +145,7 @@ def leading_pair(line, lang):
 
 def remove_outer_close(line, closing):
     # French often has a nonbreaking space inside the guillemet.
-    match = re.search(r'[ \u00a0\u202f]*' + re.escape(closing) + r'(?=[.!?,…]*\s*$)', line)
+    match = re.search(r'[ \u00a0\u202f]*' + re.escape(closing) + r'(?=[.!?,…。！？、؟،]*\s*$)', line)
     if match:
         return line[:match.start()] + line[match.end():]
     return None
@@ -257,7 +263,7 @@ def nested_delimiters(line, lang):
     for outer in QUOTES.get(lang, ()):
         if text.startswith(outer[0]):
             rest = text[1:].lstrip()
-            for inner in [('‘', '’'), *QUOTES[lang]]:
+            for inner in inner_pairs(lang, outer):
                 if len(set(outer + inner)) == 4 and rest.startswith(inner[0]):
                     return outer, inner
     return None
@@ -291,16 +297,18 @@ def nested_outer_close_patch(source, target, src, tgt):
         return {}
     outer, inner = target_marks
     # Edit only the outer mark adjacent to the explicit inner closer at the line end.
-    ending = re.escape(inner[1]) + r"\s*" + re.escape(outer[1]) + r"[.!?,…]*\s*$"
+    ending = re.escape(inner[1]) + r"\s*" + re.escape(outer[1]) + r"[.!?,…。！？、؟،]*\s*$"
     if not re.search(ending, target[suspect]):
         return {}
     revised = remove_outer_close(target[suspect], outer[1])
     return {suspect: revised} if revised is not None else {}
 
 
-INNER = {"en": ("‘", "’"), "de": ("‚", "‘"), "fr": ("“", "”"),
+INNER = {"ar": ("“", "”"), "ja": ("『", "』"), "ko": ("‘", "’"),
+         "en": ("‘", "’"), "de": ("‚", "‘"), "fr": ("“", "”"),
          "it": ("“", "”"), "es": ("“", "”")}
-FIRST_PERSON = {"en": "I|me|my", "fr": "je|j|moi|mon|ma", "de": "ich|mich|mein",
+FIRST_PERSON = {"ja": "私|僕|俺", "ar": "أنا|لي|عندي", "ko": "나|내|저|제",
+                "en": "I|me|my", "fr": "je|j|moi|mon|ma", "de": "ich|mich|mein",
                 "es": "yo|me|mi", "it": "io|mi|mio|mia"}
 
 
@@ -464,7 +472,8 @@ def explicit_scope_patch(source, target, src, tgt, continuation="", previous="")
 
 def doubled_attribution_close(source, target, src, tgt):
     """Two adjacent closers around one explicit utterance and its speech tag."""
-    repeated = {"en": "repeated", "it": "ripeté|ripetè", "es": "repitió",
+    repeated = {"ar": "كرر|كررت", "ja": "繰り返した", "ko": "반복했다",
+                "en": "repeated", "it": "ripeté|ripetè", "es": "repitió",
                 "fr": "répéta", "de": "wiederholte"}
     edits = {}
     for i in range(1, len(target)):

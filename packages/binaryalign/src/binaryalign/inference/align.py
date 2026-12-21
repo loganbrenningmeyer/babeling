@@ -226,6 +226,28 @@ class BinaryAlign:
                 forward[i] = sorted({*forward.get(i, []), j})
                 inverse[j] = sorted({*inverse.get(j, []), i})
 
+    def _student_blocks(self, pairs, threshold):
+        """Close connected student links into complete reciprocal reader units."""
+        links = [(*self._word_links(g, threshold), {}) for g in self._student_grids(pairs)]
+        self._fill_hyphen_links(pairs, links, threshold)
+        for forward, reverse, _ in links:
+            left, right = {}, {}
+            for start in forward:
+                if start in left:
+                    continue
+                sources = {start}
+                while True:
+                    targets = {j for i in sources for j in forward[i]}
+                    expanded = {i for j in targets for i in reverse[j]}
+                    if expanded == sources:
+                        break
+                    sources = expanded
+                for i in sources:
+                    left[i] = sorted(targets)
+                for j in targets:
+                    right[j] = sorted(sources)
+            yield left, right, {}
+
     def _page_links(self, pairs, threshold, selective_reverse):
         if not isinstance(self.model, WordPairStudent):
             for source, target in pairs:
@@ -401,6 +423,7 @@ class BinaryAlign:
         tgt_segmenter: Segmenter,
         threshold: float = 0.5,
         selective_reverse: bool = False,
+        student_blocks: bool = False,
     ) -> AlignmentData:
         """Align existing sentence pairs using a shared sentence counter across paragraphs."""
         out = ReaderAlignmentData() if selective_reverse else AlignmentData()
@@ -430,9 +453,11 @@ class BinaryAlign:
 
                 if src_spaces:
                     gap = getattr(sent, "source_gap", None)
-                    src_spaces[-1] += boundary_ws if gap is None else gap
+                    if gap is None:
+                        gap = getattr(src_segmenter, "sentence_gap", " ") if not is_last_sent else boundary_ws
+                    src_spaces[-1] += gap
                 if tgt_spaces and boundary_ws:
-                    tgt_spaces[-1] += boundary_ws
+                    tgt_spaces[-1] += getattr(tgt_segmenter, "sentence_gap", " ") if not is_last_sent else boundary_ws
 
                 # Offset sentence-local word IDs into each pane's page-wide token stream.
                 src_start = len(out.src.words)
@@ -468,7 +493,8 @@ class BinaryAlign:
 
                 global_sent_id += 1
 
-        page_links = self._page_links(pairs, threshold, selective_reverse)
+        page_links = (self._student_blocks(pairs, threshold) if student_blocks
+                      else self._page_links(pairs, threshold, selective_reverse))
         for (src_start, tgt_start), (forward, inverse, candidates) in zip(offsets, page_links, strict=True):
             if isinstance(out, ReaderAlignmentData):
                 for j, matches in candidates.items():

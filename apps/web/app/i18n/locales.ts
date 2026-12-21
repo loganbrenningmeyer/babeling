@@ -1,7 +1,9 @@
-export const ARABIC_BETA = process.env.NEXT_PUBLIC_ARABIC_BETA === "1";
-const defaults = ["en", "es", "fr", "de", "it"] as const;
-export const UI_LANGS = ARABIC_BETA ? [...defaults, "ar"] as const : defaults;
-export const uiDirection = (lang: string) => lang === "ar" ? "rtl" : "ltr";
+import { enabledLanguages, isContentLanguage } from "../../types/languageOrder";
+import { LANGUAGES } from "../../types/languages.generated";
+
+export { ARABIC_BETA } from "../../types/languages.generated";
+export const UI_LANGS = enabledLanguages("interface");
+export const uiDirection = (lang: string) => isContentLanguage(lang) ? LANGUAGES[lang].direction : "ltr";
 export type UiLang = (typeof UI_LANGS)[number];
 
 export function isUiLang(value: string): value is UiLang {

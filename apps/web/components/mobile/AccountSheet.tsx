@@ -15,7 +15,7 @@ import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { toUiLang } from "@/app/i18n/messages";
 import s from "./Mobile.module.css";
 
-const logout = { ar: "تسجيل الخروج", en: "Sign out", de: "Abmelden", es: "Cerrar sesión", it: "Esci", fr: "Se déconnecter" };
+const logout = { pt: "Sair", ar: "تسجيل الخروج", en: "Sign out", de: "Abmelden", es: "Cerrar sesión", it: "Esci", fr: "Se déconnecter" };
 
 export function HeaderActions({ children }: { children?: ReactNode }) {
   if (!useBabelingApp()) return children;

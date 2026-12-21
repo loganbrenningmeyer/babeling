@@ -1,0 +1,43 @@
+# Brazilian Portuguese personal reader
+
+Portuguese is an opt-in reading and reference language. The saved code is `pt`. Import recognizes `por`, `pt-BR` and `pt-PT`. Keep source spelling intact. Generated Portuguese uses the Brazilian variety. The beta covers paste, TXT, EPUB, the Brazilian Portuguese interface, Gutenberg filtering and listening review. Portuguese PDF import and catalog editions remain disabled. Setup shows parallel text when a prerecorded sample is unavailable. The regular reader uses Bruna for words and timed passages.
+
+## Local setup
+
+Use the Babeling environment from the repository root. On a fresh checkout install the pinned model into the project-local dependency folder.
+
+```sh
+python -m pip install --no-deps --target work/portuguese-reader/deps https://github.com/explosion/spacy-models/releases/download/pt_core_news_sm-3.8.0/pt_core_news_sm-3.8.0-py3-none-any.whl
+# With the verified candidate at work/portuguese-reader/v2/definitions.sqlite
+touch work/portuguese-reader/enable-local
+npm run dev:prod-auth
+```
+
+The HTTPS dev server checks for the marker, dictionary and local model at startup. Open https://local.babeling.app/preview/reading-setup for a preview without saving. For the real reader use Preferences and Browse → Add your own text. This environment uses production accounts. Removing the marker and restarting both servers restores the ordinary local configuration when the explicit flags are unset.
+
+Alternatively, sh scripts/portuguese-beta.sh uses localhost ports 3119 and 8119, development credentials and local Pilot 06. Both local modes prefer the isolated snapshot when Portuguese is enabled and the file is present. The standalone launcher can run without the snapshot, but Portuguese lookups will be missing. Translation, Explain and speech still call configured providers when used. Enable other beta partners independently. The standalone launcher does not enable Japanese, Korean or Arabic. Do not start a second Next development process in the same build directory.
+
+For manual configuration, include the model directory in PYTHONPATH or install the model into the API environment. Set BABELING_PORTUGUESE_BETA=1 on the API and NEXT_PUBLIC_PORTUGUESE_BETA=1 before building or starting the web app. Disable both and restart to stop new Portuguese readings while preserving existing codes. Stage the matching beta Modal worker with the Portuguese model before using remote alignment.
+
+## Offline checks
+
+```sh
+export PYTHONPATH="$PWD/work/portuguese-reader/deps:$PWD/packages/binaryalign/src:$PWD/packages/babeling-nlp/src:$PWD/services/api/src"
+export BABELING_PROMPTS_DIR="$PWD/services/api/prompts"
+BINARYALIGN_READER_MODEL=pilot-06 BABELING_PORTUGUESE_BETA=1 python -m unittest discover -s services/api/tests -p test_portuguese_beta.py -v
+(cd apps/web && node_modules/.bin/jiti lib/langs.test.mjs)
+```
+
+The alignment test needs local checkpoints and a cached or downloadable backbone tokenizer. It loads spaCy before SentencePiece to match API startup on macOS. The tests use a temporary dictionary and mocked translation and speech calls.
+
+## Before wider release
+
+- Check signed-in imports, a saved pane swap, reopening after rollback and book-length passages. Compare both directions with each partner. Review contractions and attached pronouns in context.
+- Merge Portuguese into the verified enriched release, validate existing pairs and attribution, and test a pinned restore. The local snapshot predates enrichment. Check both directions with python -m scripts.lexicon.check_portuguese_reader.
+- Audition Bruna on isolated words and timed passages, including coração, sede and ônibus. Check the verb lemma and dictation accents with “As crianças leram os livros.”
+
+## Staged production dictionary
+
+The private object dictionary/64097973b943eaa9e64901eb60ab3037470ab41bab417588cfda9a27f0dd6673.sqlite.gz contains the V3 snapshot built on 4188dd43, before the level75 run. The SHA-256 is over the decompressed database. The API startup script selects it when DEFINITIONS_DB_PATH is /tmp/definitions-pt-64097973.sqlite even while the Portuguese reader is disabled. The path is per deployment and the bucket holds the durable copy. Leave catalog publication pins and worker queues unchanged.
+
+For rollback with only the Arabic beta enabled, restore DEFINITIONS_DB_PATH=/tmp/definitions-ar-61702496.sqlite and redeploy. Pair any rollback to older API code with the older path. Keep both bucket objects. Before publishing enrichment, combine the verified changes and Portuguese entries in a fresh file and repeat pair validation with a new digest and path.

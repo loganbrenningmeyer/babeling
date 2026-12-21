@@ -27,3 +27,10 @@ test("Latin accents and punctuation retain existing timing boundaries", () => {
     [6,6,0,1], [7,7,1,2], [7,7,2,3],
   ]);
 });
+
+test("Japanese and Korean provider marks can span multiple saved reader tokens", () => {
+  assert.deepEqual(matches(["今日", "は", "雨", "です。"], ["今日は雨です。"]), [[5, 8, 0, 1]]);
+  assert.deepEqual(matches(["학교", "에", "갑니다."], ["학교에", "갑니다."]), [
+    [5, 6, 0, 1], [7, 7, 1, 2],
+  ]);
+});

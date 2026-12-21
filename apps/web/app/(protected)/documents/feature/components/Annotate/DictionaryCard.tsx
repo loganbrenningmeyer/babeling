@@ -1,5 +1,6 @@
 "use client";
 
+import { supportsLanguage } from "@/types/languageOrder";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import { ArrowRight, X, Sparkles, Star } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
@@ -34,7 +35,11 @@ type Preview = {
   }[];
 };
 type Results = Record<number, Preview | null>;
-export type DictionaryPage = { words: Results; groups: Results };
+export type DictionaryPage = {
+  words: Results;
+  groups: Results;
+  morphology?: Record<number, { lemma: string; reading?: string; parts: string[] }>;
+};
 function Meanings({
   selected,
   preview,
@@ -205,6 +210,7 @@ export function DictionaryCard({
   }, [bookmarkTarget, onBookmarkTarget]);
   const whole = sel.ids.length > 1 ? phrase : entries?.words[key];
   const preview = active === null ? whole : entries?.words[active];
+  const analysis = supportsLanguage("morphology", reading) && bookmarkTarget !== null ? entries?.morphology?.[bookmarkTarget] : undefined;
   const sound = reading === "ar" ? preview?.pronunciation ?? undefined : undefined;
   const spokenWord = sound && active !== null ? (swapped ? a.src : a.tgt).words[active] : form;
   const vocalized = sound?.guidance !== "plain" ? sound?.vocalized : null;
@@ -294,6 +300,21 @@ export function DictionaryCard({
               </button>
             )}
           </div>
+          {reading === "pt" && analysis && analysis.lemma !== form.toLowerCase() && (
+            <p lang="pt-BR" className="mt-1 text-sm text-muted-foreground">
+              <strong>{analysis.lemma}</strong>
+            </p>
+          )}
+          {reading === "ja" && analysis && (
+            <p lang="ja" dir="ltr" className="mt-1 text-sm text-muted-foreground">
+              {analysis.reading && <span>{analysis.reading} · </span>}<strong>{analysis.lemma}</strong>
+            </p>
+          )}
+          {analysis && analysis.parts.length > 1 && (
+            <p lang="ko" dir="ltr" className="mt-1 text-sm text-muted-foreground">
+              <strong>{analysis.lemma}</strong> · {analysis.parts.join(" + ")}
+            </p>
+          )}
           {aligned && (
             <p className="mt-1 flex items-baseline gap-2 text-sm text-muted-foreground">
               {labels.alignedWith}{" "}

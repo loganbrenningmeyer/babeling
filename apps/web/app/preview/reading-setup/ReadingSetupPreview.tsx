@@ -12,7 +12,7 @@ import { uiDirection, isUiLang, UI_LANGS, type UiLang } from "@/app/i18n/locales
 import { messages } from "@/app/i18n/messages";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
-import { TEXT_LANGS } from "@/types/langs";
+import { TEXT_LANGS, type TextLang } from "@/types/langs";
 
 import { setupCopy } from "./copy";
 import { SampleReaderPreview } from "./SampleReaderPreview";
@@ -51,8 +51,8 @@ function LanguageField({ id, label, icon: Icon, hint, placeholder, value, onChan
 export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }: { onboarding?: boolean; initialInput?: "find" | "paste"; bookId?: string }) {
   const { browserLang, uiLang } = useUserPreferences();
   const browserLocale = isUiLang(browserLang) ? browserLang : "en";
-  const [reading, setReading] = useState<UiLang | "">("");
-  const [chosenReference, setChosenReference] = useState<UiLang | "">("");
+  const [reading, setReading] = useState<TextLang | "">("");
+  const [chosenReference, setChosenReference] = useState<TextLang | "">("");
   const [locale, setInterfaceLanguage] = useState<UiLang>(isUiLang(uiLang) ? uiLang : browserLocale);
   const [outcome, setOutcome] = useState<"continued" | "skipped" | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -68,8 +68,9 @@ export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }
   }, [outcome]);
 
   function chooseReading(value: string) {
-    if (!isUiLang(value)) return;
-    setReading(value);
+    const code = TEXT_LANGS.find(lang => lang === value);
+    if (!code) return;
+    setReading(code);
     if (value === chosenReference) setChosenReference("");
   }
 
@@ -151,7 +152,8 @@ export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }
                 </LanguageField>
                 <LanguageField id="setup-reference" label={copy.reference} icon={PanelRight} hint={copy.referenceHint}
                   placeholder={copy.choose} value={reference} onChange={value => {
-                    if (isUiLang(value)) setChosenReference(value);
+                    const code = TEXT_LANGS.find(lang => lang === value);
+                    if (code) setChosenReference(code);
                   }}>
                   {TEXT_LANGS.map(code => (
                     <SelectItem key={code} value={code} disabled={code === reading} className={styles.option}>

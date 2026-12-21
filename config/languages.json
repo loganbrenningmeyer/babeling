@@ -1,0 +1,235 @@
+[
+  {
+    "code": "en",
+    "name": "English",
+    "native": "English",
+    "direction": "ltr",
+    "palette": "blue",
+    "capabilities": [
+      "catalogBuild",
+      "txt",
+      "epub",
+      "pdf",
+      "catalog",
+      "eld",
+      "dictionaryExplorer",
+      "listeningRecall",
+      "interface"
+    ],
+    "segmenter": {
+      "engine": "spacy",
+      "model": "en_core_web_sm",
+      "opening": "“",
+      "closing": "”"
+    },
+    "speech": {
+      "locale": "en-US",
+      "voice": "geffen_32",
+      "model": "simba-3.0",
+      "wordPrefix": "The word: "
+    }
+  },
+  {
+    "code": "es",
+    "name": "Spanish",
+    "native": "Español",
+    "direction": "ltr",
+    "palette": "amber",
+    "capabilities": [
+      "catalogBuild",
+      "txt",
+      "epub",
+      "pdf",
+      "catalog",
+      "eld",
+      "dictionaryExplorer",
+      "listeningRecall",
+      "interface"
+    ],
+    "segmenter": {
+      "engine": "spacy",
+      "model": "es_core_news_sm",
+      "opening": "«¿¡—",
+      "closing": "»"
+    },
+    "speech": {
+      "locale": "es-ES",
+      "voice": "vega",
+      "model": "simba-3.0",
+      "wordPrefix": "La palabra: "
+    }
+  },
+  {
+    "code": "fr",
+    "name": "French",
+    "native": "Français",
+    "direction": "ltr",
+    "palette": "rose",
+    "capabilities": [
+      "catalogBuild",
+      "txt",
+      "epub",
+      "pdf",
+      "catalog",
+      "eld",
+      "dictionaryExplorer",
+      "listeningRecall",
+      "interface"
+    ],
+    "segmenter": {
+      "engine": "spacy",
+      "model": "fr_core_news_sm",
+      "opening": "«—",
+      "closing": "»"
+    },
+    "speech": {
+      "locale": "fr-FR",
+      "voice": "isabelle-agent",
+      "model": "simba-3.0",
+      "wordPrefix": "Le mot : "
+    }
+  },
+  {
+    "code": "de",
+    "name": "German",
+    "native": "Deutsch",
+    "direction": "ltr",
+    "palette": "violet",
+    "capabilities": [
+      "catalogBuild",
+      "txt",
+      "epub",
+      "pdf",
+      "catalog",
+      "eld",
+      "dictionaryExplorer",
+      "listeningRecall",
+      "interface"
+    ],
+    "segmenter": {
+      "engine": "spacy",
+      "model": "de_core_news_sm",
+      "opening": "„»",
+      "closing": "“«"
+    },
+    "speech": {
+      "locale": "de-DE",
+      "voice": "henrik-agent",
+      "model": "simba-3.0",
+      "wordPrefix": "Das Wort: "
+    }
+  },
+  {
+    "code": "it",
+    "name": "Italian",
+    "native": "Italiano",
+    "direction": "ltr",
+    "palette": "emerald",
+    "capabilities": [
+      "catalogBuild",
+      "txt",
+      "epub",
+      "pdf",
+      "catalog",
+      "eld",
+      "dictionaryExplorer",
+      "listeningRecall",
+      "interface"
+    ],
+    "segmenter": {
+      "engine": "spacy",
+      "model": "it_core_news_sm",
+      "opening": "«—",
+      "closing": "»"
+    },
+    "speech": {
+      "locale": "it-IT",
+      "voice": "benedetta-agent",
+      "model": "simba-3.0",
+      "wordPrefix": "La parola: "
+    }
+  },
+  {
+    "code": "ja",
+    "name": "Japanese",
+    "native": "日本語",
+    "direction": "ltr",
+    "palette": "roseDark",
+    "beta": "JAPANESE",
+    "alias": "jpn",
+    "capabilities": [
+      "catalogBuild",
+      "txt",
+      "epub",
+      "keyboardStudy",
+      "inlineWords",
+      "morphology",
+      "betaWorker"
+    ],
+    "segmenter": { "engine": "japanese" },
+    "speech": { "locale": "ja-JP", "voice": "saku", "model": "simba-3.5" }
+  },
+  {
+    "code": "ko",
+    "name": "Korean",
+    "native": "한국어",
+    "direction": "ltr",
+    "palette": "pink",
+    "beta": "KOREAN",
+    "alias": "kor",
+    "capabilities": [
+      "catalogBuild",
+      "txt",
+      "epub",
+      "keyboardStudy",
+      "inlineWords",
+      "morphology",
+      "betaWorker"
+    ],
+    "segmenter": { "engine": "korean" },
+    "speech": { "locale": "ko-KR", "voice": "da-on", "model": "simba-3.5" }
+  },
+  {
+    "code": "ar",
+    "name": "Modern Standard Arabic",
+    "native": "العربية",
+    "direction": "rtl",
+    "palette": "cyan",
+    "beta": "ARABIC",
+    "alias": "ara",
+    "capabilities": [
+      "catalogBuild",
+      "txt",
+      "epub",
+      "keyboardStudy",
+      "inlineWords",
+      "listeningRecall",
+      "interface",
+      "dictionaryExplorer"
+    ],
+    "segmenter": { "engine": "arabic" },
+    "speech": { "locale": "ar-AE", "voice": "aseel", "model": "simba-3.5" }
+  },
+  {
+    "code": "pt",
+    "name": "Brazilian Portuguese",
+    "native": "Português (Brasil)",
+    "direction": "ltr",
+    "palette": "teal",
+    "beta": "PORTUGUESE",
+    "alias": "por",
+    "capabilities": ["txt", "epub", "eld", "morphology", "betaWorker", "interface", "listeningRecall"],
+    "segmenter": {
+      "engine": "spacy",
+      "model": "pt_core_news_sm",
+      "opening": "“«—",
+      "closing": "”»"
+    },
+    "speech": {
+      "locale": "pt-BR",
+      "voice": "bruna",
+      "model": "simba-3.0",
+      "wordPrefix": "A palavra: "
+    }
+  }
+]

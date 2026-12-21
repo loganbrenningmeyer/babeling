@@ -1,3 +1,4 @@
+import { compareLanguages } from "@/types/languageOrder";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, Plus } from "lucide-react";
@@ -51,7 +52,7 @@ export function AddTranslationMenu({ documentId, languages, triggerClassName, sh
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" onClick={(event) => event.stopPropagation()}>
           <DropdownMenuLabel>{m.library.translateInto}</DropdownMenuLabel>
-          {languages.map((lang) => (
+          {[...languages].sort(compareLanguages).map((lang) => (
             <DropdownMenuItem
               key={lang}
               onSelect={() => void openLanguage(lang)}

@@ -11,6 +11,8 @@ license = "MIT"
 
 dependencies = [
     "numpy",
+    "SudachiPy==0.7.0",
+    "SudachiDict-core==20261015",
     "tqdm",
     "omegaconf",
     "transformers",

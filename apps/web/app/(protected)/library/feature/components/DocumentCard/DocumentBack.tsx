@@ -17,6 +17,7 @@ import { LibraryDocument } from "../../types/document";
 import { LibraryTranslation } from "../../types/translation";
 
 import { formatRelativeTime } from "@/lib/string";
+import { compareLanguages } from "@/types/languageOrder";
 import { getLangColors, importLanguages } from "@/lib/langs";
 import { useMessages } from "@/app/hooks/useMessages";
 
@@ -40,20 +41,17 @@ export function DocumentBack({
   const availableLanguages = choices.filter((lang) =>
     lang !== document.srcLang && !translations.some((translation) => translation.tgtLang === lang)
   );
-  // -------------------------
-  // Sort translations by lastOpenedAt / Set default active tab
-  // -------------------------
-  const sortedTranslations = useMemo(() => {
-    return [...translations].sort((a, b) => {
-      const aTime = a.lastOpenedAt ? new Date(a.lastOpenedAt).getTime() : 0;
-      const bTime = b.lastOpenedAt ? new Date(b.lastOpenedAt).getTime() : 0;
-      return bTime - aTime;
-    });
-  }, [translations]);
+  // Keep the most recently opened tab active without moving its position.
+  const sortedTranslations = useMemo(() => [...translations].sort(
+    (a, b) => compareLanguages(a.tgtLang, b.tgtLang)
+  ), [translations]);
+  const latest = translations.reduce((current, next) =>
+    Date.parse(next.lastOpenedAt ?? "") > (Date.parse(current.lastOpenedAt ?? "") || 0) ? next : current,
+    translations[0]);
 
   const [selectedLanguage, setSelectedLanguage] = useState<string | null>(null);
   const activeTab = sortedTranslations.find((t) => t.tgtLang === selectedLanguage)?.tgtLang
-    ?? sortedTranslations[0]?.tgtLang ?? "";
+    ?? latest?.tgtLang ?? "";
 
   return (
     <Card className="min-w-0 w-full rounded-xl border bg-card p-5 shadow-sm">

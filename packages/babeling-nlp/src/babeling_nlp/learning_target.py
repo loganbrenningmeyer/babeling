@@ -42,6 +42,13 @@ def learning_target(words, language, lemma, pos, requested=None):
     if requested is not None and words.count(requested) != 1:
         return None
     key = lemma.casefold().replace("’", "'")
+    if language in {"ko", "ja"}:
+        from . import japanese_lookup, korean_lookup
+        analyze = japanese_lookup.analyze if language == "ja" else korean_lookup.analyze
+        analyses = analyze(words, [" "] * len(words))
+        matches = [i for i, item in enumerate(analyses)
+                   if item.lemma == key and (requested is None or requested == words[i])]
+        return (matches[0], None) if len(matches) == 1 else None
     matches = []
     for i, word in enumerate(words):
         if requested is not None and word != requested:

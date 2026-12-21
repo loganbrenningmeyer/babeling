@@ -53,6 +53,7 @@ class Aligner:
         tgt_segmenter: Segmenter,
         threshold: float = 0.5,
         selective_reverse: bool = False,
+        student_blocks: bool = False,
     ) -> AlignmentData:
         """Keep the caller's sentence pairs and return links on page-wide word indices."""
         return self.binaryalign.align_segmented_pair(
@@ -61,4 +62,5 @@ class Aligner:
             tgt_segmenter=tgt_segmenter, 
             threshold=threshold,
             selective_reverse=selective_reverse,
+            student_blocks=student_blocks,
         )

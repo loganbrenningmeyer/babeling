@@ -2,6 +2,9 @@
 import re
 
 
+BRACKETS = {"]": "[", ")": "(", "}": "{", "）": "（", "】": "【", "］": "［"}
+
+
 def punctuation_patch(source, target, tgt):
     result = list(target)
     for i, (left, line) in enumerate(zip(source, target, strict=True)):
@@ -9,12 +12,12 @@ def punctuation_patch(source, target, tgt):
             result[i] = line.rstrip()[:-1]
     for i in range(1, len(source)):
         close = source[i].strip()
-        if close not in ("]", ")", "}"):
+        if close not in BRACKETS:
             continue
         duplicate = result[i].strip() == result[i-1].strip()
         if not duplicate and target[i].strip() != close:
             continue
-        opening = {"]": "[", ")": "(", "}": "{"}[close]
+        opening = BRACKETS[close]
         if (source[i-1].count(opening) == source[i-1].count(close)+1
                 and result[i-1].count(opening) == result[i-1].count(close)
                 and opening in result[i-1] and result[i-1].rstrip().endswith(close)):
@@ -37,7 +40,7 @@ def punctuation_patch(source, target, tgt):
                 elif ch in "?!":
                     depth[ch] = max(0, depth[ch]-1)
             match = re.fullmatch(r'([\s«“"—–]*)([^¿¡!?;:.…]+)([!?])([»”"\s]*)', line)
-            if not match or not left.rstrip('”»’" ').endswith(match[3]):
+            if not match or not left.rstrip('”»’" 」』').translate(str.maketrans("？؟！", "??!")).endswith(match[3]):
                 continue
             if entering[match[3]]:
                 continue

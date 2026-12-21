@@ -1,3 +1,6 @@
+import { isContentLanguage, type TextLang } from "../../types/languageOrder";
+import { LANGUAGES } from "../../types/languages.generated";
+import { pt } from "./pt";
 import { ar } from "./ar";
 import { homeMessages } from "./home";
 import { isUiLang, UI_LANGS, type UiLang } from "./locales";
@@ -19,21 +22,13 @@ export type MessagesSchema = {
   // -------------------------
   // Languages
   // -------------------------
-  langs: {
-    ar: string,
-    en: string;
-    es: string;
-    fr: string;
-    de: string;
-    it: string;
-  },
+  langs: Record<TextLang, string>,
 
   // -------------------------
   // Navigation Bar
   // -------------------------
   nav: {
     home: string;
-    anyLanguage: string;
     lightMode: string;
     darkMode: string;
     browse: string;
@@ -350,13 +345,15 @@ export type MessagesSchema = {
     introduction: string;
     review: {
       start: string;
-      showChoices: string;
+      originalAnswer: string;
       multipleChoice: string;
       correctChoice: string;
       incorrectChoice: string;
       contextualRecall: string;
       listeningRecall: string;
       listeningPrompt: string;
+      checkAnswer: string;
+      youTyped: string;
       hearInContext: string;
       fillBlank: string;
       reverseRecall: string;
@@ -491,6 +488,9 @@ export const en = {
   // Languages
   // -------------------------
   langs: {
+    pt: "Portuguese",
+    ja: "Japanese",
+    ko: "Korean",
     ar: "Arabic",
     en: "English",
     es: "Spanish",
@@ -504,7 +504,6 @@ export const en = {
   // -------------------------
   nav: {
     home: "Home",
-    anyLanguage: "Any",
     lightMode: "Switch to light mode",
     darkMode: "Switch to dark mode",
     browse: "Browse",
@@ -870,17 +869,19 @@ export const en = {
     introduction: "All the words you've picked up along the way.",
     review: {
       start: "Review Words",
-      showChoices: "Show choices",
+      originalAnswer: "In the original passage",
       multipleChoice: "Multiple choice",
       correctChoice: "Correct",
       incorrectChoice: "Your answer was incorrect",
       contextualRecall: "Contextual recall",
       listeningRecall: "Listening recall",
-      listeningPrompt: "What does the word you hear mean?",
+      listeningPrompt: "Type what you hear",
+      checkAnswer: "Check answer",
+      youTyped: "You typed",
       hearInContext: "Hear in context",
       fillBlank: "Fill in the blank",
       reverseRecall: "Reverse recall",
-      blankPrompt: "Which form completes this sentence?",
+      blankPrompt: "Which word or phrase did the author use?",
       reversePrompt: "What’s the dictionary form in {language}?",
       showAnswer: "Show answer",
       hint: "Sentence hint",
@@ -1011,6 +1012,9 @@ export const es = {
   // Languages
   // -------------------------
   langs: {
+    pt: "Portugués",
+    ja: "Japonés",
+    ko: "Coreano",
     ar: "Árabe",
     en: "Inglés",
     es: "Español",
@@ -1024,7 +1028,6 @@ export const es = {
   // -------------------------
   nav: {
     home: "Inicio",
-    anyLanguage: "Cualquiera",
     lightMode: "Cambiar al modo claro",
     darkMode: "Cambiar al modo oscuro",
     browse: "Explorar",
@@ -1390,17 +1393,19 @@ export const es = {
     introduction: "Todas las palabras que has aprendido por el camino.",
     review: {
       start: "Repasar palabras",
-      showChoices: "Mostrar opciones",
+      originalAnswer: "En el texto original",
       multipleChoice: "Opción múltiple",
       correctChoice: "Correcto",
       incorrectChoice: "Tu respuesta fue incorrecta",
       contextualRecall: "Recuerdo en contexto",
       listeningRecall: "Recuerdo auditivo",
-      listeningPrompt: "¿Qué significa la palabra que escuchas?",
+      listeningPrompt: "Escribe lo que escuchas",
+      checkAnswer: "Comprobar respuesta",
+      youTyped: "Escribiste",
       hearInContext: "Escuchar en contexto",
       fillBlank: "Completar la frase",
       reverseRecall: "Recuerdo inverso",
-      blankPrompt: "¿Qué forma completa esta frase?",
+      blankPrompt: "¿Qué palabra o expresión usó el autor?",
       reversePrompt: "¿Cuál es la forma de diccionario en {language}?",
       showAnswer: "Mostrar respuesta",
       hint: "Pista en contexto",
@@ -1531,6 +1536,9 @@ export const fr = {
   // Languages
   // -------------------------
   langs: {
+    pt: "Portugais",
+    ja: "Japonais",
+    ko: "Coréen",
     ar: "Arabe",
     en: "Anglais",
     es: "Espagnol",
@@ -1544,7 +1552,6 @@ export const fr = {
   // -------------------------
   nav: {
     home: "Accueil",
-    anyLanguage: "Au choix",
     lightMode: "Passer au mode clair",
     darkMode: "Passer au mode sombre",
     browse: "Parcourir",
@@ -1910,17 +1917,19 @@ export const fr = {
     introduction: "Tous les mots que vous avez appris en chemin.",
     review: {
       start: "Réviser les mots",
-      showChoices: "Afficher les choix",
+      originalAnswer: "Dans le texte original",
       multipleChoice: "Choix multiple",
       correctChoice: "Bonne réponse",
       incorrectChoice: "Réponse incorrecte",
       contextualRecall: "Rappel en contexte",
       listeningRecall: "Rappel auditif",
-      listeningPrompt: "Que signifie le mot que vous entendez ?",
+      listeningPrompt: "Écrivez ce que vous entendez",
+      checkAnswer: "Vérifier",
+      youTyped: "Vous avez écrit",
       hearInContext: "Écouter en contexte",
       fillBlank: "Texte à trous",
       reverseRecall: "Rappel inversé",
-      blankPrompt: "Quelle forme complète cette phrase ?",
+      blankPrompt: "Quel mot ou quelle expression l’auteur a-t-il utilisé ?",
       reversePrompt: "Quelle est la forme du dictionnaire en {language} ?",
       showAnswer: "Afficher la réponse",
       hint: "Indice en contexte",
@@ -2051,6 +2060,9 @@ export const de = {
   // Languages
   // -------------------------
   langs: {
+    pt: "Portugiesisch",
+    ja: "Japanisch",
+    ko: "Koreanisch",
     ar: "Arabisch",
     en: "Englisch",
     es: "Spanisch",
@@ -2064,7 +2076,6 @@ export const de = {
   // -------------------------
   nav: {
     home: "Startseite",
-    anyLanguage: "Beliebig",
     lightMode: "Zum hellen Modus wechseln",
     darkMode: "Zum dunklen Modus wechseln",
     browse: "Stöbern",
@@ -2430,17 +2441,19 @@ export const de = {
     introduction: "Alle Wörter, die du unterwegs aufgeschnappt hast.",
     review: {
       start: "Wörter wiederholen",
-      showChoices: "Auswahl anzeigen",
+      originalAnswer: "Im Originaltext",
       multipleChoice: "Multiple Choice",
       correctChoice: "Richtig",
       incorrectChoice: "Deine Antwort war falsch",
       contextualRecall: "Erinnern im Kontext",
       listeningRecall: "Hörverständnis",
-      listeningPrompt: "Was bedeutet das Wort, das du hörst?",
+      listeningPrompt: "Schreib, was du hörst",
+      checkAnswer: "Antwort prüfen",
+      youTyped: "Deine Eingabe",
       hearInContext: "Im Kontext hören",
       fillBlank: "Lückentext",
       reverseRecall: "Umgekehrtes Erinnern",
-      blankPrompt: "Welche Form vervollständigt diesen Satz?",
+      blankPrompt: "Welches Wort oder welche Wendung steht im Originaltext?",
       reversePrompt: "Wie lautet die Grundform auf {language}?",
       showAnswer: "Antwort anzeigen",
       hint: "Satz als Hinweis",
@@ -2571,6 +2584,9 @@ export const it = {
   // Languages
   // -------------------------
   langs: {
+    pt: "Portoghese",
+    ja: "Giapponese",
+    ko: "Coreano",
     ar: "Arabo",
     en: "Inglese",
     es: "Spagnolo",
@@ -2584,7 +2600,6 @@ export const it = {
   // -------------------------
   nav: {
     home: "Home",
-    anyLanguage: "Qualsiasi",
     lightMode: "Passa alla modalità chiara",
     darkMode: "Passa alla modalità scura",
     browse: "Sfoglia",
@@ -2950,17 +2965,19 @@ export const it = {
     introduction: "Tutte le parole che hai imparato strada facendo.",
     review: {
       start: "Ripassa le parole",
-      showChoices: "Mostra opzioni",
+      originalAnswer: "Nel testo originale",
       multipleChoice: "Scelta multipla",
       correctChoice: "Risposta corretta",
       incorrectChoice: "Risposta errata",
       contextualRecall: "Richiamo contestuale",
       listeningRecall: "Richiamo uditivo",
-      listeningPrompt: "Cosa significa la parola che senti?",
+      listeningPrompt: "Scrivi quello che senti",
+      checkAnswer: "Verifica risposta",
+      youTyped: "Hai scritto",
       hearInContext: "Ascolta nel contesto",
       fillBlank: "Completa la frase",
       reverseRecall: "Richiamo inverso",
-      blankPrompt: "Quale forma completa questa frase?",
+      blankPrompt: "Quale parola o espressione ha usato l’autore?",
       reversePrompt: "Qual è la forma del dizionario in {language}?",
       showAnswer: "Mostra risposta",
       hint: "Frase di aiuto",
@@ -3089,6 +3106,7 @@ export const it = {
 // =========================
 export const messages = {
   ar,
+  pt,
   en,
   es,
   fr,
@@ -3121,9 +3139,9 @@ export function getUiLangsMap(
  **************************/
 export function getLangLabel(
   code: string,
-  langs: Record<UiLang, string>,
+  langs: Record<UiLang, string> & Partial<Record<TextLang, string>>,
 ) {
-  return code === "ar" || isUiLang(code) ? langs[code] : code;
+  return isContentLanguage(code) ? langs[code] ?? LANGUAGES[code].native : code;
 }
 
 /**************************

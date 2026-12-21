@@ -10,6 +10,7 @@ const labels = {
   es: ["Sobre esta edición", "Fuente", "Licencia", "Edición y créditos", "Notas", "Glosario", "Suplemento", "Reintentar", "Lecturas escogidas"],
   fr: ["À propos de cette édition", "Source", "Licence", "Édition et crédits", "Notes", "Glossaire", "Supplément", "Réessayer", "Extraits choisis"],
   de: ["Über diese Ausgabe", "Quelle", "Lizenz", "Ausgabe und Mitwirkende", "Anmerkungen", "Glossar", "Anhang", "Erneut versuchen", "Ausgewählte Texte"],
+  pt: ["Sobre esta edição", "Fonte", "Licença", "Edição e créditos", "Notas", "Glossário", "Suplemento", "Tentar novamente", "Leituras selecionadas"],
   ar: ["عن هذه الطبعة", "المصدر", "الترخيص", "الطبعة والمساهمون", "ملاحظات", "مسرد", "ملحق", "إعادة المحاولة", "مختارات"],
   it: ["Informazioni sull’edizione", "Fonte", "Licenza", "Edizione e crediti", "Note", "Glossario", "Supplemento", "Riprova", "Brani scelti"],
 };
@@ -25,6 +26,7 @@ const wikiCredit = {
   en: "Wikisource contributors. Reformatted and translated for Babeling. Licensed contributions and their adaptations",
   fr: "Contributeurs de Wikisource. Mise en page, extraits et traductions pour Babeling. Contributions sous licence et adaptations",
   es: "Colaboradores de Wikisource. Edición, selección y traducción para Babeling. Contribuciones bajo licencia y adaptaciones",
+  pt: "Colaboradores do Wikisource. Formatação e tradução para o Babeling. Contribuições e adaptações licenciadas sob",
   ar: "مساهمو ويكي مصدر. التنسيق والاختيار والترجمة لمنصة Babeling. المساهمات والتعديلات مرخّصة بموجب",
   it: "Collaboratori di Wikisource. Impaginazione, selezione e traduzione per Babeling. Contributi sotto licenza e adattamenti",
   de: "Wikisource-Mitwirkende. Für Babeling formatiert, ausgewählt und übersetzt. Lizenzierte Beiträge und Bearbeitungen",

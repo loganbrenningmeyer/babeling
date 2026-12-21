@@ -1,0 +1,123 @@
+Korean personal reading beta
+============================
+
+Enable BABELING_KOREAN_BETA=1 on the API and NEXT_PUBLIC_KOREAN_BETA=1
+before starting or rebuilding the web app. Both default to off. Korean–Arabic
+also requires Arabic enabled on both sides. Use the matching worker checkout
+with Pilot 06 before enabling imports. No checkpoint changes are needed.
+
+Korean is a reading and reference language for paste, UTF-8 TXT and EPUB.
+The interface, PDF and catalog language lists are unchanged. Korean pairs
+use the Korean V3 dictionary, with contextual Explain for missing entries.
+Word and passage audio use Speechify Simba 3.5 (Da-on, ko-KR) on the original
+text. Listening follows the returned timing marks. Set SPEECHIFY_API_KEY
+on the API. Turning the flags
+off preserves saved language codes and explicit targets. New page generation
+and Explain still require access to the beta.
+
+Reader checks
+-------------
+
+In /browse?input=paste try the following, then try a file with the same text.
+
+“책을 읽었어요?”라고 물었다. “네!”  책을 또 읽었어요.
+「진짜？」그가 고개를 끄덕였다.
+
+2026. 12. 21. 오전 9시 30분에 KTX를 탔다.가격은 12,500원이었다.
+서울역에서 만나요!👋 다음 역은 부산입니다.
+
+Check the repeated 책을 targets by mouse, tap and keyboard. Swap the study
+language and try blur at each scope. Check the individual pane directions
+with Arabic. Reopen a saved page with the flags off. Avoid inferring
+word-level accuracy from these checks. The tokenizer keeps attached endings
+and particles on their visible words. Unpunctuated prose can remain a single
+sentence, and unspaced words can share a tap target.
+
+Local regression checks
+-----------------------
+
+From the repository root with the API environment active, local student and
+Pilot artifacts installed, and the partner language pipelines available, run
+
+export PYTHONPATH="$PWD/packages/binaryalign/src:$PWD/packages/babeling-nlp/src:$PWD/services/api/src"
+export BINARYALIGN_CKPT_PATH="$PWD/artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt"
+export BINARYALIGN_READER_MODEL=pilot-06
+# Optional, point to a Korean PUD CoNLL-U file with original text comments.
+export KOREAN_PUD="$PWD/outputs/alignment-expansion/pud/ko.txt"
+python -m unittest packages/binaryalign/tests/test_korean.py services/api/tests/test_korean_beta.py services/api/tests/test_epub_reupload.py
+
+If the PUD file is absent, unset KOREAN_PUD to run only the bundled examples.
+The corpus check verifies source reconstruction, internal boundaries and
+joins after sentence-final punctuation. The model check verifies selected
+lexical links, sentence containment and reciprocity. The translation test
+uses a stub provider.
+
+From apps/web run
+
+for test in korean langs arabicInterface dictionaryPrefetch textClusters; do
+  node_modules/.bin/jiti "lib/$test.test.mjs" || break
+done
+node_modules/.bin/tsc --noEmit --incremental false
+
+Dictionary and morphology
+-------------------------
+
+Install the updated packages/babeling-nlp dependencies in the API environment.
+Kiwi analyzes an NFC copy and joins each analysis to the original token index.
+The card shows the dictionary form and underlying morphemes. These may
+overlap in contracted words and should never replace the displayed text.
+A single word, an explicitly selected phrase and an individual word inside
+a phrase have separate save targets. Check 책을 → 책, 읽었어요 → 읽다,
+선생님들께서는 → 선생님, and 차를 마셨다 versus 차를 운전했다.
+
+For a local run from the repository root with the built dictionary, run
+
+export DEFINITIONS_DB_PATH="$PWD/work/korean-reader/definitions.sqlite"
+export NEXT_PUBLIC_KOREAN_BETA=1 BABELING_KOREAN_BETA=1
+sh scripts/arabic-beta.sh
+
+The launcher also enables Arabic and sets the local Pilot checkpoint. For
+Korean alone, leave the Arabic switches off and use the normal dev launcher.
+The local reader checks work/korean-reader/definitions.sqlite when the
+Korean switch is on and DEFINITIONS_DB_PATH is unset.
+
+Keep the original Arabic release and data/reader-local.sqlite unchanged.
+The local dictionary is a separate copy, outside Git. It is not uploaded.
+Before a hosted rollout, verify the archive on a fresh volume, publish the
+approved gzip under dictionary/<SHA256>.sqlite.gz and use a fresh
+DEFINITIONS_DB_PATH. The restore script checks the Korean hash when the
+Korean API flag is enabled, including when both betas are enabled.
+Roll back with the previous database path and switches.
+
+Offline build and audit
+-----------------------
+
+The downloaded source files are under work/korean-beta. The compiler
+checks every source hash before writing. Kaikki updates these URLs, so
+preserve the verified files to reproduce this particular release.
+
+en.jsonl   https://kaikki.org/dictionary/Korean/kaikki.org-dictionary-Korean.jsonl
+ko.jsonl.gz, fr.jsonl.gz, de.jsonl.gz, it.jsonl.gz, es.jsonl.gz
+           https://kaikki.org/<edition>wiktionary/raw-wiktextract-data.jsonl.gz
+
+Run these commands from the repository root after exporting PYTHONPATH
+as above. The destination of the first command must be a new directory.
+
+python -m scripts.lexicon.korean data/reader-local.sqlite work/korean-beta work/korean-rebuild
+export KOREAN_TEST_DB="$PWD/work/korean-reader/definitions.sqlite"
+export ARABIC_TEST_DB="$KOREAN_TEST_DB"
+python -m unittest services/api/tests/test_korean_dictionary.py services/api/tests/test_arabic_dictionary.py
+python -m scripts.lexicon.verify_korean "$KOREAN_TEST_DB" outputs/alignment-expansion/pud/ko.txt outputs/korean-dictionary
+
+Sense metadata records source edition, original line and evidence priority.
+Direct definitions come first, then explicit translations. Inverted single
+word translations are used only for groups without stronger evidence and
+can have incorrect parts of speech or senses. No English pivot is used.
+Coverage counts Hangul-containing token occurrences, including repeats
+and mixed-script words. It measures availability of a requested-language
+entry, not the correctness of a headword, a translation or a ranked sense.
+
+Dictionary data adapted from Wiktionary contributors via Kaikki / Wiktextract.
+https://kaikki.org/kowiktionary/rawdata.html
+https://kaikki.org/dictionary/Korean/
+https://creativecommons.org/licenses/by-sa/4.0/

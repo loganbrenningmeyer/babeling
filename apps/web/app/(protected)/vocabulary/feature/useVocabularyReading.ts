@@ -8,7 +8,11 @@ import type { LibraryGlossaryItem } from "../../library/feature/types/glossaryIt
 // Use the original aligned reference tokens to rank the exact spelling being
 // spoken. A saved lemma and the inflected form need independent dictionary IDs.
 export function useVocabularyReading(item?: LibraryGlossaryItem, spelling?: string) {
-  const [result, setResult] = useState<{ item: LibraryGlossaryItem; spelling: string; sound: ArabicReading }>();
+  return useVocabularyReadingStatus(item, spelling).sound;
+}
+
+export function useVocabularyReadingStatus(item?: LibraryGlossaryItem, spelling?: string) {
+  const [result, setResult] = useState<{ item: LibraryGlossaryItem; spelling: string; sound?: ArabicReading }>();
   useEffect(() => {
     if (!ARABIC_BETA || item?.tgtLang !== "ar" || !spelling || /\s/u.test(spelling)) return;
     const controller = new AbortController();
@@ -25,14 +29,16 @@ export function useVocabularyReading(item?: LibraryGlossaryItem, spelling?: stri
         groups: {},
       }),
     }).then(async response => {
-      if (!response.ok) return;
+      if (!response.ok) throw new Error("Reading unavailable");
       const page: DictionaryPage = await response.json();
-      const sound = page.words[0]?.pronunciation;
-      if (sound && !controller.signal.aborted) setResult({ item, spelling, sound });
+      const sound = page.words[0]?.pronunciation ?? undefined;
+      if (!controller.signal.aborted) setResult({ item, spelling, sound });
     }).catch(() => {
-      // Keep the card usable without guessing at an unverified pronunciation.
+      if (!controller.signal.aborted) setResult({ item, spelling });
     });
     return () => controller.abort();
   }, [item, spelling]);
-  return result && result.item === item && result.spelling === spelling ? result.sound : undefined;
+  const current = result && result.item === item && result.spelling === spelling ? result : undefined;
+  const pending = ARABIC_BETA && item?.tgtLang === "ar" && !!spelling && !/\s/u.test(spelling) && !current;
+  return { sound: current?.sound, pending };
 }

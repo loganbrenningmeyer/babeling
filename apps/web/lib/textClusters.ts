@@ -35,11 +35,11 @@ export function isHyphenSuffix(token: string | undefined) {
  * -- Keep the original word indices for hover and saved highlights
  **************************/
 export function buildClusters(words: string[], spaces: string[]): Cluster[] {
-  const LEADING_PUNCT = new Set(['"', "'", "“", "‘", "(", "[", "{"]);
+  const LEADING_PUNCT = new Set(['"', "'", "“", "‘", "(", "[", "{", "「", "『", "《", "〈", "【", "〔"]);
   const TRAILING_PUNCT = new Set([
     "،", "؛", "؟", "۔", "٪", ",", ".", ";", ":", "!", "?", "…", "...",
     '"', "'", "”", "’",
-    ")", "]", "}", "%",
+    ")", "]", "}", "%", "」", "』", "》", "〉", "】", "〕", "。", "！", "？", "，",
   ]);
 
   const isInlineNoNewlineSpace = (s: string) => s === "" || /^[^\S\n]+$/.test(s);

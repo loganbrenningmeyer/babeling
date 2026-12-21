@@ -1,5 +1,6 @@
 "use client";
 
+import { compareLanguages } from "@/types/languageOrder";
 import { useMemo, useState } from "react";
 import { compareAuthors } from "@/lib/compareAuthors";
 import { CollectionTools } from "../../../CollectionTools";
@@ -70,7 +71,7 @@ export function LibraryPage({ works, onDeleted }: EntriesProps) {
   const numbers = new Intl.NumberFormat(toUiLang(uiLang));
   const sections = [...groupedWorks].map(([code, works]) => ({
     code, works, label: getLangLabel(code, m.langs),
-  })).sort((a, b) => a.label.localeCompare(b.label, toUiLang(uiLang)));
+  })).sort((a, b) => compareLanguages(a.code, b.code));
 
   return (
     <div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { compareLanguages } from "@/types/languageOrder";
 import styles from "../../../Collections.module.css";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronDown, LoaderCircle, Plus } from "lucide-react";
@@ -52,11 +53,11 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
   const savedKeys = new Set(saved.map(readingKey));
   const newReadings = available.filter(pair => !savedKeys.has(readingKey(pair)));
   const firstNewReading = newReadings.find(pair => pair.reading === current.reading) ?? newReadings.at(0);
-  const readingChoices = [...new Set(newReadings.map(pair => pair.reading))];
+  const readingChoices = [...new Set(newReadings.map(pair => pair.reading))].sort(compareLanguages);
   const hasMenu = saved.length > 0 || Boolean(firstNewReading || loading || retry);
   const pairLabel = [title, browse.readingLanguage + " " + name(current.reading),
     current.reference && browse.reference + " " + name(current.reference)].filter(Boolean).join(", ");
-  const referenceChoices = [...new Set(newReadings.flatMap(pair => [pair.reading, pair.reference]))];
+  const referenceChoices = [...new Set(newReadings.flatMap(pair => [pair.reading, pair.reference]))].sort(compareLanguages);
   const referenceOptions = newReadings.filter(pair => pair.reading === draft?.reading);
   const disabledReferences = referenceChoices.filter(code => !referenceOptions.some(pair => pair.reference === code));
 

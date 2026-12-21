@@ -1,5 +1,7 @@
 "use client";
 
+import { compareLanguages } from "@/types/languageOrder";
+import type { LocalClip } from "@/app/hooks/usePronunciation";
 import { HeaderActions } from "@/components/mobile/AccountSheet";
 
 import { EmptyCollection } from "@/app/components/EmptyCollection";
@@ -56,7 +58,7 @@ type VocabularyScreenProps = {
   glossaryItems: LibraryGlossaryItem[];
   restore?: (item: LibraryGlossaryItem) => Promise<unknown>;
   unsave?: (id: number) => Promise<unknown>;
-  listeningDemoClips?: Record<string, string>;
+  listeningDemoClips?: Record<string, LocalClip>;
   loading?: boolean;
   error?: string | null;
   reload?: () => void;
@@ -139,9 +141,7 @@ export function VocabularyScreen({
   const { compare } = new Intl.Collator(locale, { sensitivity: "base" });
   const numbers = new Intl.NumberFormat(locale);
   const languageName = (code: string) => getLangLabel(code, m.langs);
-  const options = [...new Set(glossaryItems.map((item) => item.tgtLang))].sort((a, b) =>
-    compare(languageName(a), languageName(b))
-  );
+  const options = [...new Set(glossaryItems.map((item) => item.tgtLang))].sort(compareLanguages);
   const gridLanguages = languageFilter.filter((code) => options.includes(code));
   const lang = options.includes(dictionaryLanguage) ? dictionaryLanguage : gridLanguages[0] || options[0] || "";
   const selectedLanguages = dictionary ? [lang] : gridLanguages;
@@ -195,7 +195,7 @@ export function VocabularyScreen({
   }
   const sections = [...groups.entries()]
     .map(([key, section]) => [key, { ...section, items: groupWords(section.items) }] as const)
-    .sort(([, a], [, b]) => compare(a.label, b.label));
+    .sort(([, a], [, b]) => grouping === "language" ? compareLanguages(a.language, b.language) : compare(a.label, b.label));
   const showLanguage = grouping !== "language" && selectedLanguages.length !== 1;
 
   function toggleLanguage(code: string) {

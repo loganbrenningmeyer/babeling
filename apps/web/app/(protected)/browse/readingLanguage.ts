@@ -1,11 +1,7 @@
-// Shared fallback for reading suggestions across all supported text languages.
-const recommendationOrder: readonly string[] = ["en", "es", "fr", "de", "it"];
+import { compareLanguages } from "../../../types/languageOrder";
 
 export function rankedLanguages(languages: readonly string[]): string[] {
-  return [
-    ...recommendationOrder.filter(code => languages.includes(code)),
-    ...languages.filter(code => !recommendationOrder.includes(code)),
-  ];
+  return [...languages].sort(compareLanguages);
 }
 
 /** Choose among the editions available for this selection. */

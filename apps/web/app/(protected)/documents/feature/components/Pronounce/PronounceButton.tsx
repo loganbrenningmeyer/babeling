@@ -1,6 +1,8 @@
 "use client";
 
 import { useContext } from "react";
+import { isContentLanguage } from "@/types/languageOrder";
+import { TEXT_LANGS } from "@/types/langs";
 import { cn } from "@/lib/utils";
 import { PronunciationIcon } from "./PronunciationIcon";
 import { useMessages } from "@/app/hooks/useMessages";
@@ -23,6 +25,7 @@ type PronounceProps = {
 
 export function PronounceButton(props: PronounceProps) {
   const shared = useContext(DefinitionPlayback);
+  if (props.tgtLang !== "ar" && isContentLanguage(props.tgtLang) && !TEXT_LANGS.includes(props.tgtLang)) return null;
   if (props.tgtLang === "ar" && !props.reading) return null;
   return shared
     ? <PronounceControl {...props} {...shared} fixedRate={1} />

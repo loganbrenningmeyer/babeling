@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { PROXY_BODY_LIMIT } from "./lib/uploadLimits";
 import { codeInspectorPlugin } from "code-inspector-plugin";
 import type { NextConfig } from "next";
@@ -31,7 +32,16 @@ export default function config(phase: string): NextConfig {
       ...nextConfig,
       distDir: ".next/prod-auth",
       allowedDevOrigins: ["local.babeling.app"],
-      env: { NEXT_PUBLIC_ARABIC_BETA: "1" },
+      env: {
+        NEXT_PUBLIC_ARABIC_BETA: "1",
+        ...(["enable-local", "deps/pt_core_news_sm/meta.json", "v2/definitions.sqlite"]
+          .every(file => existsSync(`../../work/portuguese-reader/${file}`))
+          ? { NEXT_PUBLIC_PORTUGUESE_BETA: "1" }
+          : {}),
+        ...(existsSync("../../work/japanese-reader/enable-local")
+          ? { NEXT_PUBLIC_KOREAN_BETA: "1", NEXT_PUBLIC_JAPANESE_BETA: "1" }
+          : {}),
+      },
     };
   }
   return nextConfig;

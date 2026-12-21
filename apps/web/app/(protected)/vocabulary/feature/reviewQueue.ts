@@ -1,7 +1,8 @@
+import { enabledLanguages } from "../../../../types/languageOrder";
 import type { LibraryGlossaryItem } from "../../library/feature/types/glossaryItem";
 import type { GlossaryContextTokenSlice } from "../../documents/feature/types/glossaryItem";
 
-type ReviewMode = "multipleChoice" | "contextualRecall" | "fillBlank" | "reverseRecall";
+type ReviewMode = "listeningRecall" | "multipleChoice" | "contextualRecall" | "fillBlank" | "reverseRecall";
 
 export function canMask({ words, highlightedLocalWordIds: ids }: GlossaryContextTokenSlice) {
   return ids.length > 0 && ids.every(i => Number.isInteger(i) && words[i]?.trim());
@@ -30,23 +31,36 @@ export function shuffledAnswers(item: LibraryGlossaryItem, blank = false) {
   return answers;
 }
 
+const spokenLanguages = new Set<string>(enabledLanguages("listeningRecall"));
+
+export function canListen(item: LibraryGlossaryItem) {
+  const form = item.definition.form.trim();
+  // Arabic also needs a verified reading at display time.
+  return !!form && spokenLanguages.has(item.tgtLang) &&
+    (item.tgtLang !== "ar" || !/\s/u.test(form));
+}
+
 // Draw without replacement so even short sessions include a mix of prompts.
 export function createReviewQueue(items: LibraryGlossaryItem[]) {
-  const modes: ReviewMode[] = [];
-  const withChoices: ReviewMode[] = [];
-  const withoutBlanks: ReviewMode[] = [];
+  const bags = new Map<string, ReviewMode[]>();
   return items.map(item => {
     const d = item.definition;
     if (!d.gloss.trim()) return { item, mode: "contextualRecall" as const };
     const eligible = canMask(d.contextAlignment.sentence.tgt);
     const choice = eligible && hasChoices(d.gloss.trim(), item.reviewChoices);
-    const bag = choice ? withChoices : eligible ? modes : withoutBlanks;
+    const blank = hasChoices(blankAnswer(item), item.blankChoices);
+    const listening = canListen(item);
+    const key = `${choice}-${blank}-${listening}`;
+    const bag = bags.get(key) ?? [];
+    bags.set(key, bag);
     if (!bag.length) {
       bag.push("contextualRecall", "reverseRecall");
+      if (listening) bag.push("listeningRecall");
       if (choice) bag.push("multipleChoice");
-      if (eligible) bag.push("fillBlank");
+      if (blank) bag.push("fillBlank");
     }
     const [mode] = bag.splice(Math.floor(Math.random() * bag.length), 1);
-    return { item, mode, answers: mode === "multipleChoice" ? shuffledAnswers(item) : undefined };
+    return { item, mode, answers: mode === "multipleChoice" || mode === "fillBlank"
+      ? shuffledAnswers(item, mode === "fillBlank") : undefined };
   });
 }

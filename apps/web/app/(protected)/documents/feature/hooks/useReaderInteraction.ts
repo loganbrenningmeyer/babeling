@@ -1,7 +1,7 @@
 "use client";
 
-import { readerUnit } from "../lib/readerUnit";
-import { useCallback, useMemo, useState } from "react";
+import { readerHover } from "../lib/readerHover";
+import { useCallback, useMemo } from "react";
 
 import type { ReaderSession } from "../types/readerSession";
 import type { DefineEntry, ExplainEntry } from "../components/Annotate/AnnotateCard";
@@ -11,6 +11,7 @@ import { useSourceRevealNav } from "./useSourceRevealNav";
 
 export type ReaderInteraction = {
   // Source / target highlighting
+  hover: ReturnType<typeof readerHover>;
   sourceHighlightIndices: number[];
   targetHighlightIndices: number[];
   selectedIndex: number | null;
@@ -86,12 +87,8 @@ export function useReaderInteraction({
   // -------------------------
   // Hover state
   // -------------------------
-  const [hoveredSourceIndex, setHoveredSourceIndex] = useState<number | null>(
-    null
-  );
-  const [hoveredTargetIndex, setHoveredTargetIndex] = useState<number | null>(
-    null
-  );
+  const alignment = session?.alignment;
+  const hover = useMemo(() => readerHover(alignment, isSwapped), [alignment, isSwapped]);
 
   // -------------------------
   // Source reveal navigation state
@@ -139,46 +136,14 @@ export function useReaderInteraction({
   });
 
   // -------------------------
-  // Derived active indices for highlighting
-  // -------------------------
-  const sourceHighlightIndices = useMemo(() => {
-    if (hoveredSourceIndex !== null) return readerUnit(session?.alignment, true, isSwapped, hoveredSourceIndex);
-    if (!session || hoveredTargetIndex === null) return [];
-    const links = isSwapped ? session.alignment.align.srcToTgt : session.alignment.align.tgtToSrc;
-    return links[hoveredTargetIndex] ?? [];
-  }, [session, isSwapped, hoveredTargetIndex, hoveredSourceIndex]);
-
-  const targetHighlightIndices = useMemo(() => {
-    if (hoveredTargetIndex !== null) return readerUnit(session?.alignment, false, isSwapped, hoveredTargetIndex);
-    if (!session || hoveredSourceIndex === null) return [];
-    const links = isSwapped ? session.alignment.align.tgtToSrc : session.alignment.align.srcToTgt;
-    return links[hoveredSourceIndex] ?? [];
-  }, [session, isSwapped, hoveredTargetIndex, hoveredSourceIndex]);
-
-  const onSourceHover = useCallback(
-    (idx: number | null) => {
-      if (idx !== null) setHoveredTargetIndex(null);
-      setHoveredSourceIndex(idx);
-    },
-    []
-  );
-
-  const onTargetHover = useCallback(
-    (idx: number | null) => {
-      if (idx !== null) setHoveredSourceIndex(null);
-      setHoveredTargetIndex(idx);
-    },
-    []
-  );
-
   return {
-    // Source / target highlighting
-    sourceHighlightIndices,
-    targetHighlightIndices,
+    hover,
+    sourceHighlightIndices: [],
+    targetHighlightIndices: [],
     selectedIndex: pop.lockedTargetIndex,
     selectedSourceIndices: pop.lockedSourceIndices,
-    onSourceHover,
-    onTargetHover,
+    onSourceHover: hover.onSourceHover,
+    onTargetHover: hover.onTargetHover,
     
     // Annotation Popover
     onTargetWordClick: pop.onTargetWordClick,

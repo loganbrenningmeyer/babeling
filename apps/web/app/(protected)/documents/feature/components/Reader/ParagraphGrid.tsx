@@ -18,6 +18,7 @@ import type { ObserveDefinitionPassage } from "../HoverText/useSpokenPassage";
 import type { ObservePronunciation } from "@/app/hooks/usePronunciation";
 import type { BlurMode } from "../../types/blur";
 import type { LoadedDocumentImage, SavedPageBlock } from "../../types/document";
+import type { ReaderHover } from "../../lib/readerHover";
 import type { ReaderSession } from "../../types/readerSession";
 import layout from "./ReaderLayout.module.css";
 import { TypingIndicator } from "./PassageLoading";
@@ -49,6 +50,7 @@ type ParagraphGridProps = {
 
   // Highlight + hover
   previewBlur: boolean;
+  hover?: ReaderHover;
   sourceHighlightIndices: number[];
   targetHighlightIndices: number[];
   sourceHighlightClassName: string;
@@ -250,6 +252,7 @@ export function ParagraphGrid({
   blurredSource,
   setBlurredSource,
   previewBlur,
+  hover,
   sourceHighlightIndices,
   targetHighlightIndices,
   sourceHighlightClassName,
@@ -307,8 +310,8 @@ export function ParagraphGrid({
     if (translation) {
       for (const p of translation.paragraphs) {
         paragraphs.set(p.parId, {
-          original: p.sentences.map(s => s.source).join(" "),
-          translated: p.sentences.map(s => s.target.trim()).join(" "),
+          original: p.sentences.map((s, i) => s.source + (i + 1 < p.sentences.length ? s.sourceGap ?? " " : "")).join(""),
+          translated: p.sentences.map(s => s.target.trim()).join((isSwapped ? passageLanguages?.reference : passageLanguages?.study) === "ja" ? "" : " "),
         });
       }
     } else {
@@ -319,16 +322,34 @@ export function ParagraphGrid({
       });
     }
     return paragraphs;
-  }, [alignment, translation, sourceText, pageBlocks]);
+  }, [alignment, translation, sourceText, pageBlocks, isSwapped, passageLanguages]);
 
-  const orderedParIds = useMemo(
-    () => alignment ? buildOrderedParIds(alignment) : Array.from(preview.keys()),
-    [alignment, preview]
+  const alignedIds = useMemo(
+    () => alignment ? buildOrderedParIds(alignment) : [],
+    [alignment]
   );
+  const orderedParIds = useMemo(() => alignment ? alignedIds : Array.from(preview.keys()), [alignment, alignedIds, preview]);
   const tgtParToWordIds = useMemo(
     () => alignment ? buildTgtParToWordIds(alignment) : {},
     [alignment]
   );
+  // Keep paragraph arrays stable across pointer moves so HoverText can reuse
+  // its token presentation, punctuation clusters and annotation measurements.
+  const paragraphSlices = useMemo(() => {
+    const slices = new Map<number, { srcSlice: TextSlice; tgtSlice: TextSlice }>();
+    if (!alignment) return slices;
+    const { src, tgt } = alignment;
+    for (const id of alignedIds) {
+      const srcSlice = sliceWordsSpaces(src.words, src.spaces, src.parToWordIds[id]);
+      if (!srcSlice) continue;
+      const tgtSlice = sliceWordsSpaces(tgt.words, tgt.spaces, tgtParToWordIds[id]) ?? emptyTextSlice();
+      // The grid supplies the paragraph gap.
+      srcSlice.spaces = stripTrailingParagraphBreak(srcSlice.spaces);
+      tgtSlice.spaces = stripTrailingParagraphBreak(tgtSlice.spaces);
+      slices.set(id, { srcSlice, tgtSlice });
+    }
+    return slices;
+  }, [alignment, alignedIds, tgtParToWordIds]);
   const imageIds = useMemo(
     () => new Set(documentImages.map((image) => image.id)),
     [documentImages]
@@ -475,26 +496,9 @@ export function ParagraphGrid({
           let study: React.ReactNode;
           let help: React.ReactNode;
           if (session) {
-            const srcIdxs = session.alignment.src.parToWordIds[row.parId];
-            const srcSlice = sliceWordsSpaces(
-              session.alignment.src.words,
-              session.alignment.src.spaces,
-              srcIdxs
-            );
-
-            if (!srcSlice) return null;
-
-            // The grid row provides the paragraph gap / strip the stored break to avoid doubling it
-            srcSlice.spaces = stripTrailingParagraphBreak(srcSlice.spaces);
-
-            const tgtSlice =
-              sliceWordsSpaces(
-                session.alignment.tgt.words,
-                session.alignment.tgt.spaces,
-                tgtParToWordIds[row.parId]
-              ) ?? emptyTextSlice();
-
-            tgtSlice.spaces = stripTrailingParagraphBreak(tgtSlice.spaces);
+            const slices = paragraphSlices.get(row.parId);
+            if (!slices) return null;
+            const { srcSlice, tgtSlice } = slices;
 
             // Pick the blur maps and slices together so a swap keeps word IDs tied to the right pane.
             const sourceBlock = isSwapped
@@ -519,6 +523,7 @@ export function ParagraphGrid({
                   sentIds: (isSwapped ? session.alignment.src : session.alignment.tgt).sentIds,
                   onPlay: (text, observe, index) => onListen(text, observe, "study", row.parId, index),
                 } : undefined}
+                hoverPane={tap ? undefined : hover?.target}
                 onHover={onTargetHover}
                 highlightClassName={targetHighlightClassName}
                 selectedIndices={selectedIndex === null ? [] : studyUnit(selectedIndex)}
@@ -549,6 +554,7 @@ export function ParagraphGrid({
                   sentIds: sourceBlock.sentIds,
                   onPlay: (text, observe, index) => onListen(text, observe, "help", row.parId, index),
                 } : undefined}
+                hoverPane={tap ? undefined : hover?.source}
                 onHover={onSourceHover}
                 selectableSpaces={arabicPair}
                 wordLanguage={passageLanguages?.reference}

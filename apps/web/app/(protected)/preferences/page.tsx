@@ -14,7 +14,7 @@ import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { isReaderFont, readerFontGroups, readerFonts } from "@/lib/reader-font";
-import { ARABIC_BETA, TEXT_LANGS } from "@/types/langs";
+import { TEXT_LANGS } from "@/types/langs";
 
 type Option = { value: string; label: string; disabled?: boolean; display?: ReactNode };
 type OptionGroup = { heading: string; options: Option[] };
@@ -37,7 +37,7 @@ function PreferenceField({ id, label, description, value, groups, disabled, onCh
       <Select disabled={disabled} onValueChange={onChange} value={value}>
         <SelectTrigger id={id} aria-labelledby={id + "-label " + id + "-value"} aria-describedby={id + "-description"}
           className="w-full cursor-pointer rounded-none border-border-strong bg-background shadow-none hover:[&_:is([data-choice],[data-language-name])]:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-index-blue focus-visible:ring-0 dark:bg-background dark:hover:bg-background data-[state=open]:[&>svg]:rotate-180">
-          <SelectValue id={id + "-value"} />
+          <SelectValue id={id + "-value"} placeholder={label} />
         </SelectTrigger>
         <SelectContent align="end" position="popper" collisionPadding={12} className="font-sans">
           {groups.map(({ heading, options }) => (
@@ -74,13 +74,11 @@ export default function PreferencesPage() {
   const m = useMessages();
   const p = m.preferences;
   const resolvedUiLang = toUiLang(uiLang);
-  const languageOptions = (other: string | null) => [
-    { value: "none", label: p.noPreference },
-    ...TEXT_LANGS.map(code => ({
+  const languageOptions = (other: string | null) =>
+    TEXT_LANGS.map(code => ({
       value: code, label: m.langs[code], disabled: code === other,
       display: <LanguageOptionLabel catalogStyle code={code} label={m.langs[code]} />,
-    })),
-  ];
+    }));
   const themes = [
     { value: "system", label: p.themeSystem, icon: Monitor },
     { value: "light", label: p.themeLight, icon: Sun },
@@ -106,11 +104,11 @@ export default function PreferencesPage() {
         <header className={layout.masthead}><h1 className="type-page-title">{m.nav.preferences}</h1></header>
         <PreferenceSection title={p.languageDefaultsTitle}>
           <PreferenceField id="preferred-src-lang" label={m.browse.reference} description={setupCopy[resolvedUiLang].referenceHint}
-            value={srcLang === "ar" && !ARABIC_BETA ? "none" : srcLang ?? "none"} disabled={loading} groups={[{ heading: m.browse.reference, options: languageOptions(tgtLang) }]}
-            onChange={value => setSrcLang(value === "none" ? null : value)} />
+            value={TEXT_LANGS.find(code => code === srcLang) ?? ""} disabled={loading} groups={[{ heading: m.browse.reference, options: languageOptions(tgtLang) }]}
+            onChange={setSrcLang} />
           <PreferenceField id="preferred-tgt-lang" label={m.browse.readingLanguage} description={setupCopy[resolvedUiLang].readingHint}
-            value={tgtLang === "ar" && !ARABIC_BETA ? "none" : tgtLang ?? "none"} disabled={loading} groups={[{ heading: m.browse.readingLanguage, options: languageOptions(srcLang) }]}
-            onChange={value => setTgtLang(value === "none" ? null : value)} />
+            value={TEXT_LANGS.find(code => code === tgtLang) ?? ""} disabled={loading} groups={[{ heading: m.browse.readingLanguage, options: languageOptions(srcLang) }]}
+            onChange={setTgtLang} />
           <PreferenceField id="preferred-ui-lang" label={p.interfaceLanguageLabel} description={p.interfaceLanguageDescription}
             value={resolvedUiLang} disabled={loading} onChange={setUiLang}
             groups={[{ heading: p.interfaceLanguageLabel, options: getUiLangsMap(resolvedUiLang).map(lang => ({ value: lang.code, label: lang.label, display: <bdi lang={lang.code}>{messages[lang.code].langs[lang.code]}</bdi> })) }]} />

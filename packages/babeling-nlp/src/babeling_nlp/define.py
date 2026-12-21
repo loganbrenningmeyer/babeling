@@ -63,7 +63,7 @@ def selection_candidates(form: str, words: list[str], lang: str) -> list[dict]:
 
 
 def lookup_candidates(
-    cur: Cursor, word: str, lang: str, max_senses: int | None = None
+    cur: Cursor, word: str, lang: str, max_senses: int | None = None, *, reference: str | None = None
 ) -> list[dict]:
     key = word.lower()
     if cur.execute("PRAGMA user_version").fetchone()[0] != 3:
@@ -80,8 +80,9 @@ def lookup_candidates(
     rows = cur.execute(
         f"""SELECT lemma,spelling,pos,gloss_lang,source_id,ipa,senses_json
             FROM dict_entries WHERE lang=? AND lemma IN ({",".join("?" for _ in lemmas)})
+            AND (gloss_lang = ? OR (? IS NULL AND gloss_lang NOT IN ('ko','ja','pt')))
             ORDER BY lemma,pos,gloss_lang,source_id""",
-        [lang, *lemmas],
+        [lang, *lemmas, reference, reference],
     ).fetchall()
     matched = {base for base, _, pos, *_ in rows if (base, pos) in links}
     entries = []

@@ -98,3 +98,45 @@ class ArabicPassageTest(unittest.TestCase):
         with self.assertRaises(HTTPException) as error:
             pronounce(PronounceRequest(text="قرأ سامي.", tgt_lang="ar"))
         self.assertEqual(error.exception.status_code, 403)
+
+
+class StockVoiceTest(unittest.TestCase):
+    @patch("api.routes.pronounce.config.JAPANESE_BETA", True)
+    @patch("api.routes.pronounce.config.KOREAN_BETA", True)
+    @patch("api.routes.pronounce.SPEECHIFY_API_KEY", "test")
+    @patch("api.routes.pronounce.request_audio")
+    def test_original_words_and_passages(self, request):
+        from api.routes.pronounce import SPEECH_URL
+
+        for code, locale, voice, word, passage in [
+            ("ja", "ja-JP", "saku", "雨", "今日は雨です。"),
+            ("ko", "ko-KR", "da-on", "학교", "학교에 갑니다."),
+        ]:
+            for text in (word, passage):
+                with self.subTest(text=text):
+                    request.reset_mock()
+                    marks = [{"word": text, "start": 0, "end": 1}]
+                    request.return_value = (b"mp3", marks)
+                    result = pronounce(PronounceRequest(
+                        text=text, tgt_lang=code, headword=text == word,
+                        include_word_timings=text == passage,
+                    ))
+                    request.assert_called_once_with(SPEECH_URL, {
+                        "input": text, "model": "simba-3.5", "voice_id": voice,
+                        "language": locale, "output_format": "mp3_24000_64",
+                    }, None, "")
+                    if text == word:
+                        self.assertEqual(result.body, b"mp3")
+                    else:
+                        self.assertEqual(result["wordTimings"], marks)
+
+    @patch("api.routes.pronounce.request_audio")
+    def test_disabled_beta_blocks_synthesis(self, request):
+        from fastapi import HTTPException
+
+        for code, flag in [("ja", "JAPANESE_BETA"), ("ko", "KOREAN_BETA")]:
+            with patch("api.routes.pronounce.config." + flag, False):
+                with self.assertRaises(HTTPException) as error:
+                    pronounce(PronounceRequest(text="test", tgt_lang=code))
+                self.assertEqual(error.exception.status_code, 403)
+        request.assert_not_called()

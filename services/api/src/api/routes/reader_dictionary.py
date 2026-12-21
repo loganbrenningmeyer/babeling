@@ -4,18 +4,20 @@ import sqlite3
 from contextlib import closing
 from functools import cache
 
-from babeling_nlp import arabic_lookup, arabic_pronunciation, define, preview_ranking
+from babeling_nlp import arabic_lookup, arabic_pronunciation, define, japanese_lookup, korean_lookup, preview_ranking
 from babeling_nlp.annotation import dictionary_sense_key
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from api.database.auth import get_current_clerk_user_id
-from api.routes.arabic import check_arabic_pair
+from api.config import PERSONAL_ONLY
+from api.languages_generated import MORPHOLOGY_LANGS, SEGMENTERS
+from api.routes.reading_languages import check_pair
 
 router = APIRouter(
     prefix="/reader-dictionary", dependencies=[Depends(get_current_clerk_user_id)]
 )
-SUPPORTED = {"en", "fr", "es", "de", "it"}
+SUPPORTED = {code for code, engine in SEGMENTERS.items() if engine == "spacy"}
 
 
 class PreviewPane(BaseModel):
@@ -33,8 +35,8 @@ class PreviewPage(BaseModel):
 @router.post("")
 def reader_preview(page: PreviewPage, lang: str, reference: str):
     """Look up each spelling once, then rank each occurrence in context."""
-    if "ar" in (lang, reference):
-        check_arabic_pair(lang, reference)
+    if {lang, reference} & PERSONAL_ONLY:
+        check_pair(lang, reference)
     elif lang not in SUPPORTED or reference not in SUPPORTED:
         raise HTTPException(422, "Unsupported language")
     for pane in (page.study, page.translation):
@@ -61,7 +63,27 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
         for i, ids in page.links.items()
     ):
         raise HTTPException(422, "Invalid preview links")
-    study = preview_ranking.tag(lang, page.study.words, page.study.spaces)
+    morphology_pair = not {lang, reference}.isdisjoint(MORPHOLOGY_LANGS)
+    morphology = {}
+    if lang == "ja":
+        analyses = japanese_lookup.analyze(page.study.words, page.study.spaces)
+        study = [a.tag for a in analyses]
+        morphology = {i: {"lemma": a.lemma, "reading": a.reading, "parts": []}
+                      for i,a in enumerate(analyses) if a.lemma}
+    elif lang == "ko":
+        analyses = korean_lookup.analyze(page.study.words, page.study.spaces)
+        study = [item.tag for item in analyses]
+        morphology = {i: {"lemma": item.lemma, "parts": item.parts}
+                      for i, item in enumerate(analyses) if item.lemma}
+    else:
+        study = preview_ranking.tag(lang, page.study.words, page.study.spaces)
+        if lang in MORPHOLOGY_LANGS:
+            # spaCy analyzes the supplied tokens without changing reader indices.
+            morphology = {
+                i: {"lemma": tag[1], "parts": []}
+                for i, tag in enumerate(study)
+                if tag[1] and any(c.isalpha() for c in page.study.words[i])
+            }
     translation = preview_ranking.tag(
         reference, page.translation.words, page.translation.spaces
     )
@@ -77,7 +99,10 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
 
         @cache
         def candidates(word):
-            entries = define.lookup_candidates(cur, word.replace("’", "'"), lang, 10)
+            entries = define.lookup_candidates(
+                cur, word.replace("’", "'"), lang, 10,
+                reference=reference if morphology_pair else None,
+            )
             # Leave missing translations to the contextual explanation. Native
             # entries still supply the annotation model with pronunciation evidence.
             matches = [entry for entry in entries if entry["gloss_lang"] == reference]
@@ -93,8 +118,9 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
                 (page.translation.words[j], *translation[j][:2])
                 for j in sorted(page.links.get(i, []))
             ]
-            entries = candidates(form)
-            if lang == "ar":
+            entries = (korean_lookup.candidates(candidates, form, lang, tag)
+                       if morphology_pair else candidates(form))
+            if lang == "ar" and not morphology_pair:
                 keys = list(arabic_lookup.keys(form))
                 entries = [
                     dict(e, arabic_surface=True) for k in keys for e in candidates(k)
@@ -106,7 +132,7 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
                                 dict(e, requires_alignment=True)
                                 for e in candidates(stem)
                             )
-            elif reference == "ar" and tag[0]:
+            elif reference == "ar" and tag[0] and not morphology_pair:
                 # Sparse Arabic-edition entries may only cover an unrelated
                 # homograph (noun "saw" for the past tense of "see").
                 compatible = preview_ranking.POS.get(tag[0])
@@ -134,6 +160,7 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
             return result
 
         return {
+            **({"morphology": morphology} if lang in MORPHOLOGY_LANGS else {}),
             "words": {
                 i: preview(i, define.reader_word(word, lang), study[i])
                 for i, word in enumerate(page.study.words)

@@ -1,5 +1,6 @@
 "use client";
 
+import { compareLanguages } from "@/types/languageOrder";
 import { timedFetch } from "../../../lib/timedFetch";
 import { recoveryCopy } from "@/app/i18n/recovery";
 import { HeaderActions } from "@/components/mobile/AccountSheet";
@@ -77,9 +78,8 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
   const numbers = new Intl.NumberFormat(locale);
   const genreLabels: Readonly<Record<string, string>> = copy.genres;
   const genreLabel = (genre: string) => genreLabels[genre] ?? genre;
-  const compareLanguageNames = (a: string, b: string) => languageName(a).localeCompare(languageName(b), locale);
-  const editionSlots = [...TRANSLATION_LANGS].sort(compareLanguageNames);
-  const languages = [...new Set(books.map(book => book.original))].sort(compareLanguageNames);
+  const editionSlots = TRANSLATION_LANGS;
+  const languages = [...new Set(books.map(book => book.original))].sort(compareLanguages);
   const [active, setActive] = useState<string[]>(restored?.active ?? []);
   const selectedInDisplayOrder = languages.filter(code => active.includes(code));
   const selectedLanguageNames = languageList.format(selectedInDisplayOrder.map(languageName));

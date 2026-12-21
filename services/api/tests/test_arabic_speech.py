@@ -79,6 +79,7 @@ class SpeechTest(unittest.TestCase):
 
     @patch.object(speech, "SPEECHIFY_API_KEY", "test")
     @patch.object(speech, "request_audio", return_value=(b"audio", []))
+    @patch.object(config, "PORTUGUESE_BETA", True)
     def test_partner_audio(self, request):
         for lang, prefix in speech.WORD_PREFIXES.items():
             response = speech.pronounce(PronounceRequest(text="test", tgt_lang=lang))

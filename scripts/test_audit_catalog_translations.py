@@ -6,7 +6,7 @@ from audit_catalog_translations import LANG, scan
 
 class TranslationAuditTest(unittest.TestCase):
     def test_all_directions_accept_plain_text(self):
-        words = dict(en='Hello.', de='Hallo.', it='Ciao.', fr='Bonjour.', es='Hola.')
+        words = dict(ar='مرحبا.', ja='こんにちは。', ko='안녕하세요.', en='Hello.', de='Hallo.', it='Ciao.', fr='Bonjour.', es='Hola.')
         for a, b in permutations(LANG, 2):
             self.assertEqual(list(scan([words[a]], [words[b]], a, b)), [])
 

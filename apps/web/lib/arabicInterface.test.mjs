@@ -31,7 +31,7 @@ for (const enabled of [true, false]) {
   });
 }
 
-test("Arabic messages have the same keys and placeholders as English", async t => {
+test("Arabic and Brazilian Portuguese messages have the same keys and placeholders as English", async t => {
   const { messages } = await load(t, true).import("../app/i18n/messages.ts");
   function compare(en, ar, path) {
     assert.equal(typeof ar, typeof en, path);
@@ -45,6 +45,7 @@ test("Arabic messages have the same keys and placeholders as English", async t =
     }
   }
   compare(messages.en, messages.ar, "messages");
+  compare(messages.en, messages.pt, "messages.pt");
 });
 
 test("Arabic setup samples play and keep reciprocal links with every partner", async t => {

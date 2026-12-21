@@ -88,18 +88,41 @@ class EpubReuploadTests(unittest.TestCase):
         self.assertEqual(upload(".ttf").document_id, result.document_id)
 
     def test_arabic_epub_and_txt_import_translation_and_reopen(self):
-        from api.routes.library import get_library_documents
+        self._check_personal_import(
+            "ar", "ar-EG", "rtl", "api.config.ARABIC_BETA", "it",
+            "رسالة قصيرة", ("البداية", "النهاية"),
+            "كَتَبَ سامي رسالةً قصيرةً في ٢٠٢٤.", "هل قرأت كتاب Babeling؟",
+        )
 
-        first = "كَتَبَ سامي رسالةً قصيرةً في ٢٠٢٤."
-        last = "هل قرأت كتاب Babeling؟"
+    def test_korean_epub_and_txt_import_and_reopen_with_arabic(self):
+        with patch("api.config.ARABIC_BETA", True):
+            self._check_personal_import(
+                "ko", "ko-KR", "ltr", "api.config.KOREAN_BETA", "ar",
+                "짧은 이야기", ("시작", "끝"),
+                "「책을 읽었어요？」라고 물었다.", "KTX가 서울역에 도착했다.",
+            )
+
+    def test_japanese_import(self):
+        self._check_personal_import(
+            "ja", "ja-JP", "ltr", "api.config.JAPANESE_BETA", "en",
+            "短い話", ("第一章", "終章"), "東京で本を読んだ。", "「本当？」と聞いた。",
+        )
+
+    def _check_personal_import(self, lang, locale, direction, flag, partner,
+                               book_title, titles, first, last):
+        from api.routes.library import get_library_documents
+        from api.routes.documents import DocumentStudyDirection, save_study_direction
+
         book = epub.EpubBook()
-        book.set_title("رسالة قصيرة")
-        book.set_language("ar-EG")
-        book.set_direction("rtl")
+        book.set_title(book_title)
+        book.set_language(locale)
+        book.set_direction(direction)
         chapters = []
-        for name, title, text in [("z", "البداية", first), ("a", "النهاية", last)]:
-            chapter = epub.EpubHtml(title=title, file_name=f"{name}.xhtml", lang="ar")
-            chapter.content = f'<div dir="rtl"><h1>{title}</h1><p>{text}</p></div>'
+        for name, title, text in [("z", titles[0], first), ("a", titles[1], last)]:
+            chapter = epub.EpubHtml(title=title, file_name=f"{name}.xhtml", lang=lang)
+            if lang == "ja":
+                text = text.replace("東京","<ruby>東京<rp>(</rp><rt>とうきょう</rt><rp>)</rp></ruby>")
+            chapter.content = f'<div dir="{direction}"><h1>{title}</h1><p>{text}</p></div>'
             book.add_item(chapter)
             chapters.append(chapter)
         book.add_item(epub.EpubNcx())
@@ -111,31 +134,34 @@ class EpubReuploadTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 def upload():
                     file = UploadFile(BytesIO(data), filename=f"test.{kind.upper()}")
-                    return create_document_with_file("رسالة قصيرة", "ar", file, self.db, self.user)
+                    return create_document_with_file(book_title, lang, file, self.db, self.user)
 
-                with patch("api.config.ARABIC_BETA", False), self.assertRaises(HTTPException) as error:
+                with patch(flag, False), self.assertRaises(HTTPException) as error:
                     upload()
                 self.assertEqual(error.exception.status_code, 403)
 
-                with patch("api.config.ARABIC_BETA", True):
+                with patch(flag, True):
                     result = upload()
                     self.assertEqual(upload().document_id, result.document_id)
                     doc = self.db.get(Document, result.document_id)
-                    self.assertEqual((doc.src_lang, doc.source_kind), ("ar", kind))
+                    self.assertEqual((doc.src_lang, doc.source_kind), (lang, kind))
                     self.assertLess(doc.src_text.index(first), doc.src_text.index(last))
                     if kind == "epub":
-                        self.assertEqual(doc.source_file_language, "ar-EG")
+                        self.assertEqual(doc.source_file_language, locale)
                         self.assertEqual(doc.total_pages, 2)
-                    progress = SaveReadProgressRequest(document_id=doc.id, tgt_lang="it", current_page_number=doc.total_pages)
+                    progress = SaveReadProgressRequest(document_id=doc.id, tgt_lang=partner, current_page_number=doc.total_pages)
                     save_read_progress(progress, self.db, self.user)
+                    save_study_direction(doc.id, DocumentStudyDirection(
+                        tgt_lang=partner, study_original=True), self.db, self.user)
 
-                with patch("api.config.ARABIC_BETA", False):
-                    self.assertEqual(load_document(doc.id, self.db, self.user).src_lang, "ar")
+                with patch(flag, False):
+                    self.assertEqual(load_document(doc.id, self.db, self.user).src_lang, lang)
                     save_read_progress(progress, self.db, self.user)
                     library = get_library_documents(self.db, self.user, preview=True)
                     item = next(d for d in library.documents if d.id == doc.id)
                     self.assertEqual(item.source_kind, kind)
                     self.assertEqual(item.bookmarks[0].page, doc.total_pages)
+                    self.assertTrue(item.bookmarks[0].study_original)
                     with self.assertRaises(HTTPException) as error:
                         save_read_progress(progress.model_copy(update={"tgt_lang": "es"}), self.db, self.user)
                     self.assertEqual(error.exception.status_code, 403)

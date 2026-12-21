@@ -1,0 +1,1 @@
+ghcr.io/loganbrenningmeyer/babeling-pronunciation@sha256:66dfcf9af290cbead502cfe9cf85a98e7a550c0563e294c0af430672c3afda9c

@@ -1,20 +1,23 @@
 "use client";
 
 import { partOfSpeech } from "./VocabularyCard";
-import { useVocabularyReading } from "../useVocabularyReading";
+import { useVocabularyReadingStatus } from "../useVocabularyReading";
 
 import styles from "../../../Collections.module.css";
 import { useVocabularyPartners } from "../useVocabularyPartners";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
-import { playbackSpeeds, type PlaybackSpeed } from "@/app/hooks/usePlaybackSpeed";
-import { usePronunciation } from "@/app/hooks/usePronunciation";
+import { useSpokenPassage } from "../../../documents/feature/components/HoverText/useSpokenPassage";
+import type { GlossaryContextTokenSlice } from "../../../documents/feature/types/glossaryItem";
+import { usePronunciation, type LocalClip } from "@/app/hooks/usePronunciation";
 import { getLangLabel } from "@/app/i18n/messages";
 import { ExampleText } from "@/app/components/ExampleTranslations";
 import ReactMarkdown from "react-markdown";
+import { spellingDifference } from "../dictation";
+import { DictationInput } from "./DictationInput";
 import { BlankSentence } from "./BlankSentence";
 import type { VocabularyMeaning } from "../meanings";
-import { blankAnswer, hasChoices, canMask, createReviewQueue, shuffledAnswers } from "../reviewQueue";
+import { blankAnswer, canMask, createReviewQueue, shuffledAnswers } from "../reviewQueue";
 import { VocabularyExamples } from "./VocabularyExamples";
 import { BookOpenCheck, ChevronDown, Sparkle, X } from "lucide-react";
 import { splitAnnotationExample } from "@/lib/annotationExample";
@@ -35,19 +38,16 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-type ReviewQuestion = ReturnType<typeof createReviewQueue>[number] | {
-  item: LibraryGlossaryItem;
-  mode: "listeningRecall";
-};
+type ReviewQuestion = ReturnType<typeof createReviewQueue>[number];
 
 type ReviewProps = {
   items: LibraryGlossaryItem[];
-  listeningDemoClips?: Record<string, string>;
+  listeningDemoClips?: Record<string, LocalClip>;
 };
 
 export function VocabularyReview({ items, listeningDemoClips }: {
   items: VocabularyMeaning[];
-  listeningDemoClips?: Record<string, string>;
+  listeningDemoClips?: Record<string, LocalClip>;
 }) {
   const m = useMessages();
   const nextActionRef = useRef<HTMLButtonElement>(null);
@@ -79,15 +79,10 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
   const m = useMessages();
   const copy = m.vocabulary.review;
   const answerLetters = useUserPreferences().uiLang === "ar" ? "أبجد" : "ABCD";
-  const [listeningSpeed, setListeningSpeed] = useState<PlaybackSpeed>(1);
-  const audio = usePronunciation(listeningDemoClips
-    ? text => listeningDemoClips[text] ? { url: listeningDemoClips[text] } : undefined
-    : undefined, listeningDemoClips ? listeningSpeed : undefined);
-  const audioLabels = m.reader.annotationCard;
   const [queue, setQueue] = useState<ReviewQuestion[]>(() => listeningDemoClips
-    ? items.map(item => ({ item, mode: "listeningRecall" as const }))
+    ? items.map(item => ({ item, mode: "listeningRecall" as const, answers: undefined }))
     : createReviewQueue(items));
-  const [hintChoices, setHintChoices] = useState<string[] | null>(null);
+  const [draft, setDraft] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [expanded, setExpanded] = useState<"examples" | "hint" | null>(null);
@@ -106,13 +101,14 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
   const lemma = item?.definition.lemma?.trim() || expression;
   const word = mode === "reverseRecall" ? lemma
     : mode === "fillBlank" && item ? blankAnswer(item) || expression : expression;
-  const sound = useVocabularyReading(item, word);
+  const audio = usePronunciation(listeningDemoClips
+    ? text => listeningDemoClips[text]
+    : undefined, mode === "listeningRecall" ? 1 : undefined);
+  const audioLabels = m.reader.annotationCard;
+  const { sound, pending } = useVocabularyReadingStatus(item, word);
+  const listening = mode === "listeningRecall" && !audio.error && (item.tgtLang !== "ar" || pending || !!sound);
   const partners = useVocabularyPartners(revealed ? item : undefined);
   const completedCount = items.length - queue.length;
-
-  useLayoutEffect(() => {
-    if (hintChoices && !revealed) nextActionRef.current?.focus();
-  }, [hintChoices, revealed, nextActionRef]);
 
   useLayoutEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
@@ -165,10 +161,10 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
 
     function advance() {
       focusNext.current = true;
-      const retry = queue[0].mode === "multipleChoice"
-        ? { ...queue[0], answers: shuffledAnswers(item) } : queue[0];
+      const retry = mode === "multipleChoice" || mode === "fillBlank"
+        ? { ...queue[0], answers: shuffledAnswers(item, mode === "fillBlank") } : queue[0];
       setQueue(remaining => again ? [...remaining.slice(1), retry] : remaining.slice(1));
-      setHintChoices(null);
+      setDraft("");
       setSelected(null);
       setExpanded(null);
       setRevealed(false);
@@ -234,7 +230,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
       <div ref={cardRef} className={`relative z-10 flex max-h-[min(85dvh,44rem)] flex-col border border-border bg-card shadow-lg ${item ? "overflow-hidden" : "overflow-y-auto"}`}>
         {item && <header className="shrink-0 border-b border-border bg-subtle px-4 py-3 sm:px-6">
           <div className="flex items-center justify-between gap-3 font-mono text-xs">
-            <span>{copy[mode]}</span>
+            <span>{mode === "listeningRecall" && !listening ? copy.contextualRecall : copy[mode]}</span>
             <div className="flex shrink-0 items-center gap-3">
               <span dir="ltr" className="whitespace-nowrap rounded-sm bg-card px-1 py-0.5">{completedCount + 1} / {items.length}</span>
               <div className="border-s border-border-strong ps-2">
@@ -305,22 +301,22 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
     </button>;
   }
 
-  const answers = queue[0].mode === "multipleChoice" ? queue[0].answers : hintChoices;
+  const answers = queue[0].answers;
   const reverse = mode === "reverseRecall";
   const cloze = mode === "fillBlank";
   const answerKey = cloze ? blankAnswer(item) : d.gloss.trim();
-  const canShowChoices = cloze && hasChoices(answerKey, item.blankChoices);
   const choiceLanguage = cloze ? readingLanguage : item.srcLang;
-  const correct = selected === answerKey;
-  const feedbackPanel = !selected ? "bg-index-blue/15"
+  const dictation = mode === "listeningRecall";
+  const difference = dictation && selected ? spellingDifference(selected, expression) : null;
+  const correct = dictation ? selected !== null && !difference : selected === answerKey;
+  const feedbackPanel = !selected || ((cloze || dictation) && !correct) ? "bg-index-blue/15"
     : correct ? "bg-emerald-100 dark:bg-emerald-950" : "bg-red-100 dark:bg-red-950";
   const language = getLangLabel(readingLanguage, m.langs);
-  const listening = mode === "listeningRecall" && (readingLanguage !== "ar" || !!sound);
   const title = listening ? copy.listeningPrompt
     : reverse ? copy.reversePrompt.replace("{language}", language)
     : cloze ? copy.blankPrompt
     : passage.highlightedLocalWordIds.length > 1 ? copy.expressionPrompt : copy.prompt;
-  const wordFirst = cloze || reverse || !d.gloss.trim();
+  const wordFirst = dictation || cloze || reverse || !d.gloss.trim();
   const pos = partOfSpeech(item);
   const largeText = "text-[clamp(1.6875rem,1.03125rem_+_1.5vw,2.4375rem)] leading-none font-bold tracking-tight";
   const smallText = "text-[1.5rem] leading-none font-semibold text-muted-foreground";
@@ -345,6 +341,15 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
         <div className={`${feedbackPanel} px-4 py-4 sm:px-5 sm:py-5`}>
           {selected && <p id="choice-result" className="mb-3 text-sm font-semibold">
             {correct ? <span className="text-emerald-900 dark:text-emerald-200">✓ {copy.correctChoice}</span>
+              : difference ? <>
+                {copy.youTyped}<span className="mx-2">·</span>
+                <bdi lang={readingLanguage} className="break-words font-serif text-lg">
+                  {difference.typed.map((letter, index) => difference.wrong.has(index)
+                    ? <mark key={index} className="bg-red-200 text-red-950 dark:bg-red-900 dark:text-red-100">{letter}</mark>
+                    : letter)}
+                </bdi>
+              </>
+              : cloze ? copy.originalAnswer
               : <span className="text-red-900 dark:text-red-200">✗ {copy.incorrectChoice} · <s dir="auto" lang={choiceLanguage}>{selected}</s></span>}
           </p>}
           <h3 id="review-meaning" className="sr-only">{copy.meaning}</h3>
@@ -380,9 +385,17 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
         <p dir="auto" lang={item.srcLang} className="break-words font-serif text-3xl font-semibold">{d.gloss}</p>
         {reverse && pos && <p className="mt-1 text-sm italic text-muted-foreground">{pos}</p>}
       </div>}
-      {listening && !revealed && !audio.error ? (
-        <ListeningPrompt sound={sound} audio={audio} setSpeed={setListeningSpeed} readingLanguage={readingLanguage} expression={expression}
-          contextText={contextText} playRef={nextActionRef} />
+      {listening && !revealed ? (
+        <form id="dictation" className="space-y-4" onSubmit={event => {
+          event.preventDefault();
+          if (!draft.trim() || transitioning) return;
+          setSelected(draft.trim());
+          reveal();
+        }}>
+          <ListeningPrompt pending={pending || transitioning} sound={sound} audio={audio} passage={passage} readingLanguage={readingLanguage} expression={expression}
+            contextText={contextText} playRef={nextActionRef} />
+          <DictationInput language={readingLanguage} label={copy.listeningPrompt} value={draft} onChange={setDraft} />
+        </form>
       ) : reverse && !revealed ? <>
         {referenceSentence && <div className="bg-index-blue/10">
           <ReviewDisclosure id="review-hint" label={copy.hint} expanded={expanded === "hint"}
@@ -427,13 +440,15 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
         {audio.error === "busy" ? m.reader.listen.busy : m.reader.listen.unavailable}
       </p>}
     </div>
-    {(!answers || revealed || cloze) && <footer className={footer}>
-      {!revealed && canShowChoices && !hintChoices && <button type="button" className={secondary}
-        disabled={transitioning} aria-controls="review-choices"
-        onClick={() => setHintChoices(shuffledAnswers(item, true))}>{copy.showChoices}</button>}
+    {(!answers || revealed) && <footer className={footer}>
       {revealed ? <><button className={secondary} onClick={() => rate(true)}>{copy.again}</button>
         <button className={primary} onClick={() => rate(false)}>{copy.gotIt}</button></>
-        : <button ref={hintChoices || (listening && !audio.error) ? undefined : nextActionRef} className={primary} aria-disabled={transitioning} aria-controls="review-answer" onClick={reveal}>{reverse || cloze ? copy.showAnswer : copy.show}</button>}
+        : listening ? <>
+          <button type="button" className={secondary} onClick={reveal}>{copy.showAnswer}</button>
+          <button type="submit" form="dictation" disabled={!draft.trim() || transitioning}
+            className={`${primary} disabled:cursor-default disabled:opacity-50`}>{copy.checkAnswer}</button>
+        </>
+        : <button ref={nextActionRef} className={primary} aria-disabled={transitioning} aria-controls="review-answer" onClick={reveal}>{reverse ? copy.showAnswer : copy.show}</button>}
     </footer>}
   </>);
 }
@@ -465,10 +480,11 @@ function ReviewDisclosure({ id, label, tone = "blue", expanded, onToggle, childr
   </div>;
 }
 
-function ListeningPrompt({ sound, audio, setSpeed, readingLanguage, expression, contextText, playRef }: {
-  sound?: ReturnType<typeof useVocabularyReading>;
+function ListeningPrompt({ pending, sound, audio, passage, readingLanguage, expression, contextText, playRef }: {
+  sound?: ReturnType<typeof useVocabularyReadingStatus>["sound"];
   audio: ReturnType<typeof usePronunciation>;
-  setSpeed: (speed: PlaybackSpeed) => void;
+  pending: boolean;
+  passage: GlossaryContextTokenSlice;
   readingLanguage: string;
   expression: string;
   contextText: string;
@@ -478,43 +494,63 @@ function ListeningPrompt({ sound, audio, setSpeed, readingLanguage, expression, 
   const copy = m.vocabulary.review;
   const language = getLangLabel(readingLanguage, m.langs);
   const readingColors = getLangColors(readingLanguage);
-  const { activeKey, stop, play } = audio;
+  const { activeKey, stop, play, playing } = audio;
+  const { spoken, observePassage } = useSpokenPassage();
+  const [showContext, setShowContext] = useState(false);
+  const wordPlays = useRef(0);
+  const prompted = useRef(false);
+  useEffect(() => {
+    if (pending || prompted.current) return;
+    // Defer until the card is mounted so Strict Mode cleanup cancels the first attempt.
+    const timer = window.setTimeout(() => {
+      prompted.current = true;
+      void play(expression, readingLanguage, undefined, "word", 1, true, sound, { autoplay: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [pending, play, expression, readingLanguage, sound]);
+
+  // Count playback starts, excluding cancelled requests and taps to stop.
+  useEffect(() => {
+    if (playing && activeKey === "word") wordPlays.current++;
+  }, [playing, activeKey]);
 
   function toggle(key: "word" | "context") {
+    if (pending) return;
+    prompted.current = true;
     if (activeKey === key) return stop();
-    const text = key === "context" ? contextText : expression;
-    void play(text, readingLanguage, undefined, key, undefined, key === "word", key === "word" ? sound : undefined);
+    if (key === "word") {
+      const slower = wordPlays.current >= 2;
+      void play(expression, readingLanguage, undefined, key, slower ? 0.75 : 1, true, sound);
+      return;
+    }
+    setShowContext(true);
+    const tokens = passage.words.map((text, i) => ({ text, start: i, end: i }));
+    void play(contextText, readingLanguage, canMask(passage) ? observePassage(tokens) : undefined, key, 1);
   }
 
   return (
     <div className={`border-s-2 ps-3 ${readingColors?.border}`}>
       <p className={`mb-3 font-mono text-xs uppercase tracking-wide ${readingColors?.text}`}>{language}</p>
-      <div className="inline-flex max-w-full items-stretch border border-index-blue/30 bg-index-blue/5">
-        <button type="button" ref={playRef} aria-pressed={activeKey === "word"}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <button type="button" ref={playRef} aria-disabled={pending} aria-busy={pending} aria-pressed={activeKey === "word"}
           aria-label={m.reader.listen.toggle}
           title={activeKey === "word" ? m.reader.annotationCard.stopPronunciation : m.reader.listen.toggle}
           className="grid size-12 shrink-0 cursor-pointer place-items-center bg-index-blue text-primary-foreground hover:bg-index-blue/90 focus-visible:outline-2 focus-visible:-outline-offset-4 sm:size-14"
           onClick={() => toggle("word")}>
           <PronunciationIcon className="size-6 sm:size-7" active={activeKey === "word"} />
         </button>
-        <div className="relative flex shrink-0 border-l border-index-blue/25 text-index-blue">
-          <select aria-label={m.reader.listen.speed} value={audio.speed}
-            className="w-24 cursor-pointer appearance-none bg-transparent ps-3 pe-7 text-center font-mono text-sm font-semibold tabular-nums hover:bg-index-blue/5 focus-visible:outline-2 focus-visible:-outline-offset-2"
-            onChange={event => {
-              const rate = playbackSpeeds.find(value => value === Number(event.target.value));
-              if (rate) setSpeed(rate);
-            }}>
-            {playbackSpeeds.map(rate => <option className="bg-card text-foreground" key={rate} value={rate}>{rate}×</option>)}
-          </select>
-          <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 end-2 size-4 -translate-y-1/2" />
-        </div>
+        {contextText && <button type="button" disabled={pending} aria-pressed={activeKey === "context"}
+          className="flex min-h-11 cursor-pointer items-center gap-2 font-mono text-sm font-semibold text-index-blue underline-offset-4 hover:underline focus-visible:outline-2"
+          onClick={() => toggle("context")}>
+          <PronunciationIcon active={activeKey === "context"} />
+          {copy.hearInContext}
+        </button>}
       </div>
-      <button type="button" aria-pressed={activeKey === "context"}
-        className="mt-3 flex min-h-10 cursor-pointer items-center gap-2 font-mono text-sm font-semibold text-index-blue underline-offset-4 hover:underline focus-visible:outline-2"
-        onClick={() => toggle("context")}>
-        <PronunciationIcon active={activeKey === "context"} />
-        {copy.hearInContext}
-      </button>
+      {showContext && canMask(passage) && (
+        <div dir="auto" lang={readingLanguage} className="mt-4 border-t border-border pt-3 font-serif text-[22px] leading-relaxed break-words">
+          <BlankSentence slice={passage} label={copy.blank} cue={spoken?.cue} />
+        </div>
+      )}
     </div>
   );
 }

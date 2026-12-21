@@ -15,17 +15,17 @@ import type { UiLang } from "@/app/i18n/locales";
 import { messages } from "@/app/i18n/messages";
 import { ScopeControl } from "@/components/ScopeControl/ScopeControl";
 import { ReaderFontPreviewProvider } from "@/components/UserPreferencesProvider";
-import { LANG_COLOR_BY_CODE } from "@/types/langs";
+import { LANG_COLOR_BY_CODE, type TextLang } from "@/types/langs";
 
 import { setupCopy } from "./copy";
 import { sampleAnnotation } from "./sampleAnnotations";
-import { makeSampleSession, sampleAudioClip, sampleBook, sampleText } from "./sampleReader";
+import { type SampleLang, hasInteractiveSample, makeSampleSession, sampleAudioClip, sampleBook, sampleText } from "./sampleReader";
 import styles from "./ReadingSetupPreview.module.css";
 
-type PreviewProps = { reading: UiLang; reference: UiLang | ""; locale: UiLang };
+type PreviewProps = { reading: TextLang; reference: TextLang | ""; locale: UiLang };
 
 function PaneHeading({ code, label, locale, icon: Icon, tool }: {
-  code: UiLang | "";
+  code: TextLang | "";
   label: string;
   locale: UiLang;
   icon: LucideIcon;
@@ -54,7 +54,7 @@ function PreviewHeadings({ reading, reference, locale, readingTool, referenceToo
   );
 }
 
-function InteractivePreview({ reading, reference, locale }: PreviewProps & { reference: UiLang }) {
+function InteractivePreview({ reading, reference, locale }: PreviewProps & { reading: SampleLang; reference: SampleLang }) {
   const [session] = useState(() => makeSampleSession(reading, reference));
   const [hovered, setHovered] = useState<{ pane: "reference" | "reading"; index: number } | null>(null);
   const [selected, setSelected] = useState<{ index: number; anchor: HTMLElement } | null>(null);
@@ -178,7 +178,7 @@ export function SampleReaderPreview({ reading, reference, locale }: PreviewProps
             <p className="mt-1 text-xs text-muted-foreground">{sampleBook.author}</p>
           </div>
         </header>
-        {reference ? (
+        {reference && hasInteractiveSample(reading) && hasInteractiveSample(reference) ? (
           <ReaderFontPreviewProvider uiLang={locale}>
             <InteractivePreview key={`${reading}/${reference}`} reading={reading} reference={reference} locale={locale} />
           </ReaderFontPreviewProvider>
@@ -187,7 +187,9 @@ export function SampleReaderPreview({ reading, reference, locale }: PreviewProps
             <PreviewHeadings reading={reading} reference={reference} locale={locale} />
             <div className={styles.emptyPreview} dir="ltr">
               <p dir="auto" lang={reading} className={`${styles.passage} font-serif`}>{sampleText(reading)}</p>
-              <p dir="auto" className={styles.previewHint}>{setupCopy[locale].chooseReference}</p>
+              {reference
+                ? <p dir="auto" lang={reference} className={`${styles.passage} font-serif`}>{sampleText(reference)}</p>
+                : <p dir="auto" className={styles.previewHint}>{setupCopy[locale].chooseReference}</p>}
             </div>
           </div>
         )}

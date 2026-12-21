@@ -103,6 +103,13 @@
 }
 
 .annotatedPassage { position: relative; }
+.annotatedPassage [data-note-gap]::after {
+  content: "";
+  display: inline-block;
+  vertical-align: top;
+  width: 0;
+  height: calc(1lh + var(--note-height, 0px));
+}
 .annotatedPassage [data-after-note] {
   position: relative;
   top: var(--note-height, 0px);

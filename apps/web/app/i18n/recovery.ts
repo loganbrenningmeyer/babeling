@@ -13,6 +13,17 @@ const en = {
 };
 export const recovery: Record<UiLang, typeof en> = {
   en,
+  pt: {
+    crash: "Não foi possível carregar esta página.", missing: "Esta página está indisponível.",
+    catalog: "Não foi possível carregar o catálogo.", book: "Não foi possível carregar esta página do livro.",
+    retry: "Tentar novamente", browse: "Explorar", home: "Início",
+    progress: "Sua posição de leitura ainda não foi sincronizada.", local: "Este dispositivo não consegue salvar sua posição de leitura.",
+    settings: "Não foi possível sincronizar as configurações. Verifique sua conexão e tente novamente.",
+    logout: "Não foi possível sair. Tente novamente.", library: "Não foi possível verificar se o livro está salvo.",
+    pdf: "Imagens do PDF indisponíveis.", large: "Este arquivo é grande demais.", invalid: "Verifique o formato e o conteúdo do arquivo.",
+    uncertain: "Envio não confirmado. Confira sua biblioteca antes de tentar novamente.", download: "Não foi possível baixar este livro.",
+    cancel: "Cancelar", busy: "Muitas solicitações. Tente novamente em instantes.",
+  },
   ar: {
     crash: "تعذر تحميل هذه الصفحة.", missing: "هذه الصفحة غير متاحة.",
     catalog: "تعذر تحميل الفهرس.", book: "تعذر تحميل هذه الصفحة من الكتاب.",

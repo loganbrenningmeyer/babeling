@@ -1,0 +1,70 @@
+# Generated from config/languages.json by scripts/generate_languages.py. Do not edit.
+LANGS = {'en': 'English',
+ 'es': 'Spanish',
+ 'fr': 'French',
+ 'de': 'German',
+ 'it': 'Italian',
+ 'ja': 'Japanese',
+ 'ko': 'Korean',
+ 'ar': 'Modern Standard Arabic',
+ 'pt': 'Brazilian Portuguese'}
+BETA_FLAGS = {'ja': 'JAPANESE', 'ko': 'KOREAN', 'ar': 'ARABIC', 'pt': 'PORTUGUESE'}
+IMPORT_KINDS = {'en': ('txt', 'epub', 'pdf'),
+ 'es': ('txt', 'epub', 'pdf'),
+ 'fr': ('txt', 'epub', 'pdf'),
+ 'de': ('txt', 'epub', 'pdf'),
+ 'it': ('txt', 'epub', 'pdf'),
+ 'ja': ('txt', 'epub'),
+ 'ko': ('txt', 'epub'),
+ 'ar': ('txt', 'epub'),
+ 'pt': ('txt', 'epub')}
+CATALOG_BUILD_LANGS = {'en': 'English',
+ 'es': 'Spanish',
+ 'fr': 'French',
+ 'de': 'German',
+ 'it': 'Italian',
+ 'ja': 'Japanese',
+ 'ko': 'Korean',
+ 'ar': 'Modern Standard Arabic'}
+CATALOG_LANGS = ('en', 'es', 'fr', 'de', 'it')
+BETA_WORKER_LANGS = ('ja', 'ko', 'pt')
+MORPHOLOGY_LANGS = ('ja', 'ko', 'pt')
+SPEECHIFY_VOICES = {'en': ('en-US', 'geffen_32'),
+ 'es': ('es-ES', 'vega'),
+ 'fr': ('fr-FR', 'isabelle-agent'),
+ 'de': ('de-DE', 'henrik-agent'),
+ 'it': ('it-IT', 'benedetta-agent'),
+ 'ja': ('ja-JP', 'saku'),
+ 'ko': ('ko-KR', 'da-on'),
+ 'ar': ('ar-AE', 'aseel'),
+ 'pt': ('pt-BR', 'bruna')}
+SPEECH_MODELS = {'en': 'simba-3.0',
+ 'es': 'simba-3.0',
+ 'fr': 'simba-3.0',
+ 'de': 'simba-3.0',
+ 'it': 'simba-3.0',
+ 'ja': 'simba-3.5',
+ 'ko': 'simba-3.5',
+ 'ar': 'simba-3.5',
+ 'pt': 'simba-3.0'}
+WORD_PREFIXES = {'en': 'The word: ',
+ 'es': 'La palabra: ',
+ 'fr': 'Le mot : ',
+ 'de': 'Das Wort: ',
+ 'it': 'La parola: ',
+ 'pt': 'A palavra: '}
+SPACY_MODELS = ('en_core_web_sm',
+ 'es_core_news_sm',
+ 'fr_core_news_sm',
+ 'de_core_news_sm',
+ 'it_core_news_sm',
+ 'pt_core_news_sm')
+SEGMENTERS = {'en': 'spacy',
+ 'es': 'spacy',
+ 'fr': 'spacy',
+ 'de': 'spacy',
+ 'it': 'spacy',
+ 'ja': 'japanese',
+ 'ko': 'korean',
+ 'ar': 'arabic',
+ 'pt': 'spacy'}

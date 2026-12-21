@@ -1,3 +1,4 @@
+import { supportsLanguage } from "@/types/languageOrder";
 import { FormulaWord } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 import { clusterLines, firstLineStyle, renderLines, tokenPresentation, runStyle, indentStyle } from "../Reader/epubDisplay";
 import type { EpubDisplay } from "../../types/document";
@@ -9,8 +10,9 @@ import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { readerFonts } from "@/lib/reader-font";
 import { cn } from "@/lib/utils";
 
+import type { HoverPane } from "../../lib/readerHover";
 import type { BlurMode } from "../../types/blur";
-import { buildClusters } from "@/lib/textClusters";
+import { buildClusters, type Cluster } from "@/lib/textClusters";
 
 import { ListenText, type ListenSelection } from "./ListenText";
 import { useSpokenPassage, type ObserveDefinitionPassage } from "./useSpokenPassage";
@@ -42,6 +44,7 @@ type HoverTextProps = {
   previewSentence?: number;
   showUnitFocus?: boolean;
   activeUnitIndex?: number | null;
+  hoverPane?: HoverPane;
   highlightIndices?: number[];
   selectedIndices?: number[];
   revealHighlighted?: boolean;
@@ -80,6 +83,13 @@ function blurIndexAtPointer(event: React.MouseEvent<HTMLElement>) {
   return nearest;
 }
 
+function canJoin(clusters: Cluster[], position: number) {
+  const c = clusters[position];
+  return !c.afterWord && !clusters[position + 1]?.beforeWord && !/[\r\n]/.test(c.afterSpace);
+}
+
+const hoverStyle = "data-[reader-hover]:bg-index-blue/[0.14] dark:data-[reader-hover]:bg-index-blue/20";
+
 export function HoverText({
   display, align, paragraphIndent, originalWords,
   words,
@@ -90,6 +100,7 @@ export function HoverText({
   previewSentence,
   showUnitFocus,
   activeUnitIndex,
+  hoverPane,
   highlightIndices = [],
   selectedIndices = [],
   revealHighlighted = false,
@@ -119,6 +130,50 @@ export function HoverText({
   const lines = useMemo(() => clusterLines(clusters, presentation), [clusters, presentation]);
   const passage = useRef<HTMLDivElement>(null);
   const annotationSlot = useRef<HTMLDivElement>(null);
+  // Resolve alignment indices once, including clitics inside a visual word.
+  // Hover owns only data-reader-hover. React owns selection and playback.
+  const hoverEnabled = !!hoverPane && !listen && !spoken;
+  // Reapply hover when the definition moves so selection keeps priority.
+  const selectedKey = selectedIndices.join(",");
+  useLayoutEffect(() => {
+    const root = passage.current;
+    if (!root || !hoverEnabled || !hoverPane) return;
+    const nodes = root.querySelectorAll<HTMLElement>("[data-hover-cluster]");
+    const positions = new Map<number, number>();
+    clusters.forEach((cluster, position) => {
+      for (let i = cluster.start; i <= cluster.end; i++) {
+        if (/[\p{L}\p{N}]/u.test(words[i])) positions.set(indexOffset + i, position);
+      }
+    });
+    const marked: Element[] = [];
+    function clear() {
+      for (const node of marked) node.removeAttribute("data-reader-hover");
+      marked.length = 0;
+    }
+    function mark(node: Element) {
+      node.setAttribute("data-reader-hover", "");
+      marked.push(node);
+    }
+    const unsubscribe = hoverPane.subscribe(indices => {
+      clear();
+      const active = new Set<number>();
+      for (const index of indices) {
+        const position = positions.get(index);
+        if (position === undefined) continue;
+        const word = nodes[position]?.querySelector("[data-reader-word]");
+        if (!word || word.hasAttribute("data-held-word")) continue;
+        active.add(position);
+        mark(word);
+      }
+      for (const position of active) {
+        if (active.has(position + 1) && canJoin(clusters, position)) {
+          mark(nodes[position].lastElementChild!);
+        }
+      }
+    });
+    return () => { unsubscribe(); clear(); };
+  }, [hoverEnabled, hoverPane, clusters, words, indexOffset, lines, selectedKey]);
+
   const selectedWord = selectedIndices[0];
   const selectedCluster = clusters.findIndex(c => indexOffset + c.anchorLocalIndex === selectedWord);
   const hasNote = Boolean(annotation);
@@ -132,6 +187,33 @@ export function HoverText({
     const tokens = Array.from(root.querySelectorAll<HTMLElement>("[data-hover-cluster]"));
     const selected = tokens[selectedCluster]?.firstElementChild as HTMLElement | null;
     if (!selected) return;
+
+    // A zero-width inline box extends just the selected Japanese line.
+    // Keep the per-token offsets for PDF artwork and formatted verse.
+    if (wordLanguage === "ja" && !lines && !root.closest("[data-pdf-column]")) {
+      const placeNote = () => {
+        const bounds = column.getBoundingClientRect();
+        const origin = root.getBoundingClientRect();
+        const line = selected.getBoundingClientRect();
+        slot.style.left = (bounds.left - origin.left) + "px";
+        slot.style.width = bounds.width + "px";
+        slot.style.top = (line.bottom - origin.top) + "px";
+        selected.style.setProperty("--note-height", slot.getBoundingClientRect().height + "px");
+      };
+      slot.style.position = "absolute";
+      selected.setAttribute("data-note-gap", "");
+      placeNote();
+      const observer = new ResizeObserver(placeNote);
+      for (const element of [root, column, slot]) observer.observe(element);
+      document.fonts.addEventListener("loadingdone", placeNote);
+      return () => {
+        observer.disconnect();
+        document.fonts.removeEventListener("loadingdone", placeNote);
+        selected.removeAttribute("data-note-gap");
+        selected.style.removeProperty("--note-height");
+        for (const key of ["left", "width", "top", "position"]) slot.style.removeProperty(key);
+      };
+    }
 
     const place = () => {
       // Read the original line positions even when switching words or resizing.
@@ -166,7 +248,7 @@ export function HoverText({
       root.style.removeProperty("--note-height");
       tokens.forEach(token => token.removeAttribute("data-after-note"));
     };
-  }, [hasNote, selectedCluster, readerFont, listen, words.length, indexOffset, paragraphIndent, lines]);
+  }, [wordLanguage, hasNote, selectedCluster, readerFont, listen, words.length, indexOffset, paragraphIndent, lines]);
 
   // Toggle blur/unblur (initially all blurred source)
   const [internalBlurred, internalSetBlurred] = useState<Set<number>>(() =>
@@ -238,7 +320,9 @@ export function HoverText({
   // -------------------------
   // (source): blur / (target): explain
   // -------------------------
-  const rtl = wordLanguage === "ar";
+  const rtl = uiDirection(wordLanguage ?? "") === "rtl";
+  // Keep one tap target even when an unspaced Korean passage wraps across lines.
+  const atomicWord = !supportsLanguage("inlineWords", wordLanguage);
   const handleClick = (i: number, e: React.MouseEvent) => {
     if (selectableSpaces && window.getSelection()?.isCollapsed === false) return;
     // If blur is enabled, click toggles blur
@@ -253,23 +337,16 @@ export function HoverText({
     });
   };
 
-  function renderSpace(space: string) {
-    if (!space) return null;
-
-    // Split on newlines and insert <br/>
-    const parts = space.split("\n");
-
-    // If there are no newlines, just render the string
-    if (parts.length === 1) return parts[0];
-
-    const out: React.ReactNode[] = [];
-    for (let k = 0; k < parts.length; k++) {
-      if (k > 0) out.push(<br key={`br-${k}`} />);
-      // Render the chunk after each newline (could be indentation spaces)
-      if (parts[k].length > 0) out.push(parts[k]);
-    }
-    return out;
-  }
+  // Keep token handlers stable while allowing clicks to use the latest
+  // selection, blur mode and passage callbacks after each commit.
+  const handlers = useRef({ handleClick, onHover });
+  useLayoutEffect(() => {
+    handlers.current = { handleClick, onHover };
+  });
+  const events = useMemo(() => ({
+    click: (index: number, event: React.MouseEvent) => handlers.current.handleClick(index, event),
+    hover: (index: number | null) => handlers.current.onHover?.(index),
+  }), []);
 
   const highlightSet = new Set(highlightIndices);
   const selectedSet = new Set(selectedIndices);
@@ -304,64 +381,22 @@ export function HoverText({
     const speaking = !!spoken && c.start >= spoken.start && c.end <= spoken.end;
     const markClass = marks[position];
     const joinNext = markClass && marks[position + 1] === markClass
-      && !c.afterWord && !clusters[position + 1]?.beforeWord && !/[\r\n]/.test(c.afterSpace);
+      && canJoin(clusters, position);
     const isBlurred = isConcealed(position);
-    const glyphClass = isBlurred ? cn(!rtl && "inline-block", layout.blurredText) : undefined;
     const previewWord = !isBlurred && isPreviewed(c.anchorLocalIndex);
     const previewSpace = !isBlurred && !isConcealed(position + 1) && position + 1 < clusters.length
       && isPreviewed(c.end) && isPreviewed(c.end + 1);
 
     return (
-      <span key={baseIndex} data-hover-cluster="" data-blur-index={areaBlur ? baseIndex : undefined} className="inline">
-        <span
-          data-epub-token=""
-          style={{ ...runStyle(presentation?.styles[c.anchorLocalIndex]), ...indentStyle(lines ? undefined : presentation?.indents[c.start]) }}
-          data-speaking={speaking || undefined}
-          data-study-sentence={sentenceIds?.[baseIndex]}
-          data-preview-underline={previewWord || undefined}
-          className={cn(!rtl && "inline-block", (sentenceIds || previewWord) && listenStyles.ink)}
-        >
-          {c.beforeWord && <span className={glyphClass}>{c.beforeWord}</span>}
-          {c.wordText && (
-            <span
-              data-study-index={onWordClick ? baseIndex : undefined}
-              lang={wordLanguage}
-              role={keyboardInteractive ? "button" : undefined}
-              tabIndex={keyboardInteractive ? 0 : undefined}
-              onFocus={keyboardInteractive ? () => onHover?.(baseIndex) : undefined}
-              onBlur={keyboardInteractive ? () => onHover?.(null) : undefined}
-              onKeyDown={keyboardInteractive ? event => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                event.currentTarget.click();
-              } : undefined}
-              data-held-word={markClass === selectionMark || undefined}
-              data-blur-word={areaBlur ? "" : undefined}
-              onPointerEnter={event => {
-                if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(baseIndex);
-              }}
-              onPointerLeave={event => {
-                if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) onHover?.(null);
-              }}
-              onMouseDown={onWordClick ? event => {
-                // The second click belongs to the definition toggle. Keep ordinary drag selection.
-                if (event.button === 0 && event.detail === 2) event.preventDefault();
-              } : undefined}
-              onClick={event => handleClick(baseIndex, event)}
-              className={cn("cursor-pointer touch-manipulation", showUnitFocus && !isBlurred && !listen && (activeUnitIndex === baseIndex ? "underline underline-offset-4" : "md:hover:underline focus-visible:underline underline-offset-4"), keyboardInteractive && "focus-visible:outline-2 focus-visible:outline-index-blue", markClass)}
-            >
-              <span className={glyphClass}>{c.wordText.includes("BBLMATH") ? <FormulaWord text={c.wordText} /> : c.wordText}</span>
-            </span>
-          )}
-          {c.afterWord && <span className={glyphClass}>{c.afterWord}</span>}
-        </span>
-
-        <span aria-hidden data-held-word={(joinNext && markClass === selectionMark) || undefined} data-speaking={(speaking && c.end < spoken.end) || undefined}
-          data-preview-underline={previewSpace || undefined}
-          className={cn(!selectableSpaces && "select-none", "whitespace-pre-wrap", (sentenceIds || previewSpace) && listenStyles.ink, joinNext && markClass)}>
-          {renderSpace(lines && presentation?.lineStarts?.has(c.end + 1) ? "" : c.afterSpace)}
-        </span>
-      </span>
+      <Token key={baseIndex} c={c} baseIndex={baseIndex} events={events}
+        presentation={presentation} lines={!!lines} atomicWord={atomicWord}
+        wordLanguage={wordLanguage} selectableSpaces={selectableSpaces}
+        sentenceId={sentenceIds?.[baseIndex]} hasSentences={!!sentenceIds}
+        onWordClick={!!onWordClick} keyboardInteractive={!!keyboardInteractive}
+        showUnitFocus={showUnitFocus} active={activeUnitIndex === baseIndex}
+        areaBlur={!!areaBlur} isBlurred={!!isBlurred} markClass={markClass} joinNext={!!joinNext}
+        previewWord={previewWord} previewSpace={previewSpace}
+        speaking={speaking} speakingSpace={speaking && c.end < spoken.end} />
     );
   });
   // The text line already contributes half its leading at the edge facing the card.
@@ -391,6 +426,8 @@ export function HoverText({
         readerFonts[readerFont].className,
         hasNote && layout.annotatedPassage,
         "whitespace-pre-wrap text-left",
+        wordLanguage === "ja" && "break-normal [overflow-wrap:anywhere]",
+        wordLanguage === "ko" && "break-keep [overflow-wrap:anywhere]",
         (paragraphIndent || lines) && layout.formattedText,
         areaBlur && "cursor-pointer",
         disabled ? "pointer-events-none" : "",  
@@ -405,3 +442,107 @@ export function HoverText({
     </div>
   )
 }
+
+function renderSpace(space: string) {
+  if (!space) return null;
+
+  // Split on newlines and insert <br/>
+  const parts = space.split("\n");
+
+  // If there are no newlines, just render the string
+  if (parts.length === 1) return parts[0];
+
+  const out: React.ReactNode[] = [];
+  for (let k = 0; k < parts.length; k++) {
+    if (k > 0) out.push(<br key={`br-${k}`} />);
+    // Render the chunk after each newline (could be indentation spaces)
+    if (parts[k].length > 0) out.push(parts[k]);
+  }
+  return out;
+}
+
+// A long unspaced paragraph can contain hundreds of interactive words.
+// Only rebuild the spans whose visible state changed.
+const Token = React.memo(function Token({
+  c, baseIndex, events, presentation, lines, atomicWord, wordLanguage, selectableSpaces,
+  sentenceId, hasSentences, onWordClick, keyboardInteractive, showUnitFocus, active,
+  areaBlur, isBlurred, markClass, joinNext, previewWord, previewSpace, speaking, speakingSpace,
+}: {
+  c: Cluster;
+  baseIndex: number;
+  events: { click: (index: number, event: React.MouseEvent) => void; hover: (index: number | null) => void };
+  presentation: ReturnType<typeof tokenPresentation>;
+  lines: boolean;
+  atomicWord: boolean;
+  wordLanguage?: string;
+  selectableSpaces: boolean;
+  sentenceId?: number;
+  hasSentences: boolean;
+  onWordClick: boolean;
+  keyboardInteractive: boolean;
+  showUnitFocus?: boolean;
+  active: boolean;
+  areaBlur: boolean;
+  isBlurred: boolean;
+  markClass: string;
+  joinNext: boolean;
+  previewWord: boolean;
+  previewSpace: boolean;
+  speaking: boolean;
+  speakingSpace: boolean;
+}) {
+  const glyphClass = isBlurred ? cn(atomicWord && "inline-block", layout.blurredText) : undefined;
+  return (
+    <span data-hover-cluster="" data-blur-index={areaBlur ? baseIndex : undefined} className="inline">
+      <span
+        data-epub-token=""
+        style={{ ...runStyle(presentation?.styles[c.anchorLocalIndex]), ...indentStyle(lines ? undefined : presentation?.indents[c.start]) }}
+        data-speaking={speaking || undefined}
+        data-study-sentence={sentenceId}
+        data-preview-underline={previewWord || undefined}
+        className={cn(atomicWord && "inline-block", (hasSentences || previewWord) && listenStyles.ink)}
+      >
+        {c.beforeWord && <span className={glyphClass}>{c.beforeWord}</span>}
+        {c.wordText && (
+          <span
+            data-reader-word=""
+            data-study-index={onWordClick ? baseIndex : undefined}
+            lang={wordLanguage}
+            role={keyboardInteractive ? "button" : undefined}
+            tabIndex={keyboardInteractive ? 0 : undefined}
+            onFocus={keyboardInteractive ? () => events.hover(baseIndex) : undefined}
+            onBlur={keyboardInteractive ? () => events.hover(null) : undefined}
+            onKeyDown={keyboardInteractive ? event => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              event.currentTarget.click();
+            } : undefined}
+            data-held-word={markClass === definitionSelectionClass || undefined}
+            data-blur-word={areaBlur ? "" : undefined}
+            onPointerEnter={event => {
+              if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) events.hover(baseIndex);
+            }}
+            onPointerLeave={event => {
+              if (event.pointerType === "mouse" && window.matchMedia("(width >= 48rem)").matches) events.hover(null);
+            }}
+            onMouseDown={onWordClick ? event => {
+              // The second click belongs to the definition toggle. Keep ordinary drag selection.
+              if (event.button === 0 && event.detail === 2) event.preventDefault();
+            } : undefined}
+            onClick={event => events.click(baseIndex, event)}
+            className={cn(hoverStyle, "cursor-pointer touch-manipulation", showUnitFocus && !isBlurred && (active ? "underline underline-offset-4" : "md:hover:underline focus-visible:underline underline-offset-4"), keyboardInteractive && "focus-visible:outline-2 focus-visible:outline-index-blue", markClass)}
+          >
+            <span className={glyphClass}>{c.wordText.includes("BBLMATH") ? <FormulaWord text={c.wordText} /> : c.wordText}</span>
+          </span>
+        )}
+        {c.afterWord && <span className={glyphClass}>{c.afterWord}</span>}
+      </span>
+
+      <span aria-hidden data-held-word={(joinNext && markClass === definitionSelectionClass) || undefined} data-speaking={(speakingSpace) || undefined}
+        data-preview-underline={previewSpace || undefined}
+        className={cn(hoverStyle, !selectableSpaces && "select-none", "whitespace-pre-wrap", (hasSentences || previewSpace) && listenStyles.ink, joinNext && markClass)}>
+        {renderSpace(lines && presentation?.lineStarts?.has(c.end + 1) ? "" : c.afterSpace)}
+      </span>
+    </span>
+  );
+});

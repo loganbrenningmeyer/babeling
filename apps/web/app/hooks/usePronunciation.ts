@@ -36,7 +36,7 @@ export type ArabicReading = {
 
 type PronunciationError = "busy" | "unavailable";
 
-type LocalClip = { url: string; timings?: WordTiming[] };
+export type LocalClip = { url: string; timings?: WordTiming[] };
 type ResolveLocalClip = (text: string, language?: string) => LocalClip | undefined;
 
 export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed?: PlaybackSpeed) {
@@ -80,7 +80,7 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
     setError(null);
   }, [cleanup]);
 
-  const play = useCallback(async (text: string, tgtLang?: string, observe?: ObservePronunciation, key?: string, fixedRate?: PlaybackSpeed, headword = false, reading?: ArabicReading) => {
+  const play = useCallback(async (text: string, tgtLang?: string, observe?: ObservePronunciation, key?: string, fixedRate?: PlaybackSpeed, headword = false, reading?: ArabicReading, options?: { autoplay?: boolean }) => {
     stop();
     const request = new AbortController();
     requestRef.current = request;
@@ -161,7 +161,13 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
       audio.onended = stop;
       audio.onerror = () => fail("unavailable");
       await audio.play();
-    } catch {
+    } catch (error) {
+      if (request.signal.aborted) return;
+      // A browser gesture requirement should leave the prompt available for manual play.
+      if (options?.autoplay && error instanceof DOMException && error.name === "NotAllowedError") {
+        stop();
+        return;
+      }
       fail("unavailable");
     }
   }, [localSpeed, resolveLocalClip, stop]);

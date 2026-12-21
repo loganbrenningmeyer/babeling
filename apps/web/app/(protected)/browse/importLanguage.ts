@@ -1,6 +1,8 @@
-import { ARABIC_BETA, TRANSLATION_LANGS } from "@/types/langs";
+import { ARABIC_BETA, JAPANESE_BETA, KOREAN_BETA, type TextLang } from "@/types/langs";
+import { enabledLanguages } from "@/types/languageOrder";
 
-type Language = "ar" | (typeof TRANSLATION_LANGS)[number];
+const detectedLanguages = enabledLanguages("eld");
+type Language = TextLang;
 export type LanguageSuggestion = Promise<Language | undefined>;
 
 let worker: Worker | undefined;
@@ -11,7 +13,7 @@ function getWorker() {
   if (worker) return worker;
   const instance = new Worker(new URL("./importLanguage.worker.ts", import.meta.url), { type: "module", name: "import-language" });
   instance.onmessage = ({ data }: MessageEvent<{ id: number; language?: string }>) => {
-    pending.get(data.id)?.(TRANSLATION_LANGS.find(code => code === data.language));
+    pending.get(data.id)?.(detectedLanguages.find(code => code === data.language));
     pending.delete(data.id);
   };
   instance.onerror = event => {
@@ -54,9 +56,12 @@ async function readSample(input: File | string) {
 export async function detectImportLanguage(input: File | string): LanguageSuggestion {
   try {
     const sample = await readSample(input);
-    if (ARABIC_BETA && (typeof input === "string" || input.name.toLowerCase().endsWith(".txt"))) {
+    if ((JAPANESE_BETA || KOREAN_BETA || ARABIC_BETA) && (typeof input === "string" || input.name.toLowerCase().endsWith(".txt"))) {
       const letters = sample.match(/\p{L}/gu) ?? [];
-      if (letters.length >= 3 && letters.filter(c => /\p{Script=Arabic}/u.test(c)).length > letters.length / 2) return "ar";
+      if (JAPANESE_BETA && /[ぁ-ゖァ-ヺｦ-ﾝ]/u.test(sample)
+        && letters.filter(c => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u.test(c)).length > letters.length / 2) return "ja";
+      if (KOREAN_BETA && letters.length >= 2 && letters.filter(c => /\p{Script=Hangul}/u.test(c)).length > letters.length / 2) return "ko";
+      if (ARABIC_BETA && letters.length >= 3 && letters.filter(c => /\p{Script=Arabic}/u.test(c)).length > letters.length / 2) return "ar";
     }
     const instance = getWorker();
     const id = nextId++;

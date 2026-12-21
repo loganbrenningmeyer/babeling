@@ -72,7 +72,6 @@ export function ImportEbookPanel({
   const pageCount = Math.ceil(count / GUTENDEX_PAGE_SIZE);
   const locale = toUiLang(useUserPreferences().uiLang);
   const languageName = (code: string) => getLangLabel(code, langLabels);
-  const languages = [...TEXT_LANGS].sort((a, b) => languageName(a).localeCompare(languageName(b), locale));
   const pageLabel = useMessages().reader.general.page;
 
   return (
@@ -103,7 +102,7 @@ export function ImportEbookPanel({
           </button>
         </div>
         <div className={styles.filter}>
-          <FittingLanguageOptions label={msgs.language} languages={languages} selected={selectedLanguages}
+          <FittingLanguageOptions label={msgs.language} languages={TEXT_LANGS} selected={selectedLanguages}
             name={languageName} onToggle={toggleLanguage} />
         </div>
       </div>

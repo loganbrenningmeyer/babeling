@@ -1,5 +1,6 @@
 "use client";
 
+import { compareLanguages } from "@/types/languageOrder";
 import { recoveryCopy } from "@/app/i18n/recovery";
 import { timedFetch } from "@/lib/timedFetch";
 import { useState, useTransition } from "react";
@@ -61,14 +62,13 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
   const numbers = new Intl.NumberFormat(locale);
   const genreLabels: Readonly<Record<string, string>> = copy.genres;
   const genreLabel = (genre: string) => genreLabels[genre] ?? genre;
-  const compareLanguageNames = (a: string, b: string) => languageName(a).localeCompare(languageName(b), locale);
   const languages = [...new Set([
     ...books.flatMap(book => Object.keys(book.editions)),
-  ])].sort(compareLanguageNames);
+  ])].sort(compareLanguages);
   const [pair, setPair] = useState<{ reading: string; reference: string }>();
   const reading = pair?.reading ?? (languages.includes(prefs.tgtLang ?? "") ? prefs.tgtLang! :
     languages.includes("fr") && prefs.srcLang !== "fr" ? "fr" : languages.find(code => code !== prefs.srcLang) ?? languages[0]);
-  const references = [...new Set(books.flatMap(book => book.editions[reading]?.references ?? []))].sort(compareLanguageNames);
+  const references = [...new Set(books.flatMap(book => book.editions[reading]?.references ?? []))].sort(compareLanguages);
   const preferredReference = pair?.reference ?? (references.includes(prefs.srcLang ?? "") ? prefs.srcLang! : rankedLanguages(references)[0]);
   function changePair(next: string, reference: string) {
     const choices = [...new Set(books.flatMap(book => book.editions[next]?.references ?? []))];

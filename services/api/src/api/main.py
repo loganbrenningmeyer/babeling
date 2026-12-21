@@ -6,7 +6,10 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException
-from api.config import ARABIC_BETA, LOCAL_HTTPS
+from api.config import (
+    language_enabled, ARABIC_BETA, KOREAN_BETA, JAPANESE_BETA, LOCAL_HTTPS,
+    PORTUGUESE_BETA, PORTUGUESE_DICTIONARY,
+)
 from api.errors import error_response
 
 from babeling_nlp.preview_ranking import preload_pipelines
@@ -86,7 +89,7 @@ app.add_middleware(
 # -------------------------
 ensure_database_compatibility()
 # Finish before accepting traffic so a reader never races a background load.
-model_count, model_seconds = preload_pipelines()
+model_count, model_seconds = preload_pipelines(enabled=language_enabled)
 print(f"Preloaded {model_count} dictionary spaCy models in {model_seconds:.2f}s", flush=True)
 # The HTTPS development reader uses production auth but the checkout's dictionary.
 origin = os.environ["CORS_ORIGINS"]
@@ -95,7 +98,17 @@ local_api = not os.getenv("RAILWAY_ENVIRONMENT_ID")
 if local_api and (loopback or LOCAL_HTTPS):
     from babeling_nlp import define
 
-    local_dictionary = Path(__file__).resolve().parents[4] / "data/reader-local.sqlite"
+    root = Path(__file__).resolve().parents[4]
+    local_dictionary = root / "data/reader-local.sqlite"
+    if PORTUGUESE_BETA and PORTUGUESE_DICTIONARY.is_file():
+        # This snapshot includes all eight existing languages.
+        local_dictionary = PORTUGUESE_DICTIONARY
+    elif JAPANESE_BETA:
+        local_dictionary = root / "work/japanese-reader/definitions.sqlite"
+        if not local_dictionary.is_file():
+            raise RuntimeError("Missing local Japanese dictionary")
+    elif KOREAN_BETA:
+        local_dictionary = Path(os.environ.get("DEFINITIONS_DB_PATH", root / "work/korean-reader/definitions.sqlite"))
     if local_dictionary.is_file():
         define.DB_PATH = local_dictionary.resolve()
         print(f"Using local reader dictionary: {define.DB_PATH}", flush=True)

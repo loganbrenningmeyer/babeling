@@ -34,3 +34,7 @@ work/
 /services/api/build/
 !/apps/mobile/README.md
 /services/api/scripts/.db-open-*
+
+/outputs/audio-first/
+/outputs/audio-first-rehearsal/
+!/services/pronunciation/README.md

@@ -51,3 +51,53 @@ for (const enabled of [false, true]) {
     }
   });
 }
+
+test("pickers keep the same language order across beta settings and saved subsets", async t => {
+  const flags = ["JAPANESE", "KOREAN", "ARABIC", "PORTUGUESE"].map(name => "NEXT_PUBLIC_" + name + "_BETA");
+  for (const flag of flags) {
+    const original = process.env[flag];
+    t.after(() => {
+      if (original === undefined) delete process.env[flag];
+      else process.env[flag] = original;
+    });
+  }
+  const base = ["en", "es", "fr", "de", "it"];
+  const extras = ["ja", "ko", "ar", "pt"];
+  for (let mask = 0; mask < 16; mask++) {
+    flags.forEach((flag, index) => { process.env[flag] = mask & (1 << index) ? "1" : "0"; });
+    const jiti = createJiti(import.meta.url, {
+      alias: { "@": fileURLToPath(new URL("../", import.meta.url)) },
+      moduleCache: false,
+    });
+    const { TEXT_LANGS, TRANSLATION_LANGS } = await jiti.import("../types/langs.ts");
+    const { rankedLanguages } = await jiti.import("../app/(protected)/browse/readingLanguage.ts");
+    assert.deepEqual(TRANSLATION_LANGS, base);
+    assert.deepEqual(TEXT_LANGS, [...base, ...extras.filter((_, i) => mask & (1 << i))]);
+    assert.deepEqual(rankedLanguages(["ar", "fr", "ko", "es", "ja"]), ["es", "fr", "ja", "ko", "ar"]);
+    const { enabledLanguages } = await jiti.import("../types/languageOrder.ts");
+    const { importLanguageCode, importLanguages, readerTargetLanguage } = await jiti.import("./langs.ts");
+    const { contentCode } = await jiti.import("../types/langs.ts");
+    for (const feature of ["pdf", "catalog"]) assert.deepEqual(enabledLanguages(feature), base);
+    assert.deepEqual(enabledLanguages("eld"), mask & 8 ? [...base, "pt"] : base);
+    assert.deepEqual(enabledLanguages("interface"), [...base, ...(mask & 4 ? ["ar"] : []), ...(mask & 8 ? ["pt"] : [])]);
+    const { canListen } = await jiti.import("../app/(protected)/vocabulary/feature/reviewQueue.ts");
+    const { browserUiLanguage } = await jiti.import("../app/i18n/locales.ts");
+    assert.equal(browserUiLanguage("pt-BR,es;q=0.5"), mask & 8 ? "pt" : "es");
+    assert.equal(canListen({ tgtLang: "pt", definition: { form: "coração" } }), !!(mask & 8));
+    assert.equal(canListen({ tgtLang: "ar", definition: { form: "كتاب" } }), !!(mask & 4));
+    const active = [...base, ...extras.filter((_, i) => mask & (1 << i))];
+    for (const sourceKind of ["txt", "epub"]) {
+      assert.deepEqual(importLanguages(sourceKind), active);
+      for (const tag of ["pt-BR", "pt_PT", "por", "PT"]) {
+        assert.equal(importLanguageCode(tag, active), mask & 8 ? "pt" : undefined);
+        assert.equal(importLanguageCode(tag, importLanguages("pdf")), undefined);
+      }
+      for (const code of extras) {
+        assert.equal(contentCode(code), code);
+        assert.deepEqual(importLanguages(sourceKind, code), active.includes(code) ? active : []);
+        const saved = { sourceKind, srcLang: "en", originalLang: null, catalogBookId: null };
+        assert.equal(readerTargetLanguage(saved, code, null, null, false), code);
+      }
+    }
+  }
+});

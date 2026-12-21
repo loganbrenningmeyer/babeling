@@ -2,21 +2,16 @@ from bisect import bisect_left
 import re
 import spacy
 
-
-NLP_LANGS = {
-    "en": "en_core_web_sm",
-    "fr": "fr_core_news_sm",
-    "it": "it_core_news_sm",
-    "es": "es_core_news_sm",
-    "de": "de_core_news_sm"
-}
+from binaryalign.languages_generated import (
+    CLOSING_QUOTES as _CLOSING_QUOTES,
+    NLP_LANGS,
+    OPENING_MARKS as _OPENING_MARKS,
+)
 
 
 # Bound a dot run to a single line. Longer runs can be ornamental dividers.
 _DOT_RUN = re.compile(r"\.(?:[ \t\u00a0\u202f]*\.){2,}")
 _CONNECTOR = re.compile(r"(?<=[^\W\d_])[-‐‑](?=[^\W\d_])")
-_OPENING_MARKS = {"en": "“", "fr": "«—", "de": "„»", "es": "«¿¡—", "it": "«—"}
-_CLOSING_QUOTES = {"en": "”", "fr": "»", "de": "“«", "es": "»", "it": "»"}
 _INLINE_SPACE = " \t\u00a0\u202f"
 _ITALIAN_ELISION = re.compile(r"\bch(['’])(?=io\b)", re.IGNORECASE)
 

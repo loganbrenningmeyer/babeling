@@ -1,5 +1,6 @@
 "use client";
 
+import { supportsLanguage } from "@/types/languageOrder";
 import { useAuth } from "@clerk/nextjs";
 import { useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useBabelingApp } from "@/app/hooks/useBabelingApp";
@@ -10,6 +11,7 @@ import { ChevronDown, LoaderCircle, Volume2, VolumeOff, Opacity, ScanText, Panel
 
 import type { LoadedDocumentImage, SavedPage } from "../types/document";
 import type { TranslateResponse } from "../types/translate";
+import type { ReaderHover } from "../lib/readerHover";
 import type { ReaderSession } from "../types/readerSession";
 import { blurScopes, type BlurMode } from "../types/blur";
 import {
@@ -33,7 +35,7 @@ import { PlaybackRateSettings } from "./Pronounce/PlaybackRateSettings";
 import { DefinitionPlayback } from "./Pronounce/DefinitionPlayback";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
-import { contentCode, LANG_COLOR_BY_CODE } from "@/types/langs";
+import { contentCode, LANG_COLOR_BY_CODE, TEXT_LANGS } from "@/types/langs";
 
 import { PdfContext } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 
@@ -95,6 +97,7 @@ type ReaderShellProps = {
       updater: Set<number> | ((prev: Set<number>) => Set<number>)
     ) => void;
 
+    hover?: ReaderHover;
     sourceHighlightIndices: number[];
     targetHighlightIndices: number[];
     selectedIndex: number | null;
@@ -168,7 +171,7 @@ export function ReaderShell({
   const translatedPane = { lang: tgtLang, label: getLangLabel(tgtLang, langLabels), colors: tgtLangColors };
   const studyPane = isSwapped ? originalPane : translatedPane;
   const helpPane = isSwapped ? translatedPane : originalPane;
-  const arabicPair = srcLang === "ar" || tgtLang === "ar";
+  const noListening = [srcLang, tgtLang].some(lang => !TEXT_LANGS.includes(contentCode(lang)));
   const dictionary = useDictionaryPage(
     sampleDictionary === undefined && !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
     isSwapped, studyPane.lang, helpPane.lang, nextAlignment
@@ -438,7 +441,7 @@ export function ReaderShell({
             onScopeChange={onBlurModeChange}
           />
         )}
-        {side === listenSlot && (
+        {!noListening && side === listenSlot && (
           <ScopeControl
             scopes={blurScopes}
             icon={listenEnabled && audioLoading ? <LoaderCircle className="size-4 motion-safe:animate-spin" /> : <ListenIcon className="size-4" />}
@@ -502,7 +505,7 @@ export function ReaderShell({
                   <ParagraphGrid
                     pageFooter={inlineNavigation && pageCount > 1 ? appNavigation : undefined}
                     hiddenRows={currentPage?.hiddenRows}
-                    keyboardStudyWords={!!pdf || arabicPair}
+                    keyboardStudyWords={!!pdf || [srcLang, tgtLang].some(lang => supportsLanguage("keyboardStudy", lang))}
                     className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
                     key={`${currentPage?.id}|${tgtLang}`}
                     session={session}
@@ -519,6 +522,7 @@ export function ReaderShell({
                     blurredSource={interaction.blurredSource}
                     setBlurredSource={interaction.setBlurredSource}
                     previewBlur={!mobileReader && !expandedPane}
+                    hover={interaction.hover}
                     sourceHighlightIndices={interaction.sourceHighlightIndices}
                     targetHighlightIndices={interaction.targetHighlightIndices}
                     sourceHighlightClassName={helpPane.colors.highlight}
@@ -558,7 +562,7 @@ export function ReaderShell({
                     selectedIndex={interaction.selectedIndex}
                     selectedSourceIndices={interaction.selectedSourceIndices}
                     speakingReferenceParagraph={speakingLanguage === helpPane.lang ? spokenParagraph : null}
-                    listenScope={listenEnabled ? listenScope : null}
+                    listenScope={!noListening && listenEnabled ? listenScope : null}
                     onListen={(text, observe, side, paragraph, wordIndex) => {
                       const language = side === "study" ? studyPane.lang : helpPane.lang;
                       if (guest) {

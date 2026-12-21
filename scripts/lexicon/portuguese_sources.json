@@ -1,0 +1,59 @@
+{
+  "pt": {
+    "path": "work/portuguese-input/pt.raw",
+    "sha256": "6dd2c2617a625e0eb4dff2acb5973039bf1a10a0197d443c5831481ea9710c43",
+    "origin": "https://kaikki.org/ptwiktionary/rawdata.html"
+  },
+  "english-pt": {
+    "path": "work/portuguese-input/en.raw",
+    "sha256": "eae83ef2e7a683d60e4171514704b462be08b706381c4065a326f4dfa3614a64",
+    "origin": "https://kaikki.org/dictionary/Portuguese/"
+  },
+  "ar": {
+    "path": "work/arabic-v3-pilot/pages.jsonl",
+    "sha256": "c6d11781f8d04ad9072b004940477995aeef1f736021c5d8c290a7860f442822",
+    "origin": "Arabic Wiktionary snapshot from the local Arabic V3 pilot"
+  },
+  "ja": {
+    "archive": "work/japanese-input/ja.gz",
+    "archive_sha256": "d3931547868727cb7ab19e4c31043b91282a0147b983747fec87430efb018619",
+    "sha256": "0bf56ba67d540ed26397973d275560a541e1fbcc620e435e7cd498374caa4bde",
+    "origin": "https://kaikki.org/jawiktionary/rawdata.html"
+  },
+  "ko": {
+    "archive": "work/korean-beta/ko.jsonl.gz",
+    "archive_sha256": "2250c1e2da72eb9af7b9225fc2661a0312016ec6186918bf7bf956a2e7b6ca88",
+    "sha256": "76ed41ed3b46b949abead1f9d5794796de37ca0ebe3ea381f696abe65e2969c0",
+    "origin": "https://kaikki.org/kowiktionary/rawdata.html"
+  },
+  "es": {
+    "archive": "work/korean-beta/es.jsonl.gz",
+    "archive_sha256": "8ca3155e8ecd0f421c1787677e25f5b00b15172c275741f11a71547de2d6df88",
+    "sha256": "c4e9a28a6e922edaee392b17899d977a8c5a4c23bf59407ebefaf69139931b8b",
+    "origin": "https://kaikki.org/eswiktionary/rawdata.html"
+  },
+  "it": {
+    "archive": "work/korean-beta/it.jsonl.gz",
+    "archive_sha256": "e25f28c4f562d4a500ba0a2980ca3b3dfc460c07cfe2d2c321c2b2641d32dd4b",
+    "sha256": "aa5cd238e00f9c343dd7b93090a093f66f8b587ef4cdd52d4a37bae5aeb0a87b",
+    "origin": "https://kaikki.org/itwiktionary/rawdata.html"
+  },
+  "de": {
+    "archive": "work/korean-beta/de.jsonl.gz",
+    "archive_sha256": "509e57bd4a92ae2ff7723634bb38d988d3ca86f7d490495b9ffe241aed27a474",
+    "sha256": "891786d88fb28c8c555362aeccea1371e7adc79a82620d10950d37d54ca2c1d5",
+    "origin": "https://kaikki.org/dewiktionary/rawdata.html"
+  },
+  "fr": {
+    "archive": "work/korean-beta/fr.jsonl.gz",
+    "archive_sha256": "ae220d95994abb63b7d74746af3cf17533c1286ddb8e51dc743b699b3bc66951",
+    "sha256": "3cf81464c0860465fe687a34ce3f77a500ead0b6ff8ebb06405fb96ed19302b0",
+    "origin": "https://kaikki.org/frwiktionary/rawdata.html"
+  },
+  "en": {
+    "archive": "work/dictionary-20261213T020208Z/en-extract.jsonl.gz",
+    "archive_sha256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291",
+    "sha256": "e6890ee869eb4cf36bf481ac3e451a857b12019d09e295762eeba86dd2b609d0",
+    "origin": "https://kaikki.org/dictionary/rawdata.html"
+  }
+}

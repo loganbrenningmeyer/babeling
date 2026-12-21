@@ -7,6 +7,12 @@ export const guestCopy = {
     leave: "Leave without saving",
     save: "Sign in and save",
   },
+  pt: {
+    prepare: "Entre para preparar esta página bilíngue",
+    title: "Salvar sua posição de leitura?",
+    leave: "Sair sem salvar",
+    save: "Entrar e salvar",
+  },
   ar: {
     prepare: "سجّل الدخول لإعداد هذه الصفحة باللغتين",
     title: "هل تريد حفظ موضع القراءة؟",

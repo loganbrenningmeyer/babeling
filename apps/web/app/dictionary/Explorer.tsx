@@ -1,5 +1,6 @@
 "use client";
 
+import { compareLanguages, enabledLanguages, TRANSLATION_LANGS } from "@/types/languageOrder";
 import { timedFetch } from "../../lib/timedFetch";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef } from "react";
@@ -58,9 +59,8 @@ type Result = {
   lookups: Lookup[];
 };
 
-const previousLanguages: readonly string[] = ["fr", "en", "es", "it", "de"];
-const readerLanguages: readonly string[] = process.env.NEXT_PUBLIC_ARABIC_BETA === "1"
-  ? [...previousLanguages, "ar"] : previousLanguages;
+const previousLanguages: readonly string[] = TRANSLATION_LANGS;
+const readerLanguages: readonly string[] = enabledLanguages("dictionaryExplorer");
 const names = new Intl.DisplayNames(["en"], {
   type: "language",
   fallback: "none",
@@ -309,7 +309,7 @@ export default function Explorer() {
       (meta?.languages ?? [])
         .filter((code) => !supported.includes(code))
         .map((code) => ({ code, name: nameOf(code) }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .sort((a, b) => compareLanguages(a.code, b.code) || a.name.localeCompare(b.name)),
     [meta, supported]
   );
   const selected = data?.lookups[0];

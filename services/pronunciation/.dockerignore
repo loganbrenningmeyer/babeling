@@ -1,0 +1,4 @@
+*
+!requirements.lock
+!worker.py
+!Dockerfile

@@ -1,0 +1,72 @@
+Japanese personal reader • local trial
+======================================
+
+The VS Code Babeling • Production Clerk launch (npm run dev:prod-auth)
+enables both reading betas when work/japanese-reader/enable-local exists.
+Create that empty file only after installing the dependencies and combined DB.
+Remove it and restart both processes to return to the normal flag settings.
+The switch is checkout-local. Clerk and the connected account database are
+live. Use disposable personal readings for tests. New Korean and Japanese
+alignments run in the local API process. Translation and Explain still use
+the configured providers.
+
+For manual configuration enable BABELING_JAPANESE_BETA=1 for the local API and set
+NEXT_PUBLIC_JAPANESE_BETA=1 before starting or building the web app.
+Both default off. Enable each partner’s beta too for Korean and Arabic.
+Use paste, UTF-8 TXT or EPUB. Japanese is a content language. PDF, catalog
+publishing, interface localization and inline furigana
+are outside this trial. Japanese EPUB ruby contributes its base text.
+Word and passage audio use Speechify Simba 3.5 (Saku, ja-JP) on the original
+text. No kana overrides are applied. An unspaced sentence may receive a
+single timing mark. The API requires SPEECHIFY_API_KEY.
+Disabling the switches blocks new imports and generation while preserving
+saved codes. Keep both switches off in production.
+
+Use the pinned Sudachi dependencies in packages/binaryalign/pyproject.toml.
+The development API expects work/japanese-reader/definitions.sqlite.
+The existing Japanese build is separate from the Korean and Arabic releases.
+To recreate it in a fresh directory with the pinned local input snapshots, run
+
+python -m scripts.lexicon.japanese work/korean-reader/definitions.sqlite work/japanese-input work/japanese-reader-new
+
+Inputs are Kaikki Japanese from English Wiktionary (en.jsonl), Japanese
+Wiktionary raw data (ja.gz) and partner snapshots under work/korean-beta.
+See the generated manifest for hashes. Verify attribution and release
+packaging before any distribution. The restore script pins the combined database when Japanese is enabled.
+Stage its compressed artifact on a fresh volume before enabling remotely.
+The isolated Modal worker requires BABELING_READER_BETA_WORKER=1 and
+BINARYALIGN_READER_MODEL=pilot-06 at deployment. Leave the worker switch
+unset on the API. Neither resource is published by local startup.
+
+Verification
+------------
+
+From the repository root use the API environment with packages/binaryalign/src,
+packages/babeling-nlp/src and services/api/src on PYTHONPATH and set
+
+export DEFINITIONS_DB_PATH="$PWD/work/japanese-reader/definitions.sqlite"
+export JAPANESE_TEST_DB="$DEFINITIONS_DB_PATH"
+export BABELING_PROMPTS_DIR="$PWD/services/api/prompts"
+export BINARYALIGN_READER_MODEL=pilot-06
+export BINARYALIGN_CKPT_PATH="$PWD/artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt"
+
+python -m unittest services/api/tests/test_{japanese_beta,epub_reupload}.py
+(cd apps/web && node_modules/.bin/jiti lib/japanese.test.mjs)
+python outputs/japanese-reader/audit.py
+(cd outputs/alignment-expansion && python ../japanese-reader/compare.py)
+python outputs/japanese-reader/score.py
+python outputs/japanese-reader/plot.py
+
+The comparison uses frozen Pilot 06 predictions, token arrays and exploratory
+labels described in outputs/alignment-expansion/all-pairs/README.txt. Only
+English, Arabic and Korean have direct Japanese labels. Other scores are
+projected from English and should be compared only within the same pair.
+Only English and Arabic use the reciprocal student groups for Japanese.
+Lookup coverage measures presence of a gloss for the surface or lemma,
+before ranking. It does not test whether the selected sense is correct.
+
+Before rollout, test authenticated uploads, saved-page reopen, live translation,
+Explain, blur and page changes on staging. Measure latency and memory with
+the target worker. Review independent book passages in both directions for
+each pair, including names, omissions, counters, inflections and dialogue.
+Prioritize Korean highlight review and Arabic and Italian dictionary coverage.

@@ -1,0 +1,8 @@
+torch==2.8.0
+torchaudio==2.8.0
+qwen-tts==0.1.1
+transformers==4.57.3
+numpy<2.3
+gradio<6
+soundfile>=0.13
+setuptools<81

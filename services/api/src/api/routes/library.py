@@ -1,7 +1,7 @@
 from collections import defaultdict
 from uuid import uuid4
 
-from api.routes.arabic import check_arabic_pair
+from api.routes.reading_languages import check_pair
 from api.services.catalog_pairs import saved_pair
 from api.services.catalog_reading import catalog_skips, document_skips, folio
 from api.services.personal_translations import refresh_visited_pages
@@ -257,7 +257,7 @@ def retranslate_document(
     ).with_for_update())
     if progress is None:
         raise HTTPException(404, "Translation not found")
-    check_arabic_pair(document.src_lang, tgt_lang, document.source_kind)
+    check_pair(document.src_lang, tgt_lang, document.source_kind)
     edition = str(uuid4())
     progress.translation_edition = edition
     page_ids = list(db.scalars(select(ReaderPage.page_id).where(ReaderPage.progress_id == progress.id)))

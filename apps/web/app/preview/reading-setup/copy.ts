@@ -25,6 +25,29 @@ type SetupCopy = {
 };
 
 export const setupCopy = {
+  pt: {
+    saveError: "Não foi possível salvar suas escolhas. Selecione Continuar para tentar novamente.",
+    title: "Configure sua leitura",
+    intro: "Escolha os idiomas que você vai usar no Babeling.",
+    readingHint: "O idioma em que você quer ler.",
+    reference: "Idioma de referência",
+    referenceHint: "O idioma que aparece ao lado do texto.",
+    interfaceHint: "Menus, botões e rótulos.",
+    choose: "Escolha um idioma",
+    preferences: "Você pode mudar suas escolhas nas Preferências a qualquer momento.",
+    preview: "Prévia do leitor",
+    audioCredits: "Créditos do áudio",
+    previewPointer: "Passe o cursor sobre uma palavra para ver a tradução. Clique na palavra do texto de leitura para ver o significado.",
+    previewTouch: "Toque em uma palavra para ver a tradução. Toque novamente na palavra destacada do texto de leitura para ver o significado.",
+    chooseReference: "Escolha um idioma de referência para ver o texto aqui.",
+    continue: "Continuar",
+    skip: "Pular por enquanto",
+    done: "Tudo pronto para ler",
+    skipped: "Configuração ignorada",
+    demo: "No aplicativo, suas escolhas seriam salvas e aplicadas à página Explorar.",
+    demoSkipped: "No aplicativo, você iria para a página Explorar e poderia escolher os idiomas depois.",
+    back: "Voltar à configuração",
+  },
   ar: {
     saveError: "تعذر حفظ اختياراتك. اضغط على «متابعة» للمحاولة مجددًا.",
     title: "إعداد القراءة",

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import modal
 
+from api.languages_generated import SPACY_MODELS
 from api.modal_worker import ALIGN_APP
 
 app = modal.App(ALIGN_APP)
@@ -12,9 +13,10 @@ image = (
     modal.Image.from_registry("pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime")
     .pip_install(
         "transformers==4.57.3", "sentencepiece", "protobuf", "numpy<2",
+        "SudachiPy==0.7.0", "SudachiDict-core==20261015",
         "spacy==3.8.0", "regex>=2024.11.6", "pydantic>=2", "click>=8,<9",
         *(f"https://github.com/explosion/spacy-models/releases/download/{model}-3.8.0/{model}-3.8.0-py3-none-any.whl"
-          for model in ("en_core_web_sm", "fr_core_news_sm", "es_core_news_sm", "it_core_news_sm", "de_core_news_sm")),
+          for model in SPACY_MODELS),
     )
     .run_commands(
         "python -c \"import spacy; from transformers import AutoModel, AutoTokenizer; "

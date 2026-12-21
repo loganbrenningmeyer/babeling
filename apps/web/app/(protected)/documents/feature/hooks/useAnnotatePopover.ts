@@ -1,5 +1,6 @@
 "use client";
 
+import { supportsLanguage } from "@/types/languageOrder";
 import { studySelection } from "../lib/readerUnit";
 import { toast } from "sonner";
 import { useMessages } from "@/app/hooks/useMessages";
@@ -224,7 +225,7 @@ export function useAnnotatePopover({
 
     const task = annotate({
       ...args,
-      dictionaryFirst: srcLang !== "ar" && tgtLang !== "ar",
+      dictionaryFirst: [srcLang, tgtLang].some(lang => supportsLanguage("morphology", lang)) || ![srcLang, tgtLang].includes("ar"),
       wholeExpression: target === null,
       selectionIds: target === null ? args.selectionIds : [target],
     }).then(toAnnotateEntries).then(result => {

@@ -12,7 +12,13 @@ from api.services.segmenter import get_segmenter
 
 
 def score_page(aligner: Aligner, req: AlignRequest) -> ModelAlignment:
+    # Only these directly evaluated pairs improved both exact taps and link F1.
+    options = {}
+    pair = {req.src_lang, req.tgt_lang}
+    if "ja" in pair and pair.intersection({"en", "ar"}) and aligner.binaryalign.reader is not None:
+        options["student_blocks"] = True
     result = aligner.align(
+        **options,
         paragraphs=req.paragraphs,
         src_segmenter=get_segmenter(req.src_lang),
         tgt_segmenter=get_segmenter(req.tgt_lang),

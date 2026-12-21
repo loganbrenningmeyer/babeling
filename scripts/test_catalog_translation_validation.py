@@ -716,3 +716,29 @@ class ValidationTest(unittest.TestCase):
         self.assertFalse(lost_inner_close(req, before, edition(["—«Exactamente».", "Abrió el bolso."]), "en", "es"))
         self.assertEqual(punctuation_patch(["No mistake. ’", "Bout ship!"], ["Sin duda. ¡", "¡Virad!"], "es"),
                          {0: "Sin duda."})
+
+
+class MultilingualBatchCollectionTest(unittest.TestCase):
+    def test_three_new_editions_and_resume(self):
+        lines = {
+            "ja": "猫はベッドの上で眠った。",
+            "ko": "고양이는 침대에서 잤다.",
+            "ar": "نامت القطة على السرير.",
+        }
+        source = source_request(edition(["The cat slept on the bed."]))
+        api = Mock()
+        responses = []
+        for lang, text in lines.items():
+            content = {"type": "output_text", "text": json.dumps({"p1s1": text})}
+            body = {"status": "completed", "output": [{"content": [content]}]}
+            responses.append(json.dumps({"custom_id": f"0:{lang}", "response": {"status_code": 200, "body": body}}))
+        api.files.content.return_value.text = "\n".join(reversed(responses))
+        job = SimpleNamespace(output_file_id="offline")
+        with TemporaryDirectory() as tmp, patch("babeling_nlp.luna_translation.client", side_effect=AssertionError):
+            out = Path(tmp)
+            save(out / "manifest.json", {"source": "en"})
+            for _ in range(2):
+                self.assertFalse(collect_batch(api, job, [(0, lang) for lang in lines], [source], out))
+                for lang, text in lines.items():
+                    saved = json.loads(edition_path(out, 0, lang).read_text())
+                    self.assertEqual(saved, edition([text]).model_dump(mode="json"))

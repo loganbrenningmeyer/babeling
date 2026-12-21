@@ -1,4 +1,13 @@
-import { LANG_COLOR_BY_CODE, TEXT_LANGS, TRANSLATION_LANGS } from "@/types/langs";
+import { IMPORT_ALIASES } from "@/types/languages.generated";
+import { LANG_COLOR_BY_CODE } from "@/types/langs";
+import { enabledLanguages, isContentLanguage, supportsLanguage } from "@/types/languageOrder";
+
+const choicesByKind = {
+  txt: enabledLanguages("txt"),
+  epub: enabledLanguages("epub"),
+  pdf: enabledLanguages("pdf"),
+  catalog: enabledLanguages("catalog"),
+};
 
 
 // Lookup uses the exact language code. Callers can choose their own fallback.
@@ -22,14 +31,21 @@ export function readsOriginalByDefault(source: string | undefined, target: strin
   return translation === uiLang && original !== uiLang;
 }
 
-function allowsArabic(kind?: string) {
-  return kind === "txt" || kind === "epub";
+function importKind(kind?: string) {
+  return kind === "txt" || kind === "epub" || kind === "pdf" ? kind : "catalog";
+}
+
+export function importLanguageCode(value: string | null | undefined, choices: readonly string[]) {
+  const code = value?.trim().toLowerCase().split(/[-_]/)[0];
+  if (!code) return undefined;
+  const canonical = IMPORT_ALIASES.get(code) ?? code;
+  return choices.find(language => language === canonical);
 }
 
 export function importLanguages(kind?: string, source?: string): readonly string[] {
-  const choices = allowsArabic(kind) ? TEXT_LANGS : TRANSLATION_LANGS;
-  // A saved Arabic original may be resumed even when creating new pairs is disabled.
-  if (source === "ar" && !choices.some(code => code === source)) return [];
+  const choices = choicesByKind[importKind(kind)];
+  // A saved beta original may be resumed even when creating new pairs is disabled.
+  if (isContentLanguage(source) && !choices.some(code => code === source)) return [];
   return choices;
 }
 
@@ -46,8 +62,9 @@ export function readerTargetLanguage(
   const choices = importLanguages(kind);
   const valid = (code: string | null | undefined) => choices.find(lang =>
     lang === code && lang !== document.srcLang);
-  // Saved Arabic readings remain accessible when new beta imports are paused.
-  const explicit = requested === "ar" && document.srcLang !== "ar" && allowsArabic(kind) ? "ar" : valid(requested);
+  // Saved beta readings remain accessible when new beta imports are paused.
+  const explicit = isContentLanguage(requested) && document.srcLang !== requested &&
+    supportsLanguage(importKind(kind), requested) ? requested : valid(requested);
   if (explicit) return explicit;
   // A translated catalog edition is paired with the book's original.
   const original = document.catalogBookId && valid(document.originalLang);

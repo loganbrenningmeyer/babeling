@@ -1,5 +1,6 @@
 "use client";
 
+import { compareLanguages } from "@/types/languageOrder";
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
@@ -237,7 +238,7 @@ export default function Reader({
           value={reading}
           onChange={(e) => go(1, book, e.target.value)}
         >
-          {Object.keys(book.editions).map((lang) => (
+          {Object.keys(book.editions).sort(compareLanguages).map((lang) => (
             <option key={lang} value={lang}>
               {names.of(lang)}
             </option>
@@ -249,7 +250,7 @@ export default function Reader({
           value={reference}
           onChange={(e) => go(page, book, reading, e.target.value)}
         >
-          {edition.references.map((lang) => (
+          {[...edition.references].sort(compareLanguages).map((lang) => (
             <option key={lang} value={lang}>
               {names.of(lang)}
             </option>

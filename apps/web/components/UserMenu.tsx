@@ -68,11 +68,6 @@ export function UserMenu() {
             {languageGroups.map(group => (
               <fieldset key={group.id} className={`${styles.choices} ${languageStyles.options} min-w-0`}>
                 <legend className="font-mono"><span className={styles.headingTint}>{group.label}</span></legend>
-                <label className={styles.scopeRow}>
-                  <input type="radio" name={`${groupId}-${group.id}`} value="" checked={!group.selected}
-                    onChange={() => group.select(null)} />
-                  <span data-language-name="" className="font-mono">{m.nav.anyLanguage}</span>
-                </label>
                 {TEXT_LANGS.map(code => (
                   <label key={code} className={styles.scopeRow}>
                     <input type="radio" name={`${groupId}-${group.id}`} value={code} checked={code === group.selected}

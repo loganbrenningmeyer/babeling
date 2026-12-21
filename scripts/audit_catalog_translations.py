@@ -13,7 +13,12 @@ from functools import lru_cache
 import json
 from pathlib import Path
 import re
+import sys
 
+# Match build_catalog when this audit runs without the API's path setup.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages/binaryalign/src"))
+
+from catalog_text import lexical_words as words, wrong_direction
 from catalog_punctuation import punctuation_patch
 from catalog_quotation_scope import early_closes, mapped_span_patch
 
@@ -40,7 +45,23 @@ def signals(*expressions):
     return Signals(*(pattern(expr) for expr in expressions))
 
 
+# Japanese can attach a particle directly to a noun or numeral.
+def japanese(expr):
+    return re.compile(expr)
+
+
 LANG = {
+    'ja': Signals(*map(japanese, (
+        r"全員ではない|すべてではない", r"誰もいない|一人もいない",
+        r"やめそうになった|やめかけた", r"やめた", r"もう少しで|ほとんど|危うく",
+        r"両目|複数の鍵", r"彼らを見た|それらを見た", r"彼を見た|彼女を見た|それを見た"))),
+    'ko': signals(r"모두가 아니다|전부는 아니다", r"아무도 없다|아무도 없었다",
+                  r"그만둘 뻔했다", r"그만두었다|그만뒀다", r"거의|하마터면",
+                  r"두 눈|열쇠들", r"그들을 보았다", r"그를 보았다|그녀를 보았다"),
+    'ar': signals(r"ليس الجميع|ليس كل", r"لا أحد|لم يكن أحد",
+                  r"كاد يتوقف|أوشك أن يتوقف", r"توقف|توقفت", r"كاد|كادت|أوشك|تقريبا",
+                  r"عيون|مفاتيح|دبابيس", r"رآهم|رآهن", r"رآه|رآها"),
+
     'en': signals(r"not (?:all|every(?:one|body)?)", r"no one|nobody|none of",
                   r"(?:almost|nearly) (?:stopped|gave up)", r"stopped|gave up",
                   r"almost|nearly|close to|all but", r"eyes|brooches|keys",
@@ -64,17 +85,24 @@ LANG = {
 }
 # Restrict "only" checks to an explicit count of two. Other paraphrases,
 # e.g. "no more than two", are common and should suppress a finding.
-TWO = dict(en="two", es="dos", fr="deux", de="zwei", it="due")
+TWO = dict(ar="اثنان|اثنين|اثنتان|اثنتين|٢", ko="두|둘", en="two", es="dos", fr="deux", de="zwei", it="due")
 ONLY_TWO = {lang: pattern(expr) for lang, expr in {
+    'ko': '오직 두|단 두|두 개만|둘뿐', 'ar': '(?:اثنان|اثنين|اثنتان|اثنتين|٢|2) فقط',
     'en': 'only (?:two|2)', 'es': 's[oó]lo (?:dos|2)', 'fr': 'seulement (?:deux|2)',
     'de': 'nur (?:zwei|2)', 'it': '(?:solo|soltanto) (?:due|2)',
 }.items()}
 LIMIT = {lang: pattern(expr) for lang, expr in {
+    'ko': '오직|단|겨우|개만|둘뿐|개뿐', 'ar': 'فقط|إلا|سوى|مجرد|وحدهما',
     'en': 'only|just|merely|alone|more than|most', 'es': 's[oó]lo|solamente|únicamente|apenas|más que|más de',
     'fr': 'seuls?|seules?|seulement|que|plus de|à peine', 'de': 'nur|bloß|lediglich|mehr als|höchstens',
     'it': 'sol[ioe]|soltanto|appena|unicamente|più di|più che',
 }.items()}
 COUNT_TWO = {lang: pattern(word+'|2') for lang,word in TWO.items()}
+
+
+ONLY_TWO["ja"] = japanese(r"(?:たった|わずか)(?:二|ふた|2)|(?:二|2)(?:人|つ|個)だけ")
+COUNT_TWO["ja"] = japanese(r"二人|二つ|二個|ふたつ|(?<!\d)2(?!\d)")
+LIMIT["ja"] = japanese(r"だけ|しか|わずか|たった|のみ|ばかり|にすぎ")
 
 
 @lru_cache(maxsize=5)
@@ -89,16 +117,15 @@ def preceding_plural(context, lang):
     known = LANG[lang].plural_noun.search(context)
     if known:
         return known[0]
+    if lang in {"ar", "ko", "ja"}:
+        # No number-tagging spaCy model is packaged for these languages.
+        return None
     tokens = noun_tagger(lang)(context[-450:])
     return next((token.text for token in reversed(tokens)
                  if token.pos_ == 'NOUN' and 'Plur' in token.morph.get('Number')), None)
 
 
 BAD_VERB = pattern(r"vollimo|vollemmo")
-
-def words(text):
-    return tuple(re.findall(r"[^\W_]+", text.casefold()))
-
 
 def spans(tokens, size=12):
     return (tokens[i:i+size] for i in range(len(tokens)-size+1))
@@ -148,7 +175,9 @@ YEAR = re.compile(r'(?<!\w)(?:1[0-9]{3}|20[0-9]{2})(?!\w)')
 
 
 def year_values(text):
+    text = text.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
     values = set(YEAR.findall(text))
+    values.update(re.findall(r"(?<!\d)(?:1[0-9]{3}|20[0-9]{2})(?=[年년])", text))
     for match in ROMAN_YEAR.finditer(text):
         digits = [ROMAN_DIGIT[ch] for ch in match[0]]
         number = sum(-d if d < following else d for d, following in zip(digits, digits[1:] + [0]))
@@ -169,7 +198,7 @@ def coverage_findings(src, tgt):
     if nt >= 45 and nt > 3 * max(ns, 1):
         yield 0, 'Possible paragraph expansion', f'{ns} source words and {nt} target words in this paragraph.'
 
-    # Years are often preserved across these five languages. Counting across
+    # Years are often preserved across editions. Counting across
     # the paragraph avoids calling a shifted date an outright omission.
     originals = [year_values(s) for s in src]
     translations = [year_values(t) for t in tgt]
@@ -246,6 +275,8 @@ def scan(src, tgt, a, b, previous=None):
             match = artifact.search(target)
             if match and not artifact.search(source):
                 yield i, label, f"Target contains {match[0]!r}."
+        if wrong_direction(source, target, a, b):
+            yield i, 'Possible reversed translation', f'Expected {b} but found prose in {a}.'
         current = source, target
         for issue, reason in structural_findings(*current, previous):
             yield i, issue, reason
