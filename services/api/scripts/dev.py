@@ -18,7 +18,7 @@ def main():
     config = Path.home() / ".config/babeling/catalog-mirror"
     if config.is_file() and not os.getenv("CATALOG_BUCKET_RELEASES"):
         pins = Path(config.read_text(encoding="utf-8").strip()).expanduser().resolve()
-        if pins.name != "releases.json" or not pins.is_file():
+        if pins.name not in {"releases.json", "reader-pins.json"} or not pins.is_file():
             raise RuntimeError(f"Invalid catalog mirror path in {config}")
         releases = pins.read_text(encoding="utf-8")
         # Candidates can be nested one level deeper than editorial releases.

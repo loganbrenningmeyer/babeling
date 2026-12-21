@@ -3,19 +3,20 @@
 import { useState, type ReactNode } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 
+import { setupCopy } from "@/app/preview/reading-setup/copy";
 import { LanguageOptionLabel } from "@/app/components/LanguageOptionLabel";
 import layout from "@/app/components/ReadingGrid.module.css";
 import { useMessages } from "@/app/hooks/useMessages";
-import { getUiLangsMap, toUiLang } from "@/app/i18n/messages";
+import { messages, getUiLangsMap, toUiLang } from "@/app/i18n/messages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import menu from "@/components/ScopeControl/ScopeControl.module.css";
 import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { isReaderFont, readerFontGroups, readerFonts } from "@/lib/reader-font";
-import { ARABIC_BETA, TRANSLATION_LANGS } from "@/types/langs";
+import { ARABIC_BETA, TEXT_LANGS } from "@/types/langs";
 
-type Option = { value: string; label: string; display?: ReactNode };
+type Option = { value: string; label: string; disabled?: boolean; display?: ReactNode };
 type OptionGroup = { heading: string; options: Option[] };
 
 function PreferenceField({ id, label, description, value, groups, disabled, onChange }: {
@@ -43,7 +44,7 @@ function PreferenceField({ id, label, description, value, groups, disabled, onCh
             <SelectGroup key={heading} className="border border-border [&+&]:mt-2">
               <SelectLabel className={`${menu.headingTint} type-ui-label`}>{heading}</SelectLabel>
               {options.map(option => (
-                <SelectItem key={option.value} value={option.value} textValue={option.label}
+                <SelectItem key={option.value} value={option.value} disabled={option.disabled} textValue={option.label}
                   className="min-h-9 cursor-pointer rounded-none border-t border-border data-[state=checked]:bg-muted data-[highlighted]:bg-accent data-[state=checked]:[&_:is([data-choice],[data-language-name])]:underline decoration-2 underline-offset-4">
                   <span data-choice="">{option.display ?? option.label}</span>
                 </SelectItem>
@@ -73,17 +74,12 @@ export default function PreferencesPage() {
   const m = useMessages();
   const p = m.preferences;
   const resolvedUiLang = toUiLang(uiLang);
-  const arabicLabel = new Intl.DisplayNames([resolvedUiLang], { type: "language" }).of("ar") ?? "العربية";
-  const languageOptions = [
+  const languageOptions = (other: string | null) => [
     { value: "none", label: p.noPreference },
-    ...TRANSLATION_LANGS.map(code => ({
-      value: code, label: m.langs[code],
+    ...TEXT_LANGS.map(code => ({
+      value: code, label: m.langs[code], disabled: code === other,
       display: <LanguageOptionLabel catalogStyle code={code} label={m.langs[code]} />,
     })),
-    ...(ARABIC_BETA ? [{
-      value: "ar", label: arabicLabel,
-      display: <span data-language-name="" className="font-mono text-teal-700 dark:text-teal-300">{arabicLabel} · Beta</span>,
-    }] : []),
   ];
   const themes = [
     { value: "system", label: p.themeSystem, icon: Monitor },
@@ -109,15 +105,15 @@ export default function PreferencesPage() {
       <div className={layout.pageContent}>
         <header className={layout.masthead}><h1 className="type-page-title">{m.nav.preferences}</h1></header>
         <PreferenceSection title={p.languageDefaultsTitle}>
-          <PreferenceField id="preferred-src-lang" label={p.preferredSourceLabel} description={p.preferredSourceDescription}
-            value={srcLang === "ar" && !ARABIC_BETA ? "none" : srcLang ?? "none"} disabled={loading} groups={[{ heading: p.preferredSourceLabel, options: languageOptions }]}
+          <PreferenceField id="preferred-src-lang" label={m.browse.reference} description={setupCopy[resolvedUiLang].referenceHint}
+            value={srcLang === "ar" && !ARABIC_BETA ? "none" : srcLang ?? "none"} disabled={loading} groups={[{ heading: m.browse.reference, options: languageOptions(tgtLang) }]}
             onChange={value => setSrcLang(value === "none" ? null : value)} />
-          <PreferenceField id="preferred-tgt-lang" label={m.browse.readingLanguage} description={p.preferredTargetDescription}
-            value={tgtLang === "ar" && !ARABIC_BETA ? "none" : tgtLang ?? "none"} disabled={loading} groups={[{ heading: m.browse.readingLanguage, options: languageOptions }]}
+          <PreferenceField id="preferred-tgt-lang" label={m.browse.readingLanguage} description={setupCopy[resolvedUiLang].readingHint}
+            value={tgtLang === "ar" && !ARABIC_BETA ? "none" : tgtLang ?? "none"} disabled={loading} groups={[{ heading: m.browse.readingLanguage, options: languageOptions(srcLang) }]}
             onChange={value => setTgtLang(value === "none" ? null : value)} />
           <PreferenceField id="preferred-ui-lang" label={p.interfaceLanguageLabel} description={p.interfaceLanguageDescription}
             value={resolvedUiLang} disabled={loading} onChange={setUiLang}
-            groups={[{ heading: p.interfaceLanguageLabel, options: getUiLangsMap(resolvedUiLang).map(lang => ({ value: lang.code, label: lang.label })) }]} />
+            groups={[{ heading: p.interfaceLanguageLabel, options: getUiLangsMap(resolvedUiLang).map(lang => ({ value: lang.code, label: lang.label, display: <bdi lang={lang.code}>{messages[lang.code].langs[lang.code]}</bdi> })) }]} />
         </PreferenceSection>
         <PreferenceSection title={p.appearanceTitle}>
           <div>

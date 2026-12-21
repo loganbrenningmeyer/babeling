@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException
+from api.config import ARABIC_BETA, LOCAL_HTTPS
 from api.errors import error_response
 
 from babeling_nlp.preview_ranking import preload_pipelines
@@ -90,9 +91,8 @@ print(f"Preloaded {model_count} dictionary spaCy models in {model_seconds:.2f}s"
 # The HTTPS development reader uses production auth but the checkout's dictionary.
 origin = os.environ["CORS_ORIGINS"]
 loopback = origin.startswith(("http://localhost:", "http://127.0.0.1:"))
-local_https = origin == "https://local.babeling.app" and os.getenv("BABELING_LOCAL_PROD_AUTH") == "1"
 local_api = not os.getenv("RAILWAY_ENVIRONMENT_ID")
-if local_api and (loopback or local_https):
+if local_api and (loopback or LOCAL_HTTPS):
     from babeling_nlp import define
 
     local_dictionary = Path(__file__).resolve().parents[4] / "data/reader-local.sqlite"
@@ -105,10 +105,10 @@ if local_api and loopback:
     from api.routes import dictionary
 
     app.include_router(dictionary.router)
-    if os.getenv("BABELING_ARABIC_BETA") == "1":
-        from api.routes.arabic_demo import router as arabic_demo_router
+if local_api and (loopback or LOCAL_HTTPS) and ARABIC_BETA:
+    from api.routes.arabic_demo import router as arabic_demo_router
 
-        app.include_router(arabic_demo_router)
+    app.include_router(arabic_demo_router)
 
 app.include_router(catalog.router)
 app.include_router(gutenberg_search.router)

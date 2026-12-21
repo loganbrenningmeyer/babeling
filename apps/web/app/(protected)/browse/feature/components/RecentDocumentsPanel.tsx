@@ -73,7 +73,7 @@ export function RecentDocumentsPanel({
           href="/library"
           className="text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          {m.library.viewLibrary} →
+          {m.library.viewLibrary} <MoveRight aria-hidden className="inline size-4 rtl:rotate-180" />
         </Link>
       </div>
 
@@ -101,18 +101,18 @@ export function RecentDocumentsPanel({
               key={doc.id}
               className="
                 flex h-full flex-col
-                rounded-2xl border border-border bg-card px-4 py-3 text-left shadow-sm
+                rounded-2xl border border-border bg-card px-4 py-3 text-start shadow-sm
                 transition-colors
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
               "
             >
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="line-clamp-2 font-serif text-base font-semibold text-foreground">
+                  <div dir="auto" className="line-clamp-2 font-serif text-base font-semibold text-foreground">
                     {doc.title?.trim() || m.reader.toc.untitledDocument}
                   </div>
                   {doc.author ? (
-                    <div className="text-sm font-sans text-muted-foreground">
+                    <div dir="auto" className="text-sm font-sans text-muted-foreground">
                       {doc.author}
                     </div>
                   ) : null}
@@ -120,7 +120,7 @@ export function RecentDocumentsPanel({
 
                 <div className="inline-flex shrink-0 items-center gap-1">
                   <LangBadge lang={doc.srcLang} className="h-6" />
-                  <MoveRight className="h-3.5 w-3.5 text-muted-foreground" />
+                  <MoveRight className="rtl:rotate-180 h-3.5 w-3.5 text-muted-foreground" />
                   {doc.latestTgtLang ? (
                     <LangBadge lang={doc.latestTgtLang} className="h-6" />
                   ) : null}

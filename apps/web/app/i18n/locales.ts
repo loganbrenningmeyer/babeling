@@ -1,8 +1,11 @@
-export const UI_LANGS = ["en", "es", "fr", "de", "it"] as const;
+export const ARABIC_BETA = process.env.NEXT_PUBLIC_ARABIC_BETA === "1";
+const defaults = ["en", "es", "fr", "de", "it"] as const;
+export const UI_LANGS = ARABIC_BETA ? [...defaults, "ar"] as const : defaults;
+export const uiDirection = (lang: string) => lang === "ar" ? "rtl" : "ltr";
 export type UiLang = (typeof UI_LANGS)[number];
 
 export function isUiLang(value: string): value is UiLang {
-  return UI_LANGS.includes(value as UiLang);
+  return UI_LANGS.some(code => code === value);
 }
 
 // Match browser preferences in priority order, including regional variants.

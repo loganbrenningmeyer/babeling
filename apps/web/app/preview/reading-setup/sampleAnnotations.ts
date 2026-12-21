@@ -4,13 +4,14 @@ import type { ReaderSession } from "@/app/(protected)/documents/feature/types/re
 import type { UiLang } from "@/app/i18n/locales";
 import { sampleIpa } from "./sampleReader";
 
+import arabic from "./sampleArabic.json";
 import metadata from "./sampleLemmas.json";
 import usage from "./sampleUsage.json";
 
-const lemmas: Record<UiLang, Record<number, string[]>> = metadata;
+const lemmas: Record<UiLang, Record<number, string[]>> = { ...metadata, ar: arabic.lemmas };
 
 type SampleWordUsage = { note: number; examples: number[] };
-const wordUsage: Record<UiLang, Record<number, SampleWordUsage>> = usage.words;
+const wordUsage: Record<UiLang, Record<number, SampleWordUsage>> = { ...usage.words, ar: arabic.words };
 
 function sentenceText(block: TokenBlock, sentenceId: number) {
   const indices = block.sentToWordIds[sentenceId] ?? [];
@@ -50,10 +51,10 @@ export function sampleAnnotation(
       tgtSentence: sentenceText(tgt, sentId), tgtParagraph: paragraphText(tgt, sentId),
     },
     usage: {
-      explanation: word ? usage.notes[word.note][reference].replace("{}", () => `**${tgt.words[index]}**`) : "",
+      explanation: word ? (reference === "ar" ? arabic.notes[word.note] : usage.notes[word.note][reference]).replace("{}", () => `**${tgt.words[index]}**`) : "",
       examples: word?.examples.map(id => ({
-        source: usage.examples[id][reference],
-        target: usage.examples[id][reading],
+        source: reference === "ar" ? arabic.examples[id] : usage.examples[id][reference],
+        target: reading === "ar" ? arabic.examples[id] : usage.examples[id][reading],
       })) ?? [],
     },
   };

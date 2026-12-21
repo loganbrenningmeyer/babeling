@@ -24,16 +24,16 @@ export function LibraryListHeader() {
   const { library: m } = useMessages();
   return <div aria-hidden="true" className={`border-b border-border py-2 type-metadata text-muted-foreground ${columns}`}>
     <span className="col-start-2">{m.title}</span>
-    <span className="hidden text-right md:block">{m.progress}</span>
+    <span className="hidden text-end md:block">{m.progress}</span>
   </div>;
 }
 
 export function ContinueReadingBanner({ work }: { work: LibraryWork }) {
   const { library: m } = useMessages();
-  const { uiLang } = useUserPreferences();
+  const preferences = useUserPreferences();
   const recent = work.readings[0];
   const { document } = recent;
-  const { reading, reference } = readingLanguages(document, recent, uiLang);
+  const { reading, reference } = readingLanguages(document, recent, preferences);
 
   if (useBabelingApp()) return (
     <Link prefetch={false} href={readingHref(document.id, recent)} className={styles.resume}>
@@ -43,8 +43,8 @@ export function ContinueReadingBanner({ work }: { work: LibraryWork }) {
           {m.continueReading}
           <ArrowRight size={17} aria-hidden className="shrink-0 rtl:rotate-180" />
         </span>
-        <span className="line-clamp-2 break-words font-serif text-[23px] leading-tight italic">{work.title}</span>
-        {work.author && <span className="truncate text-sm text-muted-foreground">{work.author}</span>}
+        <span className="line-clamp-2 break-words font-serif text-[23px] leading-tight italic"><bdi>{work.title}</bdi></span>
+        {work.author && <span className="truncate text-sm text-muted-foreground"><bdi>{work.author}</bdi></span>}
         <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
           <LanguagePair reading={reading} reference={reference} colorReference compact />
           <Folio page={recent.currentPageNumber} total={document.totalPages} />
@@ -60,14 +60,14 @@ export function ContinueReadingBanner({ work }: { work: LibraryWork }) {
       <span className="relative z-10 block w-fit shadow-[0_1px_var(--index-blue)] bg-index-blue px-2 py-0.5 font-mono text-[11px] font-semibold text-background">
         {m.continueReading}
       </span>
-      <div className="reading-frame relative before:pointer-events-none before:absolute before:-inset-y-px before:-left-[3px] before:w-[3px] before:bg-index-blue flex items-start gap-3 bg-index-blue/5 p-3 group-hover:bg-index-blue/10 sm:gap-4">
+      <div className="reading-frame relative before:pointer-events-none before:absolute before:-inset-y-px before:-start-[3px] before:w-[3px] before:bg-index-blue flex items-start gap-3 bg-index-blue/5 p-3 group-hover:bg-index-blue/10 sm:gap-4">
         <BookJacket document={document} size="large" />
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 self-stretch">
           <div>
-            <p className="line-clamp-2 break-words font-serif text-xl leading-tight italic underline-offset-4 group-hover:underline" title={work.title}>
+            <p className="line-clamp-2 break-words font-serif text-xl leading-tight italic underline-offset-4 group-hover:underline" dir="auto" title={work.title}>
               {work.title}
             </p>
-            {work.author && <p className="mt-1 truncate font-sans text-sm text-muted-foreground" title={work.author}>{work.author}</p>}
+            {work.author && <p className="mt-1 truncate font-sans text-sm text-muted-foreground" dir="auto" title={work.author}>{work.author}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <LanguagePair reading={reading} reference={reference} />
@@ -78,7 +78,7 @@ export function ContinueReadingBanner({ work }: { work: LibraryWork }) {
           </div>
         </div>
         <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center self-center rounded-full bg-index-blue text-background">
-          <ArrowRight size={20} />
+          <ArrowRight size={20} className="rtl:rotate-180" />
         </span>
       </div>
     </Link>
@@ -117,10 +117,10 @@ export function DocumentRow({ work, onDeleted }: EntryProps) {
             <Link prefetch={false} href={readingHref(document.id, recent)}
               className="underline-offset-4 group-hover/row:underline focus-visible:underline
                 after:absolute after:inset-0 after:z-10 after:content-['']
-                focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring">{work.title}</Link>
+                focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"><bdi>{work.title}</bdi></Link>
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {work.author && <>{work.author}<span aria-hidden="true"> · </span></>}
+            {work.author && <><bdi>{work.author}</bdi><span aria-hidden="true"> · </span></>}
             <OriginalLanguageCode code={work.original} label={originalLabel} />
           </p>
         </div>
@@ -130,7 +130,7 @@ export function DocumentRow({ work, onDeleted }: EntryProps) {
         <div className="pointer-events-none relative z-20 flex items-center gap-2 justify-self-end">
           <DeleteUpload work={work} onDeleted={onDeleted} />
           <LibraryReadingMenu work={work} />
-          <ArrowRight aria-hidden="true" size={16} className="text-muted-foreground" />
+          <ArrowRight aria-hidden="true" size={16} className="text-muted-foreground rtl:rotate-180" />
         </div>
       </div>
     </li>
@@ -145,17 +145,17 @@ export function DocumentTile({ work, onDeleted }: EntryProps) {
     <li className="relative isolate min-w-0">
       <div className="relative">
         <BookJacket document={work.recent} size="grid" />
-        <div className="absolute right-1 top-1 z-20"><DeleteUpload work={work} onDeleted={onDeleted} /></div>
+        <div className="absolute end-1 top-1 z-20"><DeleteUpload work={work} onDeleted={onDeleted} /></div>
         <LibraryReadingMenu work={work} cover />
       </div>
       <h3 className={`${caption.title} type-book-title`}>
         <Link prefetch={false} href={readingHref(work.recent.id, reading)} aria-label={work.title}
           className="decoration-1 underline-offset-2 hover:underline after:absolute after:inset-0 after:z-10 after:content-['']
             focus-visible:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-index-blue">
-          {app ? <span className="line-clamp-2">{work.title}</span> : <span className="relative block"><TileTitle title={work.title} /></span>}
+          {app ? <span className="line-clamp-2"><bdi>{work.title}</bdi></span> : <span className="relative block"><TileTitle title={work.title} /></span>}
         </Link>
       </h3>
-      {work.author && <p className={`${caption.author} type-book-author line-clamp-2`} title={work.author}>{work.author}</p>}
+      {work.author && <p className={`${caption.author} type-book-author line-clamp-2`} dir="auto" title={work.author}>{work.author}</p>}
     </li>
   );
 }

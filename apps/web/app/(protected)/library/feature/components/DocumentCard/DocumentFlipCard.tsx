@@ -50,7 +50,7 @@ export function DocumentFlipCard({
 
   return (
     <div
-      className="relative grid min-w-0 w-full justify-self-stretch text-left sm:max-w-sm sm:justify-self-start"
+      className="relative grid min-w-0 w-full justify-self-stretch text-start sm:max-w-sm sm:justify-self-start"
     >
       <div role="button" tabIndex={0}
         onClick={() => setFlipped((v) => !v)}

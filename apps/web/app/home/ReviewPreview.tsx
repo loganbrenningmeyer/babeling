@@ -29,14 +29,14 @@ function ReviewAnswer({ word, visible }: { word: ReviewWord; visible: boolean })
   const label = activeKey ? labels.stopPronunciation : labels.pronounceWord;
   return <div className={styles.meaning}>
     <div className={styles.reviewWord}>
-      <span lang={word.language}>{word.form}</span>
+      <span dir="ltr" lang={word.language}>{word.form}</span>
       <button type="button" title={label} aria-label={label} aria-pressed={!!activeKey}
         onClick={() => activeKey ? stop() : void play(word.form, word.language, undefined, "word")}>
         <PronunciationIcon active={!!activeKey} />
       </button>
     </div>
-    <strong lang="en">{word.gloss}</strong>
-    <div className={styles.reviewExplanation} lang="en"><ReactMarkdown>{word.explanation}</ReactMarkdown></div>
+    <strong dir="ltr" lang="en">{word.gloss}</strong>
+    <div className={styles.reviewExplanation} dir="ltr" lang="en"><ReactMarkdown>{word.explanation}</ReactMarkdown></div>
     {error && <span role="status" className={styles.audioError}>{m.reader.listen.unavailable}</span>}
   </div>;
 }
@@ -82,7 +82,7 @@ export function ReviewPreview({ words, visible }: { words: ReviewWord[]; visible
     if (card.current && layer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const outgoing = card.current.cloneNode(true) as HTMLElement;
       layer.append(outgoing);
-      const direction = again ? -1 : 1;
+      const direction = (again ? -1 : 1) * (card.current?.matches(":dir(rtl)") ? -1 : 1);
       const animation = outgoing.animate([
         { transform: "none", opacity: 1 },
         { transform: `translate(${direction * 28}%, -3%) rotate(${direction * 8}deg)`, opacity: .8, offset: .45 },
@@ -111,13 +111,13 @@ export function ReviewPreview({ words, visible }: { words: ReviewWord[]; visible
         <h3>{copy.complete}</h3>
         <div className={styles.completedCount}>
           <progress aria-label={copy.progress} value={reviewed} max={words.length} />
-          <span>{reviewed} / {words.length}</span>
+          <span dir="ltr">{reviewed} / {words.length}</span>
         </div>
       </div>}
       {current && <div className={styles.reviewBody} data-revealed={revealed} aria-live="polite" aria-atomic="true">
         {revealed && <ReviewAnswer word={current} visible={visible} />}
-        <blockquote className={`${styles.reviewContext} ${LANG_COLOR_BY_CODE[current.language].border}`} lang={current.language}>{current.prompt}</blockquote>
-        {revealed && <blockquote className={`${styles.referencePassage} ${LANG_COLOR_BY_CODE.en.border}`} lang="en">{current.reference}</blockquote>}
+        <blockquote className={`${styles.reviewContext} ${LANG_COLOR_BY_CODE[current.language].border}`} dir="ltr" lang={current.language}>{current.prompt}</blockquote>
+        {revealed && <blockquote className={`${styles.referencePassage} ${LANG_COLOR_BY_CODE.en.border}`} dir="ltr" lang="en">{current.reference}</blockquote>}
       </div>}
       <footer>
         {current && revealed && <button type="button" onClick={() => rate(true)}>{copy.again}</button>}

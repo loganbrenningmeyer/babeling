@@ -1,6 +1,14 @@
 Arabic beta
 
-Run npm run dev:arabic from the repo root in the usual Babeling development environment.
+Run npm run dev:prod-auth from main for the usual signed-in HTTPS workflow.
+Open https://local.babeling.app/preferences and choose Arabic for reading,
+reference or the interface. The HTTPS development profile enables Arabic
+automatically. It uses the existing alignment backend for other languages
+and the checkout Pilot 06-251 model for Arabic pairs. The first Arabic
+alignment loads the model. Keep data/reader-local.sqlite linked to the
+verified work/arabic-speech/definitions.sqlite. Signed-in changes persist.
+
+For a separate localhost preview run npm run dev:arabic from the repo root.
 The launcher uses the source packages in this checkout, the local API on port 8117 and Next on 3117.
 It selects Pilot 06-251 and requires the existing student at
 artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt. Never commit that checkpoint.
@@ -31,8 +39,14 @@ Try a Latin-language source with AR as the target as well. Reversing the study
 direction reuses the stored translation and is distinct from reversing model input.
 
 Reader checks
-Set Arabic in Preferences as either reading or reference language. The interface
-locale is independent. Check both import directions for personal text and EPUB,
+In Preferences, select العربية as the interface language. The app switches to
+right-to-left layout while each passage retains its own direction. The header
+and Preferences share the same reading and reference choices. Use distinct
+languages. Saved pane choices win, followed by a matching reading preference,
+then reference preference, then the existing interface-based default.
+Open /preview/reading-setup to try the bilingual sample without saving changes.
+Check both directions with Arabic and each other language, including sample
+audio, then try switching the interface between العربية and English. Check both import directions for personal text and EPUB,
 including chapters, mixed-script numbers, study-pane swaps and reopening a page.
 Check a previously unseen EPUB, since uploads reuse a cached document by hash.
 Project Gutenberg ebook 43007 is a useful regression case for a footer-only TOC.

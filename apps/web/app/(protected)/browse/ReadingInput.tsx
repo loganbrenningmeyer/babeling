@@ -30,12 +30,13 @@ export function ReadingInput({ selection, onDismiss }: { selection: InputSelecti
   const { userId, getToken } = useAuth();
   const clerk = useClerk();
 
+  const preferences = useUserPreferences();
   const {
     browserLang,
     uiLang,
     srcLang: prefSrcLang,
     tgtLang: prefTgtLang,
-  } = useUserPreferences();
+  } = preferences;
 
   // -------------------------
   // Use UI language messages from user preferences
@@ -110,7 +111,7 @@ export function ReadingInput({ selection, onDismiss }: { selection: InputSelecti
     ? suggestedTarget
     : targets[0];
   const tgtLang = localPair?.target ?? defaultTarget;
-  const name = (code: string) => code === "ar" ? `${new Intl.DisplayNames([toUiLang(uiLang)], { type: "language" }).of(code)} · Beta` : getLangLabel(code, m.langs);
+  const name = (code: string) => getLangLabel(code, m.langs);
   const languages = [...choices].sort((a, b) => name(a).localeCompare(name(b), toUiLang(uiLang)));
 
   function changeLanguages(source: string, target?: string) {
@@ -263,7 +264,7 @@ export function ReadingInput({ selection, onDismiss }: { selection: InputSelecti
         author={book?.authors.map(displayGutenbergAuthor).join(" · ")}
         languagePicker={
           <ReadingLanguagePicker disabled={!!activeStage} name={name}
-            readingIsSource={readsOriginalByDefault(srcLang, tgtLang, toUiLang(uiLang))}
+            readingIsSource={readsOriginalByDefault(srcLang, tgtLang, preferences)}
             source={{
               label: m.upload.textLanguage,
               languages: bookLanguages.length ? bookLanguages : languages,

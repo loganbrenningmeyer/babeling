@@ -12,7 +12,7 @@ import { BookOpen, ChevronDown, Moon, SlidersHorizontal, Sun } from "lucide-reac
 import { useThemeToggle } from "@/components/ThemeToggle";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { TEXT_LANGS } from "@/types/langs";
 import { getLangColors } from "@/lib/langs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import styles from "@/components/ScopeControl/ScopeControl.module.css";
@@ -25,8 +25,8 @@ export function UserMenu() {
   const { srcLang, tgtLang, setSrcLang, setTgtLang, loading } = useUserPreferences();
   const m = useMessages();
   const groupId = useId();
-  const reading = TRANSLATION_LANGS.find(code => code === tgtLang);
-  const reference = TRANSLATION_LANGS.find(code => code === srcLang);
+  const reading = TEXT_LANGS.find(code => code === tgtLang);
+  const reference = TEXT_LANGS.find(code => code === srcLang);
   const languageGroups = [
     { id: "reading", label: m.browse.readingLanguage, selected: reading, other: reference, select: setTgtLang },
     { id: "reference", label: m.browse.reference, selected: reference, other: reading, select: setSrcLang },
@@ -51,7 +51,7 @@ export function UserMenu() {
         <Popover>
           <PopoverTrigger asChild>
             <button type="button" disabled={loading} aria-label={languageSummary}
-              className={`${languageStyles.trigger} group inline-flex min-h-9 min-w-0 max-w-[calc(100vw-4.5rem)] cursor-pointer items-center gap-2 border border-border bg-background px-2 py-1 text-left font-mono text-xs disabled:opacity-50`}>
+              className={`${languageStyles.trigger} group inline-flex min-h-9 min-w-0 max-w-[calc(100vw-4.5rem)] cursor-pointer items-center gap-2 border border-border bg-background px-2 py-1 text-start font-mono text-xs disabled:opacity-50`}>
               <span className={`inline-flex min-w-0 items-center gap-1.5 ${reading ? getLangColors(reading)?.text ?? "" : ""}`}>
                 <BookOpen aria-hidden="true" className="size-3.5 shrink-0" />
                 <span data-language-name="" className="truncate">{reading ? m.langs[reading] : m.browse.readingLanguage}</span>
@@ -73,7 +73,7 @@ export function UserMenu() {
                     onChange={() => group.select(null)} />
                   <span data-language-name="" className="font-mono">{m.nav.anyLanguage}</span>
                 </label>
-                {TRANSLATION_LANGS.map(code => (
+                {TEXT_LANGS.map(code => (
                   <label key={code} className={styles.scopeRow}>
                     <input type="radio" name={`${groupId}-${group.id}`} value={code} checked={code === group.selected}
                       disabled={code === group.other} onChange={() => group.select(code)} />

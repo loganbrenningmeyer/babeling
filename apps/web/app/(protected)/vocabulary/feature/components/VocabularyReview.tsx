@@ -1,9 +1,11 @@
 "use client";
 
+import { partOfSpeech } from "./VocabularyCard";
 import { useVocabularyReading } from "../useVocabularyReading";
 
 import styles from "../../../Collections.module.css";
 import { useVocabularyPartners } from "../useVocabularyPartners";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
 import { playbackSpeeds, type PlaybackSpeed } from "@/app/hooks/usePlaybackSpeed";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
@@ -76,6 +78,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
 }) {
   const m = useMessages();
   const copy = m.vocabulary.review;
+  const answerLetters = useUserPreferences().uiLang === "ar" ? "أبجد" : "ABCD";
   const [listeningSpeed, setListeningSpeed] = useState<PlaybackSpeed>(1);
   const audio = usePronunciation(listeningDemoClips
     ? text => listeningDemoClips[text] ? { url: listeningDemoClips[text] } : undefined
@@ -233,7 +236,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
           <div className="flex items-center justify-between gap-3 font-mono text-xs">
             <span>{copy[mode]}</span>
             <div className="flex shrink-0 items-center gap-3">
-              <span className="whitespace-nowrap rounded-sm bg-card px-1 py-0.5">{completedCount + 1} / {items.length}</span>
+              <span dir="ltr" className="whitespace-nowrap rounded-sm bg-card px-1 py-0.5">{completedCount + 1} / {items.length}</span>
               <div className="border-s border-border-strong ps-2">
                 <DialogClose aria-label={m.library.close} className="grid size-8 cursor-pointer place-items-center text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-index-blue">
                   <X aria-hidden className="size-4" />
@@ -264,7 +267,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
     <div className="mx-auto max-w-64">
       <div className="mt-3 flex items-center gap-3">
         {progress}
-        <span aria-hidden className="whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-index-blue">
+        <span dir="ltr" aria-hidden className="whitespace-nowrap font-mono text-sm font-semibold tabular-nums text-index-blue">
           {completedCount} / {items.length}
         </span>
       </div>
@@ -318,7 +321,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
     : cloze ? copy.blankPrompt
     : passage.highlightedLocalWordIds.length > 1 ? copy.expressionPrompt : copy.prompt;
   const wordFirst = cloze || reverse || !d.gloss.trim();
-  const pos = d.posLemma || d.posForm;
+  const pos = partOfSpeech(item);
   const largeText = "text-[clamp(1.6875rem,1.03125rem_+_1.5vw,2.4375rem)] leading-none font-bold tracking-tight";
   const smallText = "text-[1.5rem] leading-none font-semibold text-muted-foreground";
 
@@ -372,7 +375,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
           )} />
         </ReviewDisclosure>}
       </section>
-      {!revealed && (cloze || reverse) && <div className={`border-l-2 pl-3 text-left ${getLangColors(item.srcLang)?.border}`}>
+      {!revealed && (cloze || reverse) && <div className={`border-s-2 ps-3 text-start ${getLangColors(item.srcLang)?.border}`}>
         <p className={`mb-2 font-mono text-xs uppercase tracking-wide ${getLangColors(item.srcLang)?.text}`}>{getLangLabel(item.srcLang, m.langs)}</p>
         <p dir="auto" lang={item.srcLang} className="break-words font-serif text-3xl font-semibold">{d.gloss}</p>
         {reverse && pos && <p className="mt-1 text-sm italic text-muted-foreground">{pos}</p>}
@@ -388,7 +391,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
           </ReviewDisclosure>
         </div>}
       </> : <div className="w-fit max-w-full space-y-3">
-        <div className={`border-l-2 pl-3 ${readingColors?.border}`}>
+        <div className={`border-s-2 ps-3 ${readingColors?.border}`}>
           <div className="mb-2 flex items-center gap-1">
             <p className={`font-mono text-xs uppercase tracking-wide ${readingColors?.text}`}>{language}</p>
             {listenButton(contextText, "context", audioLabels.playSentence)}
@@ -402,7 +405,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
             </>}
           </div>
         </div>
-        {revealed && referenceSentence && <div className={`ml-6 border-r-2 pr-3 text-right ${getLangColors(item.srcLang)?.border}`}>
+        {revealed && referenceSentence && <div className={`ms-6 border-e-2 pe-3 text-end ${getLangColors(item.srcLang)?.border}`}>
           <p className={`mb-2 font-mono text-xs uppercase tracking-wide ${getLangColors(item.srcLang)?.text}`}>{getLangLabel(item.srcLang, m.langs)}</p>
           {referenceSentence}
         </div>}
@@ -411,13 +414,13 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
         {answers.map((answer, index) => <button type="button" key={answer}
           ref={index === 0 ? nextActionRef : undefined}
           aria-controls="review-answer" disabled={transitioning}
-          className="flex min-h-14 cursor-pointer items-center gap-3 border border-border-strong px-4 py-3 text-left font-serif text-xl hover:border-index-blue hover:bg-index-blue/10 focus-visible:outline-2 focus-visible:outline-index-blue"
+          className="flex min-h-14 cursor-pointer items-center gap-3 border border-border-strong px-4 py-3 text-start font-serif text-xl hover:border-index-blue hover:bg-index-blue/10 focus-visible:outline-2 focus-visible:outline-index-blue"
           onClick={() => { setSelected(answer); reveal(); }}>
-          <span aria-hidden className="font-mono text-sm text-index-blue">{"ABCD"[index]}</span>
+          <span aria-hidden className="font-mono text-sm text-index-blue">{answerLetters[index]}</span>
           <bdi className="min-w-0 break-words">{answer}</bdi>
         </button>)}
       </div>}
-      <cite className="block text-xs text-muted-foreground">{item.documentTitle}</cite>
+      <cite dir="auto" className="block text-xs text-muted-foreground">{item.documentTitle}</cite>
     </div>
     <div role="status">
       {audio.error && <p className="px-4 pb-2 text-sm text-muted-foreground sm:px-6">
@@ -447,7 +450,7 @@ function ReviewDisclosure({ id, label, tone = "blue", expanded, onToggle, childr
 
   return <div className={`border-t ${surface}`}>
     <button type="button" aria-expanded={expanded} aria-controls={id} onClick={onToggle}
-      className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left font-mono text-xs font-semibold text-index-blue underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-index-blue">
+      className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-start font-mono text-xs font-semibold text-index-blue underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-index-blue">
       {label}
       <ChevronDown aria-hidden className={`size-4 shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`} />
     </button>
@@ -484,7 +487,7 @@ function ListeningPrompt({ sound, audio, setSpeed, readingLanguage, expression, 
   }
 
   return (
-    <div className={`border-l-2 pl-3 ${readingColors?.border}`}>
+    <div className={`border-s-2 ps-3 ${readingColors?.border}`}>
       <p className={`mb-3 font-mono text-xs uppercase tracking-wide ${readingColors?.text}`}>{language}</p>
       <div className="inline-flex max-w-full items-stretch border border-index-blue/30 bg-index-blue/5">
         <button type="button" ref={playRef} aria-pressed={activeKey === "word"}
@@ -496,14 +499,14 @@ function ListeningPrompt({ sound, audio, setSpeed, readingLanguage, expression, 
         </button>
         <div className="relative flex shrink-0 border-l border-index-blue/25 text-index-blue">
           <select aria-label={m.reader.listen.speed} value={audio.speed}
-            className="w-24 cursor-pointer appearance-none bg-transparent pl-3 pr-7 text-center font-mono text-sm font-semibold tabular-nums hover:bg-index-blue/5 focus-visible:outline-2 focus-visible:-outline-offset-2"
+            className="w-24 cursor-pointer appearance-none bg-transparent ps-3 pe-7 text-center font-mono text-sm font-semibold tabular-nums hover:bg-index-blue/5 focus-visible:outline-2 focus-visible:-outline-offset-2"
             onChange={event => {
               const rate = playbackSpeeds.find(value => value === Number(event.target.value));
               if (rate) setSpeed(rate);
             }}>
             {playbackSpeeds.map(rate => <option className="bg-card text-foreground" key={rate} value={rate}>{rate}×</option>)}
           </select>
-          <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2" />
+          <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 end-2 size-4 -translate-y-1/2" />
         </div>
       </div>
       <button type="button" aria-pressed={activeKey === "context"}

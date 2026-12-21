@@ -78,7 +78,7 @@ export function CatalogShelf({ books, signedIn }: { books: ShelfBook[]; signedIn
     };
   }, []);
 
-  const browseLabel = <>{m.home.browseBooks} <ArrowRight size={14} aria-hidden /></>;
+  const browseLabel = <>{m.home.browseBooks} <ArrowRight className="rtl:rotate-180" size={14} aria-hidden /></>;
   return <section className={styles.catalogSection} aria-labelledby={headingId}>
     <div className={`${readingGrid.pageGutter} ${styles.catalogGutter}`}>
       <header className={`${styles.catalogHeader} ${readingGrid.pageContent}`}>
@@ -86,7 +86,7 @@ export function CatalogShelf({ books, signedIn }: { books: ShelfBook[]; signedIn
         <Link href="/browse" className={styles.catalogLink}>{browseLabel}</Link>
       </header>
     </div>
-    <div className={styles.catalogShelf} ref={viewport}>
+    <div className={styles.catalogShelf} dir="ltr" ref={viewport}>
       {[false, true].map(repeat => (
         <ul className={styles.covers} key={String(repeat)} aria-hidden={repeat || undefined}>
           {books.map(({ id, title, cover }) => {

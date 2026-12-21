@@ -58,7 +58,9 @@ type Result = {
   lookups: Lookup[];
 };
 
-const supported = ["fr", "en", "es", "it", "de"];
+const previousLanguages: readonly string[] = ["fr", "en", "es", "it", "de"];
+const readerLanguages: readonly string[] = process.env.NEXT_PUBLIC_ARABIC_BETA === "1"
+  ? [...previousLanguages, "ar"] : previousLanguages;
 const names = new Intl.DisplayNames(["en"], {
   type: "language",
   fallback: "none",
@@ -270,11 +272,12 @@ export default function Explorer() {
     params.get("source") === "improved"
       ? "improved"
       : "reader";
+  const supported = source === "reader" ? readerLanguages : previousLanguages;
   const lang = params.get("lang") || "fr";
   const reference = params.get("reference") || "en";
   const word = params.get("word") || "";
   const prefix =
-    params.get("prefix") ?? (word || (supported.includes(lang) ? "a" : ""));
+    params.get("prefix") ?? (word || (lang === "ar" ? "ا" : supported.includes(lang) ? "a" : ""));
   const page = params.get("page") || "1";
   const view = params.get("view") === "page" ? "page" : "word";
   const state = { source, lang, reference, prefix, word, page, view };
@@ -307,7 +310,7 @@ export default function Explorer() {
         .filter((code) => !supported.includes(code))
         .map((code) => ({ code, name: nameOf(code) }))
         .sort((a, b) => a.name.localeCompare(b.name)),
-    [meta]
+    [meta, supported]
   );
   const selected = data?.lookups[0];
   const otherOptions = useMemo(
@@ -319,7 +322,7 @@ export default function Explorer() {
       )),
     [languages]
   );
-  const alphabet =
+  const alphabet = lang === "ar" ? "ءآأإابتثجحخدذرزسشصضطظعغفقكلمنهوي" :
     "abcdefghijklmnopqrstuvwxyz" +
     ((
       {
@@ -340,7 +343,8 @@ export default function Explorer() {
             onChange={(e) =>
               go({
                 source: e.target.value,
-                ...(e.target.value === "improved" && !supported.includes(lang)
+                ...(e.target.value === "improved" && reference === "ar" ? { reference: "en" } : {}),
+                ...(e.target.value === "improved" && !previousLanguages.includes(lang)
                   ? { lang: "fr", word: "", prefix: "a", page: "1" }
                   : {}),
               })
@@ -362,7 +366,7 @@ export default function Explorer() {
               go({
                 lang: e.target.value,
                 word: "",
-                prefix: supported.includes(e.target.value) ? "a" : "",
+                prefix: e.target.value === "ar" ? "ا" : supported.includes(e.target.value) ? "a" : "",
                 page: "1",
               })
             }

@@ -57,7 +57,7 @@ export function InlineAnnotation({ anchor, selectionForm, readerFont = "lora", c
         }>
         <div className="px-3 py-2">
           <div className="flex items-center">
-            <p id={titleId} lang={tgtLang} className={`min-w-0 text-2xl font-bold ${compact ? "leading-none [text-box-trim:trim-both] [text-box-edge:cap_alphabetic]" : ""} ${readingFontClass}`} title={form}><span className={`rounded px-0.5 ${getLangColors(tgtLang)?.highlight ?? ""}`}>{headword.content}</span></p>
+            <p id={titleId} dir="auto" lang={tgtLang} className={`min-w-0 text-2xl font-bold ${compact ? "leading-none [text-box-trim:trim-both] [text-box-edge:cap_alphabetic]" : ""} ${readingFontClass}`} title={form}><span className={`rounded px-0.5 ${getLangColors(tgtLang)?.highlight ?? ""}`}>{headword.content}</span></p>
             {onToggleBookmark && <Button variant="ghost" size="icon-sm" aria-label={bookmarkLabel} title={bookmarkLabel} aria-pressed={isBookmarked ?? undefined}
               className={`cursor-pointer hover:bg-transparent dark:hover:bg-transparent ${isBookmarked ? "text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-500" : "text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"}`}
               disabled={isBookmarked === null || loading || !defineData || !explainData} onClick={onToggleBookmark}>
@@ -70,13 +70,13 @@ export function InlineAnnotation({ anchor, selectionForm, readerFont = "lora", c
               <TypingIndicator label={labels.lookingUp} />
             </div>
           ) : (
-            <p aria-live="polite" className="mt-1 max-w-[50ch] text-lg font-medium leading-snug">
+            <p dir="auto" aria-live="polite" className="mt-1 max-w-[50ch] text-lg font-medium leading-snug">
               {defineData?.gloss || labels.defUnavailable}
             </p>
           )}
           {!compact && defineData?.lemma && defineData.lemma.toLowerCase() !== form.toLowerCase() && (
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              {labels.baseForm} <span lang={tgtLang} className={readingFontClass}>{defineData.lemma}</span>
+              {labels.baseForm} <bdi lang={tgtLang} className={readingFontClass}>{defineData.lemma}</bdi>
             </p>
           )}
         </div>

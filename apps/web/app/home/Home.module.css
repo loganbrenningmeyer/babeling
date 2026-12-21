@@ -605,6 +605,7 @@
     opacity: .13;
     mask-image: linear-gradient(to right, transparent, #000 67%);
   }
+  .opener:dir(rtl) figure { mask-image: linear-gradient(to left, transparent, #000 67%); }
   .opener img {
     width: 100%;
     height: 100%;
@@ -863,7 +864,7 @@
       .spreadColumn { padding: .1rem .75rem .4rem; }
       .spread .passage { margin-top: .1rem; font-size: 1.06rem; text-wrap: pretty; }
     }
-    .importGallery { padding: .3rem; text-align: left; }
+    .importGallery { padding: .3rem; text-align: start; }
     .importGallery p { margin: 0; }
   }
   @container (max-width: 32rem) {

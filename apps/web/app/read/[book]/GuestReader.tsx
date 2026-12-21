@@ -5,6 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useBabelingApp } from "@/app/hooks/useBabelingApp";
+import { useMessages } from "@/app/hooks/useMessages";
+import { toUiLang } from "@/app/i18n/messages";
+import { guestCopy } from "./guestCopy";
 import { recoveryCopy } from "@/app/i18n/recovery";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { rememberPage } from "@/components/mobile/recent";
@@ -71,7 +74,10 @@ export function GuestReader({
   const router = useRouter();
   const clerk = useClerk();
   const { isSignedIn, userId } = useAuth();
-  const copy = recoveryCopy(useUserPreferences().uiLang);
+  const locale = toUiLang(useUserPreferences().uiLang);
+  const { reader } = useMessages();
+  const guest = guestCopy[locale];
+  const copy = recoveryCopy(locale);
   const [storageFailed, setStorageFailed] = useState(false);
   const openedKey = useRef<string | null>(null);
   const sequence = readingSequence(edition.totalPages, edition.readingView);
@@ -158,7 +164,7 @@ export function GuestReader({
         signUpForceRedirectUrl: destination,
       });
     },
-    [clerk, current.id, edition.documentId, page, pageUrl, reference]
+    [clerk, current.id, edition.documentId, page, pageUrl, reference, setExitUrl]
   );
 
   useEffect(() => {
@@ -324,7 +330,7 @@ export function GuestReader({
               className="underline"
               onClick={() => request({ kind: "continue" })}
             >
-              Sign in to prepare this bilingual page
+              {guest.prepare}
             </button>
           )}
         </div>
@@ -335,14 +341,14 @@ export function GuestReader({
           if (!open) setExitUrl(null);
         }}
       >
-        <DialogContent className="max-h-[90dvh] overflow-y-auto gap-0 rounded-none border-border-strong bg-card p-0 sm:max-w-md">
-          <div className="flex items-center gap-2 border-b border-border px-5 py-4 pr-14">
+        <DialogContent className="rtl:[&>[data-slot=dialog-close]]:right-auto rtl:[&>[data-slot=dialog-close]]:left-4 max-h-[90dvh] overflow-y-auto gap-0 rounded-none border-border-strong bg-card p-0 sm:max-w-md">
+          <div className="flex items-center gap-2 border-b border-border px-5 py-4 pe-14">
             <Bookmark aria-hidden="true" className="size-5 shrink-0 text-index-blue" />
-            <DialogTitle className="type-shelf-title">Save your place?</DialogTitle>
+            <DialogTitle className="type-shelf-title">{guest.title}</DialogTitle>
           </div>
           <DialogDescription className="grid gap-1 px-5 py-5 text-foreground">
-            <cite className="type-book-title break-words">{edition.title}</cite>
-            <span className="type-metadata text-muted-foreground">Page {sequence.indexOf(page) + 1} of {sequence.count}</span>
+            <cite dir="auto" className="type-book-title break-words">{edition.title}</cite>
+            <span className="type-metadata text-muted-foreground">{reader.general.page} {(sequence.indexOf(page) + 1).toLocaleString(locale)} {reader.toc.of} {sequence.count.toLocaleString(locale)}</span>
           </DialogDescription>
           <DialogFooter className="gap-2 border-t border-border px-4 py-3 sm:justify-end">
             <button
@@ -357,7 +363,7 @@ export function GuestReader({
                 setExitUrl(null);
               }}
             >
-              Leave without saving
+              {guest.leave}
             </button>
             <button
               type="button"
@@ -366,7 +372,7 @@ export function GuestReader({
                 if (exitUrl) request({ kind: "leave", destination: exitUrl });
               }}
             >
-              Sign in and save
+              {guest.save}
             </button>
           </DialogFooter>
         </DialogContent>

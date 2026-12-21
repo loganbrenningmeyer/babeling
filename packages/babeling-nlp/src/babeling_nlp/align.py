@@ -14,7 +14,7 @@ from babeling_nlp.schemas.align import AlignedParagraph
 class Aligner:
     """Load a BinaryAlign checkpoint and align presegmented reader passages."""
 
-    def __init__(self, model_name: str, ckpt_path: str):
+    def __init__(self, model_name: str, ckpt_path: str, *, reader_mode: str | None = None):
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
         tokenizer = BinaryAlignTokenizer(model_name)
@@ -37,7 +37,7 @@ class Aligner:
 
         self.binaryalign = BinaryAlign(model, tokenizer, student_threshold=self.reader_threshold)
 
-        mode = os.getenv("BINARYALIGN_READER_MODEL", "student")
+        mode = reader_mode if reader_mode is not None else os.getenv("BINARYALIGN_READER_MODEL", "student")
         if mode == "pilot-06":
             if not isinstance(model, WordPairStudent):
                 raise ValueError("Pilot 06 requires the word-pair student")

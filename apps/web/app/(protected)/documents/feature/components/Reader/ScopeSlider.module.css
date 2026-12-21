@@ -26,6 +26,9 @@
 .notches:has(> .noneNotch:first-child) {
   mask-image: linear-gradient(to right, rgb(0 0 0 / 50%) 33.333%, black 33.333%);
 }
+.notches:dir(rtl):has(> .noneNotch:first-child) {
+  mask-image: linear-gradient(to left, rgb(0 0 0 / 50%) 33.333%, black 33.333%);
+}
 .track input {
   position: relative;
   appearance: none;

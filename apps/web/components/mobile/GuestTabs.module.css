@@ -21,7 +21,7 @@
 .empty { padding: clamp(32px, 9dvh, 110px) 0 16px; text-align: center; }
 .empty h2 { font-size: 32px; margin-top: 38px; }
 .empty p { max-width: 30ch; margin-inline: auto; }
-.covers { display: flex; justify-content: center; }
+.covers { display: flex; justify-content: center; direction: ltr; }
 .covers img, .item img {
   width: min(29vw, 122px);
   aspect-ratio: 2/3;
@@ -34,13 +34,12 @@
 .covers img:nth-child(2) { z-index: 1; }
 .covers img:last-child { transform: translate(-24%, 8%) rotate(13deg); }
 .item { position: relative; border-bottom: 1px solid var(--border); }
-.item a { display: flex; align-items: center; gap: 18px; padding: 16px 38px 16px 0; }
+.item a { display: flex; align-items: center; gap: 18px; padding-block: 16px; padding-inline-end: 38px; }
 .item a div { flex: 1; min-width: 0; }
-.item button { position: absolute; right: -10px; top: 6px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted-foreground); }
+.item button { position: absolute; inset-inline-end: -10px; top: 6px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted-foreground); }
 .item img { width: min(23vw, 96px); }
 .item h3 { font: 550 23px/1.1 var(--font-serif); letter-spacing: -.025em; margin: 6px 0 3px; overflow-wrap: anywhere; }
 .item small { font: 12px var(--font-mono); color: var(--muted-foreground); }
-.item small:first-child { color: var(--index-blue); text-transform: uppercase; }
 .item progress { display: block; width: 100%; height: 5px; margin: 12px 0 3px; accent-color: var(--index-blue); }
 .signIn, .browse {
   display: flex;

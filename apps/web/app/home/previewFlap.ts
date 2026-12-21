@@ -50,6 +50,8 @@ export function playPreviewFold(
   direction: TurnDirection,
   onComplete: () => void,
 ) {
+  // Keep the snapshot sequence in reading order and mirror only the hinge.
+  const turn = layer.matches(":dir(rtl)") ? -direction : direction;
   function piece(className: string) {
     const element = document.createElement("div");
     element.className = className;
@@ -61,7 +63,7 @@ export function playPreviewFold(
   const back = piece(styles.foldBack);
   const front = piece(styles.foldFront);
   const still = piece(styles.foldStill);
-  fold.dataset.flip = direction > 0 ? "left" : "right";
+  fold.dataset.flip = turn > 0 ? "left" : "right";
   hinge.append(front, back);
   fold.append(still, hinge, piece(styles.foldCrease));
   layer.append(fold);
@@ -84,7 +86,7 @@ export function playPreviewFold(
   function draw(time: number) {
     const value = flipProgress(time, activeStep, steps);
     const creaseReveal = Math.min(1, time / .22);
-    hinge.style.transform = `rotateY(${-direction * value * 180}deg)`;
+    hinge.style.transform = `rotateY(${-turn * value * 180}deg)`;
     // WebKit can paint the clipped rear face through the front of the flap.
     front.style.visibility = value < .5 ? "visible" : "hidden";
     back.style.visibility = value < .5 ? "hidden" : "visible";

@@ -25,7 +25,7 @@ import { getLangColors } from "@/lib/langs";
 import { FittingLanguageOptions } from "./feature/components/FittingLanguageOptions";
 import { useMessages } from "@/app/hooks/useMessages";
 import { useSortDirection } from "@/app/hooks/useSortDirection";
-import { toUiLang } from "@/app/i18n/messages";
+import { isUiLang, toUiLang } from "@/app/i18n/messages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { AddTextPicker } from "./AddTextPicker";
 import type { InputSelection } from "./feature/components/TabbedInputCard";
@@ -72,18 +72,19 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
   const copy = m.browse;
   const locale = toUiLang(prefs.uiLang);
   const names = new Intl.DisplayNames(locale, { type: "language" });
+  const languageName = (code: string) => isUiLang(code) ? m.langs[code] : names.of(code) ?? code;
   const languageList = new Intl.ListFormat(locale);
   const numbers = new Intl.NumberFormat(locale);
   const genreLabels: Readonly<Record<string, string>> = copy.genres;
   const genreLabel = (genre: string) => genreLabels[genre] ?? genre;
-  const compareLanguageNames = (a: string, b: string) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, locale);
+  const compareLanguageNames = (a: string, b: string) => languageName(a).localeCompare(languageName(b), locale);
   const editionSlots = [...TRANSLATION_LANGS].sort(compareLanguageNames);
   const languages = [...new Set(books.map(book => book.original))].sort(compareLanguageNames);
   const [active, setActive] = useState<string[]>(restored?.active ?? []);
   const selectedInDisplayOrder = languages.filter(code => active.includes(code));
-  const selectedLanguageNames = languageList.format(selectedInDisplayOrder.map(code => names.of(code) ?? code));
-  const languageSummary = active.length > 1 ? selectedInDisplayOrder.join(" + ").toUpperCase() : active.length ? names.of(active[0]) : copy.allLanguages;
-  const preferredReference = prefs.srcLang;
+  const selectedLanguageNames = languageList.format(selectedInDisplayOrder.map(languageName));
+  const languageSummary = active.length > 1 ? selectedInDisplayOrder.join(" + ").toUpperCase() : active.length ? languageName(active[0]) : copy.allLanguages;
+  const preferredReference = TRANSLATION_LANGS.find(code => code === prefs.srcLang) ?? null;
   const [libraryFilterUser, setLibraryFilterUser] = useState<string | null>(null);
   const hideSaved = Boolean(isSignedIn && userId && libraryFilterUser === userId);
   const [list, setList] = useState(restored?.list ?? false);
@@ -178,6 +179,9 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       return languageNames || copy.allBooks;
     }
     const form = facets.form ? genreLabel(facets.form) : "";
+    if (locale === "ar") {
+      return [form, genre && genreLabel(genre), languageNames].filter(Boolean).join(" — ");
+    }
     const title = languageNames ? [languageNames, form.toLocaleLowerCase(locale)].filter(Boolean).join(" ") : form;
     return [title, genre && genreLabel(genre)].filter(Boolean).join(" — ");
   }
@@ -191,7 +195,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
     shelves = shelfLanguages.flatMap(code => {
       const entries = filtered.filter(({ book }) => book.original === code);
       if (!entries.length && code !== singleLanguage) return [];
-      const heading = browseHeading(names.of(code) ?? code);
+      const heading = browseHeading(languageName(code));
       return [{ key: code, heading, language: code, entries }];
     });
   } else if (grouping === "genre") {
@@ -243,7 +247,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
     }
   }
   const browseTools = !installed && (
-    <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-3">
+    <div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center gap-3">
       <ArrangeBy
         flipOrder={alphabetical.flip}
         sort={{ label: m.library.sortBy, options: ["title", "author"],
@@ -282,7 +286,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
           pages={numbers.format(confirmed.book.editions[confirmed.reading].totalPages)}
           startLabel={resume ? `${m.library.continue} · ${m.library.pageAbbrev} ${numbers.format(resume.page)}` : undefined}
           languagePicker={
-            <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={code => names.of(code) ?? code}
+            <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={languageName}
               source={{
                 label: copy.readingLanguage,
                 languages: rankedLanguages(Object.keys(confirmed.book.editions)),
@@ -315,7 +319,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       <section aria-label={copy.booksLabel} className={`${readingGrid.pageContent} ${confirmed && !installed ? "pb-48" : ""}`}>
         {installed ? (
           <AppBrowseControls
-            active={active} languages={languages} name={code => names.of(code) ?? code}
+            active={active} languages={languages} name={languageName}
             toggle={toggleOriginal} clearLanguages={() => setActive([])}
             available={available} facets={facets} changeFacets={changeFacets}
             grouping={grouping} changeGrouping={changeGrouping}
@@ -330,7 +334,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
           <div className={style.languageFilterContainer}>
             <div role="group" aria-label={copy.languageFilters} className={style.languageFilter}>
               <FittingLanguageOptions label={copy.originalLanguageGroup} languages={languages} selected={active}
-                name={code => names.of(code) ?? code} summary={languageSummary}
+                name={languageName} summary={languageSummary}
                 onToggle={toggleOriginal} />
             </div>
           </div>
@@ -382,7 +386,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                   const pageCount = totalPages == null ? null : numbers.format(totalPages);
                   const saved = isInLibrary(b);
                   const ribbon = saved && <span aria-hidden="true" className={style.libraryRibbon} title={copy.inLibrary} />;
-                  const originalLabel = copy.originalLanguage.replace("{language}", names.of(b.original) ?? b.original);
+                  const originalLabel = copy.originalLanguage.replace("{language}", languageName(b.original));
                   const originalLanguage = <OriginalLanguageCode code={b.original} label={originalLabel} />;
                   const alternatePair = preferredReference && !b.editions[language].references.includes(preferredReference) && (
                     <span className="mt-1 block"><LanguagePair reading={language} reference={resolveReference(b, language)} /></span>
@@ -431,17 +435,17 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                         {saved && <span className="sr-only">{copy.inLibrary}. </span>}
                         {list ? (
                           <>
-                            <span className={`${style.bookTitle} type-book-title`}><span>{title}</span>{ribbon}</span>
+                            <span className={`${style.bookTitle} type-book-title`}><span><bdi>{title}</bdi></span>{ribbon}</span>
                             <span className={`${style.author} type-book-author`}>
-                              {b.author}{b.author && <span aria-hidden="true"> · </span>}{originalLanguage}
+                              <bdi>{b.author}</bdi>{b.author && <span aria-hidden="true"> · </span>}{originalLanguage}
                               {alternatePair}
                             </span>
                           </>
                         ) : installed ? (
                           <>
-                            <span className={app.caption}>{title}</span>
+                            <span className={app.caption}><bdi>{title}</bdi></span>
                             <span className={app.author}>
-                              <span className="truncate">{b.author}</span>
+                              <span className="truncate"><bdi>{b.author}</bdi></span>
                               {originalLanguage}
                             </span>
                             {alternatePair}
@@ -457,10 +461,10 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                                 </span>
                               )}
                               <span className={`${caption.title} type-book-title decoration-1 underline-offset-2 group-hover/book:underline`}>
-                                {title}
+                                <bdi>{title}</bdi>
                               </span>
                             </span>
-                            {b.author && <span className={`${caption.author} type-book-author block`}>{b.author}</span>}
+                            {b.author && <span className={`${caption.author} type-book-author block`}><bdi>{b.author}</bdi></span>}
                             {alternatePair}
                           </>
                         )}
@@ -476,13 +480,13 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                             {editionSlots.map(code => b.editions[code] ? (
                               <span key={code} className={getLangColors(code)?.text}>
                                 <span aria-hidden="true">{code.toUpperCase()}</span>
-                                <span className="sr-only">{names.of(code) ?? code} </span>
+                                <span className="sr-only">{languageName(code)} </span>
                               </span>
                             ) : <span key={code} className={style.emptySlot} aria-hidden="true" />)}
                           </span>
                         )}
                         {!list && isConfirmedCard(b, language) && (
-                          <span className="absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full border border-white bg-paper-index-blue text-white">
+                          <span className="absolute end-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full border border-white bg-paper-index-blue text-white">
                             <Check aria-hidden="true" size={16} strokeWidth={3} />
                           </span>
                         )}

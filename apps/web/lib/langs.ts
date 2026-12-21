@@ -6,17 +6,31 @@ export function getLangColors(lang: string) {
   return LANG_COLOR_BY_CODE[lang as keyof typeof LANG_COLOR_BY_CODE];
 }
 
-export function readsOriginalByDefault(source: string | undefined, target: string, uiLang: string) {
-  return target.toLowerCase().split("-")[0] === uiLang
-    && source?.toLowerCase().split("-")[0] !== uiLang;
+export type ReadingPreferences = {
+  uiLang: string;
+  srcLang: string | null; // preferred reference
+  tgtLang: string | null; // preferred reading
+};
+
+// Callers apply any saved direction first. The interface is only a fallback.
+export function readsOriginalByDefault(source: string | undefined, target: string, preferences: ReadingPreferences) {
+  const original = source?.toLowerCase().split("-")[0];
+  const translation = target.toLowerCase().split("-")[0];
+  const { tgtLang: reading, srcLang: reference, uiLang } = preferences;
+  if (reading && (reading === original || reading === translation)) return reading === original;
+  if (reference && (reference === original || reference === translation)) return reference === translation;
+  return translation === uiLang && original !== uiLang;
 }
 
 function allowsArabic(kind?: string) {
   return kind === "txt" || kind === "epub";
 }
 
-export function importLanguages(kind?: string): readonly string[] {
-  return allowsArabic(kind) ? TEXT_LANGS : TRANSLATION_LANGS;
+export function importLanguages(kind?: string, source?: string): readonly string[] {
+  const choices = allowsArabic(kind) ? TEXT_LANGS : TRANSLATION_LANGS;
+  // A saved Arabic original may be resumed even when creating new pairs is disabled.
+  if (source === "ar" && !choices.some(code => code === source)) return [];
+  return choices;
 }
 
 // Library links can omit the target after a progress reset, or contain an old invalid bookmark.

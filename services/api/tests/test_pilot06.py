@@ -136,3 +136,33 @@ class UploadRouting(unittest.TestCase):
             result = aligner.align_reader(req)
             self.assertEqual(result.reader_alignment_version, 5)
             self.assertEqual(result.model_dump(by_alias=True)["readerAlignmentVersion"], 5)
+
+    def test_local_https_routes_only_arabic_to_checkout_pilot(self):
+        from api.services import aligner
+        from api.services.binaryalign_model import _local_aligner
+
+        with (
+            patch.object(aligner, "ALIGN_BACKEND", "modal"),
+            patch.object(aligner, "READER_MODE", "student"),
+            patch.object(aligner.modal.Cls, "from_name") as remote,
+            patch("api.services.binaryalign_model.align_locally") as local,
+            patch.object(aligner, "reader_alignment"),
+        ):
+            local.return_value.reader_model = "pilot-06-251-v1"
+            remote.return_value.return_value.align.remote.side_effect = RuntimeError("hosted")
+            for source, target in [("ar", "fr"), ("it", "ar")]:
+                req = AlignRequest(src_lang=source, tgt_lang=target, paragraphs=[])
+                with patch.object(aligner, "LOCAL_HTTPS", True):
+                    aligner.align_reader(req)
+                    local.assert_called_with(req, local_pilot=True)
+                with patch.object(aligner, "LOCAL_HTTPS", False), self.assertRaisesRegex(RuntimeError, "hosted"):
+                    aligner.align_reader(req)
+            with patch.object(aligner, "LOCAL_HTTPS", True), self.assertRaisesRegex(RuntimeError, "hosted"):
+                aligner.align_reader(AlignRequest(src_lang="en", tgt_lang="de", paragraphs=[]))
+
+        from pathlib import Path
+        with patch("api.services.binaryalign_model.Aligner") as build:
+            _local_aligner.__wrapped__(local_pilot=True)
+            self.assertEqual(build.call_args.kwargs["reader_mode"], "pilot-06")
+            self.assertEqual(Path(build.call_args.kwargs["ckpt_path"]),
+                             Path(__file__).resolve().parents[3] / "artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt")

@@ -68,7 +68,7 @@ export function DocumentActions({ onRenamed, inline = false, ...props }: Props) 
   }
 
   return (
-    <div className={inline ? "relative" : "absolute right-2 top-2 z-10 sm:right-3 sm:top-3"} onClick={(event) => event.stopPropagation()}>
+    <div className={inline ? "relative" : "absolute end-2 top-2 z-10 sm:end-3 sm:top-3"} onClick={(event) => event.stopPropagation()}>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button ref={trigger} type="button" variant="ghost" size="icon-sm"
@@ -101,7 +101,7 @@ export function DocumentActions({ onRenamed, inline = false, ...props }: Props) 
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {refreshStatus && <p role="status" className="absolute right-0 w-max max-w-48 rounded border bg-card p-2 text-xs">
+      {refreshStatus && <p role="status" className="absolute end-0 w-max max-w-48 rounded border bg-card p-2 text-xs">
         {refreshStatus === "failed" ? m.retranslateFailed : m.refreshing}
       </p>}
       {action === "delete" && <DeleteLibraryItemDialog {...props} onClose={close} />}

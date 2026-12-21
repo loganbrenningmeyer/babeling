@@ -208,7 +208,7 @@ export function Passage({ excerpt, visible, touch }: { touch: boolean; excerpt: 
             </>}
           </div>
         </div>
-        <div className={styles.passage}>
+        <div className={styles.passage} dir="ltr">
           {excerpt[lang].map((sentence, index) => <p key={index} className={styles.readerParagraph} lang={lang}>
             {renderSentence(sentence, lang, index)}
           </p>)}

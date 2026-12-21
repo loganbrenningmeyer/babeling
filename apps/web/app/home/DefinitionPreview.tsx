@@ -70,7 +70,7 @@ export function DefinitionPreview({ words, saved, onToggleWord, visible }: {
   const word = lookup && { language: "fr" as const, token: lookup.token };
 
   return <>
-    <p className={`${styles.passage} ${styles.lookupPassage}`} lang="fr" ref={passage}>
+    <p className={`${styles.passage} ${styles.lookupPassage}`} lang="fr" dir="ltr" ref={passage}>
       {words.map(token => {
         const selected = lookup?.token.id === token.id;
         return <Fragment key={token.id}>{token.entry ? (

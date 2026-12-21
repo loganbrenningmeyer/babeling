@@ -73,7 +73,7 @@ export function GlossaryItemFlipCard({
           opacity: { duration: 0 },
         }}
         className={
-          `relative w-full text-left [perspective:800px] ${
+          `relative w-full text-start [perspective:800px] ${
             open || closing ? "z-[60]" : "z-0"
           }`
         }
@@ -81,7 +81,7 @@ export function GlossaryItemFlipCard({
         <button
           type="button"
           onClick={openCard}
-          className="group/gloss-front relative block min-h-40 w-full text-left sm:aspect-[3/2] sm:min-h-0"
+          className="group/gloss-front relative block min-h-40 w-full text-start sm:aspect-[3/2] sm:min-h-0"
         >
           <GlossaryItemFront glossaryItem={glossaryItem} />
         </button>

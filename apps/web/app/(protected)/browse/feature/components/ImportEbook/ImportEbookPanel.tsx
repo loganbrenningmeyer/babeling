@@ -17,7 +17,7 @@ import { BookRow } from "./BookRow";
 
 import type { LangLabels, UploadMessages } from "@/app/i18n/messages";
 import { useGutendexBooks } from "../../hooks/useGutendexBooks";
-import { toUiLang } from "@/app/i18n/messages";
+import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import type { GutendexBook } from "../../types/gutendex";
 
 const GUTENDEX_PAGE_SIZE = 32;
@@ -71,9 +71,7 @@ export function ImportEbookPanel({
 
   const pageCount = Math.ceil(count / GUTENDEX_PAGE_SIZE);
   const locale = toUiLang(useUserPreferences().uiLang);
-  const languageName = (code: string) => code === "ar"
-    ? new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? "العربية"
-    : langLabels[toUiLang(code)];
+  const languageName = (code: string) => getLangLabel(code, langLabels);
   const languages = [...TEXT_LANGS].sort((a, b) => languageName(a).localeCompare(languageName(b), locale));
   const pageLabel = useMessages().reader.general.page;
 
@@ -94,12 +92,12 @@ export function ImportEbookPanel({
             placeholder={msgs.searchBy}
             value={searchDraft}
             onChange={(event) => setSearchDraft(event.target.value)}
-            className="h-10 rounded-none border-0 bg-transparent pl-9 font-sans text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
+            className="h-10 rounded-none border-0 bg-transparent ps-9 font-sans text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
           <button
             type="submit"
             aria-label={msgs.searchGutenberg}
-            className="absolute inset-y-0 left-0 flex w-9 cursor-pointer items-center pl-3 text-muted-foreground hover:bg-muted/50 focus-visible:outline-index-blue"
+            className="absolute inset-y-0 start-0 flex w-9 cursor-pointer items-center ps-3 text-muted-foreground hover:bg-muted/50 focus-visible:outline-index-blue"
           >
             <Search aria-hidden="true" className="size-4" />
           </button>

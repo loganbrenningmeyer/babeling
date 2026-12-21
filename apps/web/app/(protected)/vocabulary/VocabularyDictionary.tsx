@@ -33,7 +33,7 @@ function MeaningPronunciation({ meaning }: { meaning: VocabularyMeaning }) {
         label={m.reader.annotationCard.pronounceWord}
         className="size-8 justify-center border-0 p-0"
       />
-      {sound.ipa}
+      <bdi dir="ltr">{sound.ipa}</bdi>
     </div>
   );
 }
@@ -48,6 +48,7 @@ function DictionaryEntry({
   const m = useMessages();
   const player = usePronunciation();
   const speech = useAnnotationSpeech(head(word));
+  const single = word.meanings.length === 1;
   const pos = new Set(word.meanings.map(partOfSpeech));
   const byMeaning = word.tgtLang === "ar" && word.meanings.length > 1;
   const sound = useVocabularyReading(word, byMeaning ? undefined : head(word));
@@ -56,56 +57,61 @@ function DictionaryEntry({
     (!word.definition.lemma && word.definition.ipaForm);
   return (
     <DefinitionPlayback.Provider value={{ player }}>
-      <h2 dir="auto" lang={word.tgtLang}>
-        <span className="min-w-0 break-words">{speech.content}</span>
-        <PronounceButton
-          reading={sound}
-          iconOnly
-          observe={speech.observe}
-          text={head(word)}
-          tgtLang={word.tgtLang}
-          label={m.reader.annotationCard.pronounceWord}
-          className="size-8 shrink-0 justify-center border-0 p-0"
-        />
-      </h2>
-      {player.error && (
-        <p role="status">
-          {player.error === "busy"
-            ? m.reader.listen.busy
-            : m.reader.listen.unavailable}
-        </p>
-      )}
-      <div className={s.phonetic}>
-        {sound?.vocalized && <bdi lang="ar">{sound.vocalized}</bdi>}
-        {ipa}
-        {pos.size === 1 && <i>{partOfSpeech(word)}</i>}
-      </div>
-      {word.meanings.map((meaning, i) => (
-        <section
-          key={meaning.meaningId ?? meaning.glossaryItemId}
-          className={word.meanings.length > 1 ? s.numbered : undefined}
-        >
-          <h3>
-            {word.meanings.length > 1 && (
-              <span className={s.number}>{i + 1}. </span>
+      <header className={s.entryHeading}>
+        <h2>
+          <bdi lang={word.tgtLang} className="min-w-0 break-words">{speech.content}</bdi>
+          <PronounceButton
+            iconOnly
+            reading={sound}
+            observe={speech.observe}
+            text={head(word)}
+            tgtLang={word.tgtLang}
+            label={m.reader.annotationCard.pronounceWord}
+            className="size-8 shrink-0 justify-center border-0 p-0"
+          />
+        </h2>
+        {player.error && (
+          <p role="status">
+            {player.error === "busy"
+              ? m.reader.listen.busy
+              : m.reader.listen.unavailable}
+          </p>
+        )}
+        <div className={s.phonetic}>
+          {sound?.vocalized && <bdi lang="ar">{sound.vocalized}</bdi>}
+          {ipa && <bdi dir="ltr">{ipa}</bdi>}
+          {pos.size === 1 && <i>{partOfSpeech(word)}</i>}
+        </div>
+        {single && <h3 dir="auto">{word.meanings[0].definition.gloss}</h3>}
+      </header>
+      <div className={s.entryBody}>
+        {word.meanings.map((meaning, i) => (
+          <section
+            key={meaning.meaningId ?? meaning.glossaryItemId}
+            className={single ? undefined : s.numbered}
+          >
+            {!single && (
+              <h3>
+                <span className={s.number}>{i + 1}. </span>
+                <span>
+                  {pos.size > 1 && <i>{partOfSpeech(meaning)} </i>}
+                  <bdi lang={meaning.srcLang}>{meaning.definition.gloss}</bdi>
+                </span>
+              </h3>
             )}
-            <span>
-              {pos.size > 1 && <i>{partOfSpeech(meaning)} </i>}
-              <bdi lang={meaning.srcLang}>{meaning.definition.gloss}</bdi>
-            </span>
-          </h3>
-          {byMeaning && <MeaningPronunciation meaning={meaning} />}
-          <div className={s.contextGroup}>
-            {meaning.contexts.map((item) => (
-              <DictionaryPassage
-                key={item.glossaryItemId}
-                item={item}
-                onRemove={onRemove}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+            {byMeaning && <MeaningPronunciation meaning={meaning} />}
+            <div className={s.contextGroup}>
+              {meaning.contexts.map((item) => (
+                <DictionaryPassage
+                  key={item.glossaryItemId}
+                  item={item}
+                  onRemove={onRemove}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </DefinitionPlayback.Provider>
   );
 }
@@ -173,7 +179,7 @@ export function VocabularyDictionary({
 
   return (
     <>
-      <nav dir={lang === "ar" ? "rtl" : undefined} className={s.alpha} aria-label={m.vocabulary.initial}>
+      <nav dir={lang === "ar" ? "rtl" : "ltr"} className={s.alpha} aria-label={m.vocabulary.initial}>
         {["", ...alphabet].map((c) => (
           <button
             key={c}
@@ -217,7 +223,7 @@ export function VocabularyDictionary({
                 onClick={() => choose(word)}
               >
                 <bdi>{head(word)}</bdi>
-                {word === current && <ChevronRight size={16} />}
+                {word === current && <ChevronRight className="rtl:rotate-180" size={16} />}
               </button>
             ))}
           </div>
@@ -233,7 +239,7 @@ export function VocabularyDictionary({
                 );
               }}
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft className="rtl:rotate-180" size={16} />
               {m.library.back}
             </button>
             <button
@@ -241,14 +247,14 @@ export function VocabularyDictionary({
               disabled={!position}
               onClick={() => choose(visible[position - 1])}
             >
-              <ChevronLeft size={18} />
+              <ChevronLeft className="rtl:rotate-180" size={18} />
             </button>
             <button
               aria-label={m.vocabulary.nextWord}
               disabled={position === visible.length - 1}
               onClick={() => choose(visible[position + 1])}
             >
-              <ChevronRight size={18} />
+              <ChevronRight className="rtl:rotate-180" size={18} />
             </button>
           </div>
           <DictionaryEntry

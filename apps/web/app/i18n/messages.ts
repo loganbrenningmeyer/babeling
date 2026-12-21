@@ -1,3 +1,4 @@
+import { ar } from "./ar";
 import { homeMessages } from "./home";
 import { isUiLang, UI_LANGS, type UiLang } from "./locales";
 
@@ -13,12 +14,13 @@ export type highlightHeader = {
   suffix: string;
 }
 
-type MessagesSchema = {
+export type MessagesSchema = {
   home: typeof homeMessages.en;
   // -------------------------
   // Languages
   // -------------------------
   langs: {
+    ar: string,
     en: string;
     es: string;
     fr: string;
@@ -489,6 +491,7 @@ export const en = {
   // Languages
   // -------------------------
   langs: {
+    ar: "Arabic",
     en: "English",
     es: "Spanish",
     fr: "French",
@@ -1008,6 +1011,7 @@ export const es = {
   // Languages
   // -------------------------
   langs: {
+    ar: "Árabe",
     en: "Inglés",
     es: "Español",
     fr: "Francés",
@@ -1527,6 +1531,7 @@ export const fr = {
   // Languages
   // -------------------------
   langs: {
+    ar: "Arabe",
     en: "Anglais",
     es: "Espagnol",
     fr: "Français",
@@ -2046,6 +2051,7 @@ export const de = {
   // Languages
   // -------------------------
   langs: {
+    ar: "Arabisch",
     en: "Englisch",
     es: "Spanisch",
     fr: "Französisch",
@@ -2565,6 +2571,7 @@ export const it = {
   // Languages
   // -------------------------
   langs: {
+    ar: "Arabo",
     en: "Inglese",
     es: "Spagnolo",
     fr: "Francese",
@@ -3081,6 +3088,7 @@ export const it = {
 // -- Export all messages together keyed by UiLang
 // =========================
 export const messages = {
+  ar,
   en,
   es,
   fr,
@@ -3115,7 +3123,7 @@ export function getLangLabel(
   code: string,
   langs: Record<UiLang, string>,
 ) {
-  return code === "ar" ? "العربية" : isUiLang(code) ? langs[code] : code;
+  return code === "ar" || isUiLang(code) ? langs[code] : code;
 }
 
 /**************************

@@ -13,6 +13,17 @@ const en = {
 };
 export const recovery: Record<UiLang, typeof en> = {
   en,
+  ar: {
+    crash: "تعذر تحميل هذه الصفحة.", missing: "هذه الصفحة غير متاحة.",
+    catalog: "تعذر تحميل الفهرس.", book: "تعذر تحميل هذه الصفحة من الكتاب.",
+    retry: "إعادة المحاولة", browse: "تصفّح", home: "الرئيسية",
+    progress: "لم تتم مزامنة موضع القراءة.", local: "تعذر حفظ موضع القراءة على هذا الجهاز.",
+    settings: "تعذرت مزامنة الإعدادات. تحقّق من اتصالك وأعد المحاولة.",
+    logout: "تعذر تسجيل الخروج. أعد المحاولة.", library: "تعذر التحقق من حفظ الكتاب في المكتبة.",
+    pdf: "صور ملف PDF غير متاحة.", large: "حجم الملف كبير جدًا.", invalid: "تحقّق من صيغة الملف ومحتواه.",
+    uncertain: "لم نتأكد من اكتمال الرفع. تحقّق من مكتبتك قبل المحاولة مجددًا.", download: "تعذر تنزيل الكتاب.",
+    cancel: "إلغاء", busy: "طلبات كثيرة. أعد المحاولة بعد قليل.",
+  },
   es: {
     crash: "No se pudo cargar la página.", missing: "Página no disponible.",
     catalog: "No se pudo cargar el catálogo.", book: "No se pudo cargar esta página del libro.",

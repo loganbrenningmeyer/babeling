@@ -27,7 +27,7 @@ export function ImportPreview() {
     </figure>
     <figure>
       <div className={styles.sourceArt} aria-hidden="true">
-        <div className={styles.clippedPage}><span lang="en">Alice was beginning to get very tired of <mark>sitting by her sister</mark> on the bank.</span></div>
+        <div className={styles.clippedPage} dir="ltr"><span lang="en">Alice was beginning to get very tired of <mark>sitting by her sister</mark> on the bank.</span></div>
       </div>
       <figcaption><h3>{m.home.paste}</h3><p>{m.home.pasteHint}</p></figcaption>
     </figure>

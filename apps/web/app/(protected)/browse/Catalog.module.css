@@ -241,7 +241,7 @@
     grid-template-columns: 30px minmax(0, 1fr) calc(3rem + var(--edition-gutter)) 4.5rem;
   }
 }
-.book { display: block; text-align: left; width: 100%; background: transparent; cursor: pointer; }
+.book { display: block; text-align: start; width: 100%; background: transparent; cursor: pointer; }
 .cover { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; background: var(--color-paper-rule); }
 .bookTitle { display: block; margin-top: 10px; }
 .book:hover .bookTitle { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px; }

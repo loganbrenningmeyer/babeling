@@ -1,4 +1,4 @@
-import { readsOriginalByDefault } from "@/lib/langs";
+import { readsOriginalByDefault, type ReadingPreferences } from "@/lib/langs";
 import { displayGutenbergAuthor } from "@/app/(protected)/browse/feature/types/gutendex";
 import type { LibraryDocument } from "../types/document";
 
@@ -37,10 +37,10 @@ export function groupLibraryWorks(documents: LibraryDocument[]) {
 
 export type LibraryWork = ReturnType<typeof groupLibraryWorks>[number];
 
-// Older bookmarks follow the reader's interface-language default until a study side is saved.
-export function readingLanguages(document: LibraryDocument, bookmark: LibraryWork["readings"][number] | undefined, uiLang: string) {
+// Match the reader until a study side is saved for this pair.
+export function readingLanguages(document: LibraryDocument, bookmark: LibraryWork["readings"][number] | undefined, preferences: ReadingPreferences) {
   if (!bookmark) return { reading: document.srcLang, reference: undefined };
-  const studyOriginal = bookmark.studyOriginal ?? readsOriginalByDefault(document.srcLang, bookmark.tgtLang, uiLang);
+  const studyOriginal = bookmark.studyOriginal ?? readsOriginalByDefault(document.srcLang, bookmark.tgtLang, preferences);
   return studyOriginal
     ? { reading: document.srcLang, reference: bookmark.tgtLang }
     : { reading: bookmark.tgtLang, reference: document.srcLang };

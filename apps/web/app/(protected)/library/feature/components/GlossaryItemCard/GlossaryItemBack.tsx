@@ -55,7 +55,7 @@ export function GlossaryItemBack({
             onClose();
           }}
           className="
-            absolute right-5 top-5 z-10
+            absolute end-5 top-5 z-10
             inline-flex h-7 w-7 items-center justify-center
             rounded-full border border-border/70 bg-background/80
             text-muted-foreground
@@ -70,7 +70,7 @@ export function GlossaryItemBack({
           {/* -------------------------
           //* ( Top ): Form + POS + IPA + Definition
           //* ------------------------- */}
-          <div className="flex items-start justify-between pr-10">
+          <div className="flex items-start justify-between pe-10">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2">
                 {/* Form */}
@@ -114,7 +114,7 @@ export function GlossaryItemBack({
           //* ------------------------- */}
           <Separator />
 
-          <div className="space-y-3 sm:min-h-24 sm:flex-1 sm:overflow-y-auto sm:overscroll-contain sm:pr-3">
+          <div className="space-y-3 sm:min-h-24 sm:flex-1 sm:overflow-y-auto sm:overscroll-contain sm:pe-3">
             <p className="font-sans text-sm text-muted-foreground italic">
               {glossaryItem.documentTitle}
             </p>

@@ -62,7 +62,7 @@ export function BrowseChoice({ title, value, choices, name, choose, disabled }: 
   return (
     <label className={css.choice}>
       {title}
-      <span className="ml-auto flex min-w-0 items-center gap-1">
+      <span className="ms-auto flex min-w-0 items-center gap-1">
         <span className="truncate">{name(value)}</span>
         {choose && <ChevronDown size={15} className="shrink-0" aria-hidden />}
       </span>
@@ -83,8 +83,8 @@ export function AppBrowseControls(props: Controls) {
   const filterTitle = [copy.formLabel, copy.byGenre, library.sortBy].join(" · ");
   const ViewIcon = list ? Grid2X2 : List;
   const sortOptions = {
-    title: library.title + " (A → Z)", titleRev: library.title + " (Z → A)",
-    author: library.author + " (A → Z)", authorRev: library.author + " (Z → A)",
+    title: `${library.title} (${library.alphabeticalAscending})`, titleRev: `${library.title} (${library.alphabeticalDescending})`,
+    author: `${library.author} (${library.alphabeticalAscending})`, authorRev: `${library.author} (${library.alphabeticalDescending})`,
   };
   const genreOptions = Array.from(new Set([...genres, ...available])).filter(v => available.has(v) && !isForm(v));
   return (
@@ -101,7 +101,7 @@ export function AppBrowseControls(props: Controls) {
             <SlidersHorizontal size={20} strokeWidth={1.75} aria-hidden />
           </DialogTrigger>
           <AppSheet className={css.sheet} onOpenAutoFocus={focusSheet} aria-describedby={undefined}>
-            <DialogTitle className="pr-10 font-serif text-2xl">{copy.display}</DialogTitle>
+            <DialogTitle className="pe-10 font-serif text-2xl">{copy.display}</DialogTitle>
             <div>
               <BrowseChoice title={copy.formLabel} value={facets.form ?? ""}
                 choices={["", ...forms.filter(v => available.has(v))]}
@@ -122,7 +122,7 @@ export function AppBrowseControls(props: Controls) {
               {props.toggleSaved && (
                 <label className={css.choice}>
                   {copy.hideLibraryBooks}
-                  <input type="checkbox" className="ml-auto size-5 accent-index-blue"
+                  <input type="checkbox" className="ms-auto size-5 accent-index-blue"
                     checked={props.hideSaved} onChange={props.toggleSaved} />
                 </label>
               )}

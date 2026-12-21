@@ -54,7 +54,7 @@ export function ReadingSelectionWidget({ kind, title, author, languagePicker, pa
     <Dialog open onOpenChange={open => { if (!open && !busy) onDismiss(); }}>
       <AppSheet className={app.sheet} aria-describedby={undefined} showCloseButton={!busy}
         onOpenAutoFocus={focusSheet}>
-        <div className="flex items-center gap-5 pr-9">
+        <div className="flex items-center gap-5 pe-9">
           {coverUrl ? <BookCover key={coverUrl} url={coverUrl} style={coverStyle} pdf={pdfCover} />
             : <Icon aria-hidden size={32} strokeWidth={1.5} className="shrink-0 text-muted-foreground" />}
           <div className="min-w-0">

@@ -1,4 +1,5 @@
-import { cn } from "@/lib/utils";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { pageNavigation } from "../../lib/pageNavigation";
 import { TextSelect } from "lucide-react"
 
 import { messages, UiLang } from "@/app/i18n/messages";
@@ -7,6 +8,7 @@ type sourceNavMessages = (typeof messages)[UiLang]["reader"]["helpPopover"]["sou
 
 // Horizontal arrows step by sentence / vertical arrows step by paragraph.
 export function SourceNavInfo({ msgs }: { msgs: sourceNavMessages }) {
+  const { prevArrow, nextArrow } = pageNavigation(useUserPreferences().uiLang);
   return (
     <div className="flex justify-center">
       {/* -------------------------
@@ -29,7 +31,7 @@ export function SourceNavInfo({ msgs }: { msgs: sourceNavMessages }) {
         <div className="flex w-full flex-col gap-1 border-t border-border/70 bg-background/70 px-3 py-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <kbd className="rounded border bg-background px-1.5 py-0.5 text-xs font-semibold text-foreground shadow-sm">
-              →
+              {nextArrow}
             </kbd>
             <span className="mx-0.5">:</span>
             <span>{msgs.revealSent}</span>
@@ -37,7 +39,7 @@ export function SourceNavInfo({ msgs }: { msgs: sourceNavMessages }) {
 
           <span className="inline-flex items-center gap-1">
             <kbd className="rounded border bg-background px-1.5 py-0.5 text-xs font-semibold text-foreground shadow-sm">
-              ←
+              {prevArrow}
             </kbd>
             <span className="mx-0.5">:</span>
             <span>{msgs.hideSent}</span>

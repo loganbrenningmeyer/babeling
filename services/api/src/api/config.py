@@ -4,7 +4,12 @@ from pathlib import Path
 # -------------------------
 # Supported / Default Languages
 # -------------------------
-ARABIC_BETA = os.getenv("BABELING_ARABIC_BETA") == "1"
+LOCAL_HTTPS = (
+    os.getenv("BABELING_LOCAL_PROD_AUTH") == "1"
+    and os.getenv("CORS_ORIGINS") == "https://local.babeling.app"
+    and not os.getenv("RAILWAY_ENVIRONMENT_ID")
+)
+ARABIC_BETA = LOCAL_HTTPS or os.getenv("BABELING_ARABIC_BETA") == "1"
 LANGS = {
     "ar": "Modern Standard Arabic",
     "en": "English",

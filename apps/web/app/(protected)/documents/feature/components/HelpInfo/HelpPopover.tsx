@@ -1,5 +1,7 @@
 "use client";
 
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { pageNavigation } from "../../lib/pageNavigation";
 import { Fragment, type ReactNode } from "react";
 import { LANG_COLOR_BY_CODE } from "@/types/langs";
 import { CircleQuestionMark, Keyboard, Opacity, Volume2 } from "lucide-react";
@@ -15,7 +17,7 @@ function ShortcutRows({ rows }: { rows: { action: string; keys: string[] }[] }) 
       {rows.map(({ action, keys }) => (
         <Fragment key={action}>
           <dt>{action}</dt>
-          <dd className="flex items-center justify-end gap-1 whitespace-nowrap">
+          <dd dir="ltr" className="flex items-center justify-end gap-1 whitespace-nowrap">
             {keys.map(key => key === "+" ? (
               <span key={key} className="text-muted-foreground">{key}</span>
             ) : (
@@ -42,7 +44,7 @@ function ControlTip({ text, icon: Icon }: { text: string; icon: typeof Volume2 }
 function TouchSection({ heading, tips, language }: { heading: string; tips: ReactNode[]; language?: Language }) {
   const colors = language && LANG_COLOR_BY_CODE[language];
   const tint = colors
-    ? `border-l-2 border-b border-l-current px-1.5 py-px ${colors.highlight} ${colors.text} ${colors.border}`
+    ? `border-s-2 border-b border-s-current px-1.5 py-px ${colors.highlight} ${colors.text} ${colors.border}`
     : scopeStyles.headingTint;
   return (
     <section className={scopeStyles.settingsGroup}>
@@ -59,9 +61,10 @@ export function HelpPopover({ pageStyle, inert, mobile }: {
   pageStyle?: ReaderPageStyle;
   inert: boolean;
 }) {
+  const { prevArrow, nextArrow } = pageNavigation(useUserPreferences().uiLang);
   const { reader, langs } = useMessages();
   const { touch, shortcutsLabel, shortcutsBlur, pageNav, sourceNav } = reader.helpPopover;
-  const localize = (text: string, language: Language) => text.replace("{language}", language === "ar" ? "العربية" : langs[language]);
+  const localize = (text: string, language: Language) => text.replace("{language}", langs[language]);
   const label = mobile ? touch.label : shortcutsLabel;
   const Icon = mobile ? CircleQuestionMark : Keyboard;
 
@@ -90,15 +93,15 @@ export function HelpPopover({ pageStyle, inert, mobile }: {
             <section className={scopeStyles.settingsGroup}>
               <h2 className={`${scopeStyles.headingTint} type-ui-label`}>{pageNav.header}</h2>
               <ShortcutRows rows={[
-                { action: pageNav.prevPage, keys: ["Ctrl / ⌘", "+", "←"] },
-                { action: pageNav.nextPage, keys: ["Ctrl / ⌘", "+", "→"] },
+                { action: pageNav.prevPage, keys: ["Ctrl / ⌘", "+", prevArrow] },
+                { action: pageNav.nextPage, keys: ["Ctrl / ⌘", "+", nextArrow] },
               ]} />
             </section>
             <section className={scopeStyles.settingsGroup}>
               <h2 className={`${scopeStyles.headingTint} type-ui-label`}>{shortcutsBlur}</h2>
               <ShortcutRows rows={[
-                { action: sourceNav.revealSent, keys: ["→"] },
-                { action: sourceNav.hideSent, keys: ["←"] },
+                { action: sourceNav.revealSent, keys: [nextArrow] },
+                { action: sourceNav.hideSent, keys: [prevArrow] },
                 { action: sourceNav.revealPar, keys: ["↓"] },
                 { action: sourceNav.hidePar, keys: ["↑"] },
               ]} />

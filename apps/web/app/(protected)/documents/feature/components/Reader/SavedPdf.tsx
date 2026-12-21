@@ -140,6 +140,14 @@ export function PdfSettings({
       "PDF-Zoom",
       "Leere Ränder abschneiden",
     ],
+    ar: [
+      "إعدادات PDF",
+      "تخطيط PDF",
+      "ملف PDF الأصلي",
+      "إعادة تنسيق النص",
+      "تكبير PDF وتصغيره",
+      "قص الهوامش الفارغة",
+    ],
     it: [
       "Impostazioni PDF",
       "Layout PDF",

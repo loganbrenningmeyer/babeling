@@ -7,11 +7,12 @@ import { ArrowRight, BookOpen, Monitor, PanelRight, type LucideIcon } from "luci
 import readingInput from "@/app/(protected)/browse/ReadingInput.module.css";
 import { LanguageOptionLabel } from "@/app/components/LanguageOptionLabel";
 import readingGrid from "@/app/components/ReadingGrid.module.css";
-import { isUiLang, UI_LANGS, type UiLang } from "@/app/i18n/locales";
+import { Direction } from "radix-ui";
+import { uiDirection, isUiLang, UI_LANGS, type UiLang } from "@/app/i18n/locales";
 import { messages } from "@/app/i18n/messages";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { TEXT_LANGS } from "@/types/langs";
 
 import { setupCopy } from "./copy";
 import { SampleReaderPreview } from "./SampleReaderPreview";
@@ -48,11 +49,11 @@ function LanguageField({ id, label, icon: Icon, hint, placeholder, value, onChan
 }
 
 export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }: { onboarding?: boolean; initialInput?: "find" | "paste"; bookId?: string }) {
-  const { browserLang } = useUserPreferences();
+  const { browserLang, uiLang } = useUserPreferences();
   const browserLocale = isUiLang(browserLang) ? browserLang : "en";
   const [reading, setReading] = useState<UiLang | "">("");
   const [chosenReference, setChosenReference] = useState<UiLang | "">("");
-  const [locale, setInterfaceLanguage] = useState<UiLang>(browserLocale);
+  const [locale, setInterfaceLanguage] = useState<UiLang>(isUiLang(uiLang) ? uiLang : browserLocale);
   const [outcome, setOutcome] = useState<"continued" | "skipped" | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const reference = chosenReference || (reading === browserLocale ? "" : browserLocale);
@@ -111,7 +112,8 @@ export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }
   }
 
   return (
-    <section className={`${readingGrid.pageGutter} pb-8 font-sans`} lang={locale} aria-labelledby="reading-setup-heading">
+    <Direction.Provider dir={uiDirection(locale)}>
+    <section dir={uiDirection(locale)} className={`${readingGrid.pageGutter} pb-8 font-sans`} lang={locale} aria-labelledby="reading-setup-heading">
       <div className={`${readingGrid.pageContent} ${styles.layout}`}>
         <div className={styles.setupPanel}>
           <header className={readingGrid.masthead}>
@@ -141,7 +143,7 @@ export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }
               <fieldset disabled={saving} className={styles.fields}>
                 <LanguageField id="setup-reading" label={browse.readingLanguage} icon={BookOpen} hint={copy.readingHint}
                   placeholder={copy.choose} value={reading} onChange={chooseReading}>
-                  {TRANSLATION_LANGS.map(code => (
+                  {TEXT_LANGS.map(code => (
                     <SelectItem key={code} value={code} className={styles.option}>
                       <LanguageOptionLabel code={code} label={langs[code]} catalogStyle />
                     </SelectItem>
@@ -151,7 +153,7 @@ export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }
                   placeholder={copy.choose} value={reference} onChange={value => {
                     if (isUiLang(value)) setChosenReference(value);
                   }}>
-                  {TRANSLATION_LANGS.map(code => (
+                  {TEXT_LANGS.map(code => (
                     <SelectItem key={code} value={code} disabled={code === reading} className={styles.option}>
                       <LanguageOptionLabel code={code} label={langs[code]} catalogStyle />
                     </SelectItem>
@@ -170,7 +172,7 @@ export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }
               </fieldset>
               <div className={styles.actions}>
                 <button type="submit" className={`${readingInput.selectAction} ${styles.primaryButton}`} disabled={!reading || !reference || saving}>
-                  {copy.continue}<ArrowRight aria-hidden="true" size={16} />
+                  {copy.continue}<ArrowRight className="rtl:scale-x-[-1]" aria-hidden="true" size={16} />
                 </button>
                 <button type="button" className={`${readingInput.cancelAction} ${styles.secondaryButton}`} disabled={saving} onClick={() => void finish("skipped")}>{copy.skip}</button>
               </div>
@@ -182,5 +184,6 @@ export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }
         <SampleReaderPreview reading={previewReading} reference={previewReference} locale={locale} />
       </div>
     </section>
+    </Direction.Provider>
   );
 }

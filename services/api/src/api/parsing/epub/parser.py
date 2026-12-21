@@ -97,6 +97,29 @@ def is_texty_leaf_div(el: Tag) -> bool:
     return True
 
 
+class MissingEpubResource(ValueError):
+    """A required file is absent from the EPUB archive."""
+
+
+class _Reader(epub.EpubReader):
+    def read_file(self, name):
+        try:
+            return super().read_file(name)
+        except KeyError as exc:
+            # Some editions list fonts they do not ship. Babeling renders
+            # text with its own fonts, so these bytes are never consumed.
+            if PurePosixPath(name).suffix.lower() in {".ttf", ".otf", ".woff", ".woff2"}:
+                return b""
+            raise MissingEpubResource(name) from exc
+
+
+def _read_epub(source: io.BytesIO | str | Path) -> EpubBook:
+    reader = _Reader(source)
+    book = reader.load()
+    reader.process()
+    return book
+
+
 class EpubParser:
     """
     EPUB File Contents:
@@ -129,9 +152,9 @@ class EpubParser:
         3) Builds EpubDocument dataclass
         """
         if epub_bytes:
-            book: EpubBook = epub.read_epub(io.BytesIO(epub_bytes))
+            book: EpubBook = _read_epub(io.BytesIO(epub_bytes))
         elif epub_path:
-            book: EpubBook = epub.read_epub(epub_path)
+            book: EpubBook = _read_epub(epub_path)
         else:
             return None
         
@@ -337,12 +360,12 @@ class EpubParser:
 
     def toc_titles(self, epub_bytes: bytes) -> dict[str, str]:
         """Look up source labels on an exact re-upload without rebuilding reader pages."""
-        book = epub.read_epub(io.BytesIO(epub_bytes))
+        book = _read_epub(io.BytesIO(epub_bytes))
         return {row["key"]: row["link"].title for row in self.flatten_toc(book.toc)
                 if row["link"].title}
 
     def read_cover(self, epub_bytes: bytes) -> tuple[bytes, str] | None:
-        return self.get_cover_image(epub.read_epub(io.BytesIO(epub_bytes)))
+        return self.get_cover_image(_read_epub(io.BytesIO(epub_bytes)))
 
     def get_cover_image(self, book: EpubBook) -> tuple[bytes, str] | None:
         """

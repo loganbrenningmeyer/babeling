@@ -50,6 +50,7 @@ from api.schemas.documents import (
 )
 from api.utils import strip_control_chars
 
+from api.parsing.epub.parser import MissingEpubResource
 from api.parsing.epub import EpubDocument, EpubImage, EpubParser, EpubPage
 from api.parsing.pdf.preview import render_geometry
 from api.parsing.pdf import PdfDocument, PdfParser, PdfPage
@@ -1147,6 +1148,8 @@ def create_document_with_file(
 
     except HTTPException:
         raise
+    except MissingEpubResource as e:
+        raise HTTPException(422, "The EPUB is missing a required file") from e
     except Exception as e:
         raise HTTPException(500, "Failed to process uploaded file") from e
     

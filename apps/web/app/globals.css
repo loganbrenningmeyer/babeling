@@ -696,3 +696,15 @@ body:has([data-reader-maximized]) [data-app-nav] {
   text-align: start;
 }
 [data-annotation] [lang="ar"] { direction: rtl; unicode-bidi: isolate; }
+
+/* Interface script and reading script are independent. Preserve the selected
+   Latin typeface and supply a connected Arabic face for its missing glyphs. */
+html:lang(ar), [lang="ar"] {
+  --font-sans: "Instrument Sans", "Inter", "Noto Naskh Arabic", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Naskh Arabic", monospace;
+}
+:where(html, section):lang(ar) :is(button, label, h1, h2, h3, legend, [data-language-name], .type-ui-label):lang(ar) {
+  letter-spacing: normal;
+  font-style: normal;
+}
+[lang="ar"]:is(h1, h2, h3, p):not([data-arabic-passage]) { line-height: 1.65; }

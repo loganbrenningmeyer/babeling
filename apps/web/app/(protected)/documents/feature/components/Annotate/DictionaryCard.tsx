@@ -1,6 +1,5 @@
 "use client";
 
-import { getLangColors } from "@/lib/langs";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import { ArrowRight, X, Sparkles, Star } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
@@ -181,7 +180,6 @@ export function DictionaryCard({
   const key = sel.ids[0];
   const headingTokens = headingParts(a, swapped, sel.ids);
   const form = headingTokens.map((t) => t.separator + t.word).join("");
-  const headword = useAnnotationSpeech(form);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented) onClose();
@@ -209,6 +207,10 @@ export function DictionaryCard({
   const preview = active === null ? whole : entries?.words[active];
   const sound = reading === "ar" ? preview?.pronunciation ?? undefined : undefined;
   const spokenWord = sound && active !== null ? (swapped ? a.src : a.tgt).words[active] : form;
+  const vocalized = sound?.guidance !== "plain" ? sound?.vocalized : null;
+  const surface = (word: string) => word.normalize("NFC").replace(/[\u064B-\u0652\u0670]/gu, "");
+  const displayWord = vocalized && surface(vocalized) === surface(spokenWord) ? vocalized : spokenWord;
+  const headword = useAnnotationSpeech(multi ? form : displayWord);
   const ipa = reading === "ar" ? preview?.ipa : form === sel.form ? whole?.ipa : null;
   const showAudio = reading === "ar" ? sound && (isSignedIn || sound.demoClip) : isSignedIn;
   const selected = definition?.senseKey;
@@ -226,12 +228,12 @@ export function DictionaryCard({
           {parts.includes(id) ? (
             <button
               type="button"
-              className={`${css.word} ${active === id ? getLangColors(reading)?.highlight ?? "" : ""}`}
+              className={css.word}
               aria-pressed={active === id}
               data-speaking={speaking || undefined}
               onClick={() => setChoice(hasPhrase && active === id ? null : id)}
             >
-              {word}
+              {sound && active === id ? displayWord : word}
             </button>
           ) : (
             word
@@ -262,12 +264,9 @@ export function DictionaryCard({
       >
         <div className="p-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <strong dir="auto" lang={reading} className={`${readingFontClass} rounded px-0.5 text-3xl ${active === null || !parts.length || !entries ? getLangColors(reading)?.highlight ?? "" : ""}`}>
+            <strong dir="auto" lang={reading} className={`${readingFontClass} text-3xl`}>
               {heading()}
             </strong>
-            {sound?.vocalized && sound.vocalized !== spokenWord && (
-              <bdi lang="ar" dir="rtl" className="text-2xl text-index-blue">{sound.vocalized}</bdi>
-            )}
             {showAudio && (
               <PronounceButton
                 iconOnly
@@ -281,7 +280,7 @@ export function DictionaryCard({
             {ipa && <span dir="ltr" className="text-muted-foreground">/{ipa}/</span>}
             {isSignedIn && (
               <button
-                className="ml-auto"
+                className="ms-auto"
                 title={bookmarkLabel}
                 aria-label={bookmarkLabel}
                 aria-pressed={!!saved}
@@ -301,7 +300,7 @@ export function DictionaryCard({
               <span
                 lang={reference}
                 dir="auto"
-                className={`rounded px-0.5 font-serif text-lg font-semibold text-foreground ${getLangColors(reference)?.highlight ?? ""}`}
+                className="font-serif text-lg font-semibold text-foreground"
               >
                 {aligned}
               </span>
@@ -360,7 +359,7 @@ export function DictionaryCard({
               : error
                 ? labels.retryExplain
                 : labels.explain}
-            <ArrowRight className="ml-auto" size={16} />
+            <ArrowRight className="ms-auto rtl:rotate-180" size={16} />
           </button>
           {error && <p role="alert">{labels.explainError}</p>}
         </>

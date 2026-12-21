@@ -44,6 +44,7 @@
   translate: calc(100% * var(--tab)) 0;
   transition: translate .27s cubic-bezier(.25,.9,.3,1.1);
 }
+.dock:dir(rtl)::before { translate: calc(100% * (2 - var(--tab))) 0; }
 .dock a {
   position: relative;
   display: flex;
@@ -101,7 +102,7 @@
   min-height: 54px;
   font-size: 16px;
   gap: 14px;
-  text-align: left;
+  text-align: start;
 }
 .sheet > :is(button:not([data-slot]),a) { border-top: 1px solid var(--border); }
 .sheet span { flex: 1; overflow-wrap: anywhere; }

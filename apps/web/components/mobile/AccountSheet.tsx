@@ -15,7 +15,7 @@ import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { toUiLang } from "@/app/i18n/messages";
 import s from "./Mobile.module.css";
 
-const logout = { en: "Sign out", de: "Abmelden", es: "Cerrar sesión", it: "Esci", fr: "Se déconnecter" };
+const logout = { ar: "تسجيل الخروج", en: "Sign out", de: "Abmelden", es: "Cerrar sesión", it: "Esci", fr: "Se déconnecter" };
 
 export function HeaderActions({ children }: { children?: ReactNode }) {
   if (!useBabelingApp()) return children;
@@ -40,16 +40,16 @@ function AccountSheet() {
       <DialogTitle className={s.sheetTitle}>{m.nav.preferences}</DialogTitle>
       {user ? <>
         <button onClick={() => { setOpen(false); clerk.openUserProfile(); }}>
-          <UserRound/><span>{name || "Babeling"}</span><ChevronRight/>
+          <UserRound/><span>{name || "Babeling"}</span><ChevronRight className="rtl:scale-x-[-1]"/>
         </button>
         <Link href="/preferences" onClick={() => setOpen(false)}>
-          <Settings2/><span>{m.preferences.readingSettings}</span><ChevronRight/>
+          <Settings2/><span>{m.preferences.readingSettings}</span><ChevronRight className="rtl:scale-x-[-1]"/>
         </Link>
       </> : <button onClick={() => {
         setOpen(false);
         if (phoneLogin(clerk, "/library")) return;
       clerk.openSignIn({ forceRedirectUrl: "/library", signUpForceRedirectUrl: "/reading-setup" });
-      }}><LogIn/><span>{m.nav.signIn}</span><ChevronRight/></button>}
+      }}><LogIn/><span>{m.nav.signIn}</span><ChevronRight className="rtl:scale-x-[-1]"/></button>}
       <button onClick={toggle} data-feedback>
         <ThemeIcon/><span>{label}</span>
       </button>

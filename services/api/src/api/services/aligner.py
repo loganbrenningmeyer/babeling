@@ -14,7 +14,7 @@ from babeling_nlp.phrase_alignment import (
 )
 from pydantic import ValidationError
 
-from api.config import ALIGN_BACKEND
+from api.config import ALIGN_BACKEND, LOCAL_HTTPS
 from api.modal_worker import ALIGN_APP, READER_MODE
 from api.schemas.align import AlignRequest, AlignResponse, ModelAlignment
 from api.services.segmenter import get_segmenter
@@ -122,15 +122,17 @@ def saved_reader_alignment(data: dict, src_lang: str, tgt_lang: str) -> dict:
 
 def align_reader(req: AlignRequest) -> AlignResponse:
     """Score paired sentences / return links on the token indices used by the reader."""
-    if ALIGN_BACKEND == "modal":
+    # The hosted worker does not yet package the Arabic tokenizer.
+    local_pilot = LOCAL_HTTPS and "ar" in (req.src_lang, req.tgt_lang)
+    if ALIGN_BACKEND == "modal" and not local_pilot:
         worker = modal.Cls.from_name(ALIGN_APP, "AlignService")()
         model = ModelAlignment.model_validate(worker.align.remote(req.model_dump()))
     else:
         from api.services.binaryalign_model import align_locally
 
-        model = align_locally(req)
+        model = align_locally(req, local_pilot=local_pilot)
 
-    expected = "pilot-06-251-v1" if READER_MODE == "pilot-06" else None
+    expected = "pilot-06-251-v1" if local_pilot or READER_MODE == "pilot-06" else None
     if model.reader_model != expected:
         raise RuntimeError("Alignment worker returned an unexpected reader model")
     return reader_alignment(req, model)

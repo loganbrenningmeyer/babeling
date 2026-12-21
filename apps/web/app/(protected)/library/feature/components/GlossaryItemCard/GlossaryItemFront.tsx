@@ -47,7 +47,7 @@ export function GlossaryItemFront({
         `}
       >
         {/* Source Language Accent Strip */}
-        <div className={`absolute inset-y-0 left-0 w-1.5 ${langAccent}`} />
+        <div className={`absolute inset-y-0 start-0 w-1.5 ${langAccent}`} />
         <CardContent className="flex h-full flex-col space-y-2 p-0">
           {/* -------------------------
           //* Form + POS + Language Badge

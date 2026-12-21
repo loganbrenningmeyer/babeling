@@ -2,6 +2,7 @@ import hashlib
 import unittest
 from dataclasses import replace
 from io import BytesIO
+from zipfile import ZipFile
 from unittest.mock import patch
 
 import pymupdf
@@ -53,6 +54,38 @@ class EpubReuploadTests(unittest.TestCase):
         db.flush()
 
         self.db, self.user = db, user
+
+    def test_missing_fonts_allow_reopen_but_missing_chapter_rejects_import(self):
+        book = epub.EpubBook()
+        book.set_title("Story")
+        book.set_language("en")
+        chapter = epub.EpubHtml(title="Start", file_name="start.xhtml")
+        chapter.content = "<p>Once upon a time.</p>"
+        book.add_item(chapter)
+        book.add_item(epub.EpubNcx())
+        book.spine = book.toc = [chapter]
+        for uid in ("first", "second"):
+            book.add_item(epub.EpubItem(uid=uid, file_name=f"Fonts/{uid}.ttf",
+                                        media_type="font/ttf", content=b"font"))
+        source = BytesIO()
+        epub.write_epub(source, book)
+
+        def upload(*missing):
+            data = BytesIO()
+            with ZipFile(source) as original, ZipFile(data, "w") as output:
+                for name in original.namelist():
+                    if not name.endswith(missing):
+                        output.writestr(name, original.read(name))
+            data.seek(0)
+            file = UploadFile(data, filename="story.epub")
+            return create_document_with_file("Story", "en", file, self.db, self.user)
+
+        with self.assertRaises(HTTPException) as error:
+            upload("start.xhtml")
+        self.assertEqual(error.exception.status_code, 422)
+        result = upload(".ttf")
+        self.assertIn("Once upon a time.", result.reader.pages[0].src_text)
+        self.assertEqual(upload(".ttf").document_id, result.document_id)
 
     def test_arabic_epub_and_txt_import_translation_and_reopen(self):
         from api.routes.library import get_library_documents

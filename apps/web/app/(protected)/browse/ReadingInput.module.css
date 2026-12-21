@@ -86,12 +86,13 @@
 .widget {
   position: fixed;
   --corner-gap: 1rem;
-  --corner-inset: max(var(--corner-gap), env(safe-area-inset-right), env(safe-area-inset-bottom));
-  right: var(--corner-inset);
+  --corner-inset: max(var(--corner-gap), env(safe-area-inset-right), env(safe-area-inset-left), env(safe-area-inset-bottom));
+  inset-inline-end: var(--corner-inset);
   bottom: var(--corner-inset);
   z-index: 30;
   width: min(27rem, calc(100% - 2rem));
-  border-radius: 0 999px 999px 0;
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
   padding: 0.75rem;
   --advance: 0px;
   --arrow-reach: 0px;
@@ -108,7 +109,8 @@
   border-radius: inherit;
   content: "";
   position: absolute;
-  inset: 0 calc(-1 * var(--advance)) 0 0;
+  inset: 0;
+  inset-inline-end: calc(-1 * var(--advance));
   z-index: -1;
 }
 
@@ -116,8 +118,10 @@
 .startButton::after {
   content: "";
   position: absolute;
-  inset: 0 calc(-1 * var(--advance)) 0 0;
-  border-radius: 0 999px 999px 0;
+  inset: 0;
+  inset-inline-end: calc(-1 * var(--advance));
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
 }
 
 .arrowDisc {
@@ -133,6 +137,14 @@
   position: relative;
   width: 24px;
   height: 24px;
+}
+
+.widget:dir(rtl) .arrowDisc {
+  translate: calc(-1 * var(--advance)) 0;
+}
+
+.widget:dir(rtl) .readingArrow {
+  scale: -1 1;
 }
 
 .readingArrow svg {
@@ -152,7 +164,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .widget::before { transition: right 180ms ease-out; }
+  .widget::before { transition: inset-inline-end 180ms ease-out; }
   .readingArrow::before { transition: right 180ms ease-out; }
   .readingArrow svg,
   .arrowDisc { transition: translate 180ms ease-out; }
@@ -177,7 +189,8 @@
 
 .dialog > [data-slot="dialog-close"] {
   top: 1px;
-  right: 3px;
+  right: auto;
+  inset-inline-end: 3px;
   display: grid;
   place-items: center;
   width: 2rem;

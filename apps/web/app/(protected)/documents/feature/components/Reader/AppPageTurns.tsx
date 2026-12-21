@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { uiDirection } from "@/app/i18n/locales";
+import { pageInput, pageNavigation } from "../../lib/pageNavigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import * as Slider from "@radix-ui/react-slider";
 import { useMessages } from "@/app/hooks/useMessages";
@@ -12,6 +15,7 @@ type PageActions = {
 };
 
 export function usePageSwipe({ pageNumber, pageCount, onPrevPage, onNextPage }: PageActions) {
+  const { rtl } = pageNavigation(useUserPreferences().uiLang);
   const start = useRef<{ x: number; y: number; time: number } | null>(null);
   return {
     onTouchStart(event: TouchEvent) {
@@ -30,7 +34,7 @@ export function usePageSwipe({ pageNumber, pageCount, onPrevPage, onNextPage }: 
       if (!origin || event.timeStamp - origin.time > 480 || window.getSelection()?.isCollapsed === false ||
           (window.visualViewport?.scale ?? 1) > 1) return;
       const touch = event.changedTouches[0];
-      const dx = touch.clientX - origin.x;
+      const dx = (touch.clientX - origin.x) * (rtl ? -1 : 1);
       if (Math.abs(dx) < 68 || Math.abs(touch.clientY - origin.y) > Math.abs(dx) / 3) return;
       if (dx < 0 && pageNumber < pageCount) onNextPage();
       if (dx > 0 && pageNumber > 1) onPrevPage();
@@ -42,6 +46,7 @@ export function AppPageTurns({ compact, pageNumber, pageCount, onPrevPage, onNex
   compact?: boolean;
   onSelectPage: (index: number) => void;
 }) {
+  const dir = uiDirection(useUserPreferences().uiLang);
   const { general, helpPopover: { pageNav } } = useMessages().reader;
   // Page changes can trigger translation. Commit once when the user lets go.
   const [preview, setPreview] = useState<number | null>(null);
@@ -68,10 +73,10 @@ export function AppPageTurns({ compact, pageNumber, pageCount, onPrevPage, onNex
     );
   }
   return (
-    <footer ref={footer} data-compact={compact || undefined} className={app.progress}
+    <footer dir={dir} ref={footer} data-compact={compact || undefined} className={app.progress}
       onKeyDown={event => { if (event.key === "Escape") setExpanded(false); }}>
-      <button data-feedback aria-label={pageNav.prevPage} onClick={onPrevPage} disabled={pageNumber <= 1}><ChevronLeft /></button>
-      <Slider.Root className={app.scrubber} min={1} max={Math.max(2, pageCount)}
+      <button data-feedback aria-label={pageNav.prevPage} onClick={onPrevPage} disabled={pageNumber <= 1}><ChevronLeft className="rtl:rotate-180" /></button>
+      <Slider.Root dir={dir} className={app.scrubber} min={1} max={Math.max(2, pageCount)}
         disabled={pageCount < 2} value={[Math.max(1, page)]}
         onValueChange={([value]) => setPreview(value)}
         onPointerCancel={() => setPreview(null)}
@@ -82,7 +87,7 @@ export function AppPageTurns({ compact, pageNumber, pageCount, onPrevPage, onNex
         <Slider.Track className={app.track}><Slider.Range /></Slider.Track>
         <Slider.Thumb className={app.thumb} aria-label={general.page} aria-valuetext={page + " / " + pageCount} />
       </Slider.Root>
-      <span className={app.folio}>
+      <span dir="ltr" className={app.folio}>
         <input type="text" inputMode="numeric" enterKeyHint="go" key={page} aria-label={general.page}
           size={Math.max(1, String(pageCount).length)} disabled={!pageCount} defaultValue={page}
           onFocus={event => event.currentTarget.select()}
@@ -91,13 +96,13 @@ export function AppPageTurns({ compact, pageNumber, pageCount, onPrevPage, onNex
             if (["Escape", "Enter"].includes(event.key)) event.currentTarget.blur();
           }}
           onBlur={event => {
-            const next = Number(event.currentTarget.value);
+            const next = pageInput(event.currentTarget.value);
             event.currentTarget.value = String(pageNumber);
             if (Number.isInteger(next) && next >= 1 && next <= pageCount && next !== pageNumber) onSelectPage(next - 1);
           }} />
         <span>/</span>{pageCount}
       </span>
-      <button data-feedback aria-label={pageNav.nextPage} onClick={onNextPage} disabled={pageNumber >= pageCount}><ChevronRight /></button>
+      <button data-feedback aria-label={pageNav.nextPage} onClick={onNextPage} disabled={pageNumber >= pageCount}><ChevronRight className="rtl:rotate-180" /></button>
     </footer>
   );
 }

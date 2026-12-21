@@ -1,3 +1,5 @@
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { pageNavigation, pageInput } from "@/app/(protected)/documents/feature/lib/pageNavigation";
 import type { CSSProperties } from "react";
 import { MoveLeft, MoveRight } from "lucide-react";
 import layout from "@/app/(protected)/documents/feature/components/Reader/ReaderLayout.module.css";
@@ -25,22 +27,24 @@ export function PageTurns({
   onNextPage: () => void;
   onSelectPage: (page: number) => void;
 }) {
+  const { rtl, prevKey, nextKey, prevArrow, nextArrow } = pageNavigation(useUserPreferences().uiLang);
   return (
-    <div className="flex items-center gap-0.5">
+    <div dir={rtl ? "rtl" : "ltr"} className="flex items-center gap-0.5">
       <button
         type="button"
         aria-label={prevLabel}
         onClick={onPrevPage}
-        title={shortcuts ? `${prevLabel} (Ctrl / ⌘ + ←)` : prevLabel}
+        title={shortcuts ? `${prevLabel} (Ctrl / ⌘ + ${prevArrow})` : prevLabel}
         aria-keyshortcuts={
-          shortcuts ? "Control+ArrowLeft Meta+ArrowLeft" : undefined
+          shortcuts ? `Control+${prevKey} Meta+${prevKey}` : undefined
         }
         disabled={disabled || pageNumber <= 1}
         className={`${layout.underlineControl} relative grid size-8 cursor-pointer place-items-center disabled:pointer-events-none disabled:opacity-35`}
       >
-        <MoveLeft aria-hidden="true" className="size-5" strokeWidth={1.5} />
+        <MoveLeft aria-hidden="true" className="size-5 rtl:rotate-180" strokeWidth={1.5} />
       </button>
       <div
+        dir="ltr"
         className="
         grid grid-cols-[1fr_auto_1fr] 
         items-center gap-1 tabular-nums
@@ -65,11 +69,9 @@ export function PageTurns({
           onFocus={(event) => event.currentTarget.select()}
           onBlur={(event) => {
             const input = event.currentTarget;
-            const value = input.value.trim();
-            const nextPage = Number(value);
+            const nextPage = pageInput(input.value);
             input.value = String(pageNumber);
             if (
-              /^\d+$/.test(value) &&
               nextPage >= 1 &&
               nextPage <= pageCount &&
               nextPage !== pageNumber
@@ -99,14 +101,14 @@ export function PageTurns({
         type="button"
         aria-label={nextLabel}
         onClick={onNextPage}
-        title={shortcuts ? `${nextLabel} (Ctrl / ⌘ + →)` : nextLabel}
+        title={shortcuts ? `${nextLabel} (Ctrl / ⌘ + ${nextArrow})` : nextLabel}
         aria-keyshortcuts={
-          shortcuts ? "Control+ArrowRight Meta+ArrowRight" : undefined
+          shortcuts ? `Control+${nextKey} Meta+${nextKey}` : undefined
         }
         disabled={disabled || pageNumber >= pageCount}
         className={`${layout.underlineControl} relative grid size-8 cursor-pointer place-items-center disabled:pointer-events-none disabled:opacity-35`}
       >
-        <MoveRight aria-hidden="true" className="size-5" strokeWidth={1.5} />
+        <MoveRight aria-hidden="true" className="size-5 rtl:rotate-180" strokeWidth={1.5} />
       </button>
     </div>
   );

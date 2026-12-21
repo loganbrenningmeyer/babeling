@@ -9,7 +9,7 @@ export type SortDirectionAction = { reversed: boolean; label: string; onClick: (
 export function useSortDirection(copy: AlphabeticalSortLabels, initialReversed = false) {
   const [reversed, setReversed] = useState(initialReversed);
   const direction: 1 | -1 = reversed ? -1 : 1;
-  const order = reversed ? "Z→A" : "A→Z";
+  const order = reversed ? copy.alphabeticalDescending : copy.alphabeticalAscending;
   const nextOrder = reversed ? copy.alphabeticalAscending : copy.alphabeticalDescending;
 
   return {

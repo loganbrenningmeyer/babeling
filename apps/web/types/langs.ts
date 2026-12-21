@@ -1,9 +1,11 @@
+import { ARABIC_BETA } from "@/app/i18n/locales";
 import { toUiLang } from "@/app/i18n/messages";
 
 export const TRANSLATION_LANGS = ["en", "fr", "es", "de", "it"] as const;
 
-export const ARABIC_BETA = process.env.NEXT_PUBLIC_ARABIC_BETA === "1";
-export const TEXT_LANGS: readonly string[] = ARABIC_BETA ? [...TRANSLATION_LANGS, "ar"] : TRANSLATION_LANGS;
+export { ARABIC_BETA };
+export type TextLang = (typeof TRANSLATION_LANGS)[number] | "ar";
+export const TEXT_LANGS: readonly TextLang[] = ARABIC_BETA ? [...TRANSLATION_LANGS, "ar"] : TRANSLATION_LANGS;
 
 // Existing Arabic readings keep their identity even when new imports are off.
 export function contentCode(code: string) {
@@ -13,21 +15,21 @@ export function contentCode(code: string) {
 // Keep badge, reader highlight, and library colors together for each language.
 export const LANG_COLOR_BY_CODE = {
   ar: {
-    bg: "bg-teal-50 dark:bg-teal-500/15",
-    chip: "bg-teal-600 text-white border-teal-700 dark:bg-teal-400 dark:text-teal-950 dark:border-teal-300",
-    hoverBg: "hover:bg-teal-50 dark:hover:bg-teal-500/15",
-    text: "text-teal-700 dark:text-teal-300",
-    accent: "bg-teal-600/40 dark:bg-teal-400/18",
-    border: "border-teal-700/40 dark:border-teal-400/35",
-    focusBorder: "focus-visible:border-teal-700/40 dark:focus-visible:border-teal-400/35",
+    bg: "bg-cyan-50 dark:bg-cyan-500/15",
+    chip: "bg-cyan-700 text-white border-cyan-700 dark:bg-cyan-400 dark:text-cyan-950 dark:border-cyan-300",
+    hoverBg: "hover:bg-cyan-50 dark:hover:bg-cyan-500/15",
+    text: "text-cyan-700 dark:text-cyan-300",
+    accent: "bg-cyan-600/40 dark:bg-cyan-400/18",
+    border: "border-cyan-700/40 dark:border-cyan-400/35",
+    focusBorder: "focus-visible:border-cyan-700/40 dark:focus-visible:border-cyan-400/35",
     hoverBorder:
-      "group-hover/doc-front:border-teal-700/40 group-focus-visible/doc-front:border-teal-700/40 dark:group-hover/doc-front:border-teal-400/35 dark:group-focus-visible/doc-front:border-teal-400/35",
+      "group-hover/doc-front:border-cyan-700/40 group-focus-visible/doc-front:border-cyan-700/40 dark:group-hover/doc-front:border-cyan-400/35 dark:group-focus-visible/doc-front:border-cyan-400/35",
     glossaryHoverBorder:
-      "group-hover/gloss-front:border-teal-700/40 group-focus-visible/gloss-front:border-teal-700/40 dark:group-hover/gloss-front:border-teal-400/35 dark:group-focus-visible/gloss-front:border-teal-400/35",
-    stroke: "stroke-teal-700 dark:stroke-teal-300",
-    progress: "bg-teal-700 dark:bg-teal-400",
-    partnerHighlight: "bg-teal-400/10",
-    highlight: "bg-teal-400/20 hover:bg-teal-400/20 dark:bg-teal-400/20 dark:hover:bg-teal-400/20",
+      "group-hover/gloss-front:border-cyan-700/40 group-focus-visible/gloss-front:border-cyan-700/40 dark:group-hover/gloss-front:border-cyan-400/35 dark:group-focus-visible/gloss-front:border-cyan-400/35",
+    stroke: "stroke-cyan-700 dark:stroke-cyan-300",
+    progress: "bg-cyan-700 dark:bg-cyan-400",
+    partnerHighlight: "bg-cyan-400/10",
+    highlight: "bg-cyan-400/20 hover:bg-cyan-400/20 dark:bg-cyan-400/20 dark:hover:bg-cyan-400/20",
   },
   en: {
     bg: "bg-blue-50 dark:bg-blue-500/15",

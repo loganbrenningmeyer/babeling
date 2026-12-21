@@ -27,7 +27,12 @@ export default function config(phase: string): NextConfig {
   }
 
   if (phase === PHASE_DEVELOPMENT_SERVER && process.env.BABELING_LOCAL_PROD_AUTH === "1") {
-    return { ...nextConfig, distDir: ".next/prod-auth", allowedDevOrigins: ["local.babeling.app"] };
+    return {
+      ...nextConfig,
+      distDir: ".next/prod-auth",
+      allowedDevOrigins: ["local.babeling.app"],
+      env: { NEXT_PUBLIC_ARABIC_BETA: "1" },
+    };
   }
   return nextConfig;
 }

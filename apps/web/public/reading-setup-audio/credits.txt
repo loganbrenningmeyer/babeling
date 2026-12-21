@@ -2,12 +2,15 @@ Babeling reading setup audio
 
 The preview uses the first two paragraphs of Chapter I of Alice's Adventures
 in Wonderland (1865) by Lewis Carroll. The English text is from Project
-Gutenberg ebook 11. The other editions come from Babeling's prepared Alice in Wonderland
+Gutenberg ebook 11. The Arabic text is a new translation for this preview. The other editions come from Babeling's prepared Alice in Wonderland
 catalog bundle, page 1, paragraphs 7 and 8. The Usage examples are original
 practice sentences written for this preview.
 https://www.gutenberg.org/ebooks/11
 
-The clips were synthesized with Piper 1.9.0 and encoded as MP3. Word timings
+Arabic — Aseel, synthesized with Speechify simba-3.5 using its word timings.
+Word clips use vowel marks or IPA and a neutral spoken cue removed at the pause.
+
+The remaining clips were synthesized with Piper 1.9.0 and encoded as MP3. Word timings
 use the phoneme durations from the same synthesis run as the recordings.
 See the Piper voice model cards for the training and dataset details.
 

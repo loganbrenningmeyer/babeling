@@ -100,7 +100,7 @@ export function MobileNavigation({ signedIn }: { signedIn: boolean }) {
   if (active < 0) return (
     <header className={s.subnav}>
       <button data-feedback onClick={() => window.dispatchEvent(new Event("babeling:back"))}>
-        <ChevronLeft size={20}/>{m.library.back}
+        <ChevronLeft className="rtl:scale-x-[-1]" size={20}/>{m.library.back}
       </button>
     </header>
   );

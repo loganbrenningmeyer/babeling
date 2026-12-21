@@ -3,7 +3,8 @@ import { uiFontVariables } from "./ui-fonts";
 import { auth } from "@clerk/nextjs/server";
 import { isTheme, readerStyleKey, readPageStyle } from "@/lib/appearance";
 import { cookies, headers } from "next/headers";
-import { browserUiLanguage, isUiLang } from "./i18n/locales";
+import { arSA } from "@clerk/localizations";
+import { browserUiLanguage, isUiLang, uiDirection } from "./i18n/locales";
 import { ClerkProvider } from "@clerk/nextjs";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
@@ -107,7 +108,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang={initialUiLang}
+      lang={initialUiLang} dir={uiDirection(initialUiLang)}
       data-babeling-app={app ? "" : undefined}
       suppressHydrationWarning
       className={`
@@ -125,6 +126,7 @@ export default async function RootLayout({
       </head>
       <body className="font-sans min-h-screen antialiased">
         <ClerkProvider
+          localization={initialUiLang === "ar" ? arSA : undefined}
           afterSignOutUrl="/"
           signUpFallbackRedirectUrl="/reading-setup"
         >

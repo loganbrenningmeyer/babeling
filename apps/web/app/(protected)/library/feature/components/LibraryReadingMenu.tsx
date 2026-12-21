@@ -22,11 +22,11 @@ async function fetchPairs(url: string): Promise<Record<string, ReadingPair[]>> {
 export function LibraryReadingMenu({ work, cover }: { work: LibraryWork; cover?: boolean }) {
   const router = useRouter();
   const { browse } = useMessages();
-  const { uiLang } = useUserPreferences();
+  const preferences = useUserPreferences();
   const { catalogBookId, srcLang } = work.recent;
   const { data, error, isLoading, mutate } = useSWR(catalogBookId ? "/api/catalog/pairs" : null, fetchPairs);
   const saved = work.readings.map(bookmark => {
-    const { reading, reference } = readingLanguages(bookmark.document, bookmark, uiLang);
+    const { reading, reference } = readingLanguages(bookmark.document, bookmark, preferences);
     return {
       reading,
       reference: reference === reading ? undefined : reference,
@@ -34,7 +34,7 @@ export function LibraryReadingMenu({ work, cover }: { work: LibraryWork; cover?:
       href: readingHref(bookmark.document.id, bookmark),
     };
   });
-  const choices = importLanguages(work.recent.sourceKind);
+  const choices = importLanguages(work.recent.sourceKind, srcLang);
   const available = catalogBookId ? data?.[catalogBookId] ?? [] : choices.flatMap(language =>
     language === srcLang ? [] : [
       { reading: srcLang, reference: language },
@@ -74,7 +74,7 @@ export function LibraryReadingMenu({ work, cover }: { work: LibraryWork; cover?:
     <ReadingMenu
       cover={cover}
       title={work.title}
-      current={saved[0] ?? readingLanguages(work.recent, undefined, uiLang)}
+      current={saved[0] ?? readingLanguages(work.recent, undefined, preferences)}
       saved={saved}
       available={available}
       loading={isLoading}

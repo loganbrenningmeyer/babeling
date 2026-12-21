@@ -10,6 +10,7 @@ const labels = {
   es: ["Sobre esta edición", "Fuente", "Licencia", "Edición y créditos", "Notas", "Glosario", "Suplemento", "Reintentar", "Lecturas escogidas"],
   fr: ["À propos de cette édition", "Source", "Licence", "Édition et crédits", "Notes", "Glossaire", "Supplément", "Réessayer", "Extraits choisis"],
   de: ["Über diese Ausgabe", "Quelle", "Lizenz", "Ausgabe und Mitwirkende", "Anmerkungen", "Glossar", "Anhang", "Erneut versuchen", "Ausgewählte Texte"],
+  ar: ["عن هذه الطبعة", "المصدر", "الترخيص", "الطبعة والمساهمون", "ملاحظات", "مسرد", "ملحق", "إعادة المحاولة", "مختارات"],
   it: ["Informazioni sull’edizione", "Fonte", "Licenza", "Edizione e crediti", "Note", "Glossario", "Supplemento", "Riprova", "Brani scelti"],
 };
 
@@ -24,6 +25,7 @@ const wikiCredit = {
   en: "Wikisource contributors. Reformatted and translated for Babeling. Licensed contributions and their adaptations",
   fr: "Contributeurs de Wikisource. Mise en page, extraits et traductions pour Babeling. Contributions sous licence et adaptations",
   es: "Colaboradores de Wikisource. Edición, selección y traducción para Babeling. Contribuciones bajo licencia y adaptaciones",
+  ar: "مساهمو ويكي مصدر. التنسيق والاختيار والترجمة لمنصة Babeling. المساهمات والتعديلات مرخّصة بموجب",
   it: "Collaboratori di Wikisource. Impaginazione, selezione e traduzione per Babeling. Contributi sotto licenza e adattamenti",
   de: "Wikisource-Mitwirkende. Für Babeling formatiert, ausgewählt und übersetzt. Lizenzierte Beiträge und Bearbeitungen",
 };
@@ -51,17 +53,17 @@ export function AboutEdition({ bookId, lang, title }: { bookId: string; lang: Ui
   ];
   return (
     <Dialog onOpenChange={open => { if (open && !data) void load(); }}>
-      <DialogTrigger className="flex shrink-0 cursor-pointer items-center gap-2 border-t border-border py-4 text-left text-sm font-medium hover:underline">
+      <DialogTrigger className="flex shrink-0 cursor-pointer items-center gap-2 border-t border-border py-4 text-start text-sm font-medium hover:underline">
         <Info className="size-4" aria-hidden />{heading}
       </DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-none sm:max-w-xl">
         <DialogTitle>{heading}</DialogTitle>
-        <DialogDescription>{title}{bookId === "platero-y-yo" && ` · ${selection}`}</DialogDescription>
+        <DialogDescription><bdi>{title}</bdi>{bookId === "platero-y-yo" && ` · ${selection}`}</DialogDescription>
         {failed ? <button className="underline" onClick={load}>{retry}</button> : !data ? <div role="status">…</div> : (
           <div className="text-sm leading-relaxed">
             <p className="font-medium">{source} · {data.source_family}</p>
             {data.source_urls.filter(url => /^https?:\/\//.test(url) && !url.includes("?oldid=") && data.source_family !== "Liber Liber").map(url => (
-              <a className="block wrap-anywhere underline" key={url} href={url} target="_blank" rel="noreferrer">{url}</a>
+              <a dir="ltr" className="block wrap-anywhere underline" key={url} href={url} target="_blank" rel="noreferrer">{url}</a>
             ))}
             {data.source_family === "Wikisource" && (
               <>
@@ -71,7 +73,7 @@ export function AboutEdition({ bookId, lang, title }: { bookId: string; lang: Ui
                 <details className="mt-2">
                   <summary className="cursor-pointer">{source} · Wikisource</summary>
                   {data.source_urls.filter(url => url.startsWith("https://it.wikisource.org/wiki/") && url.includes("?oldid=")).map(url => (
-                    <a className="block wrap-anywhere underline" key={url} href={url} target="_blank" rel="noreferrer">
+                    <a dir="ltr" className="block wrap-anywhere underline" key={url} href={url} target="_blank" rel="noreferrer">
                       {url.split("/").pop()?.replaceAll("_", " ").replace("?oldid=", " · ")}
                     </a>
                   ))}

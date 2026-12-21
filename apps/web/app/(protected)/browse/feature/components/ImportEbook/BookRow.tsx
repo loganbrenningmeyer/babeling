@@ -21,10 +21,10 @@ export function BookRow({ book, selectedBookId, onSelect, msgs, locale }: {
       type="button"
       aria-pressed={selected}
       onClick={() => onSelect(book)}
-      className={cn(rowColumns, "relative w-full cursor-pointer after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 py-2 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue",
+      className={cn(rowColumns, "relative w-full cursor-pointer after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 py-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue",
         selected ? "bg-index-blue/10 hover:bg-index-blue/15 after:border-b-2 after:border-index-blue" : "hover:bg-index-blue/5 after:border-b after:border-border last:after:border-b-0")}
     >
-      <span className="min-w-0 pr-2 sm:pr-5">
+      <span className="min-w-0 pe-2 sm:pe-5">
         <span dir="auto" title={book.title} className="line-clamp-2 font-serif text-lg font-semibold leading-tight [overflow-wrap:anywhere]">
           {book.title}
         </span>
@@ -36,7 +36,7 @@ export function BookRow({ book, selectedBookId, onSelect, msgs, locale }: {
       <span className="flex flex-wrap justify-end gap-x-1.5 font-mono text-xs font-semibold uppercase text-muted-foreground">
         {book.languages.map(code => <span key={code} className={getLangColors(code)?.text}>{code}</span>)}
       </span>
-      <span className="font-mono text-right text-xs tabular-nums"><Download aria-hidden="true" className="mr-1 inline size-3 text-muted-foreground" /><span className="sr-only">{msgs.downloads} </span>{book.downloadCount.toLocaleString(locale)}</span>
+      <span className="font-mono text-end text-xs tabular-nums"><Download aria-hidden="true" className="me-1 inline size-3 text-muted-foreground" /><span className="sr-only">{msgs.downloads} </span>{book.downloadCount.toLocaleString(locale)}</span>
     </button>
   );
 }

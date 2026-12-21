@@ -58,7 +58,7 @@ export function WordMetadata({ referenceLang, entry, form, tgtLang, audioFallbac
     <div className="flex flex-wrap items-center gap-x-2 font-sans text-muted-foreground">
       {part && <i lang={referenceLang}>{part}</i>}
       {part && entry?.ipaForm && <span aria-hidden="true">·</span>}
-      {entry?.ipaForm && <span>{entry.ipaForm}</span>}
+      {entry?.ipaForm && <bdi dir="ltr">{entry.ipaForm}</bdi>}
       {audioFallback && <PronounceButton text={form} tgtLang={tgtLang} label={audioFallback} observe={observe} iconOnly
         className="size-7 justify-center rounded-sm border-0 p-0" iconClassName="size-4" />}
     </div>
@@ -152,7 +152,7 @@ export function UsageDetails({ entry, tgtLang, readingFontClass, collapsible = f
 }) {
   const m = useMessages();
   const explanation = entry.explanation.trim() && (
-    <div className="prose prose-sm max-w-none font-sans text-foreground prose-strong:text-foreground">
+    <div dir="auto" className="prose prose-sm max-w-none font-sans text-foreground prose-strong:text-foreground">
       <ReactMarkdown>{entry.explanation}</ReactMarkdown>
     </div>
   );

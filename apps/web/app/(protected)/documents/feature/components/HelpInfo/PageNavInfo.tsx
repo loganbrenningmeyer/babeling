@@ -1,4 +1,5 @@
-import { cn } from "@/lib/utils";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { pageNavigation } from "../../lib/pageNavigation";
 import { BookOpen } from "lucide-react"
                      
 import { messages, UiLang } from "@/app/i18n/messages";
@@ -7,6 +8,7 @@ type pageNavMessages = (typeof messages)[UiLang]["reader"]["helpPopover"]["pageN
 
 // Page shortcuts use a modifier so plain arrows can reveal text within the page.
 export function PageNavInfo({ msgs }: { msgs: pageNavMessages }) {
+  const { prevArrow, nextArrow } = pageNavigation(useUserPreferences().uiLang);
   return (
     <div className="flex justify-center">
       {/* -------------------------
@@ -31,7 +33,7 @@ export function PageNavInfo({ msgs }: { msgs: pageNavMessages }) {
             </kbd>
             +
             <kbd className="rounded border bg-background px-1.5 py-0.5 text-xs font-semibold text-foreground shadow-sm">
-              ←
+              {prevArrow}
             </kbd>
             <span className="mx-0.5">:</span>
             <span>{msgs.prevPage}</span>
@@ -42,7 +44,7 @@ export function PageNavInfo({ msgs }: { msgs: pageNavMessages }) {
             </kbd>
             +
             <kbd className="rounded border bg-background px-1.5 py-0.5 text-xs font-semibold text-foreground shadow-sm">
-              →
+              {nextArrow}
             </kbd>
             <span className="mx-0.5">:</span>
             <span>{msgs.nextPage}</span>

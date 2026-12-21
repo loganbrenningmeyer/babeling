@@ -32,7 +32,7 @@ function PaneHeading({ code, label, locale, icon: Icon, tool }: {
   tool?: ReactNode;
 }) {
   return (
-    <div className={styles.paneHeading}>
+    <div className={styles.paneHeading} dir={locale === "ar" ? "rtl" : "ltr"}>
       <h3 className={styles.paneRole}><Icon size={17} aria-hidden="true" />{label}</h3>
       <div className={styles.paneTag}>
         {code && <span className={`${styles.paneLanguage} ${LANG_COLOR_BY_CODE[code].text}`} title={messages[locale].langs[code]}>{messages[locale].langs[code]}</span>}
@@ -47,7 +47,7 @@ function PreviewHeadings({ reading, reference, locale, readingTool, referenceToo
   referenceTool?: ReactNode;
 }) {
   return (
-    <div className={styles.paneHeadings}>
+    <div className={styles.paneHeadings} dir="ltr">
       <PaneHeading code={reading} label={messages[locale].browse.readingLanguage} locale={locale} icon={BookOpen} tool={readingTool} />
       <PaneHeading code={reference} label={setupCopy[locale].reference} locale={locale} icon={PanelRight} tool={referenceTool} />
     </div>
@@ -174,7 +174,7 @@ export function SampleReaderPreview({ reading, reference, locale }: PreviewProps
           <Image src="/catalog-covers/alice-in-wonderland.webp" alt="" width={48} height={64} unoptimized
             className="h-16 w-12 shrink-0 self-start object-contain object-top" />
           <div className="min-w-0 wrap-anywhere">
-            <h3 lang={reading} className="font-serif text-xl font-normal italic leading-[1.1]">{sampleBook.titles[reading]}</h3>
+            <h3 dir="auto" lang={reading} className="font-serif text-xl font-normal italic leading-[1.1]">{sampleBook.titles[reading]}</h3>
             <p className="mt-1 text-xs text-muted-foreground">{sampleBook.author}</p>
           </div>
         </header>
@@ -185,9 +185,9 @@ export function SampleReaderPreview({ reading, reference, locale }: PreviewProps
         ) : (
           <div className={styles.previewBody}>
             <PreviewHeadings reading={reading} reference={reference} locale={locale} />
-            <div className={styles.emptyPreview}>
-              <p lang={reading} className={`${styles.passage} font-serif`}>{sampleText(reading)}</p>
-              <p className={styles.previewHint}>{setupCopy[locale].chooseReference}</p>
+            <div className={styles.emptyPreview} dir="ltr">
+              <p dir="auto" lang={reading} className={`${styles.passage} font-serif`}>{sampleText(reading)}</p>
+              <p dir="auto" className={styles.previewHint}>{setupCopy[locale].chooseReference}</p>
             </div>
           </div>
         )}

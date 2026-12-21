@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/select";
 import { toUiLang } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { TEXT_LANGS } from "@/types/langs";
 
 import { LanguageOptionLabel, languageTriggerClass } from "@/app/components/LanguageOptionLabel";
 
@@ -32,7 +32,7 @@ export function LanguagePhrase({ phrase, value, other, onChange }: {
           {language}
         </SelectTrigger>
         <SelectContent position="popper" align="start">
-          {TRANSLATION_LANGS.map((lang) => (
+          {TEXT_LANGS.map((lang) => (
             <SelectItem
               key={lang}
               value={lang}

@@ -35,6 +35,7 @@ import {
   getSectionParent,
 } from "../feature/lib/sections";
 import { useMessages } from "@/app/hooks/useMessages";
+import { pageNavigation } from "../feature/lib/pageNavigation";
 import { readsOriginalByDefault, readerTargetLanguage } from "@/lib/langs";
 import { contentCode } from "@/types/langs";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
@@ -178,9 +179,11 @@ export default function ReaderPageClient({
   const [sourceBlurEnabled, setSourceBlurEnabled] = useState(false);
   const [expandedPane, setExpandedPane] = useState<ReaderPane | null>(null);
   const uiLang = toUiLang(prefUiLang);
+  const { rtl, prevKey, nextKey } = pageNavigation(uiLang);
   // isSwapped tells alignment and annotations to use the original as study text.
-  // If neither language matches the interface, study the requested translation.
-  const studyOriginalByDefault = readsOriginalByDefault(document?.srcLang, tgtLang, uiLang);
+  const studyOriginalByDefault = readsOriginalByDefault(document?.srcLang, tgtLang, {
+    srcLang: prefSrcLang, tgtLang: prefTgtLang, uiLang,
+  });
   const [directionOverride, setDirectionOverride] = useState<boolean | null | undefined>();
   const savedDirection = directionOverride === undefined ? (document?.studyDirections?.[tgtLang] ?? document?.studyOriginal) : directionOverride;
   const isSwapped = savedDirection ?? studyOriginalByDefault;
@@ -393,20 +396,20 @@ export default function ReaderPageClient({
       e.preventDefault();
 
       if (e.ctrlKey || e.metaKey) {
-        if (e.key === "ArrowLeft") onPrevPage();
-        if (e.key === "ArrowRight") onNextPage();
+        if (e.key === prevKey) onPrevPage();
+        if (e.key === nextKey) onNextPage();
         return;
       }
 
-      if (e.key === "ArrowLeft") interaction.revealPrev("sentence");
-      if (e.key === "ArrowRight") interaction.revealNext("sentence");
+      if (e.key === prevKey) interaction.revealPrev("sentence");
+      if (e.key === nextKey) interaction.revealNext("sentence");
       if (e.key === "ArrowUp") interaction.revealPrev("paragraph");
       if (e.key === "ArrowDown") interaction.revealNext("paragraph");
     };
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [contentsOpen, expandedPane, interaction, onPrevPage, onNextPage]);
+  }, [contentsOpen, expandedPane, interaction, onPrevPage, onNextPage, prevKey, nextKey]);
 
   // -------------------------
   // Save progress in visit order, including a quick exit after a page turn.
@@ -624,18 +627,18 @@ export default function ReaderPageClient({
       </div>
 
       <Toaster
-        position="bottom-right"
+        position={rtl ? "bottom-left" : "bottom-right"}
         duration={2500}
         visibleToasts={1}
         icons={{ success: <Star aria-hidden className="size-4 fill-amber-400 text-amber-600" /> }}
-        style={{ width: "min(22rem, calc(100vw - 2rem))", left: "auto", right: "1rem" }}
+        style={{ width: "min(22rem, calc(100vw - 2rem))", insetInlineStart: "auto", insetInlineEnd: "1rem" }}
         toastOptions={{
           className: "font-sans",
           style: {
-            width: "max-content", maxWidth: "100%", left: "auto", right: 0,
+            width: "max-content", maxWidth: "100%", insetInlineStart: "auto", insetInlineEnd: 0,
             padding: "0.625rem 0.875rem", gap: "0.625rem", borderRadius: 0,
             borderColor: "var(--border-strong)",
-            boxShadow: "inset 3px 0 var(--index-blue), 0 2px 8px rgb(0 0 0 / 0.08)",
+            boxShadow: `inset ${rtl ? -3 : 3}px 0 var(--index-blue), 0 2px 8px rgb(0 0 0 / 0.08)`,
           },
         }}
       />

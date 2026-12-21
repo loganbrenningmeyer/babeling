@@ -4,6 +4,7 @@ import type { EpubDisplay } from "../../types/document";
 import { definitionSelectionClass } from "@/lib/appearance";
 import React from "react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { uiDirection } from "@/app/i18n/locales";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { readerFonts } from "@/lib/reader-font";
 import { cn } from "@/lib/utils";
@@ -105,7 +106,7 @@ export function HoverText({
   className,
 }: HoverTextProps) {
   const { spoken, observePassage } = useSpokenPassage();
-  const { readerFont } = useUserPreferences();
+  const { readerFont, uiLang } = useUserPreferences();
   const presentation = useMemo(() => {
     const original = originalWords
       ? words.map((word, i) => originalWords[indexOffset + i] ?? word)
@@ -365,7 +366,7 @@ export function HoverText({
   });
   // The text line already contributes half its leading at the edge facing the card.
   const annotationRow = annotation && (
-    <div dir="ltr" ref={annotationSlot} data-annotation="" key="definition" className="relative flow-root text-start indent-0 py-[calc(0.5lh_-_0.5em)] whitespace-normal font-sans font-normal not-italic tracking-normal">
+    <div dir={uiDirection(uiLang)} ref={annotationSlot} data-annotation="" key="definition" className="relative flow-root text-start indent-0 py-[calc(0.5lh_-_0.5em)] whitespace-normal font-sans font-normal not-italic tracking-normal">
       <div className="ml-[var(--card-left)] mr-[var(--card-right)]">{annotation}</div>
     </div>
   );

@@ -27,19 +27,21 @@ def score_page(aligner: Aligner, req: AlignRequest) -> ModelAlignment:
 
 
 @cache
-def _local_aligner() -> Aligner:
-    root = Path(__file__).resolve().parents[4]
-    checkpoint = Path(os.environ.get(
-        "BINARYALIGN_CKPT_PATH",
-        root / "artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt",
-    ))
-    return Aligner(model_name="microsoft/mdeberta-v3-base", ckpt_path=str(checkpoint))
+def _local_aligner(*, local_pilot: bool = False) -> Aligner:
+    root = Path(__file__).resolve().parents[5]
+    student = root / "artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt"
+    checkpoint = student if local_pilot else os.environ.get("BINARYALIGN_CKPT_PATH", student)
+    return Aligner(
+        model_name="microsoft/mdeberta-v3-base", ckpt_path=str(checkpoint),
+        reader_mode="pilot-06" if local_pilot else None,
+    )
 
 
 _local_model_lock = Lock()
 
 
-def align_locally(req: AlignRequest) -> ModelAlignment:
+def align_locally(req: AlignRequest, *, local_pilot: bool = False) -> ModelAlignment:
     # Multiple reader tabs share one checkpoint and tokenizer in this API process.
     with _local_model_lock:
-        return score_page(_local_aligner(), req)
+        aligner = _local_aligner(local_pilot=True) if local_pilot else _local_aligner()
+        return score_page(aligner, req)

@@ -140,7 +140,8 @@
 .sheet > * { flex-shrink: 0; }
 .sheet > [data-slot="dialog-close"]:not(.action) {
   top: 14px;
-  right: 12px;
+  right: auto;
+  inset-inline-end: 12px;
   height: 44px;
   width: 44px;
   display: grid;

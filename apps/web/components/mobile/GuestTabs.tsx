@@ -7,6 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 import { ArrowRight, ChevronRight, X } from "lucide-react";
+import { LanguagePair } from "@/app/components/LanguagePair";
 import { useMessages } from "@/app/hooks/useMessages";
 import { ReviewPreview } from "@/app/home/ReviewPreview";
 import { makeReviewWords } from "@/app/home/reviewWords";
@@ -18,7 +19,7 @@ import s from "./GuestTabs.module.css";
 function SignIn({ href }: { href: string }) {
   const m = useMessages();
   return <MobileSignInButton mode="modal" forceRedirectUrl={href} signUpForceRedirectUrl="/reading-setup">
-    <button className={s.signIn}>{m.nav.signIn} <ChevronRight size={16} /></button>
+    <button className={s.signIn}>{m.nav.signIn} <ChevronRight className="rtl:scale-x-[-1]" size={16} /></button>
   </MobileSignInButton>;
 }
 
@@ -40,11 +41,11 @@ export function GuestShelf() {
           <Link href={`/read/${slug}?${params}`}>
             <Image unoptimized alt="" width={86} height={129} src={`/api/catalog/${slug}/cover`} />
             <div>
-              <small>{book.reading} → {book.reference}</small>
-              <h3>{book.title}</h3>
-              <p>{book.author}</p>
+              <LanguagePair reading={book.reading} reference={book.reference} compact />
+              <h3 dir="auto">{book.title}</h3>
+              <p dir="auto">{book.author}</p>
               <progress aria-label={m.library.progress} max={book.total} value={book.page} />
-              <small>{m.library.pageAbbrev} {book.page} / {book.total}</small>
+              <small>{m.library.pageAbbrev} {book.page} {m.library.of} {book.total}</small>
             </div>
           </Link>
           <button aria-label={m.library.deleteFromLibrary + " · " + book.title} onClick={() => remove(i)}><X size={17} /></button>
@@ -58,7 +59,7 @@ export function GuestShelf() {
       <h2>{m.home.findBook}</h2>
       <p>{m.library.empty}</p>
     </div>}
-    <Link replace className={s.browse} href="/browse">{m.browse.browseCatalog}<ArrowRight size={19}/></Link>
+    <Link replace className={s.browse} href="/browse">{m.browse.browseCatalog}<ArrowRight className="rtl:scale-x-[-1]" size={19}/></Link>
     <SignIn href="/library"/>
   </section>;
 }

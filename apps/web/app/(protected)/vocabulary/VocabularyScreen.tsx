@@ -268,6 +268,7 @@ export function VocabularyScreen({
                   <Search aria-hidden size={16} />
                   <input
                     type="search"
+                    dir="auto"
                     aria-label={m.vocabulary.search}
                     placeholder={m.vocabulary.search}
                     value={query}
@@ -287,7 +288,7 @@ export function VocabularyScreen({
                 {[...books]
                   .sort((a, b) => compare(a[1], b[1]))
                   .map(([id, title]) => (
-                    <option key={id} value={id}>
+                    <option key={id} value={id} dir="auto">
                       {title}
                     </option>
                   ))}

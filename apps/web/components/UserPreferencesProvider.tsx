@@ -12,7 +12,9 @@ import React, {
 import { useAuth } from "@clerk/nextjs";
 
 import { recoveryCopy } from "@/app/i18n/recovery";
-import { isUiLang } from "@/app/i18n/locales";
+import { useRouter } from "next/navigation";
+import { Direction } from "radix-ui";
+import { isUiLang, uiDirection } from "@/app/i18n/locales";
 import { savedReaderFont, type ReaderFont } from "@/lib/reader-font";
 
 import { isTheme, readPageStyle, readerStyleKey, saveAppearanceCookie, type ReaderPageStylePreference, type ThemePref } from "@/lib/appearance";
@@ -58,6 +60,7 @@ export function UserPreferencesProvider({
   children: React.ReactNode;
 }) {
   const { isSignedIn } = useAuth();
+  const router = useRouter();
   const [uiLang, setUiLangState] = useState(initialUiLang);
   const [srcLang, setSrcLangState] = useState<string | null>(null);
   const [tgtLang, setTgtLangState] = useState<string | null>(null);
@@ -157,6 +160,7 @@ export function UserPreferencesProvider({
   // -------------------------
   useEffect(() => {
     document.documentElement.lang = uiLang;
+    document.documentElement.dir = uiDirection(uiLang);
   }, [uiLang]);
 
   // -------------------------
@@ -206,6 +210,8 @@ export function UserPreferencesProvider({
     try {
       const result = await patchPrefs(change);
       recordResult(change, !result?.ok);
+      // The server layout owns Clerk localization and other server-rendered labels.
+      if (change.preferred_ui_lang && result?.ok) router.refresh();
     } catch {
       recordResult(change, true);
     }
@@ -307,7 +313,7 @@ export function UserPreferencesProvider({
 
   return (
     <UserPrefsContext.Provider value={value}>
-      {children}
+      <Direction.Provider dir={uiDirection(uiLang)}>{children}</Direction.Provider>
       {syncWarning && isSignedIn && <div role="status" className="fixed bottom-20 left-1/2 z-[100] flex w-[90vw] max-w-sm -translate-x-1/2 items-center gap-3 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-md">
         {recoveryCopy(uiLang).settings}
         <button type="button" className="underline" onClick={retrySync}>{recoveryCopy(uiLang).retry}</button>

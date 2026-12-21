@@ -18,7 +18,7 @@ import { ArrangeBy } from "@/app/components/ArrangeBy";
 import { getLangColors } from "@/lib/langs";
 import { useMessages } from "@/app/hooks/useMessages";
 import { useSortDirection } from "@/app/hooks/useSortDirection";
-import { toUiLang } from "@/app/i18n/messages";
+import { isUiLang, toUiLang } from "@/app/i18n/messages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { AddTextPicker } from "@/app/(protected)/browse/AddTextPicker";
 import type { InputSelection } from "@/app/(protected)/browse/feature/components/TabbedInputCard";
@@ -57,10 +57,11 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
   const copy = m.browse;
   const locale = toUiLang(prefs.uiLang);
   const names = new Intl.DisplayNames(locale, { type: "language" });
+  const languageName = (code: string) => isUiLang(code) ? m.langs[code] : names.of(code) ?? code;
   const numbers = new Intl.NumberFormat(locale);
   const genreLabels: Readonly<Record<string, string>> = copy.genres;
   const genreLabel = (genre: string) => genreLabels[genre] ?? genre;
-  const compareLanguageNames = (a: string, b: string) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, locale);
+  const compareLanguageNames = (a: string, b: string) => languageName(a).localeCompare(languageName(b), locale);
   const languages = [...new Set([
     ...books.flatMap(book => Object.keys(book.editions)),
   ])].sort(compareLanguageNames);
@@ -149,7 +150,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
   }
   const shelves = Array.from(groups, ([key, entries]) => ({
     key, entries, language: reading,
-    heading: grouping === "language" ? names.of(key) ?? key : grouping === "genre" ? genreLabel(key) : copy.allBooks,
+    heading: grouping === "language" ? languageName(key) : grouping === "genre" ? genreLabel(key) : copy.allBooks,
   })).sort((a, b) => a.heading.localeCompare(b.heading, locale));
   function resolveReference(book: Book, reading: string, current?: string) {
     return resolveReferenceLanguage(
@@ -210,7 +211,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
           title={confirmed.book.editions[confirmed.reading].title}
           author={confirmed.book.author}
           languagePicker={
-            <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={code => names.of(code) ?? code}
+            <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={languageName}
               source={{
                 label: copy.readingLanguage,
                 languages: rankedLanguages(readingLanguages(confirmed.book)),
@@ -249,7 +250,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
             ].map(({ label, value, options, change }, index) => (
               <div key={label} className="flex items-center gap-4">
                 {index === 1 && (
-                  <button type="button" aria-label="Swap languages" className="cursor-pointer text-muted-foreground hover:text-index-blue"
+                  <button type="button" aria-label={m.upload.swapLanguages} className="cursor-pointer text-muted-foreground hover:text-index-blue"
                     disabled={!languages.includes(preferredReference)} onClick={() => changePair(preferredReference, reading)}>
                     <ArrowLeftRight size={16} />
                   </button>
@@ -259,7 +260,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                   <span className={`relative flex items-center ${getLangColors(value)?.text}`}>
                     <select value={value} onChange={event => change(event.target.value)}
                       className="min-h-8 cursor-pointer appearance-none bg-transparent pe-5 text-base font-medium hover:underline underline-offset-4">
-                      {options.map(code => <option key={code} value={code}>{names.of(code) ?? code}</option>)}
+                      {options.map(code => <option key={code} value={code}>{languageName(code)}</option>)}
                     </select>
                     <ChevronDown size={14} className="pointer-events-none absolute end-0" />
                   </span>
@@ -271,7 +272,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
         <div className={`${readingGrid.toolbarGap} mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}>
           <BookSearch query={query} onChange={setQuery} label={copy.searchCatalog} />
           <div className="flex flex-wrap items-center gap-2">
-            <ReadingFilterToggle label={reading ? copy.originals.replace("{language}", names.of(reading) ?? reading) : copy.originalsOnly} pressed={originals} onClick={() => setOriginals(!originals)} />
+            <ReadingFilterToggle label={reading ? copy.originals.replace("{language}", languageName(reading)) : copy.originalsOnly} pressed={originals} onClick={() => setOriginals(!originals)} />
             {isSignedIn && (
               <ReadingFilterToggle label={copy.hideLibraryBooks} pressed={hideSaved} disabled={!library}
                 onClick={() => {
@@ -282,7 +283,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                 }} />
             )}
           </div>
-          <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-3">
+          <div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center gap-3">
             <ArrangeBy
               flipOrder={sortBy === "pages" ? { ...alphabetical.flip, label: alphabetical.flip.reversed ? "Shortest first" : "Longest first" } : alphabetical.flip}
               sort={{ label: m.library.sortBy, options: ["title", "author", "pages"],
@@ -323,10 +324,10 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
               {entries.map(({ book: b, language, title }) => {
                 const saved = isSignedIn ? library?.[b.id]?.[language] : undefined;
                 const ribbon = saved && <span aria-hidden="true" className={style.libraryRibbon} title={copy.inLibrary} />;
-                const originalLabel = copy.originalLanguage.replace("{language}", names.of(b.original) ?? b.original);
-                const originalLanguage = names.of(b.original) ?? b.original;
+                const originalLabel = copy.originalLanguage.replace("{language}", languageName(b.original));
+                const originalLanguage = languageName(b.original);
                 const alternatePair = !b.editions[language].references.includes(preferredReference) && (
-                  <span className="mt-1 block text-xs text-muted-foreground">{copy.noReferenceMatches.replace("{language}", names.of(preferredReference) ?? preferredReference)}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{copy.noReferenceMatches.replace("{language}", languageName(preferredReference))}</span>
                 );
                 return (
                   <li key={b.id}>
@@ -361,9 +362,9 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                           ) : (
                             <span className="flex h-full flex-col justify-between bg-deep-blue p-3 text-paper sm:p-5">
                               <span className="font-serif text-xl">
-                                {title}
+                                <bdi>{title}</bdi>
                               </span>
-                              <span className="text-xs">{b.author}</span>
+                              <span className="text-xs"><bdi>{b.author}</bdi></span>
                             </span>
                           )}
                           {ribbon}
@@ -372,16 +373,16 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                       {saved && <span className="sr-only">{copy.inLibrary}. </span>}
                       {list ? (
                         <>
-                          <span className={`${style.bookTitle} type-book-title`}><span>{title}</span>{ribbon}</span>
+                          <span className={`${style.bookTitle} type-book-title`}><span><bdi>{title}</bdi></span>{ribbon}</span>
                           <span className={`${style.author} type-book-author`}>
-                            {b.author}
+                            <bdi>{b.author}</bdi>
                             {alternatePair}
                           </span>
                         </>
                       ) : (
                         <>
-                          <span className={`${caption.title} type-book-title decoration-1 underline-offset-2 group-hover/book:underline`}>{title}</span>
-                          {b.author && <span className={`${caption.author} type-book-author block`}>{b.author}</span>}
+                          <span className={`${caption.title} type-book-title decoration-1 underline-offset-2 group-hover/book:underline`}><bdi>{title}</bdi></span>
+                          {b.author && <span className={`${caption.author} type-book-author block`}><bdi>{b.author}</bdi></span>}
                           <span title={originalLabel} className="mt-1 block text-xs text-muted-foreground">
                             {locale === "en" ? `${originalLanguage} original` : originalLabel} · {numbers.format(b.editions[language].totalPages)} {copy.pages.toLocaleLowerCase(locale)}
                           </span>
@@ -398,7 +399,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                         <span className={`${style.editionsHeading} text-xs text-muted-foreground`} title={originalLabel}>{originalLanguage}</span>
                       )}
                       {!list && isConfirmedCard(b, language) && (
-                        <span className="absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full border border-white bg-paper-index-blue text-white">
+                        <span className="absolute end-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full border border-white bg-paper-index-blue text-white">
                           <Check aria-hidden="true" size={16} strokeWidth={3} />
                         </span>
                       )}

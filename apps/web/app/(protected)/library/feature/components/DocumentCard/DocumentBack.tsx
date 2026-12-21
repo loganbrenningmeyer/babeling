@@ -36,7 +36,7 @@ export function DocumentBack({
   retry: () => void,
 }) {
   const m = useMessages();
-  const choices = importLanguages(document.catalogBookId ? undefined : document.sourceKind);
+  const choices = importLanguages(document.catalogBookId ? undefined : document.sourceKind, document.srcLang);
   const availableLanguages = choices.filter((lang) =>
     lang !== document.srcLang && !translations.some((translation) => translation.tgtLang === lang)
   );

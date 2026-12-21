@@ -66,7 +66,10 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
       setDraft(null);
       setError("");
       if (cover && anchor.current) {
-        setMaxWidth(document.documentElement.clientWidth - anchor.current.getBoundingClientRect().left - collisionPadding);
+        const rect = anchor.current.getBoundingClientRect();
+        const room = getComputedStyle(anchor.current).direction === "rtl"
+          ? rect.right : document.documentElement.clientWidth - rect.left;
+        setMaxWidth(room - collisionPadding);
       }
     }
     setOpen(next);
@@ -163,12 +166,12 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
               <Button variant="link" size="sm" disabled={opening}
                 className="gap-1.5 rounded-none px-2 font-mono text-xs text-foreground focus-visible:underline [&_svg]:size-3"
                 onClick={returnToReadings}>
-                <ArrowLeft aria-hidden="true" /> {library.back}
+                <ArrowLeft aria-hidden="true" className="rtl:rotate-180" /> {library.back}
               </Button>
               <Button size="icon-sm" aria-label={opening ? browse.opening : upload.startReading} title={upload.startReading}
                 className="rounded-none bg-index-blue text-background hover:bg-index-blue/85"
                 disabled={opening} onClick={() => void choose(draft)}>
-                {opening ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : <ArrowRight aria-hidden="true" />}
+                {opening ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : <ArrowRight aria-hidden="true" className="rtl:rotate-180" />}
               </Button>
             </div>
           </div>
@@ -177,7 +180,7 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
             {saved.map(option => {
               const isCurrent = readingKey(option) === currentKey;
               const row = cn(
-                "flex min-h-9 w-full items-center justify-between gap-2 px-1.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue",
+                "flex min-h-9 w-full items-center justify-between gap-2 px-1.5 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue",
                 isCurrent ? "bg-index-blue/10 hover:bg-index-blue/15" : "border-b border-border hover:bg-muted",
               );
               const children = <>

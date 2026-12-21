@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { ResumeTranslationButton } from "@/app/components/ResumeTranslationButton";
+import { getLangLabel } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
 
 import { cn } from "@/lib/utils";
@@ -23,7 +24,7 @@ export function ContinueInButton({ document, translation, loading, className }: 
       <span>
         {m.library.continueIn}{" "}
         <span className={colors.text}>
-          {lang === "ar" ? "العربية" : m.langs[lang]}
+          {getLangLabel(lang, m.langs)}
         </span>
       </span>
     </ResumeTranslationButton>
