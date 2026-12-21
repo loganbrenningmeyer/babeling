@@ -34,12 +34,12 @@ export function makeAnnotationKey(args: {
 }
 
 
-export function wordContext(session: ReaderSession, isSwapped: boolean, wordId: number) {
+export function wordContext(session: ReaderSession, isSwapped: boolean, wordId: number, original = false) {
   const src = isSwapped ? session.alignment.tgt : session.alignment.src;
   const tgt = isSwapped ? session.alignment.src : session.alignment.tgt;
   const sentId = tgt.sentIds[wordId];
   const sentence = (block: TokenBlock) => (block.sentToWordIds[sentId] ?? [])
-    .map(index => block.words[index] + block.spaces[index]).join("");
+    .map(index => (original ? block.originalWords?.[index] ?? block.words[index] : block.words[index]) + block.spaces[index]).join("");
   return { srcSentence: sentence(src), tgtSentence: sentence(tgt) };
 }
 
@@ -65,7 +65,7 @@ export function buildContextTokenSlice(args: {
   return {
     words: ids.map((i) => block.words[i]),
     spaces: ids.map((i) => block.spaces[i]),
-    globalWordIds: ids,
+    globalWordIds: ids.map(i => block.sourceWordIds?.[i] ?? i),
     partnerLocalWordIds: partnerGlobalWordIds ? localIds(partnerGlobalWordIds) : undefined,
     highlightedLocalWordIds: localIds(highlightedGlobalWordIds),
   };
@@ -176,6 +176,7 @@ export function buildGlossaryItemSaveRequest(args: {
   const target = explicit ? args.bookmarkTarget : defineData.learningIndex;
   if (explicit && target != null && !group.includes(target)) return null;
   const focus = target != null && group.includes(target) ? target : null;
+  const anchor = explicit ? focus ?? group[0] : group[0];
   const contextAlignment = buildGlossaryContextAlignment({
     learningIndex: focus,
     session,
@@ -204,7 +205,7 @@ export function buildGlossaryItemSaveRequest(args: {
       pageId,
       parId,
       sentId,
-      wordId: explicit ? focus ?? group[0] : group[0],
+      wordId: logicalTargetBlock.sourceWordIds?.[anchor] ?? anchor,
     },
     usage: {
       explanation: explainData.explanation,
@@ -245,6 +246,7 @@ export function buildPracticeItemFromAnnotateResponse(args: {
     ? session.alignment.src
     : session.alignment.tgt;
   const sentId = logicalTargetBlock.sentIds[tgtIdx];
+  const originalId = logicalTargetBlock.sourceWordIds?.[tgtIdx] ?? tgtIdx;
   const parId = logicalTargetBlock.parIds[tgtIdx];
 
   return {
@@ -252,7 +254,7 @@ export function buildPracticeItemFromAnnotateResponse(args: {
       documentId,
       pageId,
       tgtLang: logicalTgtLang,
-      wordId: tgtIdx,
+      wordId: originalId,
       srcSentence: annotateResponse.definition.srcSentence,
       tgtSentence: annotateResponse.definition.tgtSentence,
     }),
@@ -283,7 +285,7 @@ export function buildPracticeItemFromAnnotateResponse(args: {
       pageId,
       sentId,
       parId,
-      wordId: tgtIdx,
+      wordId: originalId,
     },
     usage: {
       explanation: annotateResponse.usage.explanation,

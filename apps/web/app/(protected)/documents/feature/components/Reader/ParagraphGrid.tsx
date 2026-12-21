@@ -504,6 +504,7 @@ export function ParagraphGrid({
                 display={isSwapped ? row.display : translatedDisplay}
                 align={row.display?.align}
                 paragraphIndent={row.display?.verse && !isSwapped ? undefined : row.display?.paragraph?.indent}
+                originalWords={(isSwapped ? session.alignment.src : session.alignment.tgt).originalWords}
                 words={targetSlice.words}
                 spaces={targetSlice.spaces}
                 indexOffset={targetSlice.offset}
@@ -529,6 +530,7 @@ export function ParagraphGrid({
                 display={!isSwapped ? row.display : translatedDisplay}
                 align={row.display?.align}
                 paragraphIndent={row.display?.verse && isSwapped ? undefined : row.display?.paragraph?.indent}
+                originalWords={sourceBlock.originalWords}
                 words={sourceSlice.words}
                 previewSentence={previewSentence}
                 spaces={sourceSlice.spaces}

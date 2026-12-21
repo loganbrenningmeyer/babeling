@@ -2,6 +2,9 @@
 // Frontend types
 // -------------------------
 export type TokenBlock = {
+  // Original (pre-modernization) surface by display index for EPUB offsets.
+  sourceWordIds?: number[];
+  originalWords?: Record<number, string>;
   words: string[];
   spaces: string[];
   sentIds: number[];

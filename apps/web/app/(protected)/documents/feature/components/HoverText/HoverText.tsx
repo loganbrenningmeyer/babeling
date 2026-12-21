@@ -29,6 +29,7 @@ type BlurConfig = {
 };
 
 type HoverTextProps = {
+  originalWords?: Record<number, string>;
   display?: EpubDisplay | null;
   align?: EpubDisplay["align"];
   paragraphIndent?: string;
@@ -78,7 +79,7 @@ function blurIndexAtPointer(event: React.MouseEvent<HTMLElement>) {
 }
 
 export function HoverText({
-  display, align, paragraphIndent,
+  display, align, paragraphIndent, originalWords,
   words,
   spaces,
   indexOffset = 0,
@@ -103,7 +104,12 @@ export function HoverText({
 }: HoverTextProps) {
   const { spoken, observePassage } = useSpokenPassage();
   const { readerFont } = useUserPreferences();
-  const presentation = useMemo(() => tokenPresentation(words, spaces, display?.runs), [words, spaces, display]);
+  const presentation = useMemo(() => {
+    const original = originalWords
+      ? words.map((word, i) => originalWords[indexOffset + i] ?? word)
+      : words;
+    return tokenPresentation(original, spaces, display?.runs);
+  }, [words, spaces, display, originalWords, indexOffset]);
   const visualSpaces = presentation?.displaySpaces ?? spaces;
   const clusters = useMemo(() => buildClusters(words, visualSpaces), [words, visualSpaces]);
 

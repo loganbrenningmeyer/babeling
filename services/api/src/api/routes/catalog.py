@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from api.schemas.align import AlignResponse
 from api.routes.documents import apply_catalog_title, reader_document
 from sqlalchemy.orm import defer
+from api.services.catalog_spelling import reading_alignment
 from api.services.catalog_payloads import database_alignment, catalog_image
 from api.services.catalog_pairs import translated_page
 from api.services.catalog_reading import reading_view, edition_notes, catalog_skips
@@ -181,6 +182,7 @@ def published_page(book_id: str, page: int, reading: str, reference: str,
         sections = document.get("sections")
         if sections and sections[0]["first_page_number"] == 1 and sections[0]["title"] == doc.title:
             document["sections"] = [dict(sections[0], title=title), *sections[1:]]
+        cached["alignment"] = reading_alignment(db, result.page_id, reading, reference, cached["alignment"])
         return cached
     data = database_alignment(db, translation) if translation else None
     reader = reader_document(db, doc, page, book_id, original_lang)
@@ -189,7 +191,8 @@ def published_page(book_id: str, page: int, reading: str, reference: str,
     reader.author = author
     reader.cover_url = f"/api/catalog/{book_id}/cover"
     return dict(document=reader, reference=translation.translated_text if translation else "",
-                alignment=AlignResponse.model_validate(data).model_dump(by_alias=True) if data else None)
+                alignment=reading_alignment(db, result.page_id, reading, reference,
+                    AlignResponse.model_validate(data).model_dump(by_alias=True) if data else None))
 
 
 
