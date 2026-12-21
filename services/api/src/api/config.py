@@ -12,6 +12,7 @@ LANGS = {
     "it": "Italian",
     "de": "German"
 }
+FRENCH_DIALOGUE = os.getenv("BABELING_FRENCH_DIALOGUE") == "1"
 DEFAULT_SRC_LANG = "en"
 DEFAULT_TGT_LANG = "fr"
 

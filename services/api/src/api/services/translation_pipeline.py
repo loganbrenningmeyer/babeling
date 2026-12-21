@@ -4,6 +4,8 @@ from collections import Counter
 from itertools import pairwise
 from unicodedata import normalize
 
+from api import config
+from babeling_nlp.french_dialogue import quotation_issue, translation_copy
 from babeling_nlp.luna_translation import InvalidTranslationPayload, translate_segmented
 from binaryalign.tokenization import Segmenter
 from api.services.segmenter import get_segmenter
@@ -245,17 +247,28 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
     # Translate with keyed Luna output
     # -------------------------
     prompt = load_prompt("translate_keyed.txt", src_lang, tgt_lang)
+    prepared = (
+        translation_copy(request, src_lang, tgt_lang)
+        if config.FRENCH_DIALOGUE else request
+    )
+    model_input = prepared
     issue = None
     for attempt in (1, 2):
+        quote_error = None
         try:
             instructions = prompt if issue is None else f"{prompt}\nReturn the complete corrected translation. {issue}"
-            response = translate_segmented(request, instructions)
+            response = translate_segmented(model_input, instructions)
             issue = (alignment_issue(request, response) or _adjacent_duplicate_issue(request, response)
                      or _citation_spill(request, response))
+            if issue is None:
+                quote_error = quotation_issue(request, prepared, response)
+                issue = quote_error
         except InvalidTranslationPayload as exc:
             issue = str(exc)
         if issue is None:
             break
+        # Keep the speech boundaries for a quote correction only.
+        model_input = prepared if quote_error else request
         logger.warning("Invalid Luna translation on attempt %d: %s", attempt, issue)
     else:
         raise TranslationFailedError(
