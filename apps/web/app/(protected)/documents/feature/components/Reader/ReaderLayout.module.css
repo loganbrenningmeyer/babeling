@@ -489,3 +489,11 @@ button[aria-expanded="true"] > .disclosureChevron {
   color: transparent;
   text-shadow: 0 0 var(--blur-sm) color-mix(in srgb, var(--foreground) 80%, transparent);
 }
+
+@media (width < 48rem), (pointer: coarse) {
+  .touchReader [data-study-index] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

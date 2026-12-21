@@ -25,7 +25,7 @@ DEVELOPMENT_TEAM = YOURTEAMID
 
 ## Smoke test
 
-Open Browse and a prepared book. Tap a word to check both highlights, then tap again. Check blur, audio, sign-in, a small file import and reading position after reopening. The LAN route for uploads supports up to 10 MiB including form data. If the connection screen appears, verify the Mac's URL in Safari on the phone, check Local Network permission, then tap Try again.
+Open Browse and a prepared book. Tap a reading word to check both highlights, then tap again or tap away to restore blur. Hold a reading word for its definition. Check blur, audio, sign-in, a small file import and reading position after reopening. The LAN route for uploads supports up to 10 MiB including form data. If the connection screen appears, verify the Mac's URL in Safari on the phone, check Local Network permission, then tap Try again.
 
 ## App navigation
 

@@ -180,9 +180,9 @@ export const pt = {
         label: "Controles por toque",
         swipe: "Deslize para a esquerda para avançar uma página ou para a direita para voltar.",
         alignment: "Alinhamento de palavras",
-        highlight: "Toque em uma palavra para destacar a tradução.",
+        highlight: "Toque em uma palavra para destacar a tradução. Toque novamente ou em outro lugar para ocultar o destaque.",
         controls: "Controles em {language}",
-        definition: "Toque duas vezes em uma palavra em {language} para ver a definição.",
+        definition: "Mantenha a palavra pressionada para ver a definição.",
         listen: "Com {icon}Ouvir ativado, toque no texto em {language} para ouvir.",
         blur: "Com {icon}Desfocar ativado, toque no texto em {language} para mostrar ou ocultar o trecho."
       },

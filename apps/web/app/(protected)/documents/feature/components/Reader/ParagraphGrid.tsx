@@ -1,5 +1,6 @@
 "use client";
 
+import { touchReader, useStudyHold } from "./useStudyHold";
 import { hasReaderUnits, readerUnit } from "../../lib/readerUnit";
 import { PdfCellPair, PdfSheet, PdfContext, PdfCrop, pdfViewBox } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 import { createPortal } from "react-dom";
@@ -354,6 +355,7 @@ export function ParagraphGrid({
     () => new Set(documentImages.map((image) => image.id)),
     [documentImages]
   );
+  const readerRoot = useStudyHold();
   const [studyTap, setStudyTap] = useState<{ index: number; word: HTMLElement; block: typeof studyBlock } | null>(null);
   const tap = studyTap?.block === studyBlock ? studyTap : null;
   const tapMapping = isSwapped ? alignment?.align.srcToTgt : alignment?.align.tgtToSrc;
@@ -366,11 +368,14 @@ export function ParagraphGrid({
     const dismissOutside = (event: MouseEvent) => {
       if (event.target instanceof Node && !tap.word.contains(event.target)) clearTap();
     };
-    const mobile = window.matchMedia("(width < 48rem)");
+    const mobile = window.matchMedia(touchReader);
     mobile.addEventListener("change", clearTap);
+    // iOS may skip click on blank, non-interactive text.
+    document.addEventListener("pointerup", dismissOutside, true);
     document.addEventListener("click", dismissOutside, true);
     return () => {
       mobile.removeEventListener("change", clearTap);
+      document.removeEventListener("pointerup", dismissOutside, true);
       document.removeEventListener("click", dismissOutside, true);
     };
   }, [tap]);
@@ -399,8 +404,10 @@ export function ParagraphGrid({
       return;
     }
     // Keyboard and assistive activations have no pointer click count.
-    if (detail > 0 && window.matchMedia("(width < 48rem)").matches && tap?.word !== word) {
-      setStudyTap({ index, word, block: studyBlock });
+    if (detail > 0 && window.matchMedia(touchReader).matches) {
+      if (annotation) onCloseAnnotation();
+      onTargetHover?.(null);
+      setStudyTap(tap?.word === word ? null : { index, word, block: studyBlock });
       return;
     }
     setStudyTap(null);
@@ -432,9 +439,11 @@ export function ParagraphGrid({
   }, [rows, alignment, translation, tgtParToWordIds, pdfEmphasis]);
   return (
     <div
+      ref={readerRoot}
       data-reader-scroll
       className={cn(
         "relative h-full overflow-y-auto overscroll-y-contain no-scrollbar",
+        layout.touchReader,
         pageFooter && "flex flex-col",
         className
       )}
