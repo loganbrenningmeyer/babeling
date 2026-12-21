@@ -17,7 +17,7 @@ async function loadCards(name: string): Promise<Cards | null> {
 }
 
 export default async function Page() {
-  if (!ARABIC_BETA) notFound();
+  if (!ARABIC_BETA || process.env.NODE_ENV !== "development") notFound();
   const cards = await Promise.all(["garden", "market", "sample"].map(loadCards));
   return <ArabicReader cards={cards} />;
 }

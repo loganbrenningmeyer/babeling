@@ -30,11 +30,10 @@ export function useRecentDocuments(args?: { limit?: number | null }) {
       if (requestIdRef.current !== reqId) return;
       setDocuments(res.documents);
 
-    } catch (error) {
+    } catch {
       if (requestIdRef.current !== reqId) return;
 
-      setDocuments([]);
-      setError(error instanceof Error ? error.message : "Failed to load recent documents");
+      setError("Failed to load recent documents");
 
     } finally {
       if (requestIdRef.current === reqId) {

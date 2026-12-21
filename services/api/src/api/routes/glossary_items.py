@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
 from api.database.db import get_db
+from api.services.review_choices import wake_worker
 from api.services.vocabulary import resolve_and_lock
 from api.auth.users import get_current_app_user
 from api.database.models import (
@@ -220,13 +221,15 @@ def save_glossary(
         if existing:
             return GlossarySaveResponse(glossary_item_id=existing.id, meaning_id=existing.meaning_id,
                                         already_exists=True)
+        row.review_due_at = func.now()
         db.add(row)
         db.commit()
+        wake_worker.set()
         db.refresh(row)
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
         raise HTTPException(
-            status_code=500, detail=f"Failed to save glossary item: {e}"
+            status_code=500, detail="Failed to save glossary item"
         )
 
     return GlossarySaveResponse(
@@ -281,12 +284,15 @@ def load_glossary(
             GlossaryListEntry(
                 glossary_item_id=item.id,
                 meaning_id=item.meaning_id,
+                review_pending=item.review_due_at is not None,
+                review_choices=item.review_choices if gloss == item.gloss else None,
+                blank_choices=item.blank_choices if gloss == item.gloss else None,
                 document_title=document_title,
                 document_author=document_author,
                 document_original_lang=document_original_lang,
                 src_lang=item.src_lang,
                 tgt_lang=item.tgt_lang,
-                definition=_definition(item, glosses.get((item.meaning_id, item.src_lang))),
+                definition=_definition(item, gloss),
                 usage=GlossaryUsageData(
                     explanation=item.explanation,
                     examples=item.examples,
@@ -294,6 +300,7 @@ def load_glossary(
                 created_at=item.created_at.isoformat(),
             )
             for item, document_title, document_author, document_original_lang in rows
+            for gloss in [glosses.get((item.meaning_id, item.src_lang), item.gloss)]
         ]
     )
 
@@ -325,13 +332,17 @@ def load_glossary_item(
     
     item, document_title = row
 
+    gloss = _stable_gloss(db, item)
     return GlossaryLoadResponse(
+        blank_choices=item.blank_choices if gloss == item.gloss else None,
+        review_pending=item.review_due_at is not None,
+        review_choices=item.review_choices if gloss == item.gloss else None,
         glossary_item_id=item.id,
         meaning_id=item.meaning_id,
         document_title=document_title,
         src_lang=item.src_lang,
         tgt_lang=item.tgt_lang,
-        definition=_definition(item, _stable_gloss(db, item)),
+        definition=_definition(item, gloss),
         usage=GlossaryUsageData(
             explanation=item.explanation,
             examples=item.examples,
@@ -369,10 +380,10 @@ def delete_glossary(
     try:
         db.delete(item)
         db.commit()
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
         raise HTTPException(
-            status_code=500, detail=f"Failed to delete glossary item: {e}"
+            status_code=500, detail="Failed to delete glossary item"
         )
 
     return GlossaryDeleteResponse(

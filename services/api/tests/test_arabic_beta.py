@@ -21,7 +21,9 @@ class ArabicBetaTest(unittest.TestCase):
             for lang in ["en", "es", "de", "fr", "it"]:
                 check_arabic_pair(lang, "ar")
                 check_arabic_pair("ar", lang)
-            for args in [("ar", "en", "pdf"), ("fr", "ar", "epub"), ("ar", "ar"), ("ar", "ja")]:
+                check_arabic_pair(lang, "ar", "epub")
+                check_arabic_pair("ar", lang, "epub")
+            for args in [("ar", "en", "pdf"), ("fr", "ar", "pdf"), ("ar", "ar"), ("ar", "ja")]:
                 with self.assertRaises(HTTPException):
                     check_arabic_pair(*args)
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { getLangColors } from "@/lib/langs";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import { ArrowRight, X, Sparkles, Star } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
@@ -125,6 +126,8 @@ type Props = {
   alignment: AlignmentPayload;
   swapped: boolean;
   index: number;
+  retryDictionary?: () => void;
+  retryBookmark?: () => void;
   entries: DictionaryPage | null | undefined;
   reading: string;
   reference: string;
@@ -148,6 +151,8 @@ export function DictionaryCard({
   swapped,
   index,
   entries,
+  retryDictionary,
+  retryBookmark,
   reading,
   reference,
   readingFontClass,
@@ -189,7 +194,6 @@ export function DictionaryCard({
     ? headingTokens.filter((t) => letters.test(t.word)).map((t) => t.id)
     : [];
   const phrase = sel.ids.length > 1 ? entries?.groups[key] : undefined;
-  const arabicPair = reading === "ar" || reference === "ar";
   const contextual = usage && definition?.gloss;
   const hasPhrase = !!phrase;
   // The parent keys the card by the original click. Browsing within it never
@@ -197,7 +201,7 @@ export function DictionaryCard({
   const [choice, setChoice] = useState<number | null | undefined>(undefined);
   const clicked = parts.includes(index) ? index : (parts[0] ?? null);
   const active = choice === undefined ? (hasPhrase ? null : clicked) : choice;
-  const bookmarkTarget = multi ? (arabicPair ? null : active) : index;
+  const bookmarkTarget = multi ? active : index;
   useLayoutEffect(() => {
     onBookmarkTarget?.(bookmarkTarget);
   }, [bookmarkTarget, onBookmarkTarget]);
@@ -222,7 +226,7 @@ export function DictionaryCard({
           {parts.includes(id) ? (
             <button
               type="button"
-              className={css.word}
+              className={`${css.word} ${active === id ? getLangColors(reading)?.highlight ?? "" : ""}`}
               aria-pressed={active === id}
               data-speaking={speaking || undefined}
               onClick={() => setChoice(hasPhrase && active === id ? null : id)}
@@ -258,7 +262,7 @@ export function DictionaryCard({
       >
         <div className="p-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <strong lang={reading} className={`${readingFontClass} text-3xl`}>
+            <strong dir="auto" lang={reading} className={`${readingFontClass} rounded px-0.5 text-3xl ${active === null || !parts.length || !entries ? getLangColors(reading)?.highlight ?? "" : ""}`}>
               {heading()}
             </strong>
             {sound?.vocalized && sound.vocalized !== spokenWord && (
@@ -281,7 +285,7 @@ export function DictionaryCard({
                 title={bookmarkLabel}
                 aria-label={bookmarkLabel}
                 aria-pressed={!!saved}
-                disabled={busy || saved === null || (multi && !entries && !arabicPair)}
+                disabled={busy || saved === null || (multi && !entries)}
                 onClick={onToggleBookmark}
               >
                 <Star
@@ -296,16 +300,22 @@ export function DictionaryCard({
               {labels.alignedWith}{" "}
               <span
                 lang={reference}
-                className="font-serif text-lg font-semibold text-index-blue"
+                dir="auto"
+                className={`rounded px-0.5 font-serif text-lg font-semibold text-foreground ${getLangColors(reference)?.highlight ?? ""}`}
               >
                 {aligned}
               </span>
             </p>
           )}
+          {retryBookmark && <p role="alert">{messages.vocabulary.loadError}{" "}
+            <button className="underline" onClick={retryBookmark}>{messages.reader.footer.retry}</button>
+          </p>}
           {entries === undefined ? (
             <p role="status">{labels.lookingUp}…</p>
           ) : !entries ? (
-            <p role="alert">{labels.defUnavailable}</p>
+            <p role="alert">{labels.defUnavailable}{" "}
+              {retryDictionary && <button className="underline" onClick={retryDictionary}>{messages.reader.footer.retry}</button>}
+            </p>
           ) : preview ? (
             <Meanings
               key={active ?? "phrase"}

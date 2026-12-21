@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useBabelingApp } from "@/app/hooks/useBabelingApp";
+import styles from "../../../Collections.module.css";
 import caption from "@/app/components/ReadingCaption.module.css";
 import { OriginalLanguageCode } from "@/app/components/OriginalLanguageCode";
 import { useRef, useState } from "react";
@@ -32,6 +34,26 @@ export function ContinueReadingBanner({ work }: { work: LibraryWork }) {
   const recent = work.readings[0];
   const { document } = recent;
   const { reading, reference } = readingLanguages(document, recent, uiLang);
+
+  if (useBabelingApp()) return (
+    <Link prefetch={false} href={readingHref(document.id, recent)} className={styles.resume}>
+      <BookJacket document={document} size="large" />
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="flex items-center justify-between gap-1 text-sm font-semibold text-index-blue">
+          {m.continueReading}
+          <ArrowRight size={17} aria-hidden className="shrink-0 rtl:rotate-180" />
+        </span>
+        <span className="line-clamp-2 break-words font-serif text-[23px] leading-tight italic">{work.title}</span>
+        {work.author && <span className="truncate text-sm text-muted-foreground">{work.author}</span>}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
+          <LanguagePair reading={reading} reference={reference} colorReference compact />
+          <Folio page={recent.currentPageNumber} total={document.totalPages} />
+        </div>
+        {document.totalPages > 0 && <progress aria-hidden value={recent.currentPageNumber} max={document.totalPages} />}
+      </div>
+    </Link>
+  );
+
   return (
     <Link prefetch={false} href={readingHref(document.id, recent)}
       className="group mb-4 block focus-visible:outline-2 focus-visible:outline-ring">
@@ -51,7 +73,7 @@ export function ContinueReadingBanner({ work }: { work: LibraryWork }) {
             <LanguagePair reading={reading} reference={reference} />
             <span className="inline-flex items-center gap-2">
               <span aria-hidden="true" className="text-xs text-muted-foreground">·</span>
-              <Folio page={recent.currentPageNumber} total={document.totalPages} />
+              <Folio page={recent.folio ?? recent.currentPageNumber} total={document.totalPages} />
             </span>
           </div>
         </div>
@@ -103,7 +125,7 @@ export function DocumentRow({ work, onDeleted }: EntryProps) {
           </p>
         </div>
         <div className="col-start-2 justify-self-end md:col-auto">
-          <Folio page={recent?.currentPageNumber ?? 1} total={document.totalPages} />
+          <Folio page={recent?.folio ?? recent?.currentPageNumber ?? 1} total={document.totalPages} />
         </div>
         <div className="pointer-events-none relative z-20 flex items-center gap-2 justify-self-end">
           <DeleteUpload work={work} onDeleted={onDeleted} />
@@ -116,6 +138,7 @@ export function DocumentRow({ work, onDeleted }: EntryProps) {
 }
 
 export function DocumentTile({ work, onDeleted }: EntryProps) {
+  const app = useBabelingApp();
   const reading = work.readings[0];
 
   return (
@@ -129,7 +152,7 @@ export function DocumentTile({ work, onDeleted }: EntryProps) {
         <Link prefetch={false} href={readingHref(work.recent.id, reading)} aria-label={work.title}
           className="decoration-1 underline-offset-2 hover:underline after:absolute after:inset-0 after:z-10 after:content-['']
             focus-visible:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-index-blue">
-          <span className="relative block"><TileTitle title={work.title} /></span>
+          {app ? <span className="line-clamp-2">{work.title}</span> : <span className="relative block"><TileTitle title={work.title} /></span>}
         </Link>
       </h3>
       {work.author && <p className={`${caption.author} type-book-author line-clamp-2`} title={work.author}>{work.author}</p>}

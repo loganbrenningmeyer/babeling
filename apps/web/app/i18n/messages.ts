@@ -57,7 +57,6 @@ type MessagesSchema = {
     searchHint: string;
     allBooks: string;
     allBooksIn: string;
-    literature: string;
     languageFilters: string;
     noReferenceMatches: string;
     readingLanguage: string;
@@ -93,6 +92,10 @@ type MessagesSchema = {
     openFailed: string;
     requestFailed: string;
     createFailed: string;
+    moreFilters: string;
+    formLabel: string;
+    clearFilters: string;
+    noFilteredBooks: string;
     genres: Readonly<Record<string, string>>;
   };
 
@@ -174,7 +177,7 @@ type MessagesSchema = {
     helpPopover: {
       header: string;
       helpLabel: string;
-      touch: { label: string; alignment: string; highlight: string; controls: string; definition: string; listen: string; blur: string };
+      touch: { label: string; swipe: string; alignment: string; highlight: string; controls: string; definition: string; listen: string; blur: string };
       shortcutsLabel: string;
       shortcutsBlur: string;
       // -- Page navigation
@@ -345,6 +348,10 @@ type MessagesSchema = {
     introduction: string;
     review: {
       start: string;
+      showChoices: string;
+      multipleChoice: string;
+      correctChoice: string;
+      incorrectChoice: string;
       contextualRecall: string;
       listeningRecall: string;
       listeningPrompt: string;
@@ -377,6 +384,7 @@ type MessagesSchema = {
     nextContext: string;
     inContext: string;
     usage: string;
+    usageAndExamples: string;
     search: string;
     loading: string;
     mostRecentlySaved: string;
@@ -384,6 +392,11 @@ type MessagesSchema = {
     language: string;
     word: string;
     book: string;
+    grid: string;
+    initial: string;
+    previousWord: string;
+    nextWord: string;
+    undo: string;
     oneWord: string;
     manyWords: string;
     empty: string;
@@ -514,7 +527,6 @@ export const en = {
     searchHint: "Title, author, or genre",
     allBooks: "All books",
     allBooksIn: "All books in",
-    literature: "{language} literature",
     languageFilters: "Language filters",
     noReferenceMatches: "No matching editions pair with {language}.",
     readingLanguage: "Reading language",
@@ -550,11 +562,27 @@ export const en = {
     openFailed: "Could not open this edition.",
     requestFailed: "Unable to reach the reader. Try again.",
     createFailed: "Could not start reading. Try again.",
+    moreFilters: "More",
+    formLabel: "Form",
+    clearFilters: "Clear filters",
+    noFilteredBooks: "No books match these filters.",
     genres: {
+      "Novels": "Novels",
+      "Collections": "Collections",
+      "Novellas": "Novellas",
+      "Plays": "Plays",
+      "Adventure": "Adventure",
+      "Mystery": "Mystery",
+      "Horror": "Horror",
+      "Comedy": "Comedy",
+      "Romance": "Romance",
+      "Literary fiction": "Literary fiction",
+      "Drama": "Drama",
       "Fairy tales": "Fairy tales",
       "Fantasy": "Fantasy",
       "Gothic": "Gothic",
       "Satire": "Satire",
+      "Historical fiction": "Historical fiction",
       "Science fiction": "Science fiction",
       "Short stories": "Short stories",
       "Other": "Other",
@@ -645,6 +673,7 @@ export const en = {
       helpLabel: "Help",
       touch: {
         label: "Touch controls",
+        swipe: "Swipe left for the next page or right for the previous page.",
         alignment: "Word alignment",
         highlight: "Tap a word to highlight its translation.",
         controls: "{language} controls",
@@ -838,6 +867,10 @@ export const en = {
     introduction: "All the words you've picked up along the way.",
     review: {
       start: "Review Words",
+      showChoices: "Show choices",
+      multipleChoice: "Multiple choice",
+      correctChoice: "Correct",
+      incorrectChoice: "Your answer was incorrect",
       contextualRecall: "Contextual recall",
       listeningRecall: "Listening recall",
       listeningPrompt: "What does the word you hear mean?",
@@ -870,6 +903,7 @@ export const en = {
     nextContext: "Next context",
     inContext: "In context",
     usage: "Usage",
+    usageAndExamples: "Usage & examples",
     search: "Search vocabulary",
     loading: "Loading saved words",
     mostRecentlySaved: "Most recently saved",
@@ -877,6 +911,11 @@ export const en = {
     language: "Language",
     word: "Word",
     book: "Book",
+    grid: "Grid",
+    initial: "Browse by first letter",
+    previousWord: "Previous word",
+    nextWord: "Next word",
+    undo: "Undo removal",
     oneWord: "{count} saved word",
     manyWords: "{count} saved words",
     empty: "Star a word in the reader to save it here.",
@@ -1007,7 +1046,6 @@ export const es = {
     searchHint: "Título, autor o género",
     allBooks: "Todos los libros",
     allBooksIn: "Todos los libros en",
-    literature: "Literatura en {language}",
     languageFilters: "Filtros de idioma",
     noReferenceMatches: "Ninguna de estas ediciones tiene una referencia en {language}.",
     readingLanguage: "Idioma de lectura",
@@ -1043,11 +1081,27 @@ export const es = {
     openFailed: "No se pudo abrir esta edición.",
     requestFailed: "No se pudo conectar con el lector. Inténtalo de nuevo.",
     createFailed: "No se pudo iniciar la lectura. Inténtalo de nuevo.",
+    moreFilters: "Más",
+    formLabel: "Formato",
+    clearFilters: "Borrar filtros",
+    noFilteredBooks: "Ningún libro coincide con estos filtros.",
     genres: {
+      "Novels": "Novelas",
+      "Collections": "Colecciones",
+      "Novellas": "Novelas cortas",
+      "Plays": "Teatro",
+      "Adventure": "Aventura",
+      "Mystery": "Misterio",
+      "Horror": "Terror",
+      "Comedy": "Comedia",
+      "Romance": "Romance",
+      "Literary fiction": "Ficción literaria",
+      "Drama": "Drama",
       "Fairy tales": "Cuentos de hadas",
       "Fantasy": "Fantasía",
       "Gothic": "Literatura gótica",
       "Satire": "Sátira",
+      "Historical fiction": "Ficción histórica",
       "Science fiction": "Ciencia ficción",
       "Short stories": "Relatos cortos",
       "Other": "Otros",
@@ -1138,6 +1192,7 @@ export const es = {
       helpLabel: "Ayuda",
       touch: {
         label: "Gestos de lectura",
+        swipe: "Desliza hacia la izquierda para avanzar una página o hacia la derecha para retroceder.",
         alignment: "Alineación de palabras",
         highlight: "Toca una palabra para resaltar su traducción.",
         controls: "Controles · {language}",
@@ -1331,6 +1386,10 @@ export const es = {
     introduction: "Todas las palabras que has aprendido por el camino.",
     review: {
       start: "Repasar palabras",
+      showChoices: "Mostrar opciones",
+      multipleChoice: "Opción múltiple",
+      correctChoice: "Correcto",
+      incorrectChoice: "Tu respuesta fue incorrecta",
       contextualRecall: "Recuerdo en contexto",
       listeningRecall: "Recuerdo auditivo",
       listeningPrompt: "¿Qué significa la palabra que escuchas?",
@@ -1363,6 +1422,7 @@ export const es = {
     nextContext: "Contexto siguiente",
     inContext: "En contexto",
     usage: "Uso",
+    usageAndExamples: "Uso y ejemplos",
     search: "Buscar vocabulario",
     loading: "Cargando palabras guardadas",
     mostRecentlySaved: "Guardadas más recientemente",
@@ -1370,6 +1430,11 @@ export const es = {
     language: "Idioma",
     word: "Palabra",
     book: "Libro",
+    grid: "Cuadrícula",
+    initial: "Buscar por inicial",
+    previousWord: "Palabra anterior",
+    nextWord: "Palabra siguiente",
+    undo: "Deshacer eliminación",
     oneWord: "{count} palabra guardada",
     manyWords: "{count} palabras guardadas",
     empty: "Marca una palabra con la estrella en el lector para guardarla aquí.",
@@ -1500,7 +1565,6 @@ export const fr = {
     searchHint: "Titre, auteur ou genre",
     allBooks: "Tous les livres",
     allBooksIn: "Tous les livres en",
-    literature: "Littérature en {language}",
     languageFilters: "Filtres de langue",
     noReferenceMatches: "Aucune de ces éditions ne propose de référence en {language}.",
     readingLanguage: "Langue de lecture",
@@ -1536,11 +1600,27 @@ export const fr = {
     openFailed: "Impossible d’ouvrir cette édition.",
     requestFailed: "Impossible d’accéder à la liseuse. Réessayez.",
     createFailed: "Impossible de commencer la lecture. Réessayez.",
+    moreFilters: "Plus",
+    formLabel: "Forme",
+    clearFilters: "Effacer les filtres",
+    noFilteredBooks: "Aucun livre ne correspond à ces filtres.",
     genres: {
+      "Novels": "Romans",
+      "Collections": "Recueils",
+      "Novellas": "Romans courts",
+      "Plays": "Théâtre",
+      "Adventure": "Aventure",
+      "Mystery": "Mystère",
+      "Horror": "Horreur",
+      "Comedy": "Comédie",
+      "Romance": "Romance",
+      "Literary fiction": "Fiction littéraire",
+      "Drama": "Drame",
       "Fairy tales": "Contes de fées",
       "Fantasy": "Fantastique",
       "Gothic": "Littérature gothique",
       "Satire": "Satire",
+      "Historical fiction": "Fiction historique",
       "Science fiction": "Science-fiction",
       "Short stories": "Nouvelles",
       "Other": "Autres",
@@ -1631,6 +1711,7 @@ export const fr = {
       helpLabel: "Aide",
       touch: {
         label: "Commandes tactiles",
+        swipe: "Balayez vers la gauche pour avancer d’une page ou vers la droite pour revenir en arrière.",
         alignment: "Alignement des mots",
         highlight: "Touchez un mot pour surligner sa traduction.",
         controls: "Commandes · {language}",
@@ -1824,6 +1905,10 @@ export const fr = {
     introduction: "Tous les mots que vous avez appris en chemin.",
     review: {
       start: "Réviser les mots",
+      showChoices: "Afficher les choix",
+      multipleChoice: "Choix multiple",
+      correctChoice: "Bonne réponse",
+      incorrectChoice: "Réponse incorrecte",
       contextualRecall: "Rappel en contexte",
       listeningRecall: "Rappel auditif",
       listeningPrompt: "Que signifie le mot que vous entendez ?",
@@ -1856,6 +1941,7 @@ export const fr = {
     nextContext: "Contexte suivant",
     inContext: "En contexte",
     usage: "Emploi",
+    usageAndExamples: "Usage et exemples",
     search: "Rechercher dans le vocabulaire",
     loading: "Chargement des mots enregistrés",
     mostRecentlySaved: "Enregistrés le plus récemment",
@@ -1863,6 +1949,11 @@ export const fr = {
     language: "Langue",
     word: "Mot",
     book: "Livre",
+    grid: "Grille",
+    initial: "Parcourir par initiale",
+    previousWord: "Mot précédent",
+    nextWord: "Mot suivant",
+    undo: "Annuler la suppression",
     oneWord: "{count} mot enregistré",
     manyWords: "{count} mots enregistrés",
     empty: "Dans le lecteur, sélectionnez l’étoile d’un mot pour le retrouver ici.",
@@ -1993,7 +2084,6 @@ export const de = {
     searchHint: "Titel, Autor oder Genre",
     allBooks: "Alle Bücher",
     allBooksIn: "Alle Bücher auf",
-    literature: "Literatur auf {language}",
     languageFilters: "Sprachfilter",
     noReferenceMatches: "Keine dieser Ausgaben bietet eine Referenz auf {language}.",
     readingLanguage: "Lesesprache",
@@ -2029,11 +2119,27 @@ export const de = {
     openFailed: "Diese Ausgabe konnte nicht geöffnet werden.",
     requestFailed: "Die Leseansicht ist nicht erreichbar. Versuche es erneut.",
     createFailed: "Der Lesevorgang konnte nicht gestartet werden. Versuche es erneut.",
+    moreFilters: "Mehr",
+    formLabel: "Form",
+    clearFilters: "Filter löschen",
+    noFilteredBooks: "Keine Bücher für diese Filter.",
     genres: {
+      "Novels": "Romane",
+      "Collections": "Sammlungen",
+      "Novellas": "Novellen",
+      "Plays": "Theaterstücke",
+      "Adventure": "Abenteuer",
+      "Mystery": "Krimi",
+      "Horror": "Horror",
+      "Comedy": "Komödie",
+      "Romance": "Liebesgeschichten",
+      "Literary fiction": "Literarische Fiktion",
+      "Drama": "Drama",
       "Fairy tales": "Märchen",
       "Fantasy": "Fantasy",
       "Gothic": "Schauerliteratur",
       "Satire": "Satire",
+      "Historical fiction": "Historische Romane",
       "Science fiction": "Science-Fiction",
       "Short stories": "Kurzgeschichten",
       "Other": "Sonstige",
@@ -2124,6 +2230,7 @@ export const de = {
       helpLabel: "Hilfe",
       touch: {
         label: "Touch-Gesten",
+        swipe: "Wische nach links für die nächste Seite oder nach rechts für die vorherige.",
         alignment: "Wortzuordnung",
         highlight: "Tippe auf ein Wort, um seine Übersetzung zu markieren.",
         controls: "Steuerung · {language}",
@@ -2317,6 +2424,10 @@ export const de = {
     introduction: "Alle Wörter, die du unterwegs aufgeschnappt hast.",
     review: {
       start: "Wörter wiederholen",
+      showChoices: "Auswahl anzeigen",
+      multipleChoice: "Multiple Choice",
+      correctChoice: "Richtig",
+      incorrectChoice: "Deine Antwort war falsch",
       contextualRecall: "Erinnern im Kontext",
       listeningRecall: "Hörverständnis",
       listeningPrompt: "Was bedeutet das Wort, das du hörst?",
@@ -2349,6 +2460,7 @@ export const de = {
     nextContext: "Nächster Kontext",
     inContext: "Im Kontext",
     usage: "Gebrauch",
+    usageAndExamples: "Verwendung und Beispiele",
     search: "Wortschatz durchsuchen",
     loading: "Gespeicherte Wörter werden geladen",
     mostRecentlySaved: "Neueste Speicherungen zuerst",
@@ -2356,6 +2468,11 @@ export const de = {
     language: "Sprache",
     word: "Wort",
     book: "Buch",
+    grid: "Raster",
+    initial: "Nach Anfangsbuchstaben suchen",
+    previousWord: "Vorheriges Wort",
+    nextWord: "Nächstes Wort",
+    undo: "Entfernen rückgängig machen",
     oneWord: "{count} gespeichertes Wort",
     manyWords: "{count} gespeicherte Wörter",
     empty: "Markiere ein Wort beim Lesen mit einem Stern, um es hier zu speichern.",
@@ -2486,7 +2603,6 @@ export const it = {
     searchHint: "Titolo, autore o genere",
     allBooks: "Tutti i libri",
     allBooksIn: "Tutti i libri in",
-    literature: "Letteratura in {language}",
     languageFilters: "Filtri per lingua",
     noReferenceMatches: "Nessuna di queste edizioni offre un riferimento in {language}.",
     readingLanguage: "Lingua di lettura",
@@ -2522,11 +2638,27 @@ export const it = {
     openFailed: "Impossibile aprire questa edizione.",
     requestFailed: "Impossibile raggiungere il lettore. Riprova.",
     createFailed: "Impossibile iniziare la lettura. Riprova.",
+    moreFilters: "Altro",
+    formLabel: "Forma",
+    clearFilters: "Cancella filtri",
+    noFilteredBooks: "Nessun libro corrisponde a questi filtri.",
     genres: {
+      "Novels": "Romanzi",
+      "Collections": "Raccolte",
+      "Novellas": "Romanzi brevi",
+      "Plays": "Teatro",
+      "Adventure": "Avventura",
+      "Mystery": "Mistero",
+      "Horror": "Orrore",
+      "Comedy": "Commedia",
+      "Romance": "Romantico",
+      "Literary fiction": "Narrativa letteraria",
+      "Drama": "Dramma",
       "Fairy tales": "Fiabe",
       "Fantasy": "Fantasy",
       "Gothic": "Letteratura gotica",
       "Satire": "Satira",
+      "Historical fiction": "Narrativa storica",
       "Science fiction": "Fantascienza",
       "Short stories": "Racconti brevi",
       "Other": "Altro",
@@ -2617,6 +2749,7 @@ export const it = {
       helpLabel: "Aiuto",
       touch: {
         label: "Comandi touch",
+        swipe: "Scorri verso sinistra per passare alla pagina successiva o verso destra per tornare alla precedente.",
         alignment: "Allineamento parole",
         highlight: "Tocca una parola per evidenziarne la traduzione.",
         controls: "Comandi · {language}",
@@ -2810,6 +2943,10 @@ export const it = {
     introduction: "Tutte le parole che hai imparato strada facendo.",
     review: {
       start: "Ripassa le parole",
+      showChoices: "Mostra opzioni",
+      multipleChoice: "Scelta multipla",
+      correctChoice: "Risposta corretta",
+      incorrectChoice: "Risposta errata",
       contextualRecall: "Richiamo contestuale",
       listeningRecall: "Richiamo uditivo",
       listeningPrompt: "Cosa significa la parola che senti?",
@@ -2842,6 +2979,7 @@ export const it = {
     nextContext: "Contesto successivo",
     inContext: "Nel contesto",
     usage: "Uso",
+    usageAndExamples: "Uso ed esempi",
     search: "Cerca nel vocabolario",
     loading: "Caricamento delle parole salvate",
     mostRecentlySaved: "Salvate più di recente",
@@ -2849,6 +2987,11 @@ export const it = {
     language: "Lingua",
     word: "Parola",
     book: "Libro",
+    grid: "Griglia",
+    initial: "Sfoglia per iniziale",
+    previousWord: "Parola precedente",
+    nextWord: "Parola successiva",
+    undo: "Annulla rimozione",
     oneWord: "{count} parola salvata",
     manyWords: "{count} parole salvate",
     empty: "Durante la lettura, seleziona la stella accanto a una parola per salvarla qui.",

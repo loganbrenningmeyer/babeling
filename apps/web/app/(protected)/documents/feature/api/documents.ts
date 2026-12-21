@@ -1,3 +1,4 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import type { LoadedDocument, LoadedDocumentDTO } from "../types/document";
 
 
@@ -15,17 +16,23 @@ export async function getDocumentById(
   // Fetch Document information
   // -------------------------
   const params = new URLSearchParams({ document_id: String(documentId), page_number: String(pageNumber) });
-  const res = await fetch(`/api/documents?${params.toString()}`, {
+  const res = await timedFetch(`/api/documents?${params.toString()}`, {
     method: "GET",
     cache: "no-store",
     signal,
   });
 
   if (!res.ok) {
-    throw new Error("Failed to load document");
+    if (res.status === 401) throw new Error("auth");
+    throw new Error([403, 404].includes(res.status) ? "missing" : "book");
   }
 
-  return decodeDocument(await res.json());
+  const document = decodeDocument(await res.json());
+  if (document.documentId !== documentId ||
+      !document.pages.some(page => page.pageNumber === Math.min(pageNumber, document.totalPages))) {
+    throw new Error("book");
+  }
+  return document;
 }
 
 export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
@@ -37,6 +44,7 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
   const pages = (data.pages ?? []).map((p) => ({
     id: p.id,
     pageNumber: p.page_number,
+    hiddenRows: data.reading_view?.hide[p.page_number],
     srcText: p.src_text,
     pdfLayoutId: p.pdf_layout_id,
     sectionId: p.section_id ?? null,
@@ -53,6 +61,12 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
     })),
   }));
 
+  const total = data.total_pages ?? pages.length;
+  if (!Number.isSafeInteger(data.document_id) || data.document_id < 1 || !data.src_lang || !Number.isSafeInteger(total) ||
+      !pages.length || pages.some(p => !Number.isSafeInteger(p.id) || !Number.isSafeInteger(p.pageNumber) ||
+        p.pageNumber < 1 || p.pageNumber > total || typeof p.srcText !== "string")) {
+    throw new Error("book");
+  }
   pages.sort((a, b) => a.pageNumber - b.pageNumber);
 
   // -------------------------
@@ -75,6 +89,7 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
     title: data.title,
     author: data.author,
     sourceKind: data.source_kind,
+    readingView: data.reading_view,
     catalogBookId: data.catalog_book_id ?? null,
     coverImageSrc: data.cover_url,
     originalLang: data.original_lang ?? (data.catalog_book_id ? null : data.src_lang),
@@ -96,7 +111,7 @@ export function decodeDocument(data: LoadedDocumentDTO): LoadedDocument {
 
 // Null clears the document override so the reader can follow its default direction.
 export async function saveStudyDirection(documentId: number, studyOriginal: boolean | null, tgtLang: string) {
-  const response = await fetch(`/api/documents?document_id=${documentId}`, {
+  const response = await timedFetch(`/api/documents?document_id=${documentId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ study_original: studyOriginal, tgt_lang: tgtLang }),

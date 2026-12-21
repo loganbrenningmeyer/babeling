@@ -1,5 +1,6 @@
 "use client";
 
+import { deadline } from "@/lib/timedFetch";
 import { useMessages } from "@/app/hooks/useMessages";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@clerk/nextjs";
@@ -30,12 +31,12 @@ export async function documentUploadTitle(file: File, fallback: string) {
   return uploadTitle(file, fallback);
 }
 
-async function readPdfPreview(file: File, getToken: GetToken): Promise<PdfPreview> {
+async function readPdfPreview(file: File, getToken: GetToken, signal: AbortSignal): Promise<PdfPreview> {
   const token = await getToken({ template: "backend" });
   if (!token) throw new Error("PDF preview unavailable");
   const body = new FormData();
   body.set("file", file);
-  const response = await apiFetch("/documents/pdf-preview", token, { method: "POST", body });
+  const response = await apiFetch("/documents/pdf-preview", token, { method: "POST", body, signal });
   if (!response.ok) throw new Error("PDF preview unavailable");
   return response.json();
 }
@@ -45,7 +46,11 @@ function pdfPreview(file: File, userId: string, getToken: GetToken) {
   if (cached?.userId === userId) return cached.result;
 
   // Share the upload when Select hands the file off to Start reading.
-  const result = readPdfPreview(file, getToken).catch(() => {
+  const signal = deadline(30000);
+  const result = Promise.race([
+    readPdfPreview(file, getToken, signal),
+    new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(), { once: true })),
+  ]).catch(() => {
     if (pdfPreviews.get(file)?.result === result) pdfPreviews.delete(file);
     return null;
   });
@@ -58,7 +63,7 @@ export function useUploadPreview(file: File | null, previewPdf = true) {
   const { userId, getToken } = useAuth();
   const epubFile = file && /\.epub$/i.test(file.name) ? file : null;
   const pdfFile = previewPdf && file && /\.pdf$/i.test(file.name) ? file : null;
-  const [epub, setEpub] = useState<{ file: File; title?: string; coverUrl?: string }>();
+  const [epub, setEpub] = useState<{ file: File; data: EpubPreview | undefined; coverUrl?: string }>();
   const [pdf, setPdf] = useState<{ file: File; userId: string; data: PdfPreview | null }>();
 
   useEffect(() => {
@@ -66,12 +71,12 @@ export function useUploadPreview(file: File | null, previewPdf = true) {
     let active = true;
     let url: string | undefined;
     void epubPreview(epubFile).then(async result => {
-      if (!active || !result) return;
-      setEpub({ file: epubFile, title: result.title });
-      const cover = await result.cover;
+      if (!active) return;
+      setEpub({ file: epubFile, data: result });
+      const cover = await result?.cover;
       if (active && cover) {
         url = URL.createObjectURL(cover);
-        setEpub({ file: epubFile, title: result.title, coverUrl: url });
+        setEpub({ file: epubFile, data: result, coverUrl: url });
       }
     });
     return () => {
@@ -92,7 +97,9 @@ export function useUploadPreview(file: File | null, previewPdf = true) {
   const currentEpub = epub?.file === epubFile ? epub : undefined;
   const currentPdf = pdf?.file === pdfFile && pdf.userId === userId ? pdf : undefined;
   return {
-    title: currentEpub?.title || (file ? uploadTitle(file, fallback) : undefined),
+    epub: currentEpub?.data,
+    preparingEpub: Boolean(epubFile && !currentEpub),
+    title: currentEpub?.data?.title || (file ? uploadTitle(file, fallback) : undefined),
     coverUrl: currentEpub?.coverUrl ?? currentPdf?.data?.cover ?? undefined,
     pdf: currentPdf?.data,
     preparingPdf: Boolean(pdfFile && userId && !currentPdf),

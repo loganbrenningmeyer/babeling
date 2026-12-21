@@ -47,8 +47,7 @@ export default function ListeningPreview() {
   const items: LibraryGlossaryItem[] = cards.map(({ form, lemma, gloss, pos, target, source, match, explanation, example }, i) => {
     for (const text of [form, target, example.target]) {
       const clip = sampleAudioClip(text, "fr");
-      if (!clip) throw new Error(`Missing listening sample for ${text}`);
-      clips[text] = clip.url;
+      if (clip) clips[text] = clip.url;
     }
     const pair = { tgt: sentence(target, form), src: sentence(source, match) };
     return {

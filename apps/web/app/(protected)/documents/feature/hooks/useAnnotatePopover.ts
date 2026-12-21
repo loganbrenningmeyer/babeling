@@ -42,6 +42,7 @@ export type AnnotatePopoverController = {
 
   // bookmarking
   isBookmarked: boolean | null;
+  retryBookmark?: () => void;
   onBookmarkTarget?: (index: number | null) => void;
   onToggleBookmark: () => void;
 
@@ -82,10 +83,16 @@ export function useAnnotatePopover({
   const logicalSrcLang = isSwapped ? tgtLang : srcLang;
   const logicalTgtLang = isSwapped ? srcLang : tgtLang;
 
-  const pageWordKey = useCallback((wordId: number | number[]) => makeAnnotationKey({
-    documentId, pageId, tgtLang: logicalTgtLang, wordId,
-    ...(session ? wordContext(session, isSwapped, typeof wordId === "number" ? wordId : wordId[0]) : { srcSentence: "", tgtSentence: "" }),
-  }), [documentId, pageId, logicalTgtLang, session, isSwapped]);
+  const pageWordKey = useCallback((wordId: number | number[], original = false) => {
+    const block = isSwapped ? session?.alignment.src : session?.alignment.tgt;
+    const ids = Array.isArray(wordId) ? wordId : [wordId];
+    const source = ids.map(i => block?.sourceWordIds?.[i] ?? i);
+    return makeAnnotationKey({
+      documentId, pageId, tgtLang: logicalTgtLang,
+      wordId: source.length === 1 ? source[0] : source,
+      ...(session ? wordContext(session, isSwapped, ids[0], original) : { srcSentence: "", tgtSentence: "" }),
+    });
+  }, [documentId, pageId, logicalTgtLang, session, isSwapped]);
 
   // -------------------------
   // Annotation Popover State
@@ -252,10 +259,12 @@ export function useAnnotatePopover({
     }
   }, [lockedTargetIndex, requestContext]);
 
+  const [failedBookmark, setFailedBookmark] = useState<string | null>(null);
   const onBookmarkTarget = useCallback((target: number | null) => {
     if (!session || lockedTargetIndex === null) return;
     const ids = studySelection(session.alignment, isSwapped, lockedTargetIndex).ids;
     const key = pageWordKey(target ?? ids);
+    const originalKey = pageWordKey(target ?? ids, true);
     if (bookmark.current && bookmark.current.key !== key) {
       ++annotateReqIdRef.current;
       setDefineData(null);
@@ -264,16 +273,26 @@ export function useAnnotatePopover({
       setExplanationLoading(false);
     }
     bookmark.current = { key, target };
+    setFailedBookmark(null);
     const update = () => {
       if (bookmark.current?.key === key) {
-        setIsBookmarked(pendingBookmarks.current.get(key)?.desired ?? savedGlossaryIndexRef.current.has(key));
+        // Reuse historical bookmarks for the same occurrence without rewriting saved snapshots.
+        const saved = savedGlossaryIndexRef.current;
+        const historical = saved.get(originalKey);
+        if (historical !== undefined && !saved.has(key)) {
+          saved.delete(originalKey);
+          saved.set(key, historical);
+        }
+        setIsBookmarked(pendingBookmarks.current.get(key)?.desired ?? saved.has(key));
       }
     };
     if (documentId === null) setIsBookmarked(null);
     else if (savedGlossaryKeysLoadedRef.current) update();
     else {
       setIsBookmarked(null);
-      void ensureSavedGlossaryKeysLoaded().then(update).catch(console.error);
+      void ensureSavedGlossaryKeysLoaded().then(update).catch(() => {
+        if (bookmark.current?.key === key) setFailedBookmark(key);
+      });
     }
   }, [documentId, ensureSavedGlossaryKeysLoaded, isSwapped, lockedTargetIndex, pageWordKey, session]);
 
@@ -365,6 +384,7 @@ export function useAnnotatePopover({
     defineData,
 
     isBookmarked,
+    retryBookmark: failedBookmark ? () => onBookmarkTarget(bookmark.current?.target ?? null) : undefined,
     onBookmarkTarget,
     onToggleBookmark,
 

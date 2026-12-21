@@ -1,0 +1,193 @@
+:global(html[data-babeling-app]) .collection {
+  min-height: 0;
+  padding-inline: 18px;
+  padding-top: 9px;
+}
+
+:global(html[data-babeling-app]) .heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 8px;
+  padding-bottom: 12px;
+}
+
+:global(html[data-babeling-app]) .heading h1 {
+  padding-top: 5px;
+  font: 600 36px/1.1 var(--font-serif);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+
+:global(html[data-babeling-app]) .heading > button {
+  grid-column: 1 / -1;
+  min-height: 50px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  border-radius: 15px;
+  color: var(--background);
+  background: var(--index-blue);
+  font: 600 16px/1.2 var(--font-sans);
+}
+
+.resume {
+  display: grid;
+  grid-template-columns: clamp(72px, 21vw, 104px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: color-mix(in srgb, var(--index-blue) 7%, var(--background));
+}
+
+.resume progress {
+  margin-top: 4px;
+  width: 100%;
+  height: 4px;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.resume progress::-webkit-progress-bar { background: var(--border-strong); }
+.resume progress::-webkit-progress-value { background: var(--index-blue); }
+
+.resume > span:first-child,
+:global(html[data-babeling-app]) .books > li > div > span:first-child {
+  width: 100%;
+  border-radius: 3px 7px 7px 3px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px #0002, 0 5px 12px #0001;
+}
+
+:global(html[data-babeling-app]) .books {
+  column-gap: 18px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+
+.tools > div:first-child { flex: 1; max-width: none; }
+
+.tools input, .tool {
+  background: var(--muted);
+  border: none;
+  border-radius: 14px;
+  height: 44px;
+  font-size: 16px;
+  box-shadow: none;
+}
+
+.tool {
+  position: relative;
+  width: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+:global(html[data-babeling-app]) .sheet {
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+  width: min(100%, 32rem);
+  max-width: none;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 12px;
+  border-radius: 24px 24px 0 0;
+  padding: 12px 22px 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .resume, .tool { transition: transform 150ms; }
+  .resume:active, .tool:active { transform: scale(.98); }
+  .sheet[data-state="open"] { animation: rise 220ms ease-out; }
+  .sheet[data-state="closed"] { animation: rise 160ms ease-in reverse; }
+}
+
+@keyframes rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+:global(html[data-babeling-app]) .languages {
+  margin-bottom: 12px;
+}
+
+:global(html[data-babeling-app]) .languages > div {
+  border: 0;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:global(html[data-babeling-app]) .languages button {
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  text-decoration: none;
+}
+
+:global(html[data-babeling-app]) .languages button[aria-pressed="true"] {
+  border-color: currentColor;
+}
+
+:global(html[data-babeling-app]) .words [data-slot="dialog-trigger"] {
+  border-color: var(--border);
+  border-radius: 16px;
+  min-height: 0;
+}
+
+:global(html[data-babeling-app]) .review {
+  width: min(calc(100vw - 36px), 42rem);
+}
+
+:global(html[data-babeling-app]) .review > div {
+  width: 100%;
+}
+
+:global(html[data-babeling-app]) .review > div > div,
+:global(html[data-babeling-app]) .entry {
+  border-radius: 22px;
+}
+
+:global(html[data-babeling-app]) .review footer button {
+  min-height: 44px;
+  border-radius: 13px;
+  font-family: var(--font-sans);
+}
+
+/* The jacket pill replaces the rectangular caption outline. */
+:global(html[data-babeling-app]) .books .pair > button::before {
+  content: none;
+}
+
+/* Place the language control over the jacket so short titles keep their full line. */
+:global(html[data-babeling-app]) .books .pair {
+  top: auto;
+  bottom: 5px;
+  right: 5px;
+  height: 34px;
+}
+
+:global(html[data-babeling-app]) .books .pair > :is(button, span) {
+  top: 0;
+  height: 34px;
+  width: auto;
+  gap: 4px;
+  padding-inline: 9px;
+  background: var(--background);
+  border: 0;
+  box-shadow: 0 1px 5px #0002;
+  border-radius: 20px;
+}

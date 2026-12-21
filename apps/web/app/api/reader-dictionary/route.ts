@@ -1,6 +1,7 @@
+import { handleRoute, requestBody, upstream } from "@/lib/route-errors";
 import { getApiBaseUrl, getBackendToken } from "@/lib/server-api";
 
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const auth = await getBackendToken();
   if ("error" in auth) return auth.error;
   const base = getApiBaseUrl();
@@ -10,7 +11,7 @@ export async function POST(req: Request) {
   const reference = searchParams.get("reference");
   if (!lang || !reference) return new Response(null, { status: 400 });
   const query = new URLSearchParams({ lang, reference });
-  const response = await fetch(
+  const response = await upstream(
     `${base.API_BASE_URL}/reader-dictionary?${query}`,
     {
       method: "POST",
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
         Authorization: `Bearer ${auth.token}`,
         "Content-Type": "application/json",
       },
-      body: await req.text(),
+      body: JSON.stringify(await requestBody(req)),
       cache: "no-store",
       signal: req.signal,
     }
@@ -31,3 +32,5 @@ export async function POST(req: Request) {
     },
   });
 }
+
+export const POST = handleRoute(postHandler);

@@ -1,5 +1,6 @@
 "use client";
 
+import { timedFetch } from "../../../../../lib/timedFetch";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import { openEdition } from "@/app/(protected)/browse/open";
@@ -7,13 +8,13 @@ import { saveStudyDirection } from "@/app/(protected)/documents/feature/api/docu
 import { saveReadProgress } from "@/app/(protected)/documents/feature/api/readProgress";
 import { useMessages } from "@/app/hooks/useMessages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
-import { TEXT_LANGS, TRANSLATION_LANGS } from "@/types/langs";
+import { importLanguages } from "@/lib/langs";
 import { readingHref } from "../utils/translations";
 import { readingLanguages, type LibraryWork } from "../utils/works";
 import { ReadingMenu, type ReadingPair } from "./ReadingMenu";
 
 async function fetchPairs(url: string): Promise<Record<string, ReadingPair[]>> {
-  const response = await fetch(url);
+  const response = await timedFetch(url);
   if (!response.ok) throw new Error("Could not load the published language pairs");
   return response.json();
 }
@@ -29,11 +30,11 @@ export function LibraryReadingMenu({ work, cover }: { work: LibraryWork; cover?:
     return {
       reading,
       reference: reference === reading ? undefined : reference,
-      page: bookmark.currentPageNumber,
+      page: bookmark.folio ?? bookmark.currentPageNumber,
       href: readingHref(bookmark.document.id, bookmark),
     };
   });
-  const choices = work.recent.sourceKind === "txt" ? TEXT_LANGS : TRANSLATION_LANGS;
+  const choices = importLanguages(work.recent.sourceKind);
   const available = catalogBookId ? data?.[catalogBookId] ?? [] : choices.flatMap(language =>
     language === srcLang ? [] : [
       { reading: srcLang, reference: language },
@@ -77,7 +78,7 @@ export function LibraryReadingMenu({ work, cover }: { work: LibraryWork; cover?:
       saved={saved}
       available={available}
       loading={isLoading}
-      retry={error && !data ? () => { void mutate(); } : undefined}
+      retry={error && !data ? () => { void mutate().catch(() => {}); } : undefined}
       onChoose={choose}
     />
   );

@@ -69,7 +69,7 @@ function Passage({ page, select, cards }: { page: number; select: (index: number
         : "Dictionary unavailable. Check the local API and reload this page."}</p>
     </div>
     <div className="min-h-0 flex-1">
-      <ReaderShell sampleDictionary={cards?.[swapped ? "ar" : "en"] ?? null} srcLang="ar" srcLangReady tgtLang="en" langLabels={m.langs} isSwapped={swapped}
+      <ReaderShell sampleReferenceDictionary={cards?.[swapped ? "en" : "ar"] ?? null} sampleDictionary={cards?.[swapped ? "ar" : "en"] ?? null} srcLang="ar" srcLangReady tgtLang="en" langLabels={m.langs} isSwapped={swapped}
         expandedPane={expanded} setExpandedPane={expand} onSwapSides={() => { resetBlur(hide, !swapped); swap(!swapped); }}
         documentId={null} currentPage={null} documentImages={[]} session={session} loading={false}
         checkingSaved={false} loadingStage={null} translation={null} pageIndex={0} pageCount={1}

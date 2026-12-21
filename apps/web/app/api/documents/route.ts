@@ -1,3 +1,4 @@
+import { handleRoute, upstream, requestBody } from "@/lib/route-errors";
 import { NextResponse } from "next/server";
 import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 
@@ -6,7 +7,7 @@ import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 // GET: /api/documents?document_id={id}
 // -- Load saved document
 // -------------------------
-export async function GET(req: Request) {
+async function getHandler(req: Request) {
   // -------------------------
   // Get Clerk token / API url
   // -------------------------
@@ -25,11 +26,13 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const documentId = url.searchParams.get("document_id");
 
+  if (!documentId || !/^[1-9]\d*$/.test(documentId)) return new Response(null, { status: 400 });
   const endpoint = new URL(`${API_BASE_URL}/documents/${documentId}`);
   const number = url.searchParams.get("page_number");
   if (number !== null) endpoint.searchParams.set("page_number", number);
 
-  const res = await fetch(endpoint, {
+  const res = await upstream(endpoint, {
+    signal: req.signal,
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
@@ -43,7 +46,7 @@ export async function GET(req: Request) {
 // POST: /api/documents/
 // -- Save raw text as Document to database
 // -------------------------
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   // -------------------------
   // Get Clerk token / API url
   // -------------------------
@@ -59,9 +62,10 @@ export async function POST(req: Request) {
   // -------------------------
   // Split document pages / save to database
   // -------------------------
-  const { title, src_lang, text } = await req.json();
+  const { title, src_lang, text } = await requestBody(req);
 
-  const res = await fetch(`${API_BASE_URL}/documents`, {
+  const res = await upstream(`${API_BASE_URL}/documents`, {
+    signal: req.signal,
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -79,7 +83,7 @@ export async function POST(req: Request) {
   return NextResponse.json(data, { status: res.status });
 }
 
-export async function PATCH(req: Request) {
+async function patchHandler(req: Request) {
   const auth = await getBackendToken();
   if ("error" in auth) return auth.error;
   const base = getApiBaseUrl();
@@ -92,11 +96,14 @@ export async function PATCH(req: Request) {
       (body?.study_original !== null && typeof body?.study_original !== "boolean")) {
     return NextResponse.json({ error: "Invalid document study direction" }, { status: 400 });
   }
-  const response = await fetch(`${base.API_BASE_URL}/documents/${id}/study_direction`, {
+  await upstream(`${base.API_BASE_URL}/documents/${id}/study_direction`, {
     method: "PATCH",
     headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ study_original: body.study_original, tgt_lang: body.tgt_lang }),
   });
-  if (response.ok) return new Response(null, { status: 204 });
-  return NextResponse.json({ error: "Could not save study direction" }, { status: response.status });
+  return new Response(null, { status: 204 });
 }
+
+export const GET = handleRoute(getHandler);
+export const POST = handleRoute(postHandler);
+export const PATCH = handleRoute(patchHandler);

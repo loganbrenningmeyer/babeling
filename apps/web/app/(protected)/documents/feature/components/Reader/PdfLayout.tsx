@@ -198,7 +198,7 @@ type CellProps = {
 export function PdfCellPair({className, cells}: {className: string; cells: CellProps[]}) {
   const [sourceRatio, setSourceRatio] = useState(1);
   return <div data-reading-row className={className}>
-    {cells.map(cell => <PdfCell key={cell.column} {...cell}
+    {cells.map(cell => <PdfCell key={cell.translated ? "translation" : "original"} {...cell}
       maxFontRatio={cell.translated ? sourceRatio : 1}
       onFit={cell.translated ? undefined : setSourceRatio}/>)}
   </div>;

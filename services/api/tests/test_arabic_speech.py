@@ -72,7 +72,7 @@ class SpeechTest(unittest.TestCase):
     @patch.object(config, "ARABIC_BETA", False)
     def test_gate(self):
         with self.assertRaises(HTTPException) as error:
-            speech.arabic_word(
+            speech.pronounce(
                 PronounceRequest(text="ذهب", tgt_lang="ar", arabic_source=1)
             )
         self.assertEqual(error.exception.status_code, 403)

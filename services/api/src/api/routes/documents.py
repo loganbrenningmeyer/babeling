@@ -2,7 +2,6 @@ import base64
 import hashlib
 import json
 import pymupdf
-import logging
 from collections import defaultdict, OrderedDict
 from pathlib import Path
 from fastapi import (
@@ -14,16 +13,18 @@ from fastapi import (
     Response, 
     UploadFile, 
 )
-from sqlalchemy import select, func, and_, or_
+from sqlalchemy import select, func, or_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, defer
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from api.services.catalog_payloads import catalog_image
 from api.services.catalog_storage import saved_bucket_document
+from api.services.catalog_reading import reading_view
 from api.database.models.catalog import reader_catalog_editions
 from api.database.db import get_db
 from api.auth.users import get_current_app_user
+from api.routes.arabic import check_arabic_upload
 from api.database.models import (
     AppUser,
     CatalogBook,
@@ -55,7 +56,6 @@ from api.parsing.pdf import PdfDocument, PdfParser, PdfPage
 
 
 router = APIRouter(prefix="/documents", tags=["documents"])
-logger = logging.getLogger(__name__)
 EPUB_DISPLAY_VERSION = 2
 
 
@@ -83,6 +83,15 @@ def _personal_hash(user_id: int, digest: str) -> str:
     return _text_sha256(f"babeling:personal:{user_id}:{digest}")
 
 
+def _upload_hashes(user_id: int, kind: str, digest: str, language: str) -> list[str]:
+    # Keep legacy files readable, but allow a corrected EPUB source language
+    # without overwriting the previous import or its cached translations.
+    hashes = [digest, _personal_hash(user_id, digest)]
+    if kind == "epub":
+        hashes.append(_personal_hash(user_id, f"epub:{language}:{digest}"))
+    return hashes
+
+
 def _library_imports(user_id: int):
     # Unscoped hashes remain readable for memberships created before private imports.
     return (select(Document).options(defer(Document.src_text))
@@ -107,12 +116,10 @@ def _get_existing_uploaded_document(
     return db.execute(
         _library_imports(user_id).where(
             Document.source_kind == source_kind,
+            Document.src_lang == src_lang,
             or_(
-                Document.source_file_hash.in_([source_file_hash, _personal_hash(user_id, source_file_hash)]),
-                and_(
-                    Document.src_lang == src_lang,
-                    Document.src_text_hash.in_([src_text_hash, _personal_hash(user_id, src_text_hash)]),
-                ),
+                Document.source_file_hash.in_(_upload_hashes(user_id, source_kind, source_file_hash, src_lang)),
+                Document.src_text_hash.in_([src_text_hash, _personal_hash(user_id, src_text_hash)]),
             ),
         )
     ).scalar_one_or_none()
@@ -206,9 +213,7 @@ def _save_text_document(
     # -------------------------
     # Normalize text / dedupe text by hash
     # -------------------------
-    from api.config import ARABIC_BETA
-    if src_lang == "ar" and not ARABIC_BETA:
-        raise HTTPException(403, "Arabic beta is disabled")
+    check_arabic_upload(src_lang, "txt")
     normalized_text = _normalize_text_for_hash(text)
     text_hash = _text_sha256(normalized_text)
 
@@ -321,15 +326,9 @@ def _save_text_document(
 
         return _reader_start(db, user, document_id)
     
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
-        logger.exception(
-            "Failed to save text document title=%r src_lang=%s user_id=%s",
-            title,
-            src_lang,
-            user.id,
-        )
-        raise HTTPException(status_code=500, detail=f"Failed to save document: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to save document")
 
 
 def _epub_image_row(document_id: int, img: EpubImage) -> DocumentImage:
@@ -536,7 +535,7 @@ def _save_epub_document(
         # If doc exists, ensure user membership / return ID
         # -------------------------
         if existing_doc is not None:
-            if existing_doc.source_file_hash in (source_file_hash, _personal_hash(user.id, source_file_hash)):
+            if existing_doc.source_file_hash in _upload_hashes(user.id, "epub", source_file_hash, src_lang):
                 _repair_epub_section_titles(db, existing_doc.id, file_bytes)
                 if existing_doc.epub_display_version != EPUB_DISPLAY_VERSION and not db.scalar(
                     select(CatalogEdition.document_id).where(CatalogEdition.document_id == existing_doc.id).limit(1)
@@ -557,7 +556,7 @@ def _save_epub_document(
             title=title,
             source_kind="epub",
             source_filename=source_filename,
-            source_file_hash=_personal_hash(user.id, source_file_hash),
+            source_file_hash=_personal_hash(user.id, f"epub:{src_lang}:{source_file_hash}"),
             src_text=full_src_text,
             src_text_hash=_personal_hash(user.id, src_text_hash),
             src_lang=src_lang,
@@ -709,7 +708,7 @@ def _save_epub_document(
         db.rollback()
         raise
 
-    except IntegrityError as e:
+    except IntegrityError:
         db.rollback()
 
         # Only a racing first import can satisfy a failed insert. A failed
@@ -727,25 +726,11 @@ def _save_epub_document(
                 document_id = _update_document_membership(concurrent_doc, db, user.id)
                 return _reader_start(db, user, document_id)
 
-        logger.exception(
-            "Integrity error while saving EPUB document title=%r src_lang=%s source_filename=%r user_id=%s",
-            title,
-            src_lang,
-            source_filename,
-            user.id,
-        )
-        raise HTTPException(status_code=500, detail=f"Failed to save document: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to save document")
 
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
-        logger.exception(
-            "Failed to save EPUB document title=%r src_lang=%s source_filename=%r user_id=%s",
-            title,
-            src_lang,
-            source_filename,
-            user.id,
-        )
-        raise HTTPException(status_code=500, detail=f"Failed to save document: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to save document")
 
 
 def _save_pdf_document(
@@ -996,7 +981,7 @@ def _save_pdf_document(
         document_id = _update_document_membership(doc, db, user.id)
         return _reader_start(db, user, document_id)
 
-    except IntegrityError as e:
+    except IntegrityError:
         db.rollback()
 
         existing_doc = _get_existing_uploaded_document(
@@ -1011,25 +996,11 @@ def _save_pdf_document(
             document_id = _update_document_membership(existing_doc, db, user.id)
             return _reader_start(db, user, document_id)
 
-        logger.exception(
-            "Integrity error while saving PDF document title=%r src_lang=%s source_filename=%r user_id=%s",
-            title,
-            src_lang,
-            source_filename,
-            user.id,
-        )
-        raise HTTPException(status_code=500, detail=f"Failed to save document: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to save document")
 
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
-        logger.exception(
-            "Failed to save PDF document title=%r src_lang=%s source_filename=%r user_id=%s",
-            title,
-            src_lang,
-            source_filename,
-            user.id,
-        )
-        raise HTTPException(status_code=500, detail=f"Failed to save document: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to save document")
 
 
 # -------------------------
@@ -1088,8 +1059,7 @@ def create_document_with_file(
     filename = file.filename or "unknown"
     suffix = Path(filename).suffix.lower()
 
-    if src_lang == "ar" and suffix != ".txt":
-        raise HTTPException(422, "Arabic beta accepts plain text only")
+    check_arabic_upload(src_lang, suffix.removeprefix("."))
     # -- Read file as bytes
     contents = file.file.read()
 
@@ -1111,7 +1081,8 @@ def create_document_with_file(
         if suffix in {".epub", ".pdf"}:
             file_hash = _pdf_import_hash(contents, src_lang=src_lang) if suffix == ".pdf" else hashlib.sha256(contents).hexdigest()
             known_file = _library_imports(user.id).where(
-                Document.source_kind == suffix[1:], Document.source_file_hash.in_([file_hash, _personal_hash(user.id, file_hash)])
+                Document.source_kind == suffix[1:], Document.src_lang == src_lang,
+                Document.source_file_hash.in_(_upload_hashes(user.id, suffix[1:], file_hash, src_lang))
             )
             if suffix == ".pdf":
                 # Older layout-enabled uploads used a file-only hash. Reuse one
@@ -1177,15 +1148,7 @@ def create_document_with_file(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(
-            "Failed to upload document filename=%r suffix=%s size_bytes=%s src_lang=%s user_id=%s",
-            filename,
-            suffix,
-            len(contents),
-            src_lang,
-            user.id,
-        )
-        raise HTTPException(500, f"Failed to process uploaded file {filename}: {e}") from e
+        raise HTTPException(500, "Failed to process uploaded file") from e
     
 
 # -------------------------
@@ -1238,6 +1201,7 @@ def load_document(
     else:
         reader = reader_document(db, doc, page_number, book_id, original_lang, membership)
     if book_id:
+        reader.reading_view = reading_view(db, book_id, doc.id)
         apply_catalog_title(reader, doc.title, title)
     return reader
 
@@ -1253,7 +1217,6 @@ def apply_catalog_title(reader, source_title, title):
 
 def reader_document(db, doc, page_number, book_id, original_lang, membership=None):
     """Serialize a document after the caller has resolved membership or a published edition."""
-    custom_title = membership.custom_title if membership else None
 
     # -------------------------
     # Get DocumentSections by order_index
@@ -1337,7 +1300,7 @@ def reader_document(db, doc, page_number, book_id, original_lang, membership=Non
         study_original=membership.study_original if membership else True,
         study_directions=membership.study_directions if membership else {},
         document_id=doc.id,
-        title=custom_title or doc.title,
+        title=(membership.custom_title if membership else None) or doc.title,
         author=doc.source_file_author,
         source_kind=doc.source_kind,
         catalog_book_id=book_id,

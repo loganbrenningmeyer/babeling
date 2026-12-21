@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from api.database.db import SessionLocal
 from api.database.models import Document, DocumentPage, DocumentReadProgress
 from api.database.models.document_read_progress import ReaderPage
+from api.routes.arabic import check_arabic_pair
 from api.schemas.align import AlignRequest
 from api.schemas.translate import TranslateResponse
 from api.services.aligner import align_reader
@@ -43,6 +44,7 @@ def generate_page_steps(
     document = db.get(Document, progress.document_id)
     if page.document_id != document.id or not page.src_text.strip():
         return
+    check_arabic_pair(document.src_lang, progress.tgt_lang, document.source_kind)
     translation = run_translation_pipeline(page.src_text, document.src_lang, progress.tgt_lang)
     yield translation
     alignment = align_reader(AlignRequest(

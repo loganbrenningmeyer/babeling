@@ -1,3 +1,4 @@
+import { handleRoute, upstream, requestBody } from "@/lib/route-errors";
 import { NextResponse } from "next/server";
 import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 
@@ -6,7 +7,7 @@ import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 // POST: /api/glossary_items
 // -- Save glossary item to database
 // -------------------------
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   // -------------------------
   // Get Clerk token / API url
   // -------------------------
@@ -23,9 +24,9 @@ export async function POST(req: Request) {
   // Save glossary item to database
   // -------------------------
   // Forward the saved context snapshot together with the definition and usage.
-  const body = await req.json();
+  const body = await requestBody(req);
 
-  const res = await fetch(`${API_BASE_URL}/glossary_items`, {
+  const res = await upstream(`${API_BASE_URL}/glossary_items`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
 // GET: /api/glossary_items
 // -- Fetches all glossary items for user
 // -------------------------
-export async function GET(req: Request) {
+async function getHandler() {
   // -------------------------
   // Get Clerk token / API url
   // -------------------------
@@ -59,7 +60,7 @@ export async function GET(req: Request) {
   // -------------------------
   // Get glossary items from database
   // -------------------------
-  const res = await fetch(`${API_BASE_URL}/glossary_items`, {
+  const res = await upstream(`${API_BASE_URL}/glossary_items`, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
@@ -68,3 +69,6 @@ export async function GET(req: Request) {
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }
+
+export const POST = handleRoute(postHandler);
+export const GET = handleRoute(getHandler);

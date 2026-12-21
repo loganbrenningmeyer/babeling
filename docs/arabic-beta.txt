@@ -19,7 +19,7 @@ the same SQLite file, tags on the non-Arabic side, and word-level ranking. Attac
 prefixes and pronouns can suggest additional keys only with an aligned gloss match.
 No generated glosses were added. The separate contextual Explain path is unchanged.
 
-Use /browse?input=paste for the normal signed-in flow. Paste this example or upload UTF-8 plain text.
+Use /browse?input=paste for the normal signed-in flow. Paste this example, upload UTF-8 plain text or import a reflowable EPUB.
 
 قالت ليلى: «أين كتابي؟» أعطتني كتابها، ثم عادت إلى البيت.
 
@@ -30,26 +30,65 @@ Reopen from Library, reverse the study direction and check highlights on repeate
 Try a Latin-language source with AR as the target as well. Reversing the study
 direction reuses the stored translation and is distinct from reversing model input.
 
-Deployment
-The beta script uses local inference. For a hosted rollout deploy the updated Modal worker
-and API with BINARYALIGN_READER_MODEL=pilot-06 and the matching word-pair student.
-Set BABELING_ARABIC_BETA=1 on the API, then build the web app with NEXT_PUBLIC_ARABIC_BETA=1.
-The flags are deployment-wide. Turn off the web flag first to remove new selections.
-The API flag gates new readings and direct translation and alignment requests. Previously
-saved pages remain readable. No schema migration is needed.
+Reader checks
+Set Arabic in Preferences as either reading or reference language. The interface
+locale is independent. Check both import directions for personal text and EPUB,
+including chapters, mixed-script numbers, study-pane swaps and reopening a page.
+Check a previously unseen EPUB, since uploads reuse a cached document by hash.
+Project Gutenberg ebook 43007 is a useful regression case for a footer-only TOC.
+Existing copies with missing chapters need a fresh import after preserving any notes.
+PDFs and prebuilt catalog editions keep the existing language choices.
+
+In Listen, compare Word, Sentence and Paragraph. Arabic word mode uses the exact
+dictionary occurrence. Sentence and paragraph playback use Aseel's timed passage
+audio. Check that the highlight follows the Arabic words in logical order, then
+swap panes and test the other voice. Save both readings of ذهب, open Vocabulary,
+compare their cards and examples and check review choices. Check a multiword
+selection and a missing gloss. The local unauthenticated demo has cached word
+clips only. Use a signed-in private reading for live listening and Explain.
+
+Deployment and rollback
+Keep both flags off until the release is staged. The flags are deployment-wide.
+Use a separate preview environment for the signed-in checks before public access.
+
+1. Verify the release as described below. Publish only the compressed artifact
+   from work/arabic-speech to the API's private dictionary bucket. Its object key is
+   dictionary/617024968ec2c481a7b212d917fd34c5189e18f61236bbcc721a45a517f7bbb4.sqlite.gz
+   The digest covers the decompressed SQLite bytes. Allow room for the old and
+   new database on the volume and for the compressed download in temporary storage.
+   The API checks the digest, V3 schema and Arabic readings before serving traffic.
+   An old database at the requested path fails startup and stays untouched.
+2. Refresh the existing Pilot 06-251 worker from this checkout. This ships the
+   Arabic tokenizer, regex dependency and source_gap handling with the same weights.
+   From the repository root in the deployment environment run
+     BINARYALIGN_READER_MODEL=pilot-06 sh scripts/modal_deploy.sh
+   Confirm both directions of an Arabic reading and a non-Arabic control on the
+   worker before enabling public traffic. Retain the previous worker revision.
+3. Configure the API with the existing provider and bucket credentials plus
+     BINARYALIGN_READER_MODEL=pilot-06
+     BABELING_ALIGN_BACKEND=modal
+     DEFINITIONS_DB_PATH=/mnt/data/definitions-ar-61702496.sqlite
+     BABELING_ARABIC_BETA=1
+   Restore on a fresh path. Check startup on a second boot, verify both senses
+   of ذهب, English book with an Arabic reference and an existing language pair.
+   PostgreSQL needs no schema migration or rewrite of saved readings.
+4. Build the web app with NEXT_PUBLIC_ARABIC_BETA=1. Run the reader checks above.
+   To pause, rebuild with the web flag off first. Disable the API flag to block
+   new Arabic generation, dictionary and speech requests. Keep the updated reader
+   to reopen stored pages. Restore the old database path and worker revision if
+   rolling back. Do not delete user data or either release during rollback.
 
 The token and sentence surfaces operate on normalized paragraphs. source_gap carries exact
 internal whitespace from Arabic source sentences through the alignment request.
 Paragraphs and generated translations use Babeling's regular separators. Saved v5 token IDs
-stay in logical order independently of pane direction. The expanded dictionary is local only.
-Synchronized Arabic listening, catalog editions, PDF and EPUB imports are outside this beta.
+stay in logical order independently of pane direction.
 
 Local checks with the Babeling Python environment
   export PYTHONPATH="$PWD/packages/binaryalign/src:$PWD/packages/babeling-nlp/src:$PWD/services/api/src"
   export BABELING_PROMPTS_DIR="$PWD/services/api/prompts"
   python -m unittest discover -s packages/binaryalign/tests
   python -m unittest discover -s services/api/tests -p 'test_arabic_beta.py'
-  node --test apps/web/lib/textClusters.test.mjs
+  (cd apps/web && npx tsx --test lib/*.test.mjs)
   (cd apps/web && node_modules/.bin/tsc --noEmit)
 
 
@@ -96,7 +135,7 @@ the provider rejects the override or the cue cannot be separated. Plain speech
 is reserved for allowlisted forms with no stored readings. Unresolved words
 have no audio. Never send an example sentence for single-word audio.
 The Aseel clip starts after the pause following الكلمة. A failed cut returns
-an error. Synchronized listening stays available for the other language.
+an error. Passage listening has its own timing and playback path.
 
 Build a fresh release from the pinned repaired snapshot and its evidence,
 using the Python paths above. The destination must be new.

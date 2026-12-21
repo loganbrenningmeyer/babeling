@@ -71,6 +71,9 @@ class GlossarySaveResponse(BaseModel):
 # GET: /api/glossary_items/[glossary_item_id]
 # -------------------------
 class GlossaryLoadResponse(BaseModel):
+    blank_choices: list[str] | None = None
+    review_choices: list[str] | None = None
+    review_pending: bool = False
     meaning_id: str
     glossary_item_id: int
     document_title: str

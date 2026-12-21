@@ -1,6 +1,9 @@
+import { readingSequence } from "@/app/(protected)/documents/feature/lib/readingView";
 import { notFound, redirect } from "next/navigation";
 import { getApiBaseUrl } from "@/lib/server-api";
-import type { Book } from "@/app/(protected)/browse/Catalog";
+import { Recovery } from "@/components/Recovery";
+import { loadCatalog } from "@/lib/catalog";
+import { validateAlignment } from "@/app/(protected)/documents/feature/api/validateAlignment";
 import {
   defaultReadingLanguage,
   resolveReferenceLanguage,
@@ -22,14 +25,11 @@ export default async function Page({
 }) {
   const [{ book }, query] = await Promise.all([params, searchParams]);
   const base = getApiBaseUrl();
-  if ("error" in base) throw new Error("The reader API is not configured.");
+  if ("error" in base) return <Recovery reason="book" />;
   const { reading, reference } = query;
   if (!reading || !reference) {
-    const res = await fetch(`${base.API_BASE_URL}/catalog`, {
-      next: { revalidate: 300 },
-    });
-    if (!res.ok) throw new Error("Could not load catalog.");
-    const books: Book[] = await res.json();
+    const books = await loadCatalog(true);
+    if (!books) return <Recovery reason="catalog" />;
     const edition = books.find((item) => item.id === book);
     if (!edition) notFound();
     const language = defaultReadingLanguage(
@@ -54,11 +54,29 @@ export default async function Page({
   const pair = new URLSearchParams({ reading, reference });
   const res = await fetch(
     `${base.API_BASE_URL}/catalog/${encodeURIComponent(book)}/pages/${page}?${pair}`,
-    { cache: "no-store" }
-  );
+    { cache: "no-store", signal: AbortSignal.timeout(15000) }
+  ).catch(() => null);
+  if (!res) return <Recovery reason="book" />;
   if (res.status === 404) notFound();
-  if (!res.ok) throw new Error("Could not load the published page.");
-  const data: PublishedPage = await res.json();
+  if (!res.ok) return <Recovery reason="book" />;
+  let data: PublishedPage;
+  let document;
+  try {
+    data = await res.json();
+    document = decodeDocument(data.document);
+    if (document.pages[0]?.pageNumber !== page || typeof data.reference !== "string") {
+      return <Recovery reason="book" />;
+    }
+    if (data.alignment) validateAlignment(data.alignment);
+  } catch {
+    return <Recovery reason="book" />;
+  }
+  const sequence = readingSequence(document.totalPages, document.readingView);
+  const resolved = sequence.pages[sequence.indexOf(page)];
+  if (resolved && resolved !== page) {
+    if (query.resume) pair.set("resume", query.resume);
+    redirect(`/read/${encodeURIComponent(book)}?${pair}&page=${resolved}`);
+  }
   return (
     <GuestReader
       key={`${book}-${pair}`}
@@ -66,7 +84,7 @@ export default async function Page({
       reading={reading}
       reference={reference}
       page={page}
-      document={decodeDocument(data.document)}
+      document={document}
       translatedText={data.reference}
       alignment={data.alignment}
       resume={query.resume}

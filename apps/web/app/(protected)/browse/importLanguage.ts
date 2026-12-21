@@ -14,7 +14,8 @@ function getWorker() {
     pending.get(data.id)?.(TRANSLATION_LANGS.find(code => code === data.language));
     pending.delete(data.id);
   };
-  instance.onerror = () => {
+  instance.onerror = event => {
+    event.preventDefault();
     instance.terminate();
     worker = undefined;
     for (const resolve of pending.values()) resolve();
@@ -61,7 +62,8 @@ export async function detectImportLanguage(input: File | string): LanguageSugges
     const id = nextId++;
     return await new Promise<Language | undefined>(resolve => {
       instance.postMessage({ id, sample });
-      pending.set(id, resolve);
+      const timer = setTimeout(() => { pending.delete(id); resolve(undefined); }, 8000);
+      pending.set(id, language => { clearTimeout(timer); resolve(language); });
     });
   } catch {
     return undefined;

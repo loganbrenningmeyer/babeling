@@ -47,7 +47,7 @@ export class ReaderDocumentCache {
     // A speculative fetch can become the visible fetch during a page turn.
     const controller = new AbortController();
     const request = getDocumentById(this.documentId, number, controller.signal).then(document => {
-      controller.signal.throwIfAborted();
+      if (controller.signal.aborted) throw controller.signal.reason;
       return this.store(number, document);
     }).finally(() => {
       if (this.pending.get(number)?.controller === controller) this.pending.delete(number);

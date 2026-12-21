@@ -6,7 +6,7 @@ type ThemePref = "system" | "light" | "dark";
 // -------------------------
 // Get Clerk token
 // -------------------------
-export async function getBackendToken() {
+export async function getBackendToken(): Promise<{ token: string } | { error: NextResponse }> {
   const { userId, getToken } = await auth();
   if (!userId) {
     return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
@@ -35,9 +35,9 @@ export async function getBackendToken() {
 // -------------------------
 // Get backend API url
 // -------------------------
-export function getApiBaseUrl() {
+export function getApiBaseUrl(): { API_BASE_URL: string } | { error: NextResponse } {
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-  if (!API_BASE_URL) {
+  if (!API_BASE_URL || !URL.canParse(API_BASE_URL) || !/^https?:\/\//i.test(API_BASE_URL)) {
     return {
       error: NextResponse.json(
         { error: "NEXT_PUBLIC_API_URL is not set" },
@@ -52,14 +52,14 @@ export function getApiBaseUrl() {
 // Get saved theme for initial SSR
 // -------------------------
 export async function getInitialPreferences(): Promise<{ theme: ThemePref; uiLang?: string } | null> {
-  const { userId, getToken } = await auth();
-  if (!userId) {
+  const session = await auth().catch(() => null);
+  if (!session?.userId) {
     return null;
   }
 
   let token: string | null = null;
   try {
-    token = await getToken({ template: "backend" });
+    token = await session.getToken({ template: "backend" });
   } catch {
     return null;
   }
@@ -76,6 +76,7 @@ export async function getInitialPreferences(): Promise<{ theme: ThemePref; uiLan
   try {
     const res = await fetch(`${API_BASE_URL}/user_preferences`, {
       method: "GET",
+      signal: AbortSignal.timeout(4000),
       headers: {
         Authorization: `Bearer ${token}`,
       },

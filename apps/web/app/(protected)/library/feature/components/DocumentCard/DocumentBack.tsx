@@ -11,14 +11,13 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { AddTranslationMenu } from "./AddTranslationMenu";
-import { TEXT_LANGS, TRANSLATION_LANGS } from "@/types/langs";
 import { ContinueInButton } from "./ContinueInButton";
 
 import { LibraryDocument } from "../../types/document";
 import { LibraryTranslation } from "../../types/translation";
 
 import { formatRelativeTime } from "@/lib/string";
-import { getLangColors } from "@/lib/langs";
+import { getLangColors, importLanguages } from "@/lib/langs";
 import { useMessages } from "@/app/hooks/useMessages";
 
 const tabShape = "inline-flex h-8 w-14 flex-none items-center justify-center rounded-t-md rounded-b-none border-x border-t border-b-0 border-border/50";
@@ -28,14 +27,16 @@ export function DocumentBack({
   translations,
   loading,
   error,
+  retry,
 }: {
   document: LibraryDocument,
   translations: LibraryTranslation[],
   loading: boolean,
   error: string | null,
+  retry: () => void,
 }) {
   const m = useMessages();
-  const choices = document.sourceKind === "txt" && !document.catalogBookId ? TEXT_LANGS : TRANSLATION_LANGS;
+  const choices = importLanguages(document.catalogBookId ? undefined : document.sourceKind);
   const availableLanguages = choices.filter((lang) =>
     lang !== document.srcLang && !translations.some((translation) => translation.tgtLang === lang)
   );
@@ -135,7 +136,8 @@ export function DocumentBack({
             )}
           </div>
 
-          {error ? <p role="alert">{m.library.translationsLoadFailed}</p> : sortedTranslations.length === 0 && (
+          {error ? <p role="alert">{m.library.translationsLoadFailed}{" "}
+            <button type="button" className="underline" onClick={e => { e.stopPropagation(); retry(); }}>{m.reader.footer.retry}</button></p> : sortedTranslations.length === 0 && (
             <p>{loading ? m.library.loading : m.library.noTranslationsYet}</p>
           )}
 
@@ -163,7 +165,7 @@ export function DocumentBack({
                         {m.library.progress.toUpperCase()}
                       </h3>
                       <div>
-                        <span className="text-md font-serif font-semibold">{m.library.pageAbbrev} {t.currentPageNumber}</span>
+                        <span className="text-md font-serif font-semibold">{m.library.pageAbbrev} {t.folio ?? t.currentPageNumber}</span>
                         <span className="text-xs font-serif font-normal"> {m.library.of} {document.totalPages}</span>
                       </div>
                     </div>
@@ -183,7 +185,7 @@ export function DocumentBack({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-3 text-[11px] font-medium tracking-wide text-muted-foreground/80">
                       <span className="rounded-xs border border-border px-2">
-                        {m.library.pageAbbrev} {t.currentPageNumber}
+                        {m.library.pageAbbrev} {t.folio ?? t.currentPageNumber}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Clock size={12} />

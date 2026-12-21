@@ -1,8 +1,8 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { apiFetch } from "@/lib/api";
+import { timedFetch } from "@/lib/timedFetch";
 
 // -------------------------
 // Stores user info from API/me
@@ -25,21 +25,18 @@ const AppUserContext = createContext<AppUserState | null>(null);
 
 
 export function AppUserProvider( { children }: { children: React.ReactNode }) {
-  // -------------------------
-  // Clerk useAuth()
-  // -- isSignedIn (boolean): Whether user is logged in
-  // -- getToken(): Gets backend JWT info
-  // -------------------------
-  const { isSignedIn, getToken } = useAuth();
+  const { isSignedIn, userId } = useAuth();
+  const attempt = useRef(0);
 
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // -------------------------
-  // Refreshes Clerk user info if isSignedIn or getToken() change
+  // Refresh when the signed-in account changes
   // -------------------------
   const refresh = useCallback(async () => {
+    const id = ++attempt.current;
     if (!isSignedIn) {
       setUser(null);
       setLoading(false);
@@ -50,33 +47,24 @@ export function AppUserProvider( { children }: { children: React.ReactNode }) {
     setLoading(true);
     setError(null);
 
-    // -------------------------
-    // Get user info from Clerk
-    // -------------------------
     try {
-      // The API expects the backend JWT template for the local user lookup.
-      const token = await getToken({ template: "backend" });
-      if (!token) throw new Error("No Clerk token returned");
-
-      // -------------------------
-      // /me: Returns {id, clerkUserId, lastSeenAt}
-      // -------------------------
-      const res = await apiFetch("/me", token);
-      const text = await res.text();
-
+      // Let the same-origin route mint the backend token from the session.
+      const res = await timedFetch("/api/me", { cache: "no-store" }, 20000);
       if (!res.ok) {
-        throw new Error(`${res.status} ${res.statusText}: ${text}`);
+        throw new Error("Account unavailable");
       }
 
-      const data = JSON.parse(text) as AppUser;
-      setUser(data);
-    } catch (e: any) {
+      const data: AppUser = await res.json();
+      if (!data?.id || data.clerkUserId !== userId) throw new Error("Invalid account");
+      if (id === attempt.current) setUser(data);
+    } catch {
+      if (id !== attempt.current) return;
       setUser(null);
-      setError(e?.message ?? "Unknown error");
+      setError("Account unavailable");
     } finally {
-      setLoading(false);
+      if (id === attempt.current) setLoading(false);
     }
-  }, [getToken, isSignedIn]);
+  }, [isSignedIn, userId]);
 
   // -------------------------
   // Load once when signed-in state changes
@@ -89,8 +77,8 @@ export function AppUserProvider( { children }: { children: React.ReactNode }) {
   // Only recreate user values if user | loading | error | refresh change
   // -------------------------
   const value = useMemo<AppUserState>(
-    () => ({ user, loading, error, refresh }),
-    [user, loading, error, refresh]
+    () => ({ user: user?.clerkUserId === userId ? user : null, loading, error, refresh }),
+    [user, userId, loading, error, refresh]
   );
 
   return (

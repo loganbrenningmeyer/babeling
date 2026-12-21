@@ -18,7 +18,7 @@ function subscribe(update: () => void) {
 }
 
 function readFavorites() {
-  return localStorage.getItem(storageKey) ?? "";
+  try { return localStorage.getItem(storageKey) ?? ""; } catch { return ""; }
 }
 
 function SansSample() {
@@ -112,7 +112,7 @@ export default function FontComparison({ families }: { families: Families }) {
   function toggle(name: string) {
     if (favorites.has(name)) favorites.delete(name);
     else favorites.add(name);
-    localStorage.setItem(storageKey, Array.from(favorites).join("|"));
+    try { localStorage.setItem(storageKey, Array.from(favorites).join("|")); } catch { return; }
     window.dispatchEvent(new Event(storageKey));
   }
 

@@ -1,3 +1,4 @@
+import { timedFetch } from "@/lib/timedFetch";
 import type { AlignmentPayload } from "@/app/(protected)/documents/feature/types/pageTranslation";
 import type { TranslateParagraphDTO } from "@/app/(protected)/documents/feature/types/translate";
 import type { Layout } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
@@ -24,7 +25,7 @@ function openCache() {
   }));
 }
 export async function json<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(url, init);
+  const response = await timedFetch(url, init);
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     throw Error(
@@ -110,7 +111,7 @@ export async function prepare(
   );
   if (sources.some((_, i) => !alignment.src.parToWordIds[i]?.length))
     throw Error("Word alignment is missing a PDF passage.");
-  signal.throwIfAborted();
+  if (signal.aborted) throw signal.reason;
   await saveWords(key, { sources, paragraphs, alignment }).catch(() => {
     /* Reading still works when browser storage is full. */
   });

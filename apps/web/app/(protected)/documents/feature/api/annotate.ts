@@ -1,3 +1,4 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import type { 
   AnnotateResponse, 
   AnnotateResponseDTO,
@@ -87,16 +88,15 @@ export async function annotate(args: AnnotateArgs, onPreview?: PreviewHandler): 
     tgt_idx: args.tgtIdx,
   };
 
-  const res = await fetch("/api/annotate", {
+  const res = await timedFetch("/api/annotate", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: onPreview ? "application/x-ndjson" : "application/json" },
     body: JSON.stringify(body),
     cache: "no-store",
-  });
+  }, 190000);
 
   if (!res.ok) { 
-    const msg = await res.text().catch(() => "");
-    throw new Error(msg || "Failed to annotate");
+    throw new Error("Failed to annotate");
   }
 
   const data: AnnotateResponseDTO = onPreview && res.headers.get("content-type")?.startsWith("application/x-ndjson")

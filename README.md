@@ -15,9 +15,15 @@ For a new machine:
 
 When the database URL points at that local port, the API launcher opens the Postgres tunnel or reuses an existing one and waits for a successful database query before starting Uvicorn. If another process holds that port and the database check fails, the launcher opens a fresh tunnel on an available port and passes its URL to the API.
 
+### Debug production Clerk locally on macOS
+
+With the live Clerk keys, issuer `https://clerk.babeling.app`, its `/.well-known/jwks.json` URL and audience `babeling-api` loaded in your shell, run `npm run dev:prod-auth`. Open `https://local.babeling.app` using VS Code’s **Browser: Open Integrated Browser** command. The local **Babeling • Production Clerk** launch configuration starts the task and opens the integrated browser with F5 when installed.
+
+The launcher adds a loopback entry to /etc/hosts and trusts a self-signed TLS certificate for this hostname in your login keychain. It asks for macOS authorization to bind port 443 and drops privileges before relaying traffic to Next.js on 3443. The API listens on 8102. Stop the task with Ctrl+C. Account and database changes persist. Normal dev on localhost needs development keys.
+
 ### Browse the database
 
-Run `npm run db` from the repository root in the same environment as `npm run dev`. A browser tab opens on a private loopback port. Keep the terminal link secret and stop the viewer with Ctrl+C. The viewer uses `DATABASE_URL`, including the Railway tunnel when configured. **Deletions affect the connected database immediately.**
+Run `npm run db` from the repository root in the production Clerk environment used by `npm run dev:prod-auth`. Accounts shows database readers matching live Clerk IDs at startup. Restart to pick up Clerk changes. The local VS Code extension in `scripts/db-browser` opens the viewer in the integrated browser. To install on another machine, run `npx @vscode/vsce package --allow-missing-repository --skip-license --no-dependencies -o /tmp/babeling-db.vsix && code --install-extension /tmp/babeling-db.vsix` from that directory, then reload the workspace. Keep the terminal link secret and stop the viewer with Ctrl+C. The viewer uses `DATABASE_URL`, including the Railway tunnel when configured. **Deletions affect the connected database immediately.**
 
 Open **Accounts → Open → Vocabulary** to delete one word or reset all words in a source language. Search only filters the table. **Library → Remove** clears membership, progress and personal translations for that reader while preserving vocabulary and shared documents. **Progress** clears one reading direction. Deleting an app account leaves the Clerk identity intact. **Documents** is a read-only inventory of stored pages, translation counts and published catalog languages. Refresh existing reader tabs after changes.
 

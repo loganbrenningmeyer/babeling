@@ -11,7 +11,7 @@ import styles from "./ListenText.module.css";
 export type ListenSelection = {
   scope: BlurMode;
   sentIds: number[];
-  onPlay: (text: string, observe: ObservePronunciation) => void;
+  onPlay: (text: string, observe: ObservePronunciation, wordIndex?: number) => void;
 };
 
 export function ListenText({ lines, presentation, clusters, words, wordLanguage, spaces, offset, listen, isPreviewed, highlightClassName }: {
@@ -67,7 +67,8 @@ export function ListenText({ lines, presentation, clusters, words, wordLanguage,
     const play = () => {
       const text = words.slice(start, last.end + 1)
         .map((word, i) => word + (spaces[start + i] ?? "")).join("").trim();
-      if (text) listen.onPlay(text, observePassage(group, () => setFinishedStart(start)));
+      if (text) listen.onPlay(text, observePassage(group, () => setFinishedStart(start)),
+        listen.scope === "word" ? offset + group[0].anchorLocalIndex : undefined);
     };
     return (
       <Fragment key={fragment[0].start}>
@@ -89,7 +90,7 @@ export function ListenText({ lines, presentation, clusters, words, wordLanguage,
             <Fragment key={cluster.start}>
               <span data-epub-token="" style={{ ...runStyle(presentation?.styles[cluster.anchorLocalIndex]), ...indentStyle(lines ? undefined : presentation?.indents[cluster.start]) }}
                 data-preview-underline={isPreviewed(cluster.anchorLocalIndex) || undefined}
-                className={cn("inline-block", styles.ink)}
+                className={cn(wordLanguage !== "ar" && "inline-block", styles.ink)}
                 data-speaking={spoken && cluster.start >= spoken.start && cluster.end <= spoken.end || undefined}>
                 {/* Match HoverText’s language and punctuation boundaries so toggling Listen preserves kerning and line breaks. */}
                 {cluster.beforeWord && <span>{cluster.beforeWord}</span>}

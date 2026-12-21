@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:prod-auth": "bash ../../scripts/dev-prod-auth.sh",
     "dev": "concurrently --kill-others \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "next dev",
     "dev:api": "sh ../../services/api/scripts/dev.sh",
     "build": "next build",
     "start": "next start",
+    "tester": "next build && concurrently --kill-others \"npm:start\" \"npm:dev:api\"",
     "lint": "eslint"
   },
   "dependencies": {
@@ -32,6 +34,7 @@
     "clsx": "^2.1.1",
     "eld": "2.1.1",
     "framer-motion": "^12.34.3",
+    "jose": "^6.3.1",
     "lucide-react": "^1.86.0",
     "next": "16.1.1",
     "next-themes": "^0.4.6",

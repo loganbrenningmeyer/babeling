@@ -1,3 +1,4 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import {
   LibraryGlossaryItemsResponse,
   LibraryGlossaryItemsResponseDTO,
@@ -13,7 +14,7 @@ export async function getRecentGlossaryItems(args: {
 }): Promise<LibraryGlossaryItemsResponse> {
   const { limit } = args;
 
-  const res = await fetch("/api/glossary_items", {
+  const res = await timedFetch("/api/glossary_items", {
     method: "GET",
     cache: "no-store",
   });

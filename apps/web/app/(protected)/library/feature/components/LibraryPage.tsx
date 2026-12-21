@@ -2,12 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { compareAuthors } from "@/lib/compareAuthors";
-import { BookSearch } from "@/app/components/BookSearch";
-import { ReadingFilterToggle } from "@/app/components/ReadingFilterToggle";
-import { ReadingViewSwitch } from "@/app/components/ReadingViewSwitch";
+import { CollectionTools } from "../../../CollectionTools";
+import styles from "../../../Collections.module.css";
 import readingGrid from "@/app/components/ReadingGrid.module.css";
 import { ReadingShelf } from "@/app/components/ReadingShelf";
-import { ArrangeBy } from "@/app/components/ArrangeBy";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { getLangLabel, toUiLang } from "@/app/i18n/messages";
 import { useMessages } from "@/app/hooks/useMessages";
@@ -77,20 +75,17 @@ export function LibraryPage({ works, onDeleted }: EntriesProps) {
   return (
     <div>
       {!normalizedQuery && resumeWork && <ContinueReadingBanner work={resumeWork} />}
-      <div className={`${readingGrid.toolbarGap} flex flex-wrap items-center justify-between gap-3 ${sections.length ? "" : "border-b border-border-strong"}`}>
-        <BookSearch query={query} onChange={setQuery} label={m.library.searchLibrary} />
-        <ReadingFilterToggle label={m.library.personalOnly} pressed={personalOnly} onClick={() => setPersonalOnly(value => !value)} />
-        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">
-          <ArrangeBy
-            flipOrder={documentSort === "recent" ? flipRecent : flip}
-            sort={{ label: m.library.sortBy, options: sortOptions, selected: documentSort,
-              labels: { recent: recentLabel, title: alphabeticalLabel(m.library.title), author: alphabeticalLabel(m.library.author) },
-              onChange: setDocumentSort }}
-            group={{ label: m.browse.groupBy, options: groupOptions, selected: grouping,
-              labels: { none: m.browse.noGrouping, original: m.library.originalLanguage }, onChange: setGrouping }} />
-          <ReadingViewSwitch list={list} setList={setList} />
-        </div>
-      </div>
+      <CollectionTools
+        className={`${readingGrid.toolbarGap} flex flex-wrap items-center justify-between gap-3 ${sections.length ? "" : "border-b border-border-strong"}`}
+        search={{ query, onChange: setQuery, label: m.library.searchLibrary }}
+        filter={{ label: m.library.personalOnly, pressed: personalOnly, onClick: () => setPersonalOnly(value => !value) }}
+        view={{ list, setList }}
+        flipOrder={documentSort === "recent" ? flipRecent : flip}
+        sort={{ label: m.library.sortBy, options: sortOptions, selected: documentSort,
+          labels: { recent: recentLabel, title: alphabeticalLabel(m.library.title), author: alphabeticalLabel(m.library.author) },
+          onChange: setDocumentSort }}
+        group={{ label: m.browse.groupBy, options: groupOptions, selected: grouping,
+          labels: { none: m.browse.noGrouping, original: m.library.originalLanguage }, onChange: setGrouping }} />
       {sections.length > 0 ? sections.map(({ code, label, works }) => (
         <ReadingShelf key={code} heading={label} language={code} collapsible
           count={(works.length === 1 ? m.library.oneDocument : m.library.manyDocuments).replace("{count}", numbers.format(works.length))}>
@@ -109,7 +104,7 @@ export function LibraryPage({ works, onDeleted }: EntriesProps) {
 
 function LibraryEntries({ works, list, onDeleted }: EntriesProps & { list: boolean }) {
   if (!list) return (
-    <ul className={readingGrid.grid}>
+    <ul className={`${styles.books} ${readingGrid.grid}`}>
       {works.map(work => <DocumentTile key={work.key} work={work} onDeleted={onDeleted} />)}
     </ul>
   );

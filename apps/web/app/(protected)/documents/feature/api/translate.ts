@@ -1,3 +1,4 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import type { TranslateResponse, TranslateResponseDTO } from "../types/translate";
 
 /**************************
@@ -9,7 +10,7 @@ export async function translate(args: {
   srcLang: string;
   tgtLang: string;
 }): Promise<TranslateResponse> {
-  const res = await fetch("/api/translate", {
+  const res = await timedFetch("/api/translate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -17,7 +18,7 @@ export async function translate(args: {
       src_lang: args.srcLang,
       tgt_lang: args.tgtLang,
     }),
-  });
+  }, 190000);
 
   if (!res.ok) {
     throw new Error("Translate failed");
@@ -28,6 +29,8 @@ export async function translate(args: {
 }
 
 export function toTranslation(data: TranslateResponseDTO): TranslateResponse {
+  if (typeof data.source_text !== "string" || typeof data.target_text !== "string" ||
+      !Array.isArray(data.paragraphs) || !data.paragraphs.length) throw new Error("Invalid translation");
   return {
     sourceText: data.source_text,
     targetText: data.target_text,

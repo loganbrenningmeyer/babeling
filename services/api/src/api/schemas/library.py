@@ -13,6 +13,7 @@ class RenameLibraryDocument(BaseModel):
 class LibraryBookmark(BaseModel):
     tgt_lang: str
     page: int
+    folio: int | None = None
     last_read_at: str
     study_original: bool | None = None
 
@@ -49,6 +50,7 @@ class LibraryTranslationOut(BaseModel):
     last_opened_at: str | None
     completion_percent: int
     current_page_number: int
+    folio: int | None = None
     total_pages: int
 
 class LibraryTranslationResponse(BaseModel):

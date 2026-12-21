@@ -15,7 +15,9 @@ export function readPageStyle(value: string | null | undefined): ReaderPageStyle
 }
 
 export function saveAppearanceCookie(key: string, value: string) {
-  document.cookie = `${key}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  try {
+    document.cookie = `${key}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  } catch { /* Keep the current theme when device storage is blocked. */ }
 }
 
 export const definitionSelectionClass = "bg-paper-selection dark:bg-amber-400/30";

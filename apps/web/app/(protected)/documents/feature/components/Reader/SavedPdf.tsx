@@ -1,5 +1,6 @@
 "use client";
 
+import { timedFetch } from "@/lib/timedFetch";
 import { useEffect, useId, useMemo, useState } from "react";
 import { FileText, TextWrap } from "lucide-react";
 import {
@@ -32,7 +33,7 @@ export function useSavedPdf(
   useEffect(() => {
     if (!url || !page) return;
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal })
+    timedFetch(url, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw Error("Page artwork unavailable");
         const layout: Layout = await response.json();

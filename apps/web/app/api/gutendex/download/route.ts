@@ -1,10 +1,11 @@
+import { handleRoute } from "@/lib/route-errors";
 import { NextRequest, NextResponse } from "next/server";
 
 // -------------------------
 // POST: /api/gutendex/download
 // -- Proxies an EPUB download so the browser does not hit the external URL directly
 // -------------------------
-export async function POST(req: NextRequest) {
+async function postHandler(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const epubUrlRaw =
     body && typeof body === "object" && "epub_url" in body
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
   try {
     const res = await fetch(epubUrl.toString(), {
       method: "GET",
-      cache: "no-store",
+      cache: "no-store", signal: AbortSignal.any([req.signal, AbortSignal.timeout(30000)]),
       redirect: "follow",
     });
 
@@ -73,3 +74,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = handleRoute(postHandler);

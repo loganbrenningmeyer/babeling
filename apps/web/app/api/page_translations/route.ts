@@ -1,3 +1,4 @@
+import { handleRoute, upstream, requestBody } from "@/lib/route-errors";
 import { NextResponse } from "next/server";
 import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 
@@ -45,8 +46,9 @@ async function loadPage(req: Request) {
   // -------------------------
   // Load page translation
   // -------------------------
-  const res = await fetch(backendUrl.toString(), {
+  const res = await upstream(backendUrl.toString(), {
     // PATCH can refresh stored alignment. GET is the normal cached-page lookup.
+    signal: req.signal,
     method: req.method,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -65,13 +67,13 @@ async function loadPage(req: Request) {
   });
 }
 
-export { loadPage as GET, loadPage as PATCH, loadPage as PUT };
+
 
 // -------------------------
 // POST: /api/page_translations
 // -- Save page translation for source/target language pair
 // -------------------------
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const authResult = await getBackendToken();
   if ("error" in authResult) return authResult.error;
 
@@ -87,7 +89,7 @@ export async function POST(req: Request) {
     tgt_lang,
     translated_text,
     alignment_data,
-  } = await req.json();
+  } = await requestBody(req);
 
   if (
     !document_page_id ||
@@ -105,7 +107,8 @@ export async function POST(req: Request) {
   // -------------------------
   // Save page translation
   // -------------------------
-  const res = await fetch(`${API_BASE_URL}/page_translations`, {
+  const res = await upstream(`${API_BASE_URL}/page_translations`, {
+    signal: req.signal,
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -123,3 +126,8 @@ export async function POST(req: Request) {
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }
+
+export const POST = handleRoute(postHandler);
+export const GET = handleRoute(loadPage);
+export const PATCH = handleRoute(loadPage);
+export const PUT = handleRoute(loadPage);

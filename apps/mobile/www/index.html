@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Babeling</title>
+<style>
+  body { margin:0; min-height:100dvh; display:grid; place-items:center; font:17px/1.5 system-ui; background:#faf8f3; color:#242321 }
+  main { max-width:22rem; padding:2rem }
+  h1 { font: bold 2.2rem Georgia }
+  a { display:inline-block; padding:.75rem 1.4rem; border-radius:2rem; color:white; background:#242321; text-decoration:none }
+  a:not([href]), .local, .offline, body[data-remote] .setup { display:none }
+  body[data-remote="http"] .local, body[data-remote="https"] .offline { display:block }
+</style>
+<main>
+  <strong>Babeling</strong>
+  <h1>Can’t connect to Babeling</h1>
+  <p class="setup">This build needs a reader server. Contact the person who provided the app.</p>
+  <p class="offline">Check your internet connection and try again.</p>
+  <p class="local">Check that both devices are on the same Wi-Fi and Babeling is running on your Mac. Allow Local Network access for Babeling in Settings.</p>
+  <a>Try again</a>
+</main>
+</html>

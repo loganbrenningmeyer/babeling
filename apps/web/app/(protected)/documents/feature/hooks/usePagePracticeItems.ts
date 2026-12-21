@@ -175,9 +175,15 @@ export function usePagePracticeItems(args: {
         const { glossaryItems } = await loadGlossaryItems();
         if (requestIdRef.current !== reqId) return;
 
+        const sourceIds = (isSwapped ? session.alignment.src : session.alignment.tgt).sourceWordIds;
+        const displayId = (id: number) => sourceIds ? sourceIds.indexOf(id) : id;
         const matchesCurrentSentence = (definition: { wordId: number; srcSentence: string; tgtSentence: string }) => {
-          const current = wordContext(session, isSwapped, definition.wordId);
-          return current.srcSentence === definition.srcSentence && current.tgtSentence === definition.tgtSentence;
+          const id = displayId(definition.wordId);
+          if (id < 0) return false;
+          return [false, true].some(original => {
+            const current = wordContext(session, isSwapped, id, original);
+            return current.srcSentence === definition.srcSentence && current.tgtSentence === definition.tgtSentence;
+          });
         };
         const savedGlossaryItemsForPage = glossaryItems.filter(
           (item) =>
@@ -191,7 +197,7 @@ export function usePagePracticeItems(args: {
         // Exclude saved occurrences and words already used in this practice session
         // -------------------------
         const excludedWordIds = new Set<number>([
-          ...savedGlossaryItemsForPage.map((item) => item.definition.wordId),
+          ...savedGlossaryItemsForPage.map((item) => displayId(item.definition.wordId)),
           ...seenWordIdsRef.current,
         ]);
 
@@ -259,7 +265,7 @@ export function usePagePracticeItems(args: {
         );
 
         for (const item of deduped) {
-          seenWordIdsRef.current.add(item.definition.wordId);
+          seenWordIdsRef.current.add(displayId(item.definition.wordId));
         }
 
         setPracticeItems(deduped);

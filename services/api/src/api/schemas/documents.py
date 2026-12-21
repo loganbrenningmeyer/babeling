@@ -60,6 +60,7 @@ class DocumentStudyDirection(BaseModel):
 
 
 class DocumentLoadResponse(BaseModel):
+    reading_view: dict | None = None
     study_directions: dict[str, bool] | None = None
     study_original: bool | None
     document_id: int

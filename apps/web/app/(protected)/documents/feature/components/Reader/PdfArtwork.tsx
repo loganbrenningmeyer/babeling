@@ -83,11 +83,7 @@ export function PdfArtwork({
           if (!glyph) continue;
           const below =
             region === cell
-              ? !rotated &&
-                !!(
-                  slot.compareDocumentPosition(token) &
-                  Node.DOCUMENT_POSITION_FOLLOWING
-                )
+              ? !rotated && token.hasAttribute("data-after-note")
               : glyph.getBoundingClientRect().bottom > bounds.top + cut + 1;
           if (below) moved.push(token);
         }
@@ -113,7 +109,7 @@ export function PdfArtwork({
     scroller?.addEventListener("scroll", pan, { passive: true });
     // The inline reader moves its zero-height slot to the selected line after measuring.
     const changes = new MutationObserver(place);
-    changes.observe(cell, { childList: true, subtree: true });
+    changes.observe(cell, { childList: true, subtree: true, attributeFilter: ["data-after-note"] });
     return () => {
       scroller?.removeEventListener("scroll", pan);
       sizes.disconnect();

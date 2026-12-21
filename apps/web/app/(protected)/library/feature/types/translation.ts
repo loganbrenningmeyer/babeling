@@ -6,6 +6,7 @@ export type LibraryTranslation = {
   lastOpenedAt: string | null;
   completionPercent: number;
   currentPageNumber: number;
+  folio?: number;
   totalPages: number;
 };
 
@@ -20,6 +21,7 @@ export type LibraryTranslationDTO = {
   last_opened_at: string | null;
   completion_percent: number;
   current_page_number: number;
+  folio?: number;
   total_pages: number;
 };
 
@@ -37,6 +39,7 @@ export function fromLibraryTranslationDTO(
     lastOpenedAt: dto.last_opened_at,
     completionPercent: dto.completion_percent,
     currentPageNumber: dto.current_page_number,
+    folio: dto.folio,
     totalPages: dto.total_pages,
   };
 }

@@ -1,3 +1,4 @@
+import { handleRoute, upstream, requestBody } from "@/lib/route-errors";
 import { NextResponse } from "next/server";
 import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 
@@ -6,7 +7,7 @@ import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 // GET: /api/user_preferences
 // -- Fetch user preferences or defaults if not saved
 // -------------------------
-export async function GET() {
+async function getHandler() {
   // -------------------------
   // Get Clerk token / API url
   // -------------------------
@@ -22,7 +23,7 @@ export async function GET() {
   // -------------------------
   // Return saved user preferences
   // -------------------------
-  const res = await fetch(`${API_BASE_URL}/user_preferences`, {
+  const res = await upstream(`${API_BASE_URL}/user_preferences`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -39,7 +40,7 @@ export async function GET() {
 // PATCH: /api/user_preferences
 // -- Update/return user preferences or return defaults if not saved
 // -------------------------
-export async function PATCH(req: Request) {
+async function patchHandler(req: Request) {
   // -------------------------
   // Get Clerk token / API url
   // -------------------------
@@ -56,9 +57,9 @@ export async function PATCH(req: Request) {
   // Update user preferences / return
   // -------------------------
   // Preserve partial updates so omitted preferences keep their existing values.
-  const body = await req.json();
+  const body = await requestBody(req);
 
-  const res = await fetch(`${API_BASE_URL}/user_preferences`, {
+  const res = await upstream(`${API_BASE_URL}/user_preferences`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -70,3 +71,6 @@ export async function PATCH(req: Request) {
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }
+
+export const GET = handleRoute(getHandler);
+export const PATCH = handleRoute(patchHandler);

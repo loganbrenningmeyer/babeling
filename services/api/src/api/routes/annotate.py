@@ -1,5 +1,6 @@
 import json
-import logging
+from api.errors import safe_error
+from api.routes.arabic import check_arabic_pair
 
 from babeling_nlp.define import (
     dictionary_preview,
@@ -50,6 +51,7 @@ def annotate(req: AnnotateRequest, request: Request):
     # Extract source / target sentence / paragraph
     # -------------------------
     # Both panes share these IDs, even when the reader studies the original text.
+    check_arabic_pair(req.tgt_lang, req.src_lang)
     selection_ids = selection(req)
     ids = selection_ids
     whole = req.dictionary_first and req.whole_expression and len(ids) > 1
@@ -108,9 +110,7 @@ def annotate(req: AnnotateRequest, request: Request):
         and spelling(req.tgt.words[ids[0]]).casefold() in {"ne", "n'"}
         and req.tgt.words[ids[1]].casefold() == "pas"
     )
-    if "ar" in (req.src_lang, req.tgt_lang):
-        candidates = []
-    elif negative_pair:
+    if negative_pair:
         candidates = get_definition_candidates("ne ... pas", "fr")
     elif whole:
         candidates = get_definition_candidates(spelling(tgt_word), req.tgt_lang)
@@ -121,6 +121,10 @@ def annotate(req: AnnotateRequest, request: Request):
         candidates = selection_candidates(spelling(tgt_word), words, req.tgt_lang)
     else:
         candidates = get_definition_candidates(spelling(tgt_word), req.tgt_lang, max_senses=None if streaming else 10)
+    if "ar" in (req.src_lang, req.tgt_lang):
+        # Use only the requested gloss edition. A missing sense falls back to
+        # the marked sentences, never an unrelated translation or guessed stem.
+        candidates = [c for c in candidates if c["gloss_lang"] == req.src_lang]
     context = {"src_sentence": src_sentence, "src_paragraph": src_paragraph,
                    "tgt_sentence": tgt_sentence, "tgt_paragraph": tgt_paragraph}
 
@@ -175,9 +179,8 @@ def annotate(req: AnnotateRequest, request: Request):
                     yield json.dumps({**event, "preview": {**event["preview"], **context}}) + "\n"
                 else:
                     yield complete(event).model_dump_json() + "\n"
-        except Exception:
-            logging.getLogger(__name__).exception("Reader annotation failed")
-            yield json.dumps({"error": "Could not complete the annotation"}) + "\n"
+        except Exception as exc:
+            yield json.dumps(safe_error("annotation", exc)) + "\n"
 
     return StreamingResponse(events(), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"})

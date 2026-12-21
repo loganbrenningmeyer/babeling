@@ -9,7 +9,7 @@ import unittest
 
 from PIL import Image
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.pool import StaticPool
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -113,3 +113,35 @@ class ViewerTests(unittest.TestCase):
         self.assertEqual(self.ids("document_read_progress"), [21])
         with self.engine.connect() as db:
             self.assertEqual(list(db.scalars(text("SELECT progress_id FROM reader_pages"))), [21])
+
+
+class ClerkScopeTests(unittest.TestCase):
+    def test_development_reader_is_hidden_and_protected(self):
+        engine = create_engine("sqlite://", poolclass=StaticPool,
+                               connect_args={"check_same_thread": False})
+        self.addCleanup(engine.dispose)
+        with engine.begin() as db:
+            for statement in (
+                "CREATE TABLE app_users(id, clerk_user_id, created_at, last_seen_at)",
+                "INSERT INTO app_users VALUES (1,'live',NULL,NULL),(2,'dev',NULL,NULL)",
+                "CREATE TABLE user_preferences(user_id, preferred_src_lang, preferred_tgt_lang)",
+                "CREATE TABLE user_documents(user_id)",
+                "CREATE TABLE glossary_items(user_id)",
+            ):
+                db.execute(text(statement))
+        # SQLite lacks the PostgreSQL isolation statement used by change().
+        @event.listens_for(engine, "before_cursor_execute", retval=True)
+        def isolation(conn, cursor, statement, parameters, context, executemany):
+            if statement == "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ":
+                return "SELECT 1", parameters
+            return statement, parameters
+
+        client = TestClient(create_app(engine, "testserver", "key", "test", {"live"}))
+        client.headers["Authorization"] = "Bearer key"
+        users = client.get("/api/accounts").json()["users"]
+        self.assertEqual([u["id"] for u in users], [1])
+        self.assertEqual(client.get("/api/users/2").status_code, 404)
+        selection = {"user": 2, "action": "account"}
+        self.assertEqual(client.post("/api/preview", json=selection).status_code, 404)
+        selection["signature"] = "fake"
+        self.assertEqual(client.post("/api/delete", json=selection).status_code, 404)

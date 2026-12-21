@@ -1,5 +1,7 @@
 "use client";
 
+import { recoveryCopy } from "@/app/i18n/recovery";
+import { timedFetch } from "@/lib/timedFetch";
 import { useState, useTransition } from "react";
 import useSWR from "swr";
 import { useRouter } from "next/navigation";
@@ -41,14 +43,14 @@ export type Book = {
 type CatalogLibrary = Record<string, Record<string, { reference: string | null; page: number }>>;
 
 async function fetchCatalogLibrary(): Promise<CatalogLibrary> {
-  const res = await fetch("/api/catalog/library", { cache: "no-store" });
+  const res = await timedFetch("/api/catalog/library", { cache: "no-store" });
   if (!res.ok) throw new Error("Could not load catalog library status.");
   return res.json();
 }
 
 export default function Catalog({ books, initialInput, initialBookId }: { books: Book[]; initialInput?: "find" | "paste"; initialBookId?: string }) {
   const { isSignedIn, userId } = useAuth();
-  const { data: library, isLoading: libraryLoading } = useSWR(userId ? ["catalog-library", userId] : null, fetchCatalogLibrary);
+  const { data: library, isLoading: libraryLoading, error: libraryError, mutate: retryLibrary } = useSWR(userId ? ["catalog-library", userId] : null, fetchCatalogLibrary);
   const router = useRouter();
   const prefs = useUserPreferences();
   const m = useMessages();
@@ -190,6 +192,10 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       <header className={`${readingGrid.masthead} ${readingGrid.pageContent}`}>
         <div>
           <h1 className="type-page-title-serif">{copy.heading}</h1>
+          {libraryError && <p role="status" className="mt-2 text-sm">
+            {recoveryCopy(locale).library}{" "}
+            <button className="underline" onClick={() => void retryLibrary().catch(() => {})}>{recoveryCopy(locale).retry}</button>
+          </p>}
           <p className="mt-2 text-sm text-muted-foreground">{copy.introduction}</p>
         </div>
         <AddTextPicker initialInput={initialInput} initial={confirmed?.type === "catalog" ? undefined : confirmed ?? undefined}

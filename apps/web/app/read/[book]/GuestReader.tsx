@@ -1,8 +1,13 @@
 "use client";
+import { phoneLogin } from "@/components/mobile/PhoneSignIn";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
+import { useBabelingApp } from "@/app/hooks/useBabelingApp";
+import { recoveryCopy } from "@/app/i18n/recovery";
+import { useUserPreferences } from "@/components/UserPreferencesProvider";
+import { rememberPage } from "@/components/mobile/recent";
 import { Bookmark } from "lucide-react";
 import actions from "@/app/(protected)/browse/ReadingInput.module.css";
 import {
@@ -13,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { openEdition } from "@/app/(protected)/browse/open";
+import { readingSequence } from "@/app/(protected)/documents/feature/lib/readingView";
 import ReaderPageClient from "@/app/(protected)/documents/[documentId]/ReaderPageClient";
 import { saveStudyDirection } from "@/app/(protected)/documents/feature/api/documents";
 import { saveReadProgress } from "@/app/(protected)/documents/feature/api/readProgress";
@@ -64,7 +70,11 @@ export function GuestReader({
 }: Props) {
   const router = useRouter();
   const clerk = useClerk();
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, userId } = useAuth();
+  const copy = recoveryCopy(useUserPreferences().uiLang);
+  const [storageFailed, setStorageFailed] = useState(false);
+  const openedKey = useRef<string | null>(null);
+  const sequence = readingSequence(edition.totalPages, edition.readingView);
   const current = edition.pages[0];
   const session = useMemo(
     () =>
@@ -122,7 +132,11 @@ export function GuestReader({
 
   const request = useCallback(
     (action: ReaderAction) => {
-      const nonce = crypto.randomUUID();
+      // WebKit omits randomUUID on HTTP development origins.
+      const nonce = crypto.randomUUID?.() ??
+        Array.from(crypto.getRandomValues(new Uint8Array(16)), b =>
+          b.toString(16).padStart(2, "0")
+        ).join("");
       const intent: ReadingIntent = {
         nonce,
         documentId: edition.documentId,
@@ -138,6 +152,7 @@ export function GuestReader({
         /* Authentication can still return to this page without stored intent. */
       }
       setExitUrl(null);
+      if (phoneLogin(clerk, destination)) return;
       clerk.openSignIn({
         forceRedirectUrl: destination,
         signUpForceRedirectUrl: destination,
@@ -147,8 +162,8 @@ export function GuestReader({
   );
 
   useEffect(() => {
-    if (!isSignedIn) return;
-    const key = [current.id, reference, resume, attempt].join("/");
+    if (!isSignedIn) { started.current = null; openedKey.current = null; return; }
+    const key = [userId, current.id, reference, resume, attempt].join("/");
     if (started.current === key) return;
     started.current = key;
     const pending = readIntent(resume);
@@ -159,25 +174,27 @@ export function GuestReader({
         ? pending
         : null;
     async function continueReading() {
-      const opened = await openEdition(
-        book,
-        reading,
-        reference,
-        edition.documentId
-      );
-      if (!opened.href) throw new Error("Could not open edition");
+      const editionKey = JSON.stringify([userId, book, reading, reference, edition.documentId]);
+      if (openedKey.current !== editionKey) {
+        const opened = await openEdition(book, reading, reference, edition.documentId);
+        if (!opened.href) throw new Error("Could not open edition");
+        openedKey.current = editionKey;
+      }
+      if (started.current !== key) return;
       await saveReadProgress({
         documentId: edition.documentId,
         tgtLang: reference,
         currentPageNumber: page,
       });
+      if (started.current !== key) return;
       if (intent && "swapped" in intent.action && !intent.action.swapped) {
         await saveStudyDirection(edition.documentId, false, reference);
       }
+      if (started.current !== key) return;
       if (intent?.action.kind === "leave") {
         const target = new URL(intent.action.destination, location.origin);
         if (target.origin === location.origin) {
-          sessionStorage.removeItem(intentKey);
+          try { sessionStorage.removeItem(intentKey); } catch { /* Continue navigation. */ }
           router.replace(target.pathname + target.search + target.hash);
           return;
         }
@@ -189,13 +206,14 @@ export function GuestReader({
       if (intent) params.set("resume", intent.nonce);
       router.replace(`/documents/${edition.documentId}?${params}`);
     }
-    void continueReading().catch(() => setError(true));
+    void continueReading().catch(() => { if (started.current === key) setError(true); });
   }, [
     attempt,
     book,
     current.id,
     edition.documentId,
     isSignedIn,
+    userId,
     page,
     reading,
     reference,
@@ -203,10 +221,19 @@ export function GuestReader({
     router,
   ]);
 
+  const app = useBabelingApp();
+  useEffect(() => {
+    if (app && isSignedIn === false) {
+      const saved = rememberPage({ book, reading, reference, page, total: edition.totalPages, title: edition.title, author: edition.author });
+      const frame = requestAnimationFrame(() => setStorageFailed(!saved));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [app, isSignedIn, book, reading, reference, page, edition]);
+
   // Offer to keep a meaningful page position on ordinary in-app departures.
   // Modified clicks, page turns, reloads and closing the tab keep browser behavior.
   useEffect(() => {
-    if (isSignedIn) return;
+    if (isSignedIn || app) return;
     function onLink(event: MouseEvent) {
       if (
         event.button ||
@@ -255,7 +282,7 @@ export function GuestReader({
       document.removeEventListener("click", onLink, true);
       nav?.removeEventListener("navigate", onTraverse);
     };
-  }, [isSignedIn]);
+  }, [isSignedIn, app]);
 
   return (
     <div
@@ -273,6 +300,7 @@ export function GuestReader({
           published={published}
         />
       </GuestAccess.Provider>
+      {storageFailed && !isSignedIn && <p role="status" className="absolute bottom-14 inset-x-4 bg-background p-2 text-center text-sm">{copy.local}</p>}
       {(!session || error) && (
         <div
           role="status"
@@ -280,7 +308,7 @@ export function GuestReader({
         >
           {error ? (
             <>
-              Couldn’t save your place.{" "}
+              {copy.progress}{" "}
               <button
                 className="underline"
                 onClick={() => {
@@ -288,7 +316,7 @@ export function GuestReader({
                   setAttempt((n) => n + 1);
                 }}
               >
-                Retry
+                {copy.retry}
               </button>
             </>
           ) : (
@@ -314,7 +342,7 @@ export function GuestReader({
           </div>
           <DialogDescription className="grid gap-1 px-5 py-5 text-foreground">
             <cite className="type-book-title break-words">{edition.title}</cite>
-            <span className="type-metadata text-muted-foreground">Page {page} of {edition.totalPages}</span>
+            <span className="type-metadata text-muted-foreground">Page {sequence.indexOf(page) + 1} of {sequence.count}</span>
           </DialogDescription>
           <DialogFooter className="gap-2 border-t border-border px-4 py-3 sm:justify-end">
             <button

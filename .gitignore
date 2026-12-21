@@ -32,3 +32,5 @@ work/
 !/scripts/lexicon/README.md
 /packages/*/build/
 /services/api/build/
+!/apps/mobile/README.md
+/services/api/scripts/.db-open-*

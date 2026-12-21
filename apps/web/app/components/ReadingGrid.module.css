@@ -1,4 +1,5 @@
-.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); column-gap: clamp(12px, 2vw, 28px); row-gap: 32px; }
+.grid, .pageContent { --reading-column-gap: clamp(12px, 2vw, 28px); }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); column-gap: var(--reading-column-gap); row-gap: 32px; }
 @media (min-width: 1200px) {
   .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }

@@ -8,7 +8,7 @@ import { Loader2, Search } from "lucide-react";
 import { PageTurns } from "@/app/components/PageTurns";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { useMessages } from "@/app/hooks/useMessages";
-import { TRANSLATION_LANGS } from "@/types/langs";
+import { TEXT_LANGS } from "@/types/langs";
 import { FittingLanguageOptions } from "../FittingLanguageOptions";
 import { Input } from "@/components/ui/input";
 
@@ -46,7 +46,8 @@ export function ImportEbookPanel({
   const resultsRef = useRef<HTMLDivElement>(null);
   const [searchDraft, setSearchDraft] = useState(initialSearch?.search ?? "");
 
-  const { books, loading, error, count } = useGutendexBooks({
+  const retryLabel = useMessages().reader.footer.retry;
+  const { books, loading, error, count, retry } = useGutendexBooks({
     search,
     languages: selectedLanguages,
     page,
@@ -70,7 +71,10 @@ export function ImportEbookPanel({
 
   const pageCount = Math.ceil(count / GUTENDEX_PAGE_SIZE);
   const locale = toUiLang(useUserPreferences().uiLang);
-  const languages = [...TRANSLATION_LANGS].sort((a, b) => langLabels[a].localeCompare(langLabels[b], locale));
+  const languageName = (code: string) => code === "ar"
+    ? new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? "العربية"
+    : langLabels[toUiLang(code)];
+  const languages = [...TEXT_LANGS].sort((a, b) => languageName(a).localeCompare(languageName(b), locale));
   const pageLabel = useMessages().reader.general.page;
 
   return (
@@ -102,7 +106,7 @@ export function ImportEbookPanel({
         </div>
         <div className={styles.filter}>
           <FittingLanguageOptions label={msgs.language} languages={languages} selected={selectedLanguages}
-            name={code => langLabels[toUiLang(code)]} onToggle={toggleLanguage} />
+            name={languageName} onToggle={toggleLanguage} />
         </div>
       </div>
 
@@ -116,7 +120,7 @@ export function ImportEbookPanel({
               </div>
             ) : error ? (
               <div role="alert" className="mt-3 border border-destructive-border bg-destructive-subtle p-3 text-sm text-destructive-subtle-foreground">
-                {msgs.searchFailed}
+                {msgs.searchFailed} <button type="button" className="underline" onClick={retry}>{retryLabel}</button>
               </div>
             ) : books.map(book => (
               <BookRow locale={locale} key={book.id} book={book} selectedBookId={selectedBookId} onSelect={book => onSelectBook(book, { search, languages: selectedLanguages, page })} msgs={msgs} />

@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
 import { Star, X } from "lucide-react";
 
+import { getLangColors } from "@/lib/langs";
 import { readerFonts, type ReaderFont } from "@/lib/reader-font";
 import { useMessages } from "@/app/hooks/useMessages";
 import { EntrySection } from "@/app/components/EntrySection";
@@ -56,7 +57,7 @@ export function InlineAnnotation({ anchor, selectionForm, readerFont = "lora", c
         }>
         <div className="px-3 py-2">
           <div className="flex items-center">
-            <p id={titleId} lang={tgtLang} className={`min-w-0 text-2xl font-bold ${compact ? "leading-none [text-box-trim:trim-both] [text-box-edge:cap_alphabetic]" : ""} ${readingFontClass}`} title={form}>{headword.content}</p>
+            <p id={titleId} lang={tgtLang} className={`min-w-0 text-2xl font-bold ${compact ? "leading-none [text-box-trim:trim-both] [text-box-edge:cap_alphabetic]" : ""} ${readingFontClass}`} title={form}><span className={`rounded px-0.5 ${getLangColors(tgtLang)?.highlight ?? ""}`}>{headword.content}</span></p>
             {onToggleBookmark && <Button variant="ghost" size="icon-sm" aria-label={bookmarkLabel} title={bookmarkLabel} aria-pressed={isBookmarked ?? undefined}
               className={`cursor-pointer hover:bg-transparent dark:hover:bg-transparent ${isBookmarked ? "text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-500" : "text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"}`}
               disabled={isBookmarked === null || loading || !defineData || !explainData} onClick={onToggleBookmark}>

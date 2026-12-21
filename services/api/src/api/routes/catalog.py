@@ -1,19 +1,21 @@
 """Browse published editions and open one through the normal library membership."""
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, case, select, func
+from sqlalchemy import or_, case, select, func, null
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from api.schemas.align import AlignResponse
 from api.routes.documents import apply_catalog_title, reader_document
 from sqlalchemy.orm import defer
+from api.services.catalog_spelling import reading_alignment
 from api.services.catalog_payloads import database_alignment, catalog_image
 from api.services.catalog_pairs import translated_page
+from api.services.catalog_reading import reading_view, edition_notes, catalog_skips
 from api.services.catalog_storage import bucket_cover, published_bucket_page
 from api.auth.users import get_current_app_user
 from api.database.db import get_db
-from api.database.models.catalog import reader_catalog_editions
+from api.database.models.catalog import has_catalog_form, reader_catalog_editions
 from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, CatalogLanguagePair, Document, DocumentImage,
     DocumentReadProgress, EditorialCover, UserDocuments, DocumentPage, DocumentPageBlock, PageTranslation,
@@ -24,11 +26,12 @@ router = APIRouter(prefix="/catalog", tags=["catalog"])
 
 @router.get("")
 def catalog(db: Session = Depends(get_db)):
+    form_column = CatalogBook.form if has_catalog_form(db) else null()
     editions = db.execute(
         select(CatalogBook.book_id, CatalogBook.author, CatalogBook.original_lang, CatalogBook.genres,
                CatalogBook.cover_path, CatalogEdition.lang, CatalogEdition.display_title,
                CatalogLanguagePair.reference_lang, Document.cover_image_id, Document.editorial_cover_id,
-               Document.total_pages)
+               Document.total_pages, form_column)
         .select_from(CatalogBook)
         .join(CatalogEdition, CatalogEdition.book_id == CatalogBook.book_id)
         .join(Document, Document.id == CatalogEdition.document_id)
@@ -38,10 +41,15 @@ def catalog(db: Session = Depends(get_db)):
         .order_by(CatalogBook.catalog_release.is_not(None), CatalogBook.book_id,
                   CatalogEdition.lang, CatalogLanguagePair.reference_lang)
     ).all()
+    layouts, held = catalog_skips(db)
+    omitted = {(book, lang): len(skip) for (book, lang, _), skip in layouts.items()}
     cards = {}
-    for book_id, author, original, genres, cover, lang, title, reference, image_id, editorial_id, pages in editions:
+    for book_id, author, original, genres, cover, lang, title, reference, image_id, editorial_id, pages, form in editions:
+        if book_id in held:
+            continue
+        pages -= omitted.get((book_id, lang), 0)
         card = cards.setdefault(book_id, dict(
-            id=book_id, author=author, original=original, genres=genres, cover=cover, editions={},
+            id=book_id, author=author, original=original, genres=genres, form=form, cover=cover, editions={},
         ))
         if lang == original:
             if editorial_id:
@@ -77,7 +85,10 @@ def catalog_library(db: Session = Depends(get_db), user: AppUser = Depends(get_c
                                       CatalogLanguagePair.reference_lang).where(
         CatalogLanguagePair.book_id.in_({row[0] for row in rows})
     )).all()) if rows else set()
+    active = {book for book, _, _ in supported}
     for book_id, reading, reference, page in rows:
+        if book_id not in active:
+            continue
         editions = library.setdefault(book_id, {})
         editions.setdefault(reading, {"reference": reference, "page": page or 1})
         if (book_id, reference, reading) in supported:
@@ -99,8 +110,14 @@ def editorial_cover(cover_id: str, db: Session = Depends(get_db)):
     })
 
 
+@router.get("/{book_id}/edition")
+def about_edition(book_id: str, db: Session = Depends(get_db)):
+    return edition_notes(db, book_id)
+
+
 @router.get("/{book_id}/cover")
 def catalog_cover(book_id: str, db: Session = Depends(get_db)):
+    reading_view(db, book_id, None)
     data = bucket_cover(db, book_id=book_id)
     if data is not None:
         return _cover_response(data, "image/webp")
@@ -160,24 +177,29 @@ def published_page(book_id: str, page: int, reading: str, reference: str,
     if response is not None:
         response.headers["X-Catalog-Source"] = "bucket" if cached else "database"
     if cached and cached["document"]["catalog_book_id"] == book_id:
-        document = cached["document"]
+        document = dict(cached["document"], reading_view=reading_view(db, book_id, doc.id))
+        cached = {**cached, "document": document}
         document.update(title=title, author=author)
         sections = document.get("sections")
         if sections and sections[0]["first_page_number"] == 1 and sections[0]["title"] == doc.title:
             document["sections"] = [dict(sections[0], title=title), *sections[1:]]
+        cached["alignment"] = reading_alignment(db, result.page_id, reading, reference, cached["alignment"])
         return cached
     data = database_alignment(db, translation) if translation else None
     reader = reader_document(db, doc, page, book_id, original_lang)
     apply_catalog_title(reader, doc.title, title)
+    reader.reading_view = reading_view(db, book_id, doc.id)
     reader.author = author
     reader.cover_url = f"/api/catalog/{book_id}/cover"
     return dict(document=reader, reference=translation.translated_text if translation else "",
-                alignment=AlignResponse.model_validate(data).model_dump(by_alias=True) if data else None)
+                alignment=reading_alignment(db, result.page_id, reading, reference,
+                    AlignResponse.model_validate(data).model_dump(by_alias=True) if data else None))
 
 
 
 @router.get("/{book_id}/editions/{reading}/images/{image_id}")
 def published_image(book_id: str, reading: str, image_id: int, db: Session = Depends(get_db)):
+    reading_view(db, book_id, None)
     image = db.scalar(select(DocumentImage)
         .join(CatalogEdition, CatalogEdition.document_id == DocumentImage.document_id)
         .where(CatalogEdition.book_id == book_id, CatalogEdition.lang == reading,

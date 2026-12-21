@@ -1,6 +1,7 @@
+import { loadCatalog } from "@/lib/catalog";
+import { Recovery } from "@/components/Recovery";
 import { notFound } from "next/navigation";
 import { getApiBaseUrl } from "@/lib/server-api";
-import type { Book } from "@/app/(protected)/browse/Catalog";
 import type { PublishedPage } from "@/app/read/[book]/GuestReader";
 import { dictionaryRequest } from "@/app/(protected)/documents/feature/lib/dictionaryPage";
 import Reader from "./Reader";
@@ -20,13 +21,10 @@ export default async function Page({
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const base = getApiBaseUrl();
-  if ("error" in base) throw new Error("Set the local API URL.");
+  if ("error" in base) return <Recovery reason="catalog" />;
   const query = await searchParams;
-  const catalog = await fetch(base.API_BASE_URL + "/catalog", {
-    next: { revalidate: 300 },
-  });
-  if (!catalog.ok) throw new Error("Catalog unavailable");
-  const books: Book[] = await catalog.json();
+  const books = await loadCatalog(true);
+  if (!books) return <Recovery reason="catalog" />;
   const book = books.find((b) => b.id === (query.book ?? lupin));
   if (!book) notFound();
   const reading = query.reading ?? "fr";
@@ -41,11 +39,12 @@ export default async function Page({
   const pair = new URLSearchParams({ reading, reference });
   const res = await fetch(
     `${base.API_BASE_URL}/catalog/${book.id}/pages/${page}?${pair}`,
-    { cache: "no-store" }
-  );
-  const alignment = res.ok
-    ? ((await res.json()) as PublishedPage).alignment
-    : null;
+    { cache: "no-store", signal: AbortSignal.timeout(15000) }
+  ).catch(() => null);
+  if (!res?.ok) return <Recovery reason="book" />;
+  const data: PublishedPage | null = await res.json().catch(() => null);
+  if (!data) return <Recovery reason="book" />;
+  const alignment = data.alignment;
   const batch =
     alignment &&
     (await fetch(
@@ -54,9 +53,9 @@ export default async function Page({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(dictionaryRequest(alignment, true)),
-        cache: "no-store",
+        cache: "no-store", signal: AbortSignal.timeout(15000),
       }
-    ));
+    ).catch(() => null));
   return (
     <Reader
       key={book.id + pair + page}
@@ -66,7 +65,7 @@ export default async function Page({
       reference={reference}
       page={page}
       alignment={alignment}
-      entries={batch?.ok ? await batch.json() : null}
+      entries={batch?.ok ? await batch.json().catch(() => null) : null}
     />
   );
 }

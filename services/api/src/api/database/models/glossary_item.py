@@ -1,5 +1,5 @@
 from uuid import uuid4
-from sqlalchemy import Index, BigInteger, Integer, DateTime, ForeignKey, Text, func
+from sqlalchemy import JSON, Index, BigInteger, Integer, DateTime, ForeignKey, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
@@ -12,10 +12,16 @@ class GlossaryItem(Base):
     """A saved word with its definition / usage and location in the reader."""
 
     __tablename__ = "glossary_items"
-    __table_args__ = (Index("ix_glossary_meaning_lookup", "user_id", "tgt_lang", "pos_lemma"),)
+    __table_args__ = (
+        Index("ix_glossary_meaning_lookup", "user_id", "tgt_lang", "pos_lemma"),
+        Index("ix_glossary_review_due", "review_due_at"),
+    )
 
     # A meaning lives for as long as any of its contexts, including across books.
     meaning_id: Mapped[str] = mapped_column(Text, nullable=False, default=lambda: str(uuid4()))
+    blank_choices: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    review_choices: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    review_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     sense_key: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # -------------------------

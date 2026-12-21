@@ -9,6 +9,9 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 
 import { UserPreferencesProvider } from "@/components/UserPreferencesProvider";
+import { BabelingAppProvider } from "./hooks/useBabelingApp";
+import { MobileNavigation } from "@/components/mobile/MobileNavigation";
+import { isBabelingApp } from "@/lib/isBabelingApp";
 import { AppNav } from "@/components/AppNav";
 import { getInitialPreferences } from "@/lib/server-api";
 
@@ -89,7 +92,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   // Resolve the saved theme before the first render to reduce theme flicker.
-  const [prefs, requestHeaders, jar, { userId }] = await Promise.all([getInitialPreferences(), headers(), cookies(), auth()]);
+  // Missing static files can reach this layout without Clerk middleware.
+  // Only the optional appearance lookup falls back to guest defaults.
+  const [prefs, requestHeaders, jar, userId] = await Promise.all([
+    getInitialPreferences(), headers(), cookies(), auth().then(session => session.userId).catch(() => null),
+  ]);
+  const app = isBabelingApp(requestHeaders);
   const browserLang = browserUiLanguage(requestHeaders.get("accept-language"));
   const initialUiLang = prefs?.uiLang && isUiLang(prefs.uiLang) ? prefs.uiLang : browserLang;
   const themeKey = `babeling.theme.${userId ?? "guest"}`;
@@ -100,6 +108,7 @@ export default async function RootLayout({
   return (
     <html
       lang={initialUiLang}
+      data-babeling-app={app ? "" : undefined}
       suppressHydrationWarning
       className={`
         ${uiFontVariables}
@@ -121,16 +130,16 @@ export default async function RootLayout({
         >
           <UserPreferencesProvider key={themeKey} themeKey={themeKey} hasInitialTheme={isTheme(localTheme) || !!prefs}
             initialPageStyle={savedReaderStyle ? readPageStyle(savedReaderStyle) : undefined} browserLang={browserLang} initialUiLang={initialUiLang} initialTheme={initialTheme}>
-            <AppNav />
-
-            <main className="w-full h-full">{children}</main>
+            <BabelingAppProvider value={app}>
+              {app ? <MobileNavigation signedIn={!!userId} /> : <AppNav />}
+              <main className="w-full h-full">{children}</main>
+            </BabelingAppProvider>
           </UserPreferencesProvider>
         </ClerkProvider>
         {/* -------------------------
         * Vercel Performance Metrics
         * ------------------------- */}
-        <SpeedInsights />
-        <Analytics />
+        {process.env.VERCEL && <><SpeedInsights /><Analytics /></>}
       </body>
     </html>
   );

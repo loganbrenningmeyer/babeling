@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.dialects.postgresql import insert
+from api.database.models.catalog import reader_catalog_editions
 from api.database.models.document_read_progress import ReaderPage
+from api.services.catalog_reading import document_skips, folio
 from api.database.models import DocumentPage
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -76,7 +78,10 @@ def save_read_progress(
         raise HTTPException(status_code=400, detail="Invalid current_page_number")
     
     # -- Compute completion %
-    completion_percent = int((req.current_page_number * 100) / total_pages)
+    skipped = document_skips(db, req.document_id)
+    visible = total_pages - len(skipped)
+    position = folio(req.current_page_number, total_pages, skipped)
+    completion_percent = int((position * 100) / visible)
     completion_percent = max(0, min(100, completion_percent))
     now = datetime.now(timezone.utc)
 
@@ -95,6 +100,10 @@ def save_read_progress(
         if row is None:
             document = db.get(Document, req.document_id)
             check_arabic_pair(document.src_lang, req.tgt_lang, document.source_kind)
+            if "ar" in (document.src_lang, req.tgt_lang):
+                editions = reader_catalog_editions()
+                if db.scalar(select(editions.c.book_id).where(editions.c.document_id == document.id).limit(1)):
+                    raise HTTPException(422, "Arabic beta is unavailable for catalog editions")
             row = DocumentReadProgress(
                 user_id=user.id,
                 document_id=req.document_id,
@@ -103,7 +112,7 @@ def save_read_progress(
                 completion_percent=completion_percent,
                 started_at=now,
                 last_read_at=now,
-                completed_at=now if req.current_page_number == total_pages else None,
+                completed_at=now if position == visible else None,
             )
             db.add(row)
         elif not req.create_only:
@@ -111,7 +120,7 @@ def save_read_progress(
             row.completion_percent = completion_percent
             row.last_read_at = now
             # Remember the first completion even when the reader revisits an earlier page.
-            if req.current_page_number == total_pages and row.completed_at is None:
+            if position == visible and row.completed_at is None:
                 row.completed_at = now
         
         # -------------------------
@@ -129,11 +138,11 @@ def save_read_progress(
         db.commit()
         db.refresh(row)
 
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to save read progress: {str(e)}",
+            detail="Failed to save read progress",
         )
     
     return SaveReadProgressResponse(

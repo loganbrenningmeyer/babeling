@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { AboutEdition } from "./AboutEdition";
 import { X } from "lucide-react";
 import { OriginalLanguageCode } from "@/app/components/OriginalLanguageCode";
 import Image from "next/image";
@@ -15,6 +16,8 @@ import type { UiLang, messages } from "@/app/i18n/messages";
 type TOCMsgs = (typeof messages)[UiLang]["reader"];
 
 export function TOCSheet({
+  bookId,
+  uiLang,
   open,
   sections,
   documentTitle,
@@ -26,6 +29,8 @@ export function TOCSheet({
   currentPageNumber,
   onSelectSection,
 }: {
+  bookId?: string | null;
+  uiLang?: UiLang;
   open: boolean,
   sections: LoadedSection[],
   documentTitle: string | undefined,
@@ -137,6 +142,7 @@ export function TOCSheet({
             </ul>
           )}
         </div>
+        {bookId && <AboutEdition key={bookId} bookId={bookId} lang={uiLang ?? "en"} title={documentTitle} />}
       </div>
     </aside>
   );

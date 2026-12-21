@@ -1,3 +1,4 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import type {
   SaveReadProgressRequest,
   SaveReadProgressResponseDTO,
@@ -12,7 +13,7 @@ export async function saveReadProgress(
   args: SaveReadProgressRequest
 ): Promise<SaveReadProgressResponseDTO> {
   // The document / target-language pair identifies the reader's resumable position.
-  const res = await fetch("/api/read_progress", {
+  const res = await timedFetch("/api/read_progress", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -23,12 +24,17 @@ export async function saveReadProgress(
     }),
     cache: "no-store",
     keepalive: true,
-  });
+  }, 15000);
 
   if (!res.ok) {
-    const msg = await res.text().catch(() => "");
-    throw new Error(msg || "Failed to save read progress");
+    throw new Error("Failed to save read progress");
   }
 
-  return (await res.json()) as SaveReadProgressResponseDTO;
+  const result: SaveReadProgressResponseDTO = await res.json();
+  if (!Number.isSafeInteger(result.current_page_number) || result.current_page_number < 1 ||
+      result.document_id !== args.documentId || result.tgt_lang !== args.tgtLang ||
+      (!args.createOnly && result.current_page_number !== args.currentPageNumber)) {
+    throw new Error("Progress not confirmed");
+  }
+  return result;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { deadline } from "@/lib/timedFetch";
 import React, {
   createContext,
   useContext,
@@ -10,6 +11,7 @@ import React, {
 } from "react";
 import { useAuth } from "@clerk/nextjs";
 
+import { recoveryCopy } from "@/app/i18n/recovery";
 import { isUiLang } from "@/app/i18n/locales";
 import { savedReaderFont, type ReaderFont } from "@/lib/reader-font";
 
@@ -64,6 +66,11 @@ export function UserPreferencesProvider({
   const [readerFont, setReaderFontState] = useState<ReaderFont>("lora");
   const [readerStyle, setReaderStyleState] = useState<ReaderPageStylePreference>(initialPageStyle ?? "followApp");
   const themeChosen = useRef(hasInitialTheme);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [failedUpdates, setFailedUpdates] = useState<Record<string, UserPrefsPatch>>({});
+  const syncWarning = loadFailed || Object.keys(failedUpdates).length > 0;
+  const uiSave = useRef(Promise.resolve());
   const themeSave = useRef(Promise.resolve());
   const languageSave = useRef(Promise.resolve());
   const savedLanguages = useRef<{ src: string | null; tgt: string | null }>({ src: null, tgt: null });
@@ -81,7 +88,7 @@ export function UserPreferencesProvider({
   const [loading, setLoading] = useState(true);
 
   // -------------------------
-  // PATCH helper (fire-and-forget)
+  // Keep account writes ordered within each setting.
   // -------------------------
   type UserPrefsPatch = Partial<{
     preferred_ui_lang: string;
@@ -95,6 +102,7 @@ export function UserPreferencesProvider({
     if (!isSignedIn) return;
     return fetch("/api/user_preferences", {
       method: "PATCH",
+      signal: deadline(15000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(partial),
     });
@@ -114,7 +122,7 @@ export function UserPreferencesProvider({
     // -------------------------
     (async () => {
       try {
-        const res = await fetch("/api/user_preferences", { cache: "no-store" });
+        const res = await fetch("/api/user_preferences", { cache: "no-store", signal: deadline(10000) });
         if (!res.ok) throw new Error("Error fetching user preferences");
         const data = await res.json();
 
@@ -132,7 +140,7 @@ export function UserPreferencesProvider({
         setSrcLangState(savedLanguages.current.src);
         setTgtLangState(savedLanguages.current.tgt);
       } catch {
-        // keep defaults
+        if (!cancelled) setLoadFailed(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -141,7 +149,7 @@ export function UserPreferencesProvider({
     return () => {
       cancelled = true;
     };
-  }, [browserLang, isSignedIn]);
+  }, [browserLang, isSignedIn, loadAttempt]);
 
   // -------------------------
   // Set <html lang={uiLang}> for screen reader accessibility
@@ -183,10 +191,31 @@ export function UserPreferencesProvider({
   // Preference setters
   // -- Optimistic: Updates UI render immediately, then patches backend
   // -------------------------
+  function recordResult(change: UserPrefsPatch, failed: boolean) {
+    const key = Object.keys(change)[0];
+    setFailedUpdates(previous => {
+      if (failed) return { ...previous, [key]: change };
+      if (!(key in previous)) return previous;
+      const next = { ...previous };
+      delete next[key];
+      return next;
+    });
+  }
+
+  async function syncSetting(change: UserPrefsPatch) {
+    try {
+      const result = await patchPrefs(change);
+      recordResult(change, !result?.ok);
+    } catch {
+      recordResult(change, true);
+    }
+  }
+
   const setUiLang = (next: string) => {
     // Update UI lang render immediately
     setUiLangState(next);
-    patchPrefs({ preferred_ui_lang: next });
+    if (!isSignedIn) return;
+    uiSave.current = uiSave.current.then(() => syncSetting({ preferred_ui_lang: next }));
   };
 
   function saveLanguage(partial: Pick<UserPrefsPatch, "preferred_src_lang" | "preferred_tgt_lang">) {
@@ -195,11 +224,12 @@ export function UserPreferencesProvider({
     // Both preferences must stay distinct, so persist changes in interaction order.
     const save = languageSave.current.then(async () => {
       const res = await patchPrefs(partial);
-      if (!res?.ok) return;
+      if (!res?.ok) throw new Error("Language update unavailable");
       const data = await res.json();
       savedLanguages.current = { src: data.preferred_src_lang, tgt: data.preferred_tgt_lang };
+      recordResult(partial, false);
     });
-    const queued = save.catch(() => {}).then(() => {
+    const queued = save.catch(() => recordResult(partial, true)).then(() => {
       if (languageSave.current !== queued) return;
       setSrcLangState(savedLanguages.current.src);
       setTgtLangState(savedLanguages.current.tgt);
@@ -230,8 +260,24 @@ export function UserPreferencesProvider({
     setReaderStyle("followApp");
     setThemeState(next);
     // Keep rapid selections in order when syncing this device to the account.
-    themeSave.current = themeSave.current.then(() => patchPrefs({ theme: next })).then(() => {}, () => {});
+    if (!isSignedIn) return;
+    themeSave.current = themeSave.current.then(() => syncSetting({ theme: next }));
   };
+
+  function retrySync() {
+    setFailedUpdates({});
+    // Retry only failed fields. Never write defaults over an unread profile.
+    for (const change of Object.values(failedUpdates)) {
+      if (change.preferred_ui_lang) setUiLang(change.preferred_ui_lang);
+      else if (change.theme) setTheme(change.theme);
+      else saveLanguage(change);
+    }
+    if (loadFailed && Object.keys(failedUpdates).length === 0) {
+      setLoading(true);
+      setLoadFailed(false);
+      setLoadAttempt(n => n + 1);
+    }
+  }
 
   const setReaderFont = async (next: ReaderFont) => {
     if (isSignedIn) {
@@ -262,6 +308,12 @@ export function UserPreferencesProvider({
   return (
     <UserPrefsContext.Provider value={value}>
       {children}
+      {syncWarning && isSignedIn && <div role="status" className="fixed bottom-20 left-1/2 z-[100] flex w-[90vw] max-w-sm -translate-x-1/2 items-center gap-3 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-md">
+        {recoveryCopy(uiLang).settings}
+        <button type="button" className="underline" onClick={retrySync}>{recoveryCopy(uiLang).retry}</button>
+        <button type="button" className="p-2" aria-label={recoveryCopy(uiLang).cancel}
+          onClick={() => { setLoadFailed(false); setFailedUpdates({}); }}>×</button>
+      </div>}
     </UserPrefsContext.Provider>
   );
 }

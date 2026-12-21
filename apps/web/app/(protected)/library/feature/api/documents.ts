@@ -1,8 +1,24 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import {
   LibraryDocumentResponse,
   LibraryDocumentResponseDTO,
   fromLibraryDocumentResponseDTO,
 } from "../types/document";
+
+// A session transition can interrupt the response body even after HTTP 200.
+// Retry one safe read only, never a mutation or a schema validation error.
+async function readLibrary(retry = true): Promise<LibraryDocumentResponseDTO> {
+  let res: Response | undefined;
+  try {
+    res = await timedFetch("/api/library/documents", { cache: "no-store" });
+    if (!res.ok) throw new Error("Failed to load recent documents");
+    return await res.json();
+  } catch (error) {
+    if (!retry || (res && !res.ok && ![401, 502, 503, 504].includes(res.status))) throw error;
+    await new Promise(resolve => setTimeout(resolve, 400));
+    return readLibrary(false);
+  }
+}
 
 /**************************
  * `getRecentDocuments()`
@@ -13,20 +29,7 @@ export async function getRecentDocuments(args: {
 }): Promise<LibraryDocumentResponse> {
   const { limit } = args;
 
-  const res = await fetch("/api/library/documents", {
-    method: "GET",
-    cache: "no-store",
-  });
-
-  const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error("Failed to load recent documents");
-  }
-
-  const { documents } = fromLibraryDocumentResponseDTO(
-    data as LibraryDocumentResponseDTO
-  );
+  const { documents } = fromLibraryDocumentResponseDTO(await readLibrary());
 
   documents.sort((a, b) => {
     const ta = a.lastOpenedAt ? new Date(a.lastOpenedAt).getTime() : 0;
@@ -46,12 +49,12 @@ export async function deleteLibraryItem(documentId: number, tgtLang?: string) {
   const url = tgtLang === undefined
     ? path
     : `${path}/translations?${new URLSearchParams({ tgt_lang: tgtLang })}`;
-  const response = await fetch(url, { method: "DELETE" });
+  const response = await timedFetch(url, { method: "DELETE" });
   if (!response.ok) throw new Error("Library deletion failed");
 }
 
 export async function renameLibraryDocument(documentId: number, title: string) {
-  const response = await fetch(`/api/library/documents/${documentId}`, {
+  const response = await timedFetch(`/api/library/documents/${documentId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title }),

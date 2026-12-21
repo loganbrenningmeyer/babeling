@@ -1,5 +1,9 @@
 "use client";
 
+import { HeaderActions } from "@/components/mobile/AccountSheet";
+
+import { useBabelingApp } from "@/app/hooks/useBabelingApp";
+import styles from "../Collections.module.css";
 import { EmptyCollection } from "@/app/components/EmptyCollection";
 import { useState, type ReactNode } from "react";
 import { AddTextPicker } from "../browse/AddTextPicker";
@@ -18,17 +22,19 @@ export function EmptyLibrary() {
 
 export function LibraryScreen({ children }: { children: ReactNode }) {
   const m = useMessages();
+  const app = useBabelingApp();
   const [selection, setSelection] = useState<InputSelection | null>(null);
+  const add = <AddTextPicker initial={selection ?? undefined} onConfirm={setSelection} />;
   return (
-    <div className={`${readingGrid.pageGutter} min-h-screen ${selection ? "pb-48" : "pb-8"}`}>
-      <header className={`${readingGrid.masthead} ${readingGrid.pageContent}`}>
+    <div className={`${styles.collection} ${readingGrid.pageGutter} min-h-screen ${selection && !app ? "pb-48" : "pb-8"}`}>
+      <header className={`${styles.heading} ${readingGrid.masthead} ${readingGrid.pageContent}`}>
         <div>
-          <h1 className="type-page-title-serif">{m.library.heading}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{m.library.introduction}</p>
+          <h1 className="type-page-title-serif">{app ? m.nav.library : m.library.heading}</h1>
+          {!app && <p className="mt-2 text-sm text-muted-foreground">{m.library.introduction}</p>}
         </div>
-        <AddTextPicker initial={selection ?? undefined} onConfirm={setSelection} />
+        <HeaderActions>{add}</HeaderActions>
       </header>
-      {selection && <ReadingInput key={selection.type} selection={selection} />}
+      {selection && <ReadingInput key={selection.type} selection={selection} onDismiss={app ? () => setSelection(null) : undefined} />}
 
       <div className={readingGrid.pageContent}>
         {children}

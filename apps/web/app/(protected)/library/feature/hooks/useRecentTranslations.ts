@@ -5,7 +5,7 @@ import { useAppUser } from "@/components/AppUserProvider";
 import { getRecentTranslations } from "../api/translations";
 
 export function useRecentTranslations({ documentId }: { documentId: number }) {
-  const { user } = useAppUser();
+  const { user, loading: accountLoading, error: accountError, refresh } = useAppUser();
   // The document card and Continue Reading share one list for this reader.
   // Scope cached reading positions to the current user and document.
   const { data, error, isLoading, mutate } = useSWR(
@@ -23,8 +23,9 @@ export function useRecentTranslations({ documentId }: { documentId: number }) {
 
   return {
     translations: data?.translations ?? [],
-    loading: isLoading,
-    error: error?.message ?? null,
+    loading: accountLoading || isLoading,
+    error: accountError || error ? "unavailable" : null,
+    retry: () => { if (!user) void refresh(); else void mutate().catch(() => {}); },
     removeTranslations,
   };
 }

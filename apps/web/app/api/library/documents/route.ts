@@ -1,3 +1,4 @@
+import { handleRoute, upstream } from "@/lib/route-errors";
 import { NextResponse } from "next/server";
 import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 
@@ -5,7 +6,7 @@ import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 // GET: /api/library/documents
 // -- Gets user's documents and their info for the library page
 // -------------------------
-export async function GET() {
+async function getHandler() {
   // -------------------------
   // Get Clerk token / API url
   // -------------------------
@@ -21,7 +22,7 @@ export async function GET() {
   // -------------------------
   // Get user's documents
   // -------------------------
-  const res = await fetch(`${API_BASE_URL}/library/documents`, {
+  const res = await upstream(`${API_BASE_URL}/library/documents?preview=true`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -29,20 +30,7 @@ export async function GET() {
     cache: "no-store",
   });
 
-  const text = await res.text();
-  let data: unknown = null;
-
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = null;
-  }
-
-  if (!res.ok) {
-    const errorPayload =
-      data && typeof data === "object" ? data : { error: text || "Request failed" };
-    return NextResponse.json(errorPayload, { status: res.status });
-  }
+  const data: unknown = await res.json();
 
   // Normalize older bare-array responses to the envelope expected by the library.
   if (Array.isArray(data)) {
@@ -58,5 +46,7 @@ export async function GET() {
     return NextResponse.json(data, { status: res.status });
   }
 
-  return NextResponse.json({ documents: [] }, { status: res.status });
+  return NextResponse.json({ error: "Invalid library response" }, { status: 502 });
 }
+
+export const GET = handleRoute(getHandler);

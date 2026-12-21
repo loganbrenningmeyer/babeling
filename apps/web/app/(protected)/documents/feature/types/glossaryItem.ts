@@ -202,6 +202,12 @@ export function toGlossaryContextTokenSliceDTO(
 export function fromGlossaryContextTokenSliceDTO(
   dto: GlossaryContextTokenSliceDTO
 ): GlossaryContextTokenSlice {
+  if (!Array.isArray(dto.words) || !dto.words.every(word => typeof word === "string") ||
+      !Array.isArray(dto.spaces) || !Array.isArray(dto.global_word_ids) ||
+      !Array.isArray(dto.highlighted_local_word_ids) ||
+      !dto.highlighted_local_word_ids.every(id => Number.isSafeInteger(id) && id >= 0 && id < dto.words.length)) {
+    throw new Error("Invalid vocabulary context");
+  }
   return {
     words: dto.words,
     spaces: dto.spaces,

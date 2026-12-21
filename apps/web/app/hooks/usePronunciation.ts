@@ -1,5 +1,6 @@
 "use client";
 
+import { deadline } from "@/lib/timedFetch";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WordTiming } from "@/lib/speechTiming";
 
@@ -12,7 +13,7 @@ function waitForRetry(header: string | null, signal: AbortSignal) {
   const value = header?.trim() ?? "";
   const delay = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
   return new Promise<void>((resolve, reject) => {
-    signal.throwIfAborted();
+    if (signal.aborted) throw signal.reason;
     function cancel() {
       clearTimeout(timer);
       reject(signal.reason);
@@ -79,11 +80,11 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
     setError(null);
   }, [cleanup]);
 
-  const play = useCallback(async (text: string, tgtLang?: string, observe?: ObservePronunciation, key?: string, fixedRate?: PlaybackSpeed, reading?: ArabicReading) => {
+  const play = useCallback(async (text: string, tgtLang?: string, observe?: ObservePronunciation, key?: string, fixedRate?: PlaybackSpeed, headword = false, reading?: ArabicReading) => {
     stop();
     const request = new AbortController();
     requestRef.current = request;
-    const onPlaying = observe?.(request.signal);
+
     setActiveKey(key ?? null);
     setLoading(true);
 
@@ -94,6 +95,8 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
     };
 
     try {
+      if (headword && tgtLang === "ar" && !reading) return fail("unavailable");
+      const onPlaying = observe?.(request.signal);
       let url: string;
       let timings: WordTiming[] = [];
       if (process.env.NODE_ENV === "development" && reading?.demoClip && /^[a-f0-9]{24}$/.test(reading.demoClip)) {
@@ -110,13 +113,18 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
         const fetchAudio = () => fetch("/api/pronounce", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, tgt_lang: tgtLang, arabic_source: reading?.source, include_word_timings: observe ? true : undefined }),
-          signal: request.signal,
+          body: JSON.stringify({ text, tgt_lang: tgtLang, headword, arabic_source: reading?.source, include_word_timings: observe ? true : undefined }),
+          signal: deadline(45000, request.signal),
         });
         let res = await fetchAudio();
         if (res.status === 429) {
+          const retry = res.headers.get("Retry-After");
+          if (retry && (Number(retry) > 10 || (!/^\d+$/.test(retry) && Date.parse(retry) - Date.now() > 10000))) {
+            fail("busy");
+            return;
+          }
           await waitForRetry(res.headers.get("Retry-After"), request.signal);
-          request.signal.throwIfAborted();
+          if (request.signal.aborted) return;
           res = await fetchAudio();
         }
         if (!res.ok) {
@@ -141,9 +149,12 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
       audioRef.current = audio;
       fixedRateRef.current = fixedRate;
       audio.playbackRate = fixedRate ?? localSpeed ?? getPlaybackSpeed();
+      const startup = setTimeout(() => fail("unavailable"), 15000);
+      request.signal.addEventListener("abort", () => clearTimeout(startup), { once: true });
       audio.onplaying = () => {
+        clearTimeout(startup);
         audio.onplaying = null;
-        onPlaying?.(audio, timings);
+        try { onPlaying?.(audio, timings); } catch { fail("unavailable"); return; }
         setLoading(false);
         setPlaying(true);
       };

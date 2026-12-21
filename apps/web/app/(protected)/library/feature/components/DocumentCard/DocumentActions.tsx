@@ -1,5 +1,6 @@
 "use client";
 
+import { timedFetch } from "@/lib/timedFetch";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { RefreshCw, Ellipsis, Pencil, Trash2 } from "lucide-react";
 import { getLangLabel } from "@/app/i18n/messages";
@@ -30,7 +31,7 @@ export function DocumentActions({ onRenamed, inline = false, ...props }: Props) 
     setRefreshStatus("sending");
     try {
       const query = new URLSearchParams({ tgt_lang: tgtLang });
-      const res = await fetch(`/api/library/documents/${props.document.id}/translations?${query}`, { method: "POST" });
+      const res = await timedFetch(`/api/library/documents/${props.document.id}/translations?${query}`, { method: "POST" });
       if (!res.ok) throw new Error("Retranslation failed");
       setRefreshStatus("started");
     } catch {

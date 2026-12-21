@@ -1,7 +1,11 @@
 // -------------------------
 // Frontend return types
 // -------------------------
+export type HiddenRows = [expectedRows: number, ordinals: number[]];
+export type ReadingView = { skip: number[]; hide: Record<string, HiddenRows> };
+
 export type SavedPage = {
+  hiddenRows?: HiddenRows;
   pdfLayoutId?: number | null;
   id: number;
   pageNumber: number;
@@ -60,6 +64,7 @@ export type LoadedDocumentImage = {
 };
 
 export type LoadedDocument = {
+  readingView?: ReadingView | null;
   studyDirections?: Record<string, boolean> | null;
   studyOriginal: boolean | null;
   documentId: number;
@@ -119,6 +124,7 @@ export type LoadedDocumentImageDTO = {
 };
 
 export type LoadedDocumentDTO = {
+  reading_view?: ReadingView | null;
   study_directions?: Record<string, boolean> | null;
   study_original: boolean | null;
   document_id: number;

@@ -121,11 +121,11 @@ function AnnotationExample({ example, tgtLang, readingFontClass }: {
           <span dir="auto"><ExampleText text={example.source} /></span>
         </PopoverContent>
       </Popover>
-      {tgtLang !== "ar" && <button type="button" title={audioLabel} aria-label={`${audioLabel} · ${sentence}`}
+      <button type="button" title={audioLabel} aria-label={`${audioLabel} · ${sentence}`}
         disabled={!sentence} className="relative -ms-7 inline-flex size-7 cursor-pointer items-center justify-center align-middle bg-transparent text-muted-foreground"
         onClick={() => active ? stop() : void player.play(sentence, tgtLang, observe, audioKey)}>
         <PronunciationIcon active={active} />
-      </button>}
+      </button>
     </li>
   );
 }

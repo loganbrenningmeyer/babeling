@@ -30,6 +30,7 @@ export function DocumentFlipCard({
     loading: translationsLoading,
     error: translationsError,
     removeTranslations,
+    retry,
   } = useRecentTranslations({
     documentId: document.id,
   });
@@ -99,6 +100,7 @@ export function DocumentFlipCard({
                 translations={translations}
                 loading={translationsLoading}
                 error={translationsError}
+                retry={retry}
               />
             </div>
           </div>

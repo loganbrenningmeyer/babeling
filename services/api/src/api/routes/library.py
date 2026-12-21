@@ -1,12 +1,14 @@
 from collections import defaultdict
 from uuid import uuid4
 
+from api.routes.arabic import check_arabic_pair
 from api.services.catalog_pairs import saved_pair
+from api.services.catalog_reading import catalog_skips, document_skips, folio
 from api.services.personal_translations import refresh_visited_pages
 from api.database.models.document_read_progress import ReaderPage
 from fastapi import BackgroundTasks, APIRouter, Depends, HTTPException, Response
 from sqlalchemy import delete, select, func, and_, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from api.database.models.catalog import reader_catalog_editions, reader_edition_title
 from api.database.delete_document import delete_document_rows
@@ -58,10 +60,9 @@ def _get_accessible_document(
 def get_library_documents(
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
+    preview: bool = False,
 ) -> LibraryDocumentResponse:
-    """
-    Load user's library
-    """
+    """The shelf needs a short excerpt. Keep full text for older API clients."""
     documents: list[LibraryDocumentOut] = []
 
     # -------------------------
@@ -76,8 +77,10 @@ def get_library_documents(
         .limit(1)
         .scalar_subquery()
     )
+    source = func.substr(Document.src_text, 1, 160) if preview else Document.src_text
     rows = db.execute(
-        select(Document, UserDocuments, CatalogBook, reader_edition_title(Document))
+        select(Document, UserDocuments, CatalogBook, source, reader_edition_title(Document))
+        .options(defer(Document.src_text))
         .join(UserDocuments, UserDocuments.document_id == Document.id)
         .outerjoin(CatalogBook, CatalogBook.book_id == catalog_book_id)
         .where(UserDocuments.user_id == user.id)
@@ -89,12 +92,17 @@ def get_library_documents(
     if rows:
         progress_rows = db.scalars(select(DocumentReadProgress).where(
             DocumentReadProgress.user_id == user.id,
-            DocumentReadProgress.document_id.in_([doc.id for doc, _, _, _ in rows]),
+            DocumentReadProgress.document_id.in_([doc.id for doc, _, _, _, _ in rows]),
         ).order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()))
         for progress_row in progress_rows:
             progress_by_document[progress_row.document_id].append(progress_row)
 
-    for doc, user_doc, book, edition_title in rows:
+    layouts, held = catalog_skips(db) if rows else ({}, set())
+    skips = {doc_id: skip for (_, _, doc_id), skip in layouts.items()}
+    for doc, user_doc, book, source_text, edition_title in rows:
+        if book and book.book_id in held:
+            continue
+        skipped = skips.get(doc.id, [])
         progress = progress_by_document[doc.id]
         directions = user_doc.study_directions or {}
         documents.append(
@@ -102,10 +110,10 @@ def get_library_documents(
                 id=doc.id,
                 title=user_doc.custom_title or edition_title,
                 author=doc.source_file_author,
-                src_text=doc.src_text,
+                src_text=source_text,
                 src_lang=doc.src_lang,
                 source_kind=doc.source_kind,
-                total_pages=doc.total_pages,
+                total_pages=doc.total_pages - len(skipped),
                 catalog_book_id=book.book_id if book else None,
                 catalog_title=book.title if book else None,
                 catalog_author=book.author if book else None,
@@ -119,6 +127,7 @@ def get_library_documents(
                 ),
                 latest_tgt_lang=progress[0].tgt_lang if progress else None,
                 bookmarks=[dict(tgt_lang=r.tgt_lang, page=r.current_page_number,
+                                folio=folio(r.current_page_number, doc.total_pages, skipped),
                                 last_read_at=r.last_read_at.isoformat(),
                                 study_original=directions.get(r.tgt_lang, user_doc.study_original)) for r in progress],
             )
@@ -160,6 +169,7 @@ def get_library_document_translations(
     if not progress_rows:
         return LibraryTranslationResponse(translations=[])
 
+    skipped = document_skips(db, doc.id)
     # Preview the current page first. On an image-only or untranslated page, fall
     # back to another personal page, then the most recent shared translation.
     preview_text = func.coalesce(ReaderPage.translated_text, PageTranslation.translated_text)
@@ -222,9 +232,11 @@ def get_library_document_translations(
                 last_opened_at=(
                     progress.last_read_at.isoformat() if progress.last_read_at else None
                 ),
-                completion_percent=int(progress.completion_percent),
+                completion_percent=(folio(progress.current_page_number, doc.total_pages, skipped) * 100
+                                    // (doc.total_pages - len(skipped))) if skipped else int(progress.completion_percent),
+                folio=folio(progress.current_page_number, doc.total_pages, skipped),
                 current_page_number=int(progress.current_page_number),
-                total_pages=doc.total_pages,
+                total_pages=doc.total_pages - len(skipped),
             )
         )
     
@@ -236,7 +248,8 @@ def retranslate_document(
     document_id: int, tgt_lang: str, background_tasks: BackgroundTasks,
     db: Session = Depends(get_db), user: AppUser = Depends(get_current_app_user),
 ):
-    if _get_accessible_document(db, user.id, document_id) is None:
+    document = _get_accessible_document(db, user.id, document_id)
+    if document is None:
         raise HTTPException(404, "Document not found")
     progress = db.scalar(select(DocumentReadProgress).where(
         DocumentReadProgress.user_id == user.id, DocumentReadProgress.document_id == document_id,
@@ -244,6 +257,7 @@ def retranslate_document(
     ).with_for_update())
     if progress is None:
         raise HTTPException(404, "Translation not found")
+    check_arabic_pair(document.src_lang, tgt_lang, document.source_kind)
     edition = str(uuid4())
     progress.translation_edition = edition
     page_ids = list(db.scalars(select(ReaderPage.page_id).where(ReaderPage.progress_id == progress.id)))

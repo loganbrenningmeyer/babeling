@@ -1,7 +1,7 @@
 """Published catalog metadata for shared reader documents."""
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Text, func, select
+from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Text, func, select
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,12 +15,20 @@ class CatalogBook(Base):
     title: Mapped[str] = mapped_column(Text)
     author: Mapped[str] = mapped_column(Text)
     original_lang: Mapped[str] = mapped_column(Text)
+    form: Mapped[str | None] = mapped_column(Text, deferred=True)
+    original_genres: Mapped[list[str] | None] = mapped_column(ARRAY(Text).with_variant(JSON(), "sqlite"), deferred=True)
     genres: Mapped[list[str]] = mapped_column(ARRAY(Text))
     cover_path: Mapped[str | None] = mapped_column(Text)
     source_url: Mapped[str | None] = mapped_column(Text)
     build_signature: Mapped[str] = mapped_column(Text)
     catalog_release: Mapped[str | None] = mapped_column(Text)
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+def has_catalog_form(db):
+    # Compatibility while the API and publisher run against pre-migration databases.
+    from sqlalchemy import inspect
+    return any(c["name"] == "form" for c in inspect(db.connection()).get_columns("catalog_books"))
 
 
 class CatalogEdition(Base):

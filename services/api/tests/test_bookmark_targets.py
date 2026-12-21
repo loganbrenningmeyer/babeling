@@ -3,7 +3,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from sqlalchemy import Integer, JSON, MetaData, create_engine
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
+from api.services import review_choices
 
 from api.database.models import (
     AppUser, Document, DocumentImage, DocumentPage, DocumentSection, EditorialCover, GlossaryItem, UserDocuments,
@@ -61,6 +62,23 @@ class BookmarkTargets(unittest.TestCase):
                 again = save(ids, anchor)
                 self.assertTrue(again.already_exists)
                 self.assertEqual(again.glossary_item_id, expected.glossary_item_id)
+
+            # One job per committed occurrence, even after duplicate POSTs.
+            choices = ["one", "two", "three"]
+            with patch.object(review_choices, "SessionLocal", sessionmaker(engine)), patch.object(
+                review_choices, "generate_both", side_effect=[(choices, choices), TimeoutError(), (None, None)]
+            ) as generate:
+                self.assertTrue(review_choices.process_one())
+                self.assertTrue(review_choices.process_one())
+                self.assertTrue(review_choices.process_one())
+                self.assertFalse(review_choices.process_one())
+                self.assertCountEqual([call.args[0]["sentence"] for call in generate.call_args_list],
+                                      ["quelque [chose]", "[quelque chose]", "[quelque] chose"])
+                db.expire_all()
+                rows = db.query(GlossaryItem).all()
+                self.assertTrue(all(row.review_due_at is None for row in rows))
+                self.assertEqual([row.blank_choices for row in rows if row.blank_choices], [choices])
+                self.assertEqual([row.review_choices for row in rows if row.review_choices], [choices])
 
     @patch("api.routes.annotate.get_definition_candidates", return_value=[])
     @patch("api.routes.annotate.generate_card")

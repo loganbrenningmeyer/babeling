@@ -2,7 +2,9 @@
 
 import { useAuth } from "@clerk/nextjs";
 import { type CSSProperties, useState, useMemo, useCallback, useEffect, useLayoutEffect, useSyncExternalStore, useRef } from "react";
-import { List, Star } from "lucide-react";
+import { useBabelingApp } from "@/app/hooks/useBabelingApp";
+import app from "../feature/components/Reader/AppReader.module.css";
+import { ChevronLeft, List, TableOfContents, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSearchParams } from "next/navigation";
 
@@ -16,6 +18,7 @@ import { PdfContext } from "../feature/components/Reader/PdfLayout";
 import { PdfSettings,useSavedPdf } from "../feature/components/Reader/SavedPdf";
 import { ReaderShell } from "../feature/components/ReaderShell";
 import type { ReaderPane } from "../feature/components/Reader/ParagraphGrid";
+import { readingSequence } from "../feature/lib/readingView";
 import { TOCSheet } from "../feature/components/Navigation/TOCSheet";
 
 import { BlurMode } from "../feature/types/blur";
@@ -25,7 +28,8 @@ import { useReaderPageStyle } from "../feature/hooks/useReaderPageStyle";
 import { useDocumentLoader } from "../feature/hooks/useDocumentLoader";
 import { usePageSession } from "../feature/hooks/usePageSession";
 import { saveStudyDirection } from "../feature/api/documents";
-import { saveReadProgress } from "../feature/api/readProgress";
+import { useProgressSync } from "../feature/hooks/useProgressSync";
+import { recoveryCopy } from "@/app/i18n/recovery";
 import {
   getCurrentDisplaySection,
   getSectionParent,
@@ -73,6 +77,7 @@ export default function ReaderPageClient({
   // -------------------------
   // Setup router / use UI language messages
   // -------------------------
+  const native = useBabelingApp();
   const { isSignedIn } = useAuth();
   const searchParams = useSearchParams();
   const m = useMessages();
@@ -124,9 +129,14 @@ export default function ReaderPageClient({
     prefSrcLang, prefTgtLang, prefsLoading,
   );
   const documentTitle = document ? document.title ?? m.reader.toc.untitledDocument : undefined;
-  const pageCount = document?.totalPages ?? 0;
-  const pageIndex = Math.max(0, Math.min(published?.document.pages[0]?.pageNumber ?? requestedPage, pageCount) - 1);
-  const currentPage = document?.pages.find(page => page.pageNumber === pageIndex + 1) ?? null;
+  const sequence = useMemo(() => readingSequence(document?.totalPages ?? 0, document?.readingView),
+    [document?.totalPages, document?.readingView]);
+  const pageCount = sequence.count;
+  const physical = published?.document.pages[0]?.pageNumber ?? requestedPage;
+  const pageIndex = sequence.indexOf(physical);
+  const resolved = sequence.pages[pageIndex];
+  const currentPage = document?.pages.find(page => page.pageNumber === resolved) ?? null;
+  const sections = useMemo(() => sequence.contents(document?.sections ?? []), [sequence, document?.sections]);
   const pdf = useSavedPdf(document?.documentId,currentPage);
   const [pdfFixed,setPdfFixed]=useState(true);
   const [pdfZoom,setPdfZoom]=useState(100);
@@ -136,13 +146,13 @@ export default function ReaderPageClient({
 
   const chapterTitle = useMemo(() => {
     if (!document) return null;
-    const section = getCurrentDisplaySection(pageIndex + 1, document.sections);
+    const section = getCurrentDisplaySection(pageIndex + 1, sections);
     if (!section) return null;
     const heading = section.title?.trim()
-      || getSectionParent(section, document.sections)?.title?.trim()
+      || getSectionParent(section, sections)?.title?.trim()
       || null;
     return heading === document.title?.trim() ? null : heading;
-  }, [document, pageIndex]);
+  }, [document, pageIndex, sections]);
 
   // -------------------------
   // Begin ReaderSession for the current document / pageIndex / tgtLang
@@ -255,6 +265,7 @@ export default function ReaderPageClient({
   const blurSyncKeyRef = useRef<string | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
   const phone = useSyncExternalStore(subscribeToViewport, () => window.matchMedia(phoneQuery).matches, () => false);
+  const drawerOpen = contentsOpen && (phone || native);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const spreadRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<{ row: HTMLElement; offset: number; watchResize: boolean } | null>(null);
@@ -335,7 +346,7 @@ export default function ReaderPageClient({
     blurSyncKeyRef.current = nextKey;
   }, [session, currentPage?.id, tgtLang, isSwapped, updateCachedUi]);
 
-  const setPage = useCallback(
+  const setPhysicalPage = useCallback(
     (nextIndex: number) => {
       if (published) { published.setPage(nextIndex + 1); return; }
       const sp = new URLSearchParams();
@@ -346,6 +357,15 @@ export default function ReaderPageClient({
     },
     [tgtLang, published]
   );
+
+  const setPage = useCallback((index: number) => {
+    const number = sequence.pages[index];
+    if (number) setPhysicalPage(number - 1);
+  }, [sequence, setPhysicalPage]);
+
+  useEffect(() => {
+    if (resolved && resolved !== physical) setPhysicalPage(resolved - 1);
+  }, [physical, resolved, setPhysicalPage]);
 
   const onPrevPage = useCallback(() => {
     setPage(Math.max(0, pageIndex - 1));
@@ -364,7 +384,7 @@ export default function ReaderPageClient({
       if (contentsOpen && e.target instanceof Element && e.target.closest("#reader-contents")) return;
       if (e.target instanceof Element && e.target.closest("[data-reader-shortcuts]")) return;
       if (interaction.popoverOpen) return;
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof HTMLInputElement || (e.target instanceof Element && e.target.closest('[role="slider"]'))) return;
 
       const isArrow = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key);
       if (!isArrow) return;
@@ -391,28 +411,31 @@ export default function ReaderPageClient({
   // -------------------------
   // Save progress in visit order, including a quick exit after a page turn.
   // -------------------------
-  const progressQueue = useRef(Promise.resolve());
-  useEffect(() => {
-    if (published || !document?.documentId) return;
-    if (!tgtLang) return;
-    if (!currentPage || pageCount <= 0) return;
+  const recovery = recoveryCopy(prefUiLang);
+  const progress = useProgressSync(userId, published ? undefined : document?.documentId, tgtLang,
+    currentPage && pageCount > 0 ? currentPage.pageNumber : undefined);
 
-    const currentPageNumber = pageIndex + 1;  // DB pages are 1-indexed
-
-    progressQueue.current = progressQueue.current.then(async () => {
-      await saveReadProgress({ documentId: document.documentId, tgtLang, currentPageNumber });
-    }).catch(err => console.error("Failed to save read progress", err));
-  }, [published, document?.documentId, pageIndex, pageCount, tgtLang, currentPage]);
-
-
-  // -------------------------
-  // basic error handling for now
-  // -------------------------
+  const backButton = native && (
+    <button data-feedback type="button" className={app.back} inert={drawerOpen} aria-label={m.library.back}
+      onClick={() => window.dispatchEvent(new Event("babeling:back"))}>
+      <ChevronLeft aria-hidden="true" />
+    </button>
+  );
+  if (!published && (isSignedIn === false || documentError === "auth")) return (
+    <div role="alert" className="flex items-center gap-3 p-4 text-sm">
+      {backButton}
+      {m.browse.signInRequired}
+      <button className="underline" onClick={() => window.location.reload()}>{m.nav.signIn}</button>
+      <a className="underline" href="/browse">{m.nav.browse}</a>
+    </div>
+  );
   if (documentError) return (
-    <div inert={phone && contentsOpen} role="alert" className="flex items-center gap-3 p-4 text-sm">
+    <div inert={drawerOpen} role="alert" className="flex items-center gap-3 p-4 text-sm">
       <title>{browserTitle}</title>
-      {documentError}
-      <button type="button" onClick={retryDocument} className="underline">{m.reader.footer.retry}</button>
+      {backButton}
+      {documentError === "missing" ? recovery.missing : recovery.book}
+      {documentError !== "missing" && <button type="button" onClick={retryDocument} className="underline">{recovery.retry}</button>}
+      <a href="/library" className="underline">{m.nav.library}</a>
     </div>
   );
 
@@ -426,7 +449,9 @@ export default function ReaderPageClient({
       >
         <TOCSheet
           open={contentsOpen}
-          sections={document?.sections ?? []}
+          sections={sections}
+          bookId={document?.readingView ? document.catalogBookId : null}
+          uiLang={uiLang}
           documentTitle={documentTitle}
           documentAuthor={document?.author}
           originalLanguage={document?.originalLang ? {
@@ -437,52 +462,83 @@ export default function ReaderPageClient({
           coverImageSrc={document?.coverImageSrc ?? null}
           msgs={m.reader}
           currentPageNumber={pageIndex + 1}
-          onSelectSection={(section) => { if (phone) closeContents(); setPage(section.firstPageNumber - 1); }}
+          onSelectSection={(section) => { if (phone || native) closeContents(); setPage(section.firstPageNumber - 1); }}
         />
-        <div ref={spreadRef} style={{
+        {drawerOpen && (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={m.reader.toc.closeContents}
+            className={layout.contentsBackdrop}
+            onClick={closeContents}
+          />
+        )}
+        <div ref={spreadRef} onClick={contentsOpen && !drawerOpen ? event => {
+          if (event.target instanceof Node && !triggerRef.current?.contains(event.target)) toggleContents(false);
+        } : undefined} style={{
           "--reader-type-size": `${typeSize / 16}rem`,
           "--reader-width-step": pageWidth,
         } as CSSProperties} className="isolate col-start-2 flex min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground">
-          <div className={`${layout.titleFrame} mx-auto w-full max-w-[90rem] shrink-0`}>
-            <div className={`${layout.titleBar} flex h-12 items-center gap-2`}>
-              <Button ref={triggerRef} variant="ghost" size="icon-sm" title={contentsOpen ? m.reader.toc.closeContents : m.reader.toc.contents}
-                aria-label={contentsOpen ? m.reader.toc.closeContents : m.reader.toc.contents} aria-controls="reader-contents" aria-expanded={contentsOpen}
-                onClick={() => contentsOpen ? closeContents() : toggleContents(true)}
-                className={`${layout.contentsTrigger} ${layout.underlineControl} relative cursor-pointer text-index-blue hover:bg-transparent hover:text-index-blue dark:hover:bg-transparent`}>
-                <List className="size-4" aria-hidden="true" />
-              </Button>
-              <div className="flex min-w-0 flex-1 items-baseline gap-2">
-                {documentTitle !== undefined && (
-                  <span className={`min-w-0 truncate font-serif text-xl italic ${chapterTitle ? "max-md:hidden" : ""}`} title={documentTitle}>
-                    {documentTitle}
+          <div className={`${layout.titleFrame} ${native ? app.topBar : ""} mx-auto w-full max-w-[90rem] shrink-0`}>
+            <div className={`${layout.titleBar} ${native ? app.toolbar : ""} flex h-12 items-center gap-2`}>
+              {backButton}
+              {native ? (
+                <button data-feedback type="button" ref={triggerRef} className={app.title} aria-expanded={contentsOpen}
+                  aria-controls="reader-contents" title={m.reader.toc.contents} aria-label={maximized ? m.reader.toc.contents : undefined}
+                  onClick={() => contentsOpen ? closeContents() : toggleContents(true)}>
+                  <TableOfContents aria-hidden="true" size={20} />
+                  <span>
+                    <span className="sr-only">{m.reader.toc.contents} </span>
+                    <span className="block truncate font-serif text-lg font-semibold">{documentTitle || m.reader.toc.contents}</span>
+                    {chapterTitle && chapterTitle !== documentTitle && (
+                      <span className="block truncate text-xs text-muted-foreground">{chapterTitle}</span>
+                    )}
                   </span>
-                )}
-                {chapterTitle && (
-                  <>
-                    <span aria-hidden="true" className="hidden text-muted-foreground md:inline">·</span>
-                    <span className="min-w-0 truncate font-sans text-sm text-muted-foreground" title={chapterTitle}>
-                      {chapterTitle}
-                    </span>
-                  </>
-                )}
-              </div>
-              <HelpPopover pageStyle={pageStyle} inert={phone && contentsOpen}
-                mobile={phone ? {
+                </button>
+              ) : (
+                <>
+                  <Button ref={triggerRef} variant="ghost" size="icon-sm" title={contentsOpen ? m.reader.toc.closeContents : m.reader.toc.contents}
+                    aria-label={contentsOpen ? m.reader.toc.closeContents : m.reader.toc.contents} aria-controls="reader-contents" aria-expanded={contentsOpen}
+                    onClick={() => contentsOpen ? closeContents() : toggleContents(true)}
+                    className={`${layout.contentsTrigger} ${layout.underlineControl} relative cursor-pointer text-index-blue hover:bg-transparent hover:text-index-blue dark:hover:bg-transparent`}>
+                    <List className="size-4" aria-hidden="true" />
+                  </Button>
+                  <div className="flex min-w-0 flex-1 items-baseline gap-2">
+                    {documentTitle !== undefined && (
+                      <span className={`min-w-0 truncate font-serif text-xl italic ${chapterTitle ? "max-md:hidden" : ""}`} dir="auto" title={documentTitle}>
+                        {documentTitle}
+                      </span>
+                    )}
+                    {chapterTitle && (
+                      <>
+                        <span aria-hidden="true" className="hidden text-muted-foreground md:inline">·</span>
+                        <span className="min-w-0 truncate font-sans text-sm text-muted-foreground" dir="auto" title={chapterTitle}>
+                          {chapterTitle}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </>
+              )}
+              <HelpPopover pageStyle={pageStyle} inert={drawerOpen}
+                mobile={phone || native ? {
+                  swipe: pageCount > 1 && !(pdfFixed && canPositionPdf),
                   reading: contentCode(isSwapped ? readerSource : tgtLang),
                   reference: contentCode(isSwapped ? tgtLang : readerSource),
                 } : undefined}
               />
               <ReaderTypeSettings pageStyle={pageStyle} pageStylePreference={pageStylePreference} onPageStyleChange={choosePageStyle}
                 size={typeSize} onSizeChange={changeTypeSize} pageWidth={phone ? undefined : { value: pageWidth, onChange: changePageWidth }}
-                inert={phone && contentsOpen} />
+                inert={drawerOpen} />
               {document?.sourceKind === "pdf" && <PdfSettings fixed={pdfFixed} zoom={pdfZoom} onFixed={setPdfFixed}
-                onZoom={setPdfZoom} trimMargins={trimPdfMargins} onTrimMargins={setTrimPdfMargins} inert={phone && contentsOpen} pageStyle={pageStyle} available={canPositionPdf}/>}
+                onZoom={setPdfZoom} trimMargins={trimPdfMargins} onTrimMargins={setTrimPdfMargins} inert={drawerOpen} pageStyle={pageStyle} available={canPositionPdf}/>}
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className={`${layout.underlineControl} relative size-11 cursor-pointer justify-self-end text-index-blue hover:bg-transparent hover:text-index-blue dark:hover:bg-transparent`}
-                inert={phone && contentsOpen}
+                className={`${layout.underlineControl} ${native ? app.focusButton : ""} relative size-11 cursor-pointer justify-self-end text-index-blue hover:bg-transparent hover:text-index-blue dark:hover:bg-transparent`}
+                inert={drawerOpen}
+                data-feedback={native || undefined}
                 aria-label={maximizeLabel}
                 title={maximizeLabel}
                 onClick={() => setMaximized(value => !value)}
@@ -504,6 +560,9 @@ export default function ReaderPageClient({
             </div>
           </div>
 
+          {progress.unsynced && <div role="status" className="px-4 py-1 text-center text-sm">
+            {recovery.progress} <button className="underline" onClick={progress.save}>{recovery.retry}</button>
+          </div>}
           {directionSaveFailed && (
             <p role="alert" className="px-4 text-center text-sm text-destructive">
               {m.reader.footer.swapSaveError}
@@ -511,16 +570,16 @@ export default function ReaderPageClient({
           )}
 
           {failed && (
-            <div inert={phone && contentsOpen} role="alert" className="flex items-center justify-center gap-3 px-4 py-1 text-sm">
-              {stage === "saving" ? m.reader.footer.saveFailed : stage === "aligning"
+            <div inert={drawerOpen} role="alert" className="flex items-center justify-center gap-3 px-4 py-1 text-sm">
+              {stage === "loading" ? recovery.book : stage === "saving" ? m.reader.footer.saveFailed : stage === "aligning"
                 ? m.reader.footer.alignFailed : m.reader.footer.translationFailed}
               <button type="button" onClick={retry} className="underline">{m.reader.footer.retry}</button>
             </div>
           )}
 
-          <div inert={phone && contentsOpen} className="min-h-0 flex-1 overflow-hidden">
+          <div inert={drawerOpen} className="min-h-0 flex-1 overflow-hidden">
             <div className={`mx-auto h-full w-full overflow-hidden ${pdfFixed && canPositionPdf ? "max-w-[110rem]" : "max-w-[90rem]"}`}>
-              {pdf.error && <p role="status">PDF artwork could not be loaded. <button className="underline" onClick={pdf.retry}>Retry</button></p>}
+              {pdf.error && <p role="status">{recovery.pdf} <button className="underline" onClick={pdf.retry}>{recovery.retry}</button></p>}
               <PdfContext.Provider value={pdf.layout?{layout:pdf.layout,positioned:pdfFixed && canPositionPdf,zoom:pdfZoom,trimMargins:trimPdfMargins}:null}>
               <ReaderShell key={document?.documentId}
                 srcLang={readerSource}
@@ -528,6 +587,7 @@ export default function ReaderPageClient({
                 tgtLang={tgtLang}
                 langLabels={m.langs}
                 isSwapped={isSwapped}
+                maximized={maximized}
                 expandedPane={expandedPane}
                 setExpandedPane={setExpandedPane}
                 onSwapSides={swapStudyLanguage}
