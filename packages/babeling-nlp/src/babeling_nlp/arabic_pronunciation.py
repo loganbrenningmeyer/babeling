@@ -83,3 +83,112 @@ def resolve(db, word, preview):
         "source": source,
         "method": "Dictionary form",
     }
+
+
+# Conservative subset exercised with Aseel. Never drop an unsupported modifier.
+_PHONES = frozenset(
+    {
+        "i",
+        "q",
+        "r",
+        "ʕ",
+        "l",
+        "u",
+        "b",
+        "h",
+        "m",
+        "t",
+        "ʔ",
+        "aː",
+        "n",
+        "iː",
+        "ð",
+        "ʃ",
+        "s",
+        "a",
+        "j",
+        "k",
+    }
+)
+# Plain-text fallback is opt-in, never inferred from a sparse dictionary hit.
+_PLAIN = frozenset({"هنا", "هناك", "ماذا", "هذا", "هذه", "لماذا", "مرحبا"})
+_LETTERS = re.compile("[ء-غف-يً-ْٰـ]{1,96}")
+
+
+def phones(ipa):
+    """Tokenize only losslessly supported dictionary IPA. Keep display IPA intact."""
+    if not ipa:
+        return None
+    units = re.findall(r"[aiu]ː|[^.]", ipa)
+    if not 1 <= len(units) <= 64 or not all(u in _PHONES for u in units):
+        return None
+    return " ".join(units)
+
+
+def has_readings(db):
+    return bool(
+        db.execute(
+            "select 1 from sqlite_master where type='table' and name='ar_reading'"
+        ).fetchone()
+    )
+
+
+def reading(db, word, source):
+    """Resolve the original surface again at playback. Never trust client-supplied IPA."""
+    if not _LETTERS.fullmatch(word):
+        return None
+    key = MARKS.sub("", word)
+    if not key:
+        return None
+    if source == 0:
+        if (
+            word in _PLAIN
+            and not db.execute(
+                "select 1 from ar_reading where form=? limit 1", (key,)
+            ).fetchone()
+        ):
+            return {"source": 0, "vocalized": None, "ipa": None, "guidance": "plain"}
+        return None
+    rows = db.execute(
+        "select vocalized,ipa,kind from ar_reading where form=? and source_id=?",
+        (key, source),
+    )
+    matches = [(v, ipa, kind) for v, ipa, kind in rows if compatible(word, v)]
+    if not matches:
+        return None
+    # Prefer the selected headword's citation form. A mark in the original can
+    # exclude it. Otherwise require consensus except for optional case endings.
+    heads = [m for m in matches if m[2] == "canonical"]
+    options = heads or matches
+    v, ipa, _ = min(options, key=lambda m: len(m[0]))
+    # Bare -ي may be a possessive ending ("my book") even if the only
+    # indexed form is the construct dual. Require explicit evidence for -ay.
+    if (
+        not heads
+        and v.endswith("َيْ")
+        and not unicodedata.normalize("NFC", word).endswith("َيْ")
+    ):
+        return None
+    if any(not compatible(v, x) for x, _, _ in options):
+        return None
+    return {
+        "source": source,
+        "vocalized": v,
+        "ipa": ipa,
+        "guidance": "ipa" if phones(ipa) else "vowels",
+    }
+
+
+def select_reading(lookup, word, meanings):
+    if not meanings:
+        return None
+    sources = dict.fromkeys(int(m["id"].split(":")[2]) for m in meanings)
+    options = [lookup(word, s) for s in sources]
+    if not any(options):
+        return lookup(word, 0)
+    # Multiple unresolved meanings may share a sound, e.g. a name and a noun.
+    if not all(options) or len({r["vocalized"] for r in options}) != 1:
+        return None
+    if len({r["ipa"] for r in options if r["ipa"]}) > 1:
+        return None
+    return next((r for r in options if r["ipa"]), options[0])

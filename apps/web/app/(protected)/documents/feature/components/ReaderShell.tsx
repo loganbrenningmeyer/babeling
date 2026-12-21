@@ -411,7 +411,7 @@ export function ReaderShell({
             onScopeChange={onBlurModeChange}
           />
         )}
-        {!arabicPair && side === listenPane && (
+        {spokenPane.lang !== "ar" && side === listenPane && (
           <ScopeControl
             scopes={blurScopes}
             icon={listenEnabled && audioLoading ? <LoaderCircle className="size-4 motion-safe:animate-spin" /> : <ListenIcon className="size-4" />}
@@ -520,7 +520,7 @@ export function ReaderShell({
                     )}
                     selectedIndex={interaction.selectedIndex}
                     selectedSourceIndices={interaction.selectedSourceIndices}
-                    listenScope={!arabicPair && listenEnabled ? listenScope : null}
+                    listenScope={spokenPane.lang !== "ar" && listenEnabled ? listenScope : null}
                     onListen={(text, observe) => {
                       if (guest) guest.request({kind: "pronunciation", text, language: spokenPane.lang, swapped: isSwapped});
                       else void play(text, spokenPane.lang, observe);

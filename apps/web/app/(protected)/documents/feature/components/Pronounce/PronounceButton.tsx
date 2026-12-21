@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { PronunciationIcon } from "./PronunciationIcon";
 import { useMessages } from "@/app/hooks/useMessages";
 
-import { usePronunciation, type ObservePronunciation } from "@/app/hooks/usePronunciation";
+import { usePronunciation, type ArabicReading, type ObservePronunciation } from "@/app/hooks/usePronunciation";
 import { DefinitionPlayback } from "./DefinitionPlayback";
 
 
@@ -14,6 +14,7 @@ type PronounceProps = {
   label: string;
   iconOnly?: boolean;
   observe?: ObservePronunciation;
+  reading?: ArabicReading;
   tgtLang: string;
   className?: string;
   iconClassName?: string;
@@ -22,7 +23,7 @@ type PronounceProps = {
 
 export function PronounceButton(props: PronounceProps) {
   const shared = useContext(DefinitionPlayback);
-  if (props.tgtLang === "ar") return null;
+  if (props.tgtLang === "ar" && !props.reading) return null;
   return shared
     ? <PronounceControl {...props} {...shared} fixedRate={1} />
     : <StandalonePronounceButton {...props} />;
@@ -41,11 +42,12 @@ function PronounceControl({
   label,
   iconOnly,
   observe,
+  reading,
   tgtLang,
   className,
   iconClassName,
 }: PronounceProps & { player: ReturnType<typeof usePronunciation>; wordIndex?: number; fixedRate?: 1 }) {
-  const key = `${wordIndex}:word:${tgtLang}:${text}`;
+  const key = `${wordIndex}:word:${tgtLang}:${text}` + (reading ? `:${reading.source}` : "");
   const labels = useMessages().reader.annotationCard;
   const speed = fixedRate ?? player.speed;
   const active = player.activeKey === key;
@@ -60,7 +62,7 @@ function PronounceControl({
         // Keep this control from triggering the card's own click handler.
         e.stopPropagation();
         if (active) player.stop();
-        else void player.play(text, tgtLang, observe, key, fixedRate);
+        else void player.play(text, tgtLang, observe, key, fixedRate, reading);
       }}
       className={cn("inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border border-border bg-transparent px-3 py-2 text-muted-foreground", className)}
     >

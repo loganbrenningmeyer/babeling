@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import closing
 from functools import cache
 
-from babeling_nlp import arabic_lookup, define, preview_ranking
+from babeling_nlp import arabic_lookup, arabic_pronunciation, define, preview_ranking
 from babeling_nlp.annotation import dictionary_sense_key
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -69,6 +69,11 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
         sqlite3.connect(define.DB_PATH.resolve().as_uri() + "?mode=ro", uri=True)
     ) as db:
         cur = db.cursor()
+        with_audio = lang == "ar" and arabic_pronunciation.has_readings(db)
+
+        @cache
+        def reading(word, source):
+            return arabic_pronunciation.reading(db, word, source)
 
         @cache
         def candidates(word):
@@ -114,7 +119,19 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
                         if e["pos"] in compatible
                         or (e["pos"] == "unknown" and tag[0] in preview_ranking.CONTENT)
                     ]
-            return preview_ranking.rank(entries, tag, aligned, reference)
+            result = preview_ranking.rank(
+                entries, tag, aligned, reference, include_readings=with_audio
+            )
+            if lang == "ar" and result:
+                choices = result.pop("reading_candidates", [])
+                sound = (
+                    arabic_pronunciation.select_reading(reading, form, choices)
+                    if with_audio
+                    else None
+                )
+                result["pronunciation"] = sound
+                result["ipa"] = sound["ipa"] if sound else None
+            return result
 
         return {
             "words": {

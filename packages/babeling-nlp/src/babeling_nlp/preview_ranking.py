@@ -125,7 +125,7 @@ def _similar(first, second, translations):
     return False
 
 
-def rank(entries, source, aligned, reference):
+def rank(entries, source, aligned, reference, *, include_readings=False):
     """A clear lead from contextual evidence earns a single visible meaning."""
     # Pronoun paradigms link distinct people, genders and numbers. A direct
     # pronoun entry describes the clicked form better than a linked headword.
@@ -155,7 +155,9 @@ def rank(entries, source, aligned, reference):
         functional.clear()
     if reference == "ar":
         translations = {MARKS.sub("", text) for text in translations}
-        translations.update(t[2:] for t in tuple(translations) if t.startswith("ال") and len(t) >= 5)
+        translations.update(
+            t[2:] for t in tuple(translations) if t.startswith("ال") and len(t) >= 5
+        )
     other_pos = set().union(*(POS.get(tag, set()) for _, tag, _ in aligned))
     ranked = []
     seen = set()
@@ -183,6 +185,18 @@ def rank(entries, source, aligned, reference):
                     # Allow a literal match backed by the other pane's POS to
                     # outweigh a mistagged homograph in the study sentence.
                     overlap = 6 + 3 * (part in other_pos)
+                elif (
+                    entry.get("arabic_surface")
+                    and reference == "en"
+                    and part == "verb"
+                    and any(
+                        t and item.startswith(t + " ")
+                        for t in translations
+                        for item in equivalents
+                    )
+                ):
+                    # "write up" supports "wrote" more strongly than "cause to write".
+                    overlap = 5
                 elif translations & set(
                     re.findall(r"[^\W\d_]+", " ".join(equivalents))
                 ):
@@ -243,8 +257,17 @@ def rank(entries, source, aligned, reference):
     pronunciations = {
         e["form_ipa"] or (e["ipa"] if e["direct"] else None) for e in entries
     }
-    return {
+    result = {
         "meanings": [item[3] for item in ranked],
         "visible": 1 if clear else 2,
         "ipa": next(iter(pronunciations)) if len(pronunciations) == 1 else None,
     }
+    if include_readings:
+        # Several glosses of the same verb can tie. Keep every plausible
+        # competitor until the aligned evidence separates the readings.
+        result["reading_candidates"] = [
+            meaning
+            for points, support, _, meaning in ranked
+            if evidence < 5 or score - points < 3 or support >= evidence
+        ]
+    return result

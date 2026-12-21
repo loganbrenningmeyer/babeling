@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 export async function POST(req: Request) {
   const auth = await getBackendToken();
   if ("error" in auth) return auth.error;
-  const { text, tgt_lang, include_word_timings } = await req.json();
+  const { text, tgt_lang, arabic_source, include_word_timings } = await req.json();
 
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -14,6 +14,7 @@ export async function POST(req: Request) {
     body: JSON.stringify({
       text,
       tgt_lang,
+      arabic_source: tgt_lang === "ar" ? arabic_source : undefined,
       include_word_timings: include_word_timings === true,
     }),
   });

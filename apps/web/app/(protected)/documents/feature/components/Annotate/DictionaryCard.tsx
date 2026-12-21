@@ -19,7 +19,10 @@ import { useAnnotationSpeech } from "./useAnnotationSpeech";
 import { PronounceButton } from "../Pronounce/PronounceButton";
 import css from "./DictionaryCard.module.css";
 
+import type { ArabicReading } from "@/app/hooks/usePronunciation";
+
 type Preview = {
+  pronunciation?: ArabicReading | null;
   ipa: string | null;
   visible: 1 | 2;
   meanings: {
@@ -200,7 +203,10 @@ export function DictionaryCard({
   }, [bookmarkTarget, onBookmarkTarget]);
   const whole = sel.ids.length > 1 ? phrase : entries?.words[key];
   const preview = active === null ? whole : entries?.words[active];
-  const ipa = form === sel.form ? whole?.ipa : null;
+  const sound = reading === "ar" ? preview?.pronunciation ?? undefined : undefined;
+  const spokenWord = sound && active !== null ? (swapped ? a.src : a.tgt).words[active] : form;
+  const ipa = reading === "ar" ? preview?.ipa : form === sel.form ? whole?.ipa : null;
+  const showAudio = reading === "ar" ? sound && (isSignedIn || sound.demoClip) : isSignedIn;
   const selected = definition?.senseKey;
   function heading() {
     if (!parts.length || !entries) return headword.content;
@@ -255,16 +261,20 @@ export function DictionaryCard({
             <strong lang={reading} className={`${readingFontClass} text-3xl`}>
               {heading()}
             </strong>
-            {isSignedIn && !arabicPair && (
+            {sound?.vocalized && sound.vocalized !== spokenWord && (
+              <bdi lang="ar" dir="rtl" className="text-2xl text-index-blue">{sound.vocalized}</bdi>
+            )}
+            {showAudio && (
               <PronounceButton
                 iconOnly
                 label={labels.pronounceWord}
-                observe={headword.observe}
-                text={form}
+                observe={multi && sound ? undefined : headword.observe}
+                reading={sound}
+                text={spokenWord}
                 tgtLang={reading}
               />
             )}
-            {ipa && <span className="text-muted-foreground">/{ipa}/</span>}
+            {ipa && <span dir="ltr" className="text-muted-foreground">/{ipa}/</span>}
             {isSignedIn && (
               <button
                 className="ml-auto"

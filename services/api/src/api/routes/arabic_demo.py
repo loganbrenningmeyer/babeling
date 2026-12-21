@@ -17,7 +17,7 @@ SAMPLES = Path(__file__).resolve().parents[5] / "apps/web/app/preview/arabic"
 def sample_cards(name: Literal["garden", "market", "sample"]):
     page = AlignResponse.model_validate_json((SAMPLES / f"{name}.json").read_bytes())
     ar, en = [PreviewPane(words=p.words, spaces=p.spaces) for p in (page.src, page.tgt)]
-    return {
+    cards = {
         "ar": reader_preview(
             PreviewPage(
                 study=ar, translation=en, links=page.align.src_to_tgt, groups={}
@@ -33,3 +33,26 @@ def sample_cards(name: Literal["garden", "market", "sample"]):
             "ar",
         ),
     }
+    for i, entry in cards["ar"]["words"].items():
+        if entry and (sound := entry.get("pronunciation")):
+            key = clip_key(ar.words[i], sound)
+            if (SAMPLES.parents[4] / "work/arabic-audio" / (key + ".mp3")).is_file():
+                sound["demoClip"] = key
+    return cards
+
+
+def clip_key(word, sound):
+    """Use the lab's exact request hash. Unauthenticated demos never call TTS."""
+    import hashlib
+    import json
+
+    from api.config import SPEECHIFY_VOICES
+
+    from .pronounce import arabic_payloads
+
+    _, payload = next(
+        arabic_payloads(
+            word, sound["vocalized"], sound["ipa"], *SPEECHIFY_VOICES["ar"], "simba-3.5"
+        )
+    )
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:24]

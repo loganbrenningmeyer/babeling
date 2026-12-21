@@ -42,7 +42,7 @@ The token and sentence surfaces operate on normalized paragraphs. source_gap car
 internal whitespace from Arabic source sentences through the alignment request.
 Paragraphs and generated translations use Babeling's regular separators. Saved v5 token IDs
 stay in logical order independently of pane direction. The expanded dictionary is local only.
-Arabic speech, catalog editions, PDF and EPUB imports are outside this beta.
+Synchronized Arabic listening, catalog editions, PDF and EPUB imports are outside this beta.
 
 Local checks with the Babeling Python environment
   export PYTHONPATH="$PWD/packages/binaryalign/src:$PWD/packages/babeling-nlp/src:$PWD/services/api/src"
@@ -55,7 +55,7 @@ Local checks with the Babeling Python environment
 
 Local dictionary artifact
 The git-ignored data/reader-local.sqlite symlink in this worktree points to
-work/arabic-reader/definitions.sqlite. The production hash and bucket are unchanged.
+work/arabic-speech/definitions.sqlite. The production hash and bucket are unchanged.
 A clean checkout needs the artifact or a rebuild. Restart the API after changing
 the symlink. The source snapshot is the December 1, 2026 Wikimedia arwiktionary
 pages-articles XML dump, plus the Arabic partitions from the five pinned Kaikki
@@ -80,6 +80,39 @@ and supported plural links. Redirects, unresolved templates and other layouts ca
 be missed. Review screen/, repairs.json and removed-links.json before wider use.
 The checks verify data integrity, repair replay and example lookups. They do not
 certify sense accuracy on unseen books or complete coverage across languages.
+
+Arabic word pronunciation
+
+Use The market to hear ذَهَبَ (went) and ذَهَب (gold). In The train, قطار
+keeps its full IPA on screen and uses قِطَار for speech. كتابي has no button
+because the indexed dual conflicts with a possible possessive.
+
+The reader sends the original word and a dictionary source ID. The API checks
+the beta flag and looks up that form again in ar_reading. The offline builder
+retains source and evidence IDs. Live playback needs only the final SQLite file.
+Only use unqualified dictionary IPA for a matching headword with supported
+phones. Fall back to the attested vocalized word when a phone is unsupported,
+the provider rejects the override or the cue cannot be separated. Plain speech
+is reserved for allowlisted forms with no stored readings. Unresolved words
+have no audio. Never send an example sentence for single-word audio.
+The Aseel clip starts after the pause following الكلمة. A failed cut returns
+an error. Synchronized listening stays available for the other language.
+
+Build a fresh release from the pinned repaired snapshot and its evidence,
+using the Python paths above. The destination must be new.
+  base=../babeling/work/gloss-repair/final/definitions.sqlite
+  out=work/arabic-speech
+  python -m scripts.lexicon.arabic_audio work/arabic-reader "$out"
+  python -m scripts.lexicon.verify_arabic_audio "$base" work/arabic-reader "$out"
+  export DEFINITIONS_DB_PATH="$PWD/$out/definitions.sqlite" BABELING_ARABIC_BETA=1
+  ARABIC_TEST_DB="$DEFINITIONS_DB_PATH" python -m unittest discover -s services/api/tests -p 'test_arabic*.py'
+
+The verified local release includes a gzip copy named after the SHA-256 of
+the uncompressed database. Check the decompressed bytes against manifest.json.
+The signed-in endpoint requires ffmpeg and SPEECHIFY_API_KEY. For fixed demo
+passages run python scripts/arabic_demo_audio.py with those same settings.
+This incurs synthesis charges for missing clips. Restart the API after switching
+databases. The public development demo only plays cached local audio.
 
 Pronunciation lab
 Open http://localhost:3117/preview/arabic/pronunciation in development. Select a
@@ -108,7 +141,7 @@ source record and its vocalized forms. The reader's single visible meaning is
 a heuristic. Cases without a safe matching form use labeled manual references.
 IPA override phone strings are manually prepared. The displayed IPA for ط keeps
 the emphatic consonant even though Speechify rejects that phone in its API.
-The lab labels these approximations. No deployed pronunciation is changed.
+The lab labels these approximations. Only the lab uses approximations.
 
 Compare ordinary sentence synthesis, a raw single word and a reader clip cut
 from a cue plus target. The reader clip requires a unique pause. If the normal

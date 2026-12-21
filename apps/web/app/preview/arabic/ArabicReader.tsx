@@ -19,7 +19,7 @@ function text(pane: { words: string[]; spaces: string[] }) {
 export type Cards = { ar: DictionaryPage; en: DictionaryPage };
 const passages = [
   { name: "The garden", data: garden, hint: "Try شجرة (tree), باب (door) or الكتاب (book)." },
-  { name: "The market", data: market, hint: "Compare the two occurrences of ذهب (went and gold)." },
+  { name: "The market", data: market, hint: "Play both readings of ذهب (went and gold)." },
   { name: "The train", data: sample, hint: "Try قطار (train) or كتابها (her book)." },
 ];
 const noop = () => {};
