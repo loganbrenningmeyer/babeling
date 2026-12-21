@@ -76,8 +76,8 @@ function Meanings({
           key={row.id}
         >
           <div>
-            <strong className="font-serif text-lg">{row.lemma}</strong>{" "}
-            <i>{partOfSpeechLabel(row.pos, uiLang) || row.pos}</i>{" "}
+            <strong className="font-serif text-lg"><bdi>{row.lemma}</bdi></strong>{" "}
+            {row.pos !== "unknown" && <i>{partOfSpeechLabel(row.pos, uiLang) || row.pos}</i>}{" "}
             {row.gloss_lang !== reference && (
               <small>
                 {new Intl.DisplayNames([uiLang], { type: "language" }).of(
@@ -90,13 +90,13 @@ function Meanings({
             )}
           </div>
           {others.length ? (
-            <ol className={css.senses} lang={row.gloss_lang}>
+            <ol className={css.senses} lang={row.gloss_lang} dir={row.gloss_lang === "ar" ? "rtl" : "ltr"}>
               {[row, ...others].map((sense) => (
                 <li key={sense.id}>{sense.gloss}</li>
               ))}
             </ol>
           ) : (
-            <p lang={row.gloss_lang}>{row.gloss}</p>
+            <p lang={row.gloss_lang} dir={row.gloss_lang === "ar" ? "rtl" : "ltr"}>{row.gloss}</p>
           )}
         </div>
       ))}
@@ -292,7 +292,7 @@ export function DictionaryCard({
               </span>
             </p>
           )}
-          {arabicPair ? (contextual && <p lang={reference} dir="auto" className="my-2">{contextual}</p>) : entries === undefined ? (
+          {entries === undefined ? (
             <p role="status">{labels.lookingUp}…</p>
           ) : !entries ? (
             <p role="alert">{labels.defUnavailable}</p>
@@ -308,7 +308,7 @@ export function DictionaryCard({
               active === null ||
               definition?.learningIndex === active ||
               (sel.ids.length === 1 && active === index)) ? (
-            <p className="my-2" lang={reference}>
+            <p className="my-2" lang={reference} dir="auto">
               {contextual}
             </p>
           ) : (

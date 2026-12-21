@@ -2,12 +2,14 @@
 
 import logging
 import re
-from time import perf_counter
 from functools import lru_cache
+from time import perf_counter
 
 import spacy
 from binaryalign.tokenization.segmenter import NLP_LANGS
 from spacy.tokens import Doc
+
+from .arabic_lookup import MARKS
 
 POS = {
     "ADJ": {"adj"},
@@ -57,6 +59,8 @@ def preload_pipelines():
 
 def tag(language, words, spaces):
     """Preserve page indices, even when the tokenizer would split a contraction."""
+    if language == "ar":
+        return [("", "")] * len(words)
     nlp = _pipeline(language)
     if not words or nlp is None:
         return [("", "")] * len(words)
@@ -79,6 +83,8 @@ def _role(token):
 def _alternatives(gloss, language, part):
     """Short dictionary equivalents without parenthetical usage notes."""
     text = re.sub(r"\([^)]*\)", "", gloss.casefold())
+    if language == "ar":
+        text = MARKS.sub("", text).replace("،", ",").replace("؛", ";")
     items = [item.strip(" .!?") for item in re.split("[,;]", text)]
     if language == "en":
         if part == "verb":
@@ -147,6 +153,9 @@ def rank(entries, source, aligned, reference):
     elif translations:
         # "was going to join" supports "join", not an independent "to be".
         functional.clear()
+    if reference == "ar":
+        translations = {MARKS.sub("", text) for text in translations}
+        translations.update(t[2:] for t in tuple(translations) if t.startswith("ال") and len(t) >= 5)
     other_pos = set().union(*(POS.get(tag, set()) for _, tag, _ in aligned))
     ranked = []
     seen = set()
@@ -167,6 +176,7 @@ def rank(entries, source, aligned, reference):
             if re.match(r"^Audio\b.*\(file\)", gloss, re.IGNORECASE):
                 continue
             overlap = 0
+            equivalents = set()
             if entry["gloss_lang"] == reference:
                 equivalents = _alternatives(gloss, reference, part)
                 if equivalents & (translations | functional):
@@ -177,6 +187,23 @@ def rank(entries, source, aligned, reference):
                     re.findall(r"[^\W\d_]+", " ".join(equivalents))
                 ):
                     overlap = 2
+            # Only expand an attached conjunction or pronoun if the translation
+            # independently supports this meaning. Keep the original token index.
+            if entry.get("requires_alignment") and overlap < 6:
+                # Multiword links can include a conjunction and a preposition.
+                if part != "prep" or not any(
+                    tag == "ADP" and word.casefold() in equivalents
+                    for word, tag, _ in aligned
+                ):
+                    continue
+                overlap = 6
+            if entry.get("arabic_surface") and not pos:
+                # Unvocalized forms can share unrelated readings. Prefer a
+                # matching aligned role, then a closed-class direct entry.
+                if part in other_pos:
+                    overlap += 2
+                if entry["direct"] and part in {"prep", "conj", "pron", "particle"}:
+                    overlap += 1
             tags = sense.get("tags", [])
             uncommon = bool(UNCOMMON.intersection(tags))
             role_match = bool(role and role in tags)

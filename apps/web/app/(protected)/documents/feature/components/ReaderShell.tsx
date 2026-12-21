@@ -21,7 +21,7 @@ import layout from "./Reader/ReaderLayout.module.css";
 import { PassageReveal } from "./Reader/PassageLoading";
 import { TextSurface } from "@/app/components/TextSurface";
 import { InlineAnnotation } from "./Annotate/InlineAnnotation";
-import { DictionaryCard } from "./Annotate/DictionaryCard";
+import { DictionaryCard, type DictionaryPage } from "./Annotate/DictionaryCard";
 import { useDictionaryPage } from "../hooks/useDictionaryPage";
 import { readerFonts } from "@/lib/reader-font";
 import type { DefineEntry, ExplainEntry } from "./Annotate/AnnotateCard";
@@ -48,6 +48,7 @@ const paneIcons = {
 export type ReaderMsgs = (typeof messages)[UiLang]["reader"];
 
 type ReaderShellProps = {
+  sampleDictionary?: DictionaryPage | null;
   srcLang: string;
   srcLangReady: boolean;
   tgtLang: string;
@@ -119,6 +120,7 @@ type ReaderShellProps = {
 };
 
 export function ReaderShell({
+  sampleDictionary,
   srcLang,
   srcLangReady,
   tgtLang,
@@ -161,7 +163,7 @@ export function ReaderShell({
   const annotateTgtLang = studyPane.lang;
   const arabicPair = srcLang === "ar" || tgtLang === "ar";
   const dictionary = useDictionaryPage(
-    !arabicPair && !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
+    sampleDictionary === undefined && !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
     isSwapped, studyPane.lang, helpPane.lang, nextAlignment
   );
   const subscribeToViewport = useCallback((notify: () => void) => {
@@ -496,7 +498,7 @@ export function ReaderShell({
                     annotation={interaction.popoverOpen && session && interaction.selectedIndex !== null && (
                       interaction.onExplain ? <DictionaryCard key={interaction.selectedIndex}
                         alignment={session.alignment} swapped={isSwapped} index={interaction.selectedIndex}
-                        isSignedIn={guest ? false : !!isSignedIn} entries={dictionary} reading={studyPane.lang} reference={helpPane.lang}
+                        isSignedIn={guest ? false : !!isSignedIn} entries={sampleDictionary === undefined ? dictionary : sampleDictionary} reading={studyPane.lang} reference={helpPane.lang}
                         readingFontClass={readerFonts[readerFont].className}
                         busy={interaction.explanationLoading} error={interaction.explanationError}
                         definition={interaction.defineData} usage={interaction.explainData}

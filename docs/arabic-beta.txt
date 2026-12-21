@@ -6,10 +6,18 @@ It selects Pilot 06-251 and requires the existing student at
 artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt. Never commit that checkpoint.
 The normal database, Clerk and translation provider settings still apply. Imports save real documents.
 
-Try /preview/arabic without signing in. It uses saved output from an Arabic to English
-translation and local Pilot 06 pass in the real ReaderShell. Hover over أعطتني, select
-New York Express, reverse the reading direction, and try the blur controls.
+Open http://localhost:3117/preview/arabic without signing in. Choose The garden,
+The market or The train. Click a study word, or tap twice on narrow screens.
+Compare ذهب in both market sentences, then reverse the study direction and try
+gold. The garden and market passages use hand-written parallel sentences and
+local Pilot 06 alignments. The train uses saved output from the translation pipeline.
 The sample does not save progress. Live explanations require sign-in.
+
+The local API serves dictionary cards for fixed passages only, preloaded in both
+directions. Signed-in documents use the authenticated preview endpoint. Both use
+the same SQLite file, tags on the non-Arabic side, and word-level ranking. Attached
+prefixes and pronouns can suggest additional keys only with an aligned gloss match.
+No generated glosses were added. The separate contextual Explain path is unchanged.
 
 Use /browse?input=paste for the normal signed-in flow. Paste this example or upload UTF-8 plain text.
 
@@ -33,7 +41,7 @@ saved pages remain readable. No schema migration is needed.
 The token and sentence surfaces operate on normalized paragraphs. source_gap carries exact
 internal whitespace from Arabic source sentences through the alignment request.
 Paragraphs and generated translations use Babeling's regular separators. Saved v5 token IDs
-stay in logical order independently of pane direction. Dedicated Arabic dictionary entries,
+stay in logical order independently of pane direction. The expanded dictionary is local only.
 Arabic speech, catalog editions, PDF and EPUB imports are outside this beta.
 
 Local checks with the Babeling Python environment
@@ -43,3 +51,32 @@ Local checks with the Babeling Python environment
   python -m unittest discover -s services/api/tests -p 'test_arabic_beta.py'
   node --test apps/web/lib/textClusters.test.mjs
   (cd apps/web && node_modules/.bin/tsc --noEmit)
+
+
+Local dictionary artifact
+The git-ignored data/reader-local.sqlite symlink in this worktree points to
+work/arabic-reader/definitions.sqlite. The production hash and bucket are unchanged.
+A clean checkout needs the artifact or a rebuild. Restart the API after changing
+the symlink. The source snapshot is the December 1, 2026 Wikimedia arwiktionary
+pages-articles XML dump, plus the Arabic partitions from the five pinned Kaikki
+archives. See work/arabic-reader/manifest.json for checksums. The Arabic evidence
+line field stores the Wikimedia page ID. For new Arabic definitions of non-Arabic
+words the evidence IDs are local to the new edition, separate from the base build.
+This local extension is for the reader. Do not use its evidence as a replacement
+for the five-language explorer's full history.
+
+Rebuild from the existing verified inputs in a new directory using the repository
+Python paths above. The pilot folder supplies ar.xml.bz2 and input/<edition>/ar.gz
+with partition manifests. The module checks their digests and the base release.
+  base=../babeling/work/gloss-repair/final/definitions.sqlite
+  pilot=../babeling/work/arabic-v3-pilot
+  python -m scripts.lexicon.arabic "$base" "$pilot" work/arabic-next
+  python -m scripts.lexicon.verify_arabic "$base" work/arabic-next
+  python -m unittest scripts.test_lexicon scripts.test_arabic_dictionary
+  ARABIC_TEST_DB="$PWD/work/arabic-next/definitions.sqlite" python -m unittest discover -s services/api/tests -p test_arabic_dictionary.py
+
+The native parser accepts explicit section patterns, simple list definitions
+and supported plural links. Redirects, unresolved templates and other layouts can
+be missed. Review screen/, repairs.json and removed-links.json before wider use.
+The checks verify data integrity, repair replay and example lookups. They do not
+certify sense accuracy on unseen books or complete coverage across languages.
