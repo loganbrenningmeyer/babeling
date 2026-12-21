@@ -4,7 +4,7 @@ This is a display overlay for shared catalog alignments. Keep the original page 
 
 ## Release sequence
 
-Use the API environment from services/api. The target needs the existing reading editions and holds from 012 and 013. Apply migrations/014_catalog_spelling.sql before serving the updated API. The empty table leaves all pages unchanged. Deploy compatible web and API code before activating the overlay.
+Use the API environment from services/api. The target needs the existing reading editions and holds from 012 and 013. Apply migrations/015_catalog_spelling.sql before serving the updated API. The empty table leaves all pages unchanged. Deploy compatible web and API code before activating the overlay.
 
 * With PYTHONPATH=src, BABELING_CATALOG_MIRROR and the published CATALOG_BUCKET_RELEASES set, run python scripts/modern_spelling/verify.py. The mirror check validates the object and pane fingerprints, both directions and all four references on every candidate page.
 * With DATABASE_URL and the same pins set, run python scripts/modern_spelling/publish.py for a transactional rehearsal. It writes the replacement set and rolls it back. The script checks the frozen manifest digest, exact document and page IDs, build and release identity, source hashes, active layouts, exclusions and holds. A changed release requires a fresh candidate.
