@@ -11,6 +11,7 @@ export function useStudyHold() {
     const mobile = window.matchMedia(touchReader);
     let timer: number | undefined;
     let held = false;
+    let ignoreClickUntil = 0;
     let start: Touch | undefined;
 
     function cancel() {
@@ -21,6 +22,7 @@ export function useStudyHold() {
 
     function begin(event: TouchEvent) {
       cancel();
+      ignoreClickUntil = 0;
       if (!mobile.matches || event.touches.length !== 1 || !(event.target instanceof Element)) return;
       const word = event.target.closest<HTMLElement>("[data-study-index]");
       if (!word) return;
@@ -41,22 +43,35 @@ export function useStudyHold() {
     }
 
     function finish(event: TouchEvent) {
-      // Suppress the browser's follow-up tap only after a completed hold.
-      if (held && event.cancelable) event.preventDefault();
+      if (held) {
+        if (event.cancelable) event.preventDefault();
+        ignoreClickUntil = performance.now() + 750;
+      }
       cancel();
     }
 
+    // WebKit can still send a compatibility click on release. A fresh
+    // touch resets the guard immediately, even for a rapid dismissal tap.
+    function suppressReleaseClick(event: MouseEvent) {
+      if (!event.detail || (!held && performance.now() >= ignoreClickUntil)) return;
+      ignoreClickUntil = 0;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    element.addEventListener("click", suppressReleaseClick, true);
     element.addEventListener("touchstart", begin, { passive: true });
     element.addEventListener("touchmove", move, { passive: true });
     element.addEventListener("touchend", finish, { passive: false });
-    element.addEventListener("touchcancel", cancel);
+    element.addEventListener("touchcancel", finish);
     mobile.addEventListener("change", cancel);
     return () => {
       cancel();
+      element.removeEventListener("click", suppressReleaseClick, true);
       element.removeEventListener("touchstart", begin);
       element.removeEventListener("touchmove", move);
       element.removeEventListener("touchend", finish);
-      element.removeEventListener("touchcancel", cancel);
+      element.removeEventListener("touchcancel", finish);
       mobile.removeEventListener("change", cancel);
     };
   }, []);
