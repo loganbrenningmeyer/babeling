@@ -8,6 +8,8 @@
   gap: 0.4rem;
   overflow-wrap: anywhere;
 }
+:global([data-annotation]) .card,
+:global([data-pdf-definition]) .card { margin-top: 0; }
 .card :global(.prose) {
   font-size: inherit;
 }

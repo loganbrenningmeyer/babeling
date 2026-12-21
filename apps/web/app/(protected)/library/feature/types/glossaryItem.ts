@@ -7,6 +7,9 @@ import {
 } from "@/app/(protected)/documents/feature/types/glossaryItem";
 
 export type LibraryGlossaryItem = {
+  blankChoices?: string[] | null;
+  reviewChoices?: string[] | null;
+  reviewPending?: boolean;
   meaningId?: string;
   glossaryItemId: number;
   documentTitle: string;
@@ -25,6 +28,9 @@ export type LibraryGlossaryItemsResponse = {
 };
 
 export type LibraryGlossaryItemDTO = {
+  blank_choices?: string[] | null;
+  review_choices?: string[] | null;
+  review_pending?: boolean;
   meaning_id?: string;
   glossary_item_id: number;
   document_title: string;
@@ -44,7 +50,14 @@ export type LibraryGlossaryItemsResponseDTO = {
 export function fromLibraryGlossaryItemDTO(
   dto: LibraryGlossaryItemDTO
 ): LibraryGlossaryItem {
+  if (!Number.isSafeInteger(dto.glossary_item_id) || typeof dto.definition.form !== "string" ||
+      typeof dto.definition.gloss !== "string" || !Array.isArray(dto.usage.examples)) {
+    throw new Error("Invalid vocabulary item");
+  }
   return {
+    blankChoices: dto.blank_choices,
+    reviewChoices: dto.review_choices,
+    reviewPending: dto.review_pending,
     meaningId: dto.meaning_id,
     glossaryItemId: dto.glossary_item_id,
     documentTitle: dto.document_title,

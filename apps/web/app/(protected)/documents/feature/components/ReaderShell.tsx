@@ -2,6 +2,9 @@
 
 import { useAuth } from "@clerk/nextjs";
 import { useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useBabelingApp } from "@/app/hooks/useBabelingApp";
+import app from "./Reader/AppReader.module.css";
+import { AppPageTurns, usePageSwipe } from "./Reader/AppPageTurns";
 import { PageTurns } from "@/app/components/PageTurns";
 import { ChevronDown, LoaderCircle, Volume2, VolumeOff, Opacity, ScanText, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose } from "lucide-react";
 
@@ -53,6 +56,7 @@ type ReaderShellProps = {
   tgtLang: string;
   langLabels: LangLabels;
   isSwapped: boolean;
+  maximized?: boolean;
   expandedPane: ReaderPane | null;
   setExpandedPane: (pane: ReaderPane | null) => void;
   onSwapSides: () => void;
@@ -110,6 +114,7 @@ type ReaderShellProps = {
     explainData: ExplainEntry | null;
     defineData: DefineEntry | null;
     isBookmarked: boolean | null;
+    retryBookmark?: () => void;
     onBookmarkTarget?: (index: number | null) => void;
     onToggleBookmark: () => void;
   };
@@ -124,6 +129,7 @@ export function ReaderShell({
   tgtLang,
   langLabels,
   isSwapped,
+  maximized,
   expandedPane,
   setExpandedPane,
   onSwapSides,
@@ -158,7 +164,6 @@ export function ReaderShell({
   const translatedPane = { lang: tgtLang, label: langLabels[toUiLang(tgtLang)], colors: tgtLangColors };
   const studyPane = isSwapped ? originalPane : translatedPane;
   const helpPane = isSwapped ? translatedPane : originalPane;
-  const annotateTgtLang = studyPane.lang;
   const dictionary = useDictionaryPage(
     !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
     isSwapped, studyPane.lang, helpPane.lang, nextAlignment
@@ -177,9 +182,12 @@ export function ReaderShell({
   const pdf = useContext(PdfContext);
   const [mobileFocus, setMobileFocus] = useState<ReaderPane | null>(pdf || currentPage?.pdfLayoutId ? "study" : null);
   const focusedPane = mobileReader ? mobileFocus : expandedPane;
-  const listenPane = focusedPane ?? "study";
-  const spokenPane = listenPane === "help" ? helpPane : studyPane;
-  const blurHelp = sourceBlurEnabled && focusedPane !== "help";
+  const native = useBabelingApp();
+  // Keep touch controls anchored even when playback moves to the reference text.
+  const fixedControls = mobileReader || native;
+  const listenSlot = fixedControls ? "study" : focusedPane ?? "study";
+  const canBlur = focusedPane === null;
+  const blurHelp = sourceBlurEnabled && canBlur;
   const readerRef = useRef<HTMLDivElement>(null);
   const [listenEnabled, setListenEnabled] = useState(false);
   const scrollAnchor = useRef<{ scroller: HTMLElement; row: HTMLElement; offset: number } | null>(null);
@@ -259,11 +267,18 @@ export function ReaderShell({
       return "sentence";
     }
   });
+  const [spokenParagraph, setSpokenParagraph] = useState<number | null>(null);
   const player = usePronunciation();
   const { play, stop, loading: audioLoading, error: audioError } = player;
+  // Definition clips use compound keys. Only Listen uses a language as its key.
+  const speakingLanguage = player.activeKey === srcLang || player.activeKey === tgtLang ? player.activeKey : null;
+  const listenTarget = focusedPane === "help" ? helpPane : studyPane;
   useEffect(() => {
     stop();
-  }, [documentId, currentPage?.id, annotateTgtLang, focusedPane, loading, stop]);
+  }, [documentId, currentPage?.id, srcLang, tgtLang, stop]);
+  useEffect(() => {
+    if (focusedPane && speakingLanguage && speakingLanguage !== listenTarget.lang) stop();
+  }, [focusedPane, speakingLanguage, listenTarget.lang, stop]);
 
   useEffect(() => {
     if (guest || loading || !session || !documentId || !currentPage) return;
@@ -273,7 +288,7 @@ export function ReaderShell({
     const action = intent.action;
     if ("swapped" in action && action.swapped !== isSwapped) return;
     const frame = requestAnimationFrame(() => {
-      sessionStorage.removeItem(intentKey);
+      try { sessionStorage.removeItem(intentKey); } catch { /* The URL also clears the intent. */ }
       url.searchParams.delete("resume");
       window.history.replaceState(window.history.state, "", url);
       if (action.kind === "definition") {
@@ -282,14 +297,14 @@ export function ReaderShell({
         word?.click();
       } else if (action.kind === "pronunciation") {
         setListenEnabled(true);
-        void play(action.text, action.language);
+        setSpokenParagraph(null);
+        void play(action.text, action.language, undefined, action.language);
       }
     });
     return () => cancelAnimationFrame(frame);
   }, [guest, loading, session, documentId, currentPage, tgtLang, isSwapped, play]);
 
   function changeListenScope(scope: BlurMode) {
-    if (listenEnabled) stop();
     setListenScope(scope);
     if (!isSignedIn) return;
     try {
@@ -303,7 +318,7 @@ export function ReaderShell({
     // WebKit can shift the scroller when Listen replaces the visible word nodes.
     rememberPassage();
     setListenEnabled(enabled);
-    if (!enabled || player.activeKey !== null) stop();
+    if (!enabled) stop();
     if (enabled) interaction.onPopoverOpenChange(false);
   }
 
@@ -357,13 +372,15 @@ export function ReaderShell({
     const closed = expandedPane !== null;
     const { showStudy, hideStudy, showReference, hideReference } = msgs.general;
     const label = side === "study" ? (closed ? showStudy : hideStudy) : (closed ? showReference : hideReference);
+    const pane = side === "study" ? studyPane : helpPane;
     const Icon = closed ? paneIcons[side].open : paneIcons[side].close;
     return (
       <button data-edge={side}
-        type="button" title={label} aria-label={label} aria-expanded={!closed}
+        type="button" title={label} aria-label={native ? `${label} · ${pane.label}` : label} aria-expanded={!closed}
         className={`${layout.paneButton} ${layout.underlineControl} absolute hidden size-8 cursor-pointer place-items-center text-muted-foreground md:grid`}
         onClick={() => changeExpandedPane(closed ? null : side === "study" ? "help" : "study")}>
         <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.5} />
+        {native && <ChevronDown aria-hidden="true" className={`${app.edgeCaret} ${layout.disclosureChevron} ${pane.colors.text}`} size={18} strokeWidth={2.5} />}
       </button>
     );
   }
@@ -375,7 +392,7 @@ export function ReaderShell({
     const { showStudy, hideStudy, showReference, hideReference } = msgs.general;
     const action = side === "study" ? (visible ? hideStudy : showStudy) : (visible ? hideReference : showReference);
     return (
-      <div className={layout.tagSlot} data-pane={side} inert={expandedPane !== null && expandedPane !== side}>
+      <div className={layout.tagSlot} data-pane={side} inert={!fixedControls && expandedPane !== null && expandedPane !== side}>
         {srcLangReady ? (
           <span className={`hidden truncate md:inline ${tagClassName}`}>
             {pane.label}
@@ -392,28 +409,29 @@ export function ReaderShell({
             onClick={() => toggleMobilePane(side)}
             className={`hidden min-w-0 cursor-pointer items-center gap-1 focus-visible:outline-2 focus-visible:outline-ring max-md:inline-flex pointer-events-auto ${side === "study" ? "flex-row-reverse" : ""} ${tagClassName}`}
           >
-            <span className="truncate">{pane.label}</span>
+            <span className={native ? app.languageName : "truncate"}>{pane.label}</span>
+            {native && <span aria-hidden="true" className={app.languageCode}>{pane.lang}</span>}
             <ChevronDown aria-hidden="true" className={`${layout.disclosureChevron} size-3.5 shrink-0`} />
           </button>
         )}
-        {side === "help" && focusedPane === null && (
+        {side === "help" && (fixedControls || canBlur) && (
           <ScopeControl
             mirrorOnMobile
             scopes={blurScopes}
-            icon={sourceBlurEnabled ? <Opacity className="size-4" /> : <ScanText className="size-4" />}
-            enabled={sourceBlurEnabled}
+            icon={blurHelp ? <Opacity className="size-4" /> : <ScanText className="size-4" />}
+            enabled={blurHelp} disabled={!canBlur}
             toggleLabel={msgs.footer.blur} settingsLabel={msgs.footer.blurSettingsLabel}
             toggleTitle={msgs.footer.blurInstruction} heading={msgs.footer.blurHeading} scope={blurMode} labels={msgs.blurModeToggle}
             onToggle={() => onSourceBlurEnabledChange(!sourceBlurEnabled)}
             onScopeChange={onBlurModeChange}
           />
         )}
-        {side === listenPane && (
+        {side === listenSlot && (
           <ScopeControl
             scopes={blurScopes}
             icon={listenEnabled && audioLoading ? <LoaderCircle className="size-4 motion-safe:animate-spin" /> : <ListenIcon className="size-4" />}
             enabled={listenEnabled} disabled={!session || loading}
-            toggleLabel={msgs.listen.toggle} toggleTitle={msgs.listen.instruction} settingsLabel={msgs.listen.settings}
+            toggleLabel={msgs.listen.toggle} toggleTitle={`${msgs.listen.instruction} · ${listenTarget.label}`} settingsLabel={msgs.listen.settings}
             heading={msgs.listen.heading} scope={listenScope} labels={msgs.blurModeToggle}
             onToggle={() => enableListen(!listenEnabled)} onScopeChange={changeListenScope}
           >
@@ -428,6 +446,13 @@ export function ReaderShell({
 
   const pageNumber = pageCount > 0 ? pageIndex + 1 : 0;
   const pageLabel = msgs.general.page;
+  const swipe = usePageSwipe({ pageNumber, pageCount, onPrevPage, onNextPage });
+
+  const inlineNavigation = native && maximized && !pdf?.positioned;
+  const appNavigation = (
+    <AppPageTurns compact={inlineNavigation} key={pageNumber} pageNumber={pageNumber} pageCount={pageCount}
+      onPrevPage={onPrevPage} onNextPage={onNextPage} onSelectPage={onSelectPage} />
+  );
 
   const reader = (
     <div ref={readerRef} data-expanded={expandedPane ?? undefined} data-pdf-layout={pdf?.positioned || undefined} className={`${layout.readerFrame} h-full flex flex-col overflow-hidden`}>
@@ -439,7 +464,7 @@ export function ReaderShell({
           {/* -------------------------
            * Source / Study Language Headers
            * ------------------------- */}
-          <div className={`${layout.row} ${layout.header} bg-background relative shrink-0 py-2 text-[16px] font-medium font-sans leading-none text-foreground/90`}>
+          <div className={`${native ? app.languages : ""} ${layout.row} ${layout.header} bg-background relative shrink-0 py-2 text-[16px] font-medium font-sans leading-none text-foreground/90`}>
             {paneButton("study")}
             {renderTag("study")}
             {swapButton}
@@ -455,13 +480,15 @@ export function ReaderShell({
           {/* -------------------------
            * [Source] | [Target] ParagraphGrid
            * ------------------------- */}
-          <div className="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
+          <div {...((native || mobileReader) && !pdf?.positioned && !loading && !interaction.popoverOpen ? swipe : {})}
+            className="relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
             <div className="min-h-0 flex-1">
               <PassageReveal key={`${pageIndex}|${tgtLang}`}
                 loading={loading} checkingSaved={checkingSaved}
                 pageLabel={msgs.general.loadingPage} loadingLabel={loadingStage && msgs.footer[loadingStage]}>
                 {!loading && (
                   <ParagraphGrid
+                    pageFooter={inlineNavigation && pageCount > 1 ? appNavigation : undefined}
                     hiddenRows={currentPage?.hiddenRows}
                     keyboardStudyWords={!!pdf}
                     className="text-[length:var(--reader-type-size,1.25rem)] leading-[1.65]"
@@ -496,7 +523,7 @@ export function ReaderShell({
                     annotation={interaction.popoverOpen && session && interaction.selectedIndex !== null && (
                       interaction.onExplain ? <DictionaryCard key={interaction.selectedIndex}
                         alignment={session.alignment} swapped={isSwapped} index={interaction.selectedIndex}
-                        entries={dictionary} reading={studyPane.lang} reference={helpPane.lang}
+                        entries={dictionary.entries} retryDictionary={dictionary.retry} retryBookmark={interaction.retryBookmark} reading={studyPane.lang} reference={helpPane.lang}
                         readingFontClass={readerFonts[readerFont].className}
                         busy={interaction.explanationLoading} error={interaction.explanationError}
                         definition={interaction.defineData} usage={interaction.explainData}
@@ -518,10 +545,16 @@ export function ReaderShell({
                     )}
                     selectedIndex={interaction.selectedIndex}
                     selectedSourceIndices={interaction.selectedSourceIndices}
+                    speakingReferenceParagraph={speakingLanguage === helpPane.lang ? spokenParagraph : null}
                     listenScope={listenEnabled ? listenScope : null}
-                    onListen={(text, observe) => {
-                      if (guest) guest.request({kind: "pronunciation", text, language: spokenPane.lang, swapped: isSwapped});
-                      else void play(text, spokenPane.lang, observe);
+                    onListen={(text, observe, side, paragraph) => {
+                      const language = side === "study" ? studyPane.lang : helpPane.lang;
+                      if (guest) {
+                        guest.request({kind: "pronunciation", text, language, swapped: isSwapped});
+                        return;
+                      }
+                      setSpokenParagraph(paragraph);
+                      void play(text, language, observe, language);
                     }}
                     expandedPane={focusedPane}
                   />
@@ -531,7 +564,7 @@ export function ReaderShell({
 
           </div>
           <div role="status" aria-atomic="true" className="pointer-events-none absolute bottom-3 right-3 z-20">
-            {audioError && listenEnabled && (
+            {audioError && (
               <p className="rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-sm">{audioError === "busy" ? msgs.listen.busy : msgs.listen.error}</p>
             )}
           </div>
@@ -540,11 +573,15 @@ export function ReaderShell({
         {/* -------------------------
          * Footer
          * ------------------------- */}
-        <footer className={`${layout.footer} flex shrink-0 justify-center border-t py-1 text-sm md:py-2`}>
-          <PageTurns pageNumber={pageNumber} pageCount={pageCount} pageLabel={pageLabel}
-            prevLabel={msgs.helpPopover.pageNav.prevPage} nextLabel={msgs.helpPopover.pageNav.nextPage}
-            onPrevPage={onPrevPage} onNextPage={onNextPage} onSelectPage={page => onSelectPage(page - 1)} shortcuts />
-        </footer>
+        {native ? (
+          !inlineNavigation && appNavigation
+        ) : (
+          <footer className={`${layout.footer} flex shrink-0 justify-center border-t py-1 text-sm md:py-2`}>
+            <PageTurns pageNumber={pageNumber} pageCount={pageCount} pageLabel={pageLabel}
+              prevLabel={msgs.helpPopover.pageNav.prevPage} nextLabel={msgs.helpPopover.pageNav.nextPage}
+              onPrevPage={onPrevPage} onNextPage={onNextPage} onSelectPage={page => onSelectPage(page - 1)} shortcuts />
+          </footer>
+        )}
       </TextSurface>
 
 

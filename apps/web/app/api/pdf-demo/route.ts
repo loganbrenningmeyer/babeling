@@ -1,17 +1,20 @@
+import { handleRoute, upstream } from "@/lib/route-errors";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getApiBaseUrl } from "@/lib/server-api";
 
 const ownerCookie = "babeling-pdf-demo-owner";
 
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const base = getApiBaseUrl();
   if ("error" in base) return base.error;
   const owner =
     (await cookies()).get(ownerCookie)?.value ?? crypto.randomUUID();
-  const res = await fetch(new URL("/pdf-demo/documents", base.API_BASE_URL), {
+  const form = await req.formData().catch(() => null);
+  if (!form) return new Response(null, { status: 400 });
+  const res = await upstream(new URL("/pdf-demo/documents", base.API_BASE_URL), {
     method: "POST",
-    body: await req.formData(),
+    body: form,
     headers: { "x-demo-owner": owner },
     signal: req.signal,
   });
@@ -33,7 +36,7 @@ export async function POST(req: Request) {
   return response;
 }
 
-export async function GET(req: Request) {
+async function getHandler(req: Request) {
   const base = getApiBaseUrl();
   if ("error" in base) return base.error;
   const owner = (await cookies()).get(ownerCookie)?.value;
@@ -50,7 +53,7 @@ export async function GET(req: Request) {
       { detail: "This saved page is unavailable." },
       { status: 404 }
     );
-  const res = await fetch(
+  const res = await upstream(
     new URL(`/pdf-demo/documents/${key}/pages/${page}`, base.API_BASE_URL),
     {
       headers: { "x-demo-owner": owner },
@@ -66,3 +69,6 @@ export async function GET(req: Request) {
     },
   });
 }
+
+export const POST = handleRoute(postHandler);
+export const GET = handleRoute(getHandler);

@@ -1,0 +1,9 @@
+{
+  "appId": "com.babeling.reader.dev",
+  "appName": "Babeling",
+  "webDir": "www",
+  "server": { "errorPath": "index.html" },
+  "appendUserAgent": "BabelingApp/2",
+  "ios": { "contentInset": "always", "preferredContentMode": "mobile" },
+  "loggingBehavior": "none"
+}

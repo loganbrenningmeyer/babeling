@@ -1,5 +1,5 @@
 import json
-import logging
+from api.errors import safe_error
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
@@ -26,7 +26,6 @@ from api.routes.read_progress import save_read_progress
 from api.schemas.read_progress import SaveReadProgressRequest
 from api.schemas.translate import TranslateResponse
 from api.services.personal_translations import progress_for_page, generate_page, generate_page_steps
-from api.services.translation_pipeline import TranslationFailedError
 from api.services.catalog_pairs import saved_pair
 from api.services.catalog_spelling import reading_alignment
 from api.services.catalog_payloads import catalog_alignment
@@ -96,12 +95,8 @@ def _stream_page_refresh(progress_id, page_id, edition, src_lang, tgt_lang):
                     saved = PageTranslationResponse(page_translation=_personal_response(step, src_lang, tgt_lang))
                     yield saved.model_dump_json() + "\n"
                     return
-    except TranslationFailedError as exc:
-        yield json.dumps({"error": str(exc)}) + "\n"
-        return
-    except Exception:
-        logging.getLogger(__name__).exception("Failed to retranslate reader page %s", page_id)
-    yield '{"error":"Page refresh failed"}\n'
+    except Exception as exc:
+        yield json.dumps(safe_error("page_refresh", exc)) + "\n"
 
 
 @router.put("", response_model=PageTranslationResponse)
@@ -254,11 +249,11 @@ def save_page_translation(
         else:
             return PageTranslationResponse(page_translation=_serialize_page_translation(db, row, catalog_alignment(db, row)))
 
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to save page translation: {str(e)}",
+            detail="Failed to save page translation",
         )
 
     

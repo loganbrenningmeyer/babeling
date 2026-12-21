@@ -1,12 +1,17 @@
-import { getBackendToken } from "@/lib/server-api";
-export async function POST(req: Request) {
+import { handleRoute, upstream, requestBody } from "@/lib/route-errors";
+import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
+
+async function postHandler(req: Request) {
   const auth = await getBackendToken();
   if ("error" in auth) return auth.error;
-  const req_data = await req.json();
+  const req_data = await requestBody(req);
 
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+  const base = getApiBaseUrl();
+  if ("error" in base) return base.error;
+  const { API_BASE_URL } = base;
 
-  const res = await fetch(`${API_BASE_URL}/annotate`, {
+  const res = await upstream(`${API_BASE_URL}/annotate`, {
+    signal: req.signal,
     method: "POST",
     headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json", Accept: req.headers.get("accept") ?? "application/json" },
     body: JSON.stringify(req_data),
@@ -21,3 +26,5 @@ export async function POST(req: Request) {
     },
   });
 }
+
+export const POST = handleRoute(postHandler);

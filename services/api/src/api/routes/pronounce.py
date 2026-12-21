@@ -61,17 +61,27 @@ def pause_cut(samples: np.ndarray, rate: int, marked_start: float) -> int | None
     return cuts[0] if len(cuts) == 1 else None
 
 
-def trim_word_tail(samples: np.ndarray, rate: int) -> np.ndarray:
-    # Cut halfway into a sustained 120 ms quiet gap after the last strong frame.
+def trim_word_tail(samples: np.ndarray, rate: int, last_start: float = 0) -> np.ndarray:
+    """Leave 60 ms of release after speech. Never cut before the last marked word."""
     step = rate // 100
     energy = frame_energy(samples, step)
-    strong = np.flatnonzero(energy > 10 ** (-32 / 10))
-    if strong.size:
-        quiet_frames = 0
-        for i in range(strong[-1] + 1, len(energy)):
-            quiet_frames = quiet_frames + 1 if energy[i] < 10 ** (-52 / 10) else 0
-            if quiet_frames == 12:
-                return samples[:(i + 1 - 6) * step]
+    first = max(0, int(last_start * rate / step))
+    strong = np.flatnonzero(energy[first:] > 10 ** (-32 / 10)) + first
+    if not strong.size:
+        return samples
+
+    quiet = np.r_[False, energy < 10 ** (-52 / 10), False]
+    starts = np.flatnonzero(~quiet[:-1] & quiet[1:])
+    ends = np.flatnonzero(quiet[:-1] & ~quiet[1:])
+    for start, end in zip(starts, ends):
+        if start > strong[-1] and end - start >= 12:
+            return samples[:(start + 6) * step]
+        # A detached breath can itself exceed the strong-frame threshold.
+        # Require speech before the gap and a short, much quieter burst after it.
+        if (end - start >= 25 and strong.size >= 5 and start > strong[4]
+                and 0 <= strong[-1] - end < 30
+                and energy[end:].max() < energy[first:start].max() / 10):
+            return samples[:(start + 6) * step]
     return samples
 
 
@@ -95,7 +105,8 @@ def extract_word(data: dict, prefix: str, word: str):
         cut = pause_cut(samples, rate, start)
         if cut is None:
             return None
-        samples = trim_word_tail(samples[cut:], rate)
+        samples = samples[cut:]
+    samples = trim_word_tail(samples, rate)
     if not samples.size:
         raise ValueError("Empty target interval")
     duration = len(samples) / rate
@@ -108,6 +119,34 @@ def extract_word(data: dict, prefix: str, word: str):
     if not clip:
         raise ValueError("Empty target clip")
     return clip, [{"word": word, "start": 0.0, "end": duration}]
+
+
+def trim_expression(audio: bytes, timings: list[dict], text: str):
+    # Skip incomplete marks: the gap before an unmarked word is not a tail.
+    if not timings or len(timings) < len(text.split()) or len(text) > 200:
+        return audio, timings
+    rate = 24_000
+    command = ["ffmpeg", "-nostdin", "-v", "error", "-f", "mp3", "-i", "pipe:0"]
+    try:
+        pcm = subprocess.run(
+            [*command, "-ac", "1", "-ar", str(rate), "-f", "s16le", "pipe:1"],
+            input=audio, capture_output=True, check=True, timeout=5,
+        ).stdout
+        samples = np.frombuffer(pcm, dtype="<i2")
+        trimmed = trim_word_tail(samples, rate, timings[-1]["start"])
+        if len(trimmed) == len(samples):
+            return audio, timings
+        duration = len(trimmed) / rate
+        # Copy whole MP3 frames so the original speech isn't encoded twice.
+        clip = subprocess.run(
+            [*command, "-t", str(duration), "-c:a", "copy", "-f", "mp3", "pipe:1"],
+            input=audio, capture_output=True, check=True, timeout=5,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return audio, timings
+    if not clip:
+        return audio, timings
+    return clip, [{**mark, "end": min(mark["end"], duration)} for mark in timings]
 
 
 def read_speech(response: requests.Response):
@@ -165,7 +204,7 @@ def pronounce(req: PronounceRequest):
     locale, voice_id = SPEECHIFY_VOICES[req.tgt_lang]
     payload = {
         "input": req.text,
-        "model": "simba-3.5",
+        "model": "simba-3.0",
         "language": locale,
         "voice_id": voice_id,
         "output_format": "mp3_24000_64",
@@ -186,6 +225,8 @@ def pronounce(req: PronounceRequest):
             # No unique prefix/word boundary. Synthesize the isolated word once.
             result = request_audio(url, {**payload, "input": f"{word}."}, word, "")
         audio, timings = result
+        if req.headword and not word:
+            audio, timings = trim_expression(audio, timings, req.text)
     except requests.Timeout as exc:
         raise HTTPException(504, "Speechify timed out.") from exc
     except (requests.RequestException, ValueError, KeyError, TypeError, EOFError, wave.Error, subprocess.SubprocessError, OSError) as exc:

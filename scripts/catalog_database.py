@@ -8,6 +8,8 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.dialects.postgresql import insert
 
 from api.database.db import SessionLocal
+from api.database.models.catalog import has_catalog_form
+from catalog_labels import read_labels
 from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, CatalogLanguagePair, Document, DocumentImage, DocumentPage, DocumentPageBlock,
     DocumentSection, PageTranslation, UserDocuments,
@@ -237,6 +239,20 @@ def publish(db, out, filename, user_id=None, *, edition_revision=None):
     return {lang: doc_id for lang, (doc_id, _) in documents.items()}
 
 
+def upsert_catalog_book(db, book_id, metadata):
+    insert_only = {}
+    if has_catalog_form(db):
+        # Older launch files still carry the original, mixed-purpose tags.
+        labels = read_labels()["works"].get(book_id)
+        if labels is None:
+            raise ValueError(f"Add reviewed catalog labels for {book_id} before publishing")
+        # A subsequent import must never replace the first source tags.
+        insert_only["original_genres"] = metadata["genres"]
+        metadata = {**metadata, **labels}
+    db.execute(insert(CatalogBook).values(book_id=book_id, **metadata, **insert_only)
+               .on_conflict_do_update(index_elements=["book_id"], set_=metadata))
+
+
 def import_catalog(out, filename, user_id=None, catalog_entry=None, *, edition_revision=None):
     with SessionLocal.begin() as db:
         if catalog_entry is None:
@@ -257,8 +273,7 @@ def import_catalog(out, filename, user_id=None, catalog_entry=None, *, edition_r
                         original_lang=manifest["source"], genres=catalog_entry["genres"],
                         cover_path=catalog_entry.get("cover_path"), source_url=catalog_entry.get("edition"),
                         build_signature=manifest["signature"])
-        db.execute(insert(CatalogBook).values(book_id=book_id, **metadata)
-                   .on_conflict_do_update(index_elements=["book_id"], set_=metadata))
+        upsert_catalog_book(db, book_id, metadata)
 
         # Replace only this title's catalog pointers. Old reader documents and progress can survive a rebuild.
         db.execute(delete(CatalogLanguagePair).where(CatalogLanguagePair.book_id == book_id))

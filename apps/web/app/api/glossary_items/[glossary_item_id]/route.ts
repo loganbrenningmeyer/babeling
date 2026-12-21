@@ -1,3 +1,4 @@
+import { handleRoute, upstream } from "@/lib/route-errors";
 import { NextResponse } from "next/server";
 import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 
@@ -6,7 +7,7 @@ import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 // GET: /api/glossary_items/[glossary_item_id]
 // -- Load saved glossary item
 // -------------------------
-export async function GET(
+async function getHandler(
   _req: Request,
   { params }: { params: Promise<{ glossary_item_id: string }> },
 ) {
@@ -27,7 +28,7 @@ export async function GET(
   // -------------------------
   const { glossary_item_id } = await params;
 
-  const res = await fetch(`${API_BASE_URL}/glossary_items/${glossary_item_id}`, {
+  const res = await upstream(`${API_BASE_URL}/glossary_items/${glossary_item_id}`, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
@@ -41,7 +42,7 @@ export async function GET(
 // -------------------------
 // DELETE: /api/glossary_items/[glossary_item_id]
 // -------------------------
-export async function DELETE(
+async function deleteHandler(
   _req: Request,
   { params }: { params: Promise<{ glossary_item_id: string }> },
 ) {
@@ -63,7 +64,7 @@ export async function DELETE(
   // The backend uses the reader's identity to scope bookmark removal.
   const { glossary_item_id } = await params;
 
-  const res = await fetch(`${API_BASE_URL}/glossary_items/${glossary_item_id}`, {
+  const res = await upstream(`${API_BASE_URL}/glossary_items/${glossary_item_id}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
@@ -72,3 +73,6 @@ export async function DELETE(
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }
+
+export const GET = handleRoute(getHandler);
+export const DELETE = handleRoute(deleteHandler);

@@ -130,11 +130,11 @@ def save_read_progress(
         db.commit()
         db.refresh(row)
 
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to save read progress: {str(e)}",
+            detail="Failed to save read progress",
         )
     
     return SaveReadProgressResponse(

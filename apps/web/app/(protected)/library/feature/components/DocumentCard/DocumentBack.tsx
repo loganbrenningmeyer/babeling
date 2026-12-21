@@ -28,11 +28,13 @@ export function DocumentBack({
   translations,
   loading,
   error,
+  retry,
 }: {
   document: LibraryDocument,
   translations: LibraryTranslation[],
   loading: boolean,
   error: string | null,
+  retry: () => void,
 }) {
   const m = useMessages();
   const availableLanguages = TRANSLATION_LANGS.filter((lang) =>
@@ -134,7 +136,8 @@ export function DocumentBack({
             )}
           </div>
 
-          {error ? <p role="alert">{m.library.translationsLoadFailed}</p> : sortedTranslations.length === 0 && (
+          {error ? <p role="alert">{m.library.translationsLoadFailed}{" "}
+            <button type="button" className="underline" onClick={e => { e.stopPropagation(); retry(); }}>{m.reader.footer.retry}</button></p> : sortedTranslations.length === 0 && (
             <p>{loading ? m.library.loading : m.library.noTranslationsYet}</p>
           )}
 

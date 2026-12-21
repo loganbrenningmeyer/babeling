@@ -15,7 +15,8 @@ export default clerkMiddleware(async (auth, req) => {
 
     if (!userId) {
       // Send the full destination to the sign-up modal so it can resume the request.
-      const redirectUrl = new URL("/", req.url);
+      const redirectUrl = new URL("/", process.env.BABELING_LOCAL_PROD_AUTH === "1"
+        ? "https://local.babeling.app" : req.url);
       const requestedPath = `${req.nextUrl.pathname}${req.nextUrl.search}`;
 
       redirectUrl.searchParams.set("auth", "sign-up");

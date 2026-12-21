@@ -1,3 +1,4 @@
+import { handleRoute, requestBody, upstream } from "@/lib/route-errors";
 import { getApiBaseUrl, getBackendToken } from "@/lib/server-api";
 
 async function updateLibraryDocument(
@@ -14,11 +15,12 @@ async function updateLibraryDocument(
     return Response.json({ error: "Invalid document ID" }, { status: 400 });
   }
   // Rename sends a patch body. Removing the library link uses only the document ID.
-  return fetch(`${api.API_BASE_URL}/library/documents/${document_id}`, {
+  return upstream(`${api.API_BASE_URL}/library/documents/${document_id}`, {
     method: request.method,
     headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json" },
-    body: request.method === "PATCH" ? await request.text() : undefined,
+    body: request.method === "PATCH" ? JSON.stringify(await requestBody(request)) : undefined,
   });
 }
 
-export { updateLibraryDocument as DELETE, updateLibraryDocument as PATCH };
+export const DELETE = handleRoute(updateLibraryDocument);
+export const PATCH = handleRoute(updateLibraryDocument);

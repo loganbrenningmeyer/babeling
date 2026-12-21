@@ -100,7 +100,7 @@ export default function PreferencesPage() {
   }
 
   return (
-    <div className={`${layout.pageGutter} min-h-screen pb-12 font-sans`}>
+    <div data-preferences="" className={`${layout.pageGutter} min-h-screen pb-12 font-sans`}>
       <div className={layout.pageContent}>
         <header className={layout.masthead}><h1 className="type-page-title">{m.nav.preferences}</h1></header>
         <PreferenceSection title={p.languageDefaultsTitle}>

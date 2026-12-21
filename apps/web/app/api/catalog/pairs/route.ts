@@ -1,10 +1,10 @@
+import { handleRoute, upstream } from "@/lib/route-errors";
 import { getApiBaseUrl } from "@/lib/server-api";
 
-export async function GET() {
+async function getHandler() {
   const base = getApiBaseUrl();
   if ("error" in base) return base.error;
-  const response = await fetch(base.API_BASE_URL.replace(/\/$/, "") + "/catalog", { cache: "no-store" });
-  if (!response.ok) return Response.json({ error: "Could not load the published language pairs" }, { status: response.status });
+  const response = await upstream(base.API_BASE_URL.replace(/\/$/, "") + "/catalog", { cache: "no-store" });
 
   const books: { id: string; editions: Record<string, { references: string[] }> }[] = await response.json();
   return Response.json(Object.fromEntries(books.map(book => [
@@ -14,3 +14,5 @@ export async function GET() {
     ),
   ])));
 }
+
+export const GET = handleRoute(getHandler);

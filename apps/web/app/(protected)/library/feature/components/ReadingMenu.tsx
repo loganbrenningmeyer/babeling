@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "../../../Collections.module.css";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronDown, LoaderCircle, Plus } from "lucide-react";
 import { useCallback, useId, useRef, useState } from "react";
@@ -112,7 +113,7 @@ export function ReadingMenu({ title, current, saved, available, cover, loading, 
   }
 
   const anchorClass = cover
-    ? "pointer-events-none absolute inset-x-0 top-full z-20 mt-[10px] h-5"
+    ? cn(styles.pair, "pointer-events-none absolute inset-x-0 top-full z-20 mt-[10px] h-5")
     : "inline-flex items-center";
   const tagClass = cn(cover ? caption.languageTag : "relative", "inline-flex items-center gap-[2px] font-mono text-[11px] leading-none");
   const codes = <>

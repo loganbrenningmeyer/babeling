@@ -5,7 +5,8 @@ import { loadDictionaryPage } from "../app/(protected)/documents/feature/lib/dic
 import { PageSession } from "../app/(protected)/documents/feature/lib/pageSession";
 
 function example() {
-  const block = word => ({ words: [word], spaces: [""], sentIds: [0] });
+  const block = word => ({ words: [word], spaces: [""], sentIds: [0], parIds: [0],
+    sentToParIds: {0:0}, sentToWordIds: {0:[0]}, parToSentIds: {0:[0]}, parToWordIds: {0:[0]} });
   return { src: block("bonjour"), tgt: block("hello"), align: { srcToTgt: {0:[0]}, tgtToSrc: {0:[0]} } };
 }
 

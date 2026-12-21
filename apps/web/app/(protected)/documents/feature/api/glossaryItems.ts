@@ -1,3 +1,4 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import {
   GlossaryItemSaveRequest,
   GlossaryItemSaveRequestDTO,
@@ -25,7 +26,7 @@ import {
 export async function saveGlossaryItem(args: GlossaryItemSaveRequest): Promise<GlossaryItemSaveResponse> {
   const body: GlossaryItemSaveRequestDTO = toGlossaryItemSaveRequestDTO(args);
 
-  const res = await fetch("/api/glossary_items", {
+  const res = await timedFetch("/api/glossary_items", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -33,11 +34,11 @@ export async function saveGlossaryItem(args: GlossaryItemSaveRequest): Promise<G
   });
 
   if (!res.ok) {
-    const msg = await res.text().catch(() => "");
-    throw new Error(msg || "Failed to save glossary item");
+    throw new Error("Failed to save glossary item");
   }
 
   const data = (await res.json()) as GlossaryItemSaveResponseDTO;
+  if (!Number.isSafeInteger(data?.glossary_item_id)) throw new Error("Bookmark not confirmed");
   return fromGlossaryItemSaveResponseDTO(data);
 }
 
@@ -48,14 +49,13 @@ export async function saveGlossaryItem(args: GlossaryItemSaveRequest): Promise<G
  * -- Load glossary_item data from database
  **************************/
 export async function loadGlossaryItem(glossary_item_id: number): Promise<GlossaryItemLoadResponse> {
-  const res = await fetch(`/api/glossary_items/${glossary_item_id}`, {
+  const res = await timedFetch(`/api/glossary_items/${glossary_item_id}`, {
     method: "GET",
     cache: "no-store",
   });
 
   if (!res.ok) {
-    const msg = await res.text().catch(() => "");
-    throw new Error(msg || "Failed to load glossary item");
+    throw new Error("Failed to load glossary item");
   }
 
   const data = (await res.json()) as GlossaryItemLoadResponseDTO;
@@ -69,7 +69,7 @@ export async function loadGlossaryItem(glossary_item_id: number): Promise<Glossa
  **************************/
 // Page practice uses the same glossary list to filter out saved word occurrences.
 export async function loadGlossaryItems(): Promise<GlossaryItemsLoadResponse> {
-  const res = await fetch("/api/glossary_items", {
+  const res = await timedFetch("/api/glossary_items", {
     method: "GET",
     cache: "no-store",
   });
@@ -94,16 +94,16 @@ export async function loadGlossaryItems(): Promise<GlossaryItemsLoadResponse> {
  * -- Delete glossary_item data from database by ID
  **************************/
 export async function deleteGlossaryItem(glossary_item_id: number): Promise<GlossaryItemDeleteResponse> {
-  const res = await fetch(`/api/glossary_items/${glossary_item_id}`, {
+  const res = await timedFetch(`/api/glossary_items/${glossary_item_id}`, {
     method: "DELETE",
     cache: "no-store",
   });
 
   if (!res.ok) {
-    const msg = await res.text().catch(() => "");
-    throw new Error(msg || "Failed to delete glossary item");
+    throw new Error("Failed to delete glossary item");
   }
 
   const data = (await res.json()) as GlossaryItemDeleteResponseDTO;
+  if (!data?.ok || data.glossary_item_id !== glossary_item_id) throw new Error("Deletion not confirmed");
   return fromGlossaryItemDeleteResponseDTO(data);
 }

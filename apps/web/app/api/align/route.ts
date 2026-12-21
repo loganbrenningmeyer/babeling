@@ -1,14 +1,18 @@
-import { getBackendToken } from "@/lib/server-api";
+import { handleRoute, upstream, requestBody } from "@/lib/route-errors";
+import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 import { NextResponse } from "next/server";
 
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const auth = await getBackendToken();
   if ("error" in auth) return auth.error;
-  const { paragraphs, src_lang, tgt_lang } = await req.json();
+  const { paragraphs, src_lang, tgt_lang } = await requestBody(req);
 
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+  const base = getApiBaseUrl();
+  if ("error" in base) return base.error;
+  const { API_BASE_URL } = base;
 
-  const res = await fetch(`${API_BASE_URL}/align`, {
+  const res = await upstream(`${API_BASE_URL}/align`, {
+    signal: req.signal,
     method: "POST",
     headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -18,9 +22,6 @@ export async function POST(req: Request) {
     }),
   });
 
-  if (!res.ok) {
-    return NextResponse.json({ error: "Failed to align this page" }, { status: res.status });
-  }
   const data = await res.json();
 
   // Convert FastAPI fields to the reader's saved alignment shape.
@@ -55,3 +56,5 @@ export async function POST(req: Request) {
     { status: res.status }
   );
 }
+
+export const POST = handleRoute(postHandler);

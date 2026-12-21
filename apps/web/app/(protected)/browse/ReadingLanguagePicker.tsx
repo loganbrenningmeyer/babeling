@@ -1,3 +1,5 @@
+import { useBabelingApp } from "@/app/hooks/useBabelingApp";
+import { BrowseChoice } from "./AppBrowse";
 import { ChevronUp } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import scopeStyles from "@/components/ScopeControl/ScopeControl.module.css";
@@ -18,6 +20,16 @@ export function ReadingLanguagePicker({ source, target, readingIsSource, name, d
   name: (language: string) => string;
   disabled?: boolean;
 }) {
+  if (useBabelingApp()) {
+    return (
+      <div>
+        {[source, target].map(choice => (
+          <BrowseChoice key={choice.label} title={choice.label} value={choice.value}
+            choices={choice.languages} name={name} choose={choice.onChange} disabled={disabled} />
+        ))}
+      </div>
+    );
+  }
   return (
     <Popover>
       <PopoverTrigger asChild>

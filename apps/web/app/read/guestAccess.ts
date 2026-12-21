@@ -23,7 +23,16 @@ export function readIntent(
   if (!nonce) return null;
   try {
     const value = JSON.parse(sessionStorage.getItem(intentKey) ?? "null");
-    return value?.nonce === nonce ? value : null;
+    if (value?.nonce !== nonce || !Number.isSafeInteger(value.documentId) ||
+        !Number.isSafeInteger(value.pageId) || typeof value.reference !== "string") return null;
+    const action = value.action;
+    if (action?.kind === "continue" ||
+        (action?.kind === "leave" && typeof action.destination === "string") ||
+        (action?.kind === "definition" && Number.isSafeInteger(action.index) && action.index >= 0) ||
+        (action?.kind === "pronunciation" && typeof action.text === "string" && typeof action.language === "string")) {
+      return value;
+    }
+    return null;
   } catch {
     return null;
   }

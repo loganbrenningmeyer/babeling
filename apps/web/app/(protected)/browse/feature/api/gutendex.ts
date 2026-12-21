@@ -1,3 +1,4 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import type { GutendexBooksResponse } from "../types/gutendex";
 
 /**************************
@@ -23,7 +24,7 @@ export async function searchGutendexBooks(args: {
   }
   if (args.page && args.page > 1) params.set("page", String(args.page));
 
-  const res = await fetch(`/api/gutenberg-catalog?${params.toString()}`, {
+  const res = await timedFetch(`/api/gutenberg-catalog?${params.toString()}`, {
     method: "GET",
     cache: "no-store",
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import { timedFetch } from "@/lib/timedFetch";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, BookOpen, Monitor, PanelRight, type LucideIcon } from "lucide-react";
 
@@ -84,7 +85,7 @@ export function ReadingSetupPreview({ onboarding = false, initialInput, bookId }
     setSaveError(false);
     try {
       if (next === "continued") {
-        const response = await fetch("/api/user_preferences", {
+        const response = await timedFetch("/api/user_preferences", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

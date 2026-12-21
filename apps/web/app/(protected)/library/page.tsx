@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAppUser } from "@/components/AppUserProvider";
 import { useMessages } from "@/app/hooks/useMessages";
 import { LibraryPage } from "./feature/components/LibraryPage";
 import { LibrarySkeleton } from "./feature/components/LibrarySkeleton";
@@ -11,16 +10,23 @@ import { EmptyLibrary, LibraryScreen } from "./LibraryScreen";
 
 export default function Library() {
   const m = useMessages();
-  const { loading: userLoading, error: userError } = useAppUser();
-  const { documents, removeDocument, loading: docsLoading, error: docsError } = useRecentDocuments();
+  // The documents route already authenticates and resolves the app user.
+  const { documents, removeDocument, loading, error, reload } = useRecentDocuments();
   const works = useMemo(() => groupLibraryWorks(documents), [documents]);
 
   return (
     <LibraryScreen>
       <title>{m.nav.library}</title>
-      {userLoading || docsLoading ? <LibrarySkeleton /> : userError || docsError ? (
-        <p role="alert">{m.library.loadFailed}</p>
-      ) : works.length ? <LibraryPage works={works} onDeleted={removeDocument} /> : <EmptyLibrary />}
+      {error && (
+        <div role="alert" className="grid justify-items-start gap-3 py-5">
+          <p>{m.library.loadFailed}</p>
+          <button className="min-h-11 rounded-xl bg-index-blue px-5 font-medium text-background" onClick={() => void reload()}>
+            {m.reader.footer.retry}
+          </button>
+        </div>
+      )}
+      {works.length ? <LibraryPage works={works} onDeleted={removeDocument} />
+        : loading ? <LibrarySkeleton /> : !error && <EmptyLibrary />}
     </LibraryScreen>
   );
 }

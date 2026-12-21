@@ -79,9 +79,9 @@ def patch_user_preferences(
     try:
         db.commit()
         db.refresh(row)
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to update preferences: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to update preferences")
     
     return _to_response(row)
 

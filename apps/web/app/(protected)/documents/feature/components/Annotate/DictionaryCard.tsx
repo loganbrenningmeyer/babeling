@@ -1,5 +1,6 @@
 "use client";
 
+import { getLangColors } from "@/lib/langs";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import { ArrowRight, X, Sparkles, Star } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
@@ -122,6 +123,8 @@ type Props = {
   alignment: AlignmentPayload;
   swapped: boolean;
   index: number;
+  retryDictionary?: () => void;
+  retryBookmark?: () => void;
   entries: DictionaryPage | null | undefined;
   reading: string;
   reference: string;
@@ -145,6 +148,8 @@ export function DictionaryCard({
   swapped,
   index,
   entries,
+  retryDictionary,
+  retryBookmark,
   reading,
   reference,
   readingFontClass,
@@ -215,7 +220,7 @@ export function DictionaryCard({
           {parts.includes(id) ? (
             <button
               type="button"
-              className={css.word}
+              className={`${css.word} ${active === id ? getLangColors(reading)?.highlight ?? "" : ""}`}
               aria-pressed={active === id}
               data-speaking={speaking || undefined}
               onClick={() => setChoice(hasPhrase && active === id ? null : id)}
@@ -251,7 +256,7 @@ export function DictionaryCard({
       >
         <div className="p-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <strong lang={reading} className={`${readingFontClass} text-3xl`}>
+            <strong lang={reading} className={`${readingFontClass} rounded px-0.5 text-3xl ${active === null || !parts.length || !entries ? getLangColors(reading)?.highlight ?? "" : ""}`}>
               {heading()}
             </strong>
             {isSignedIn && (
@@ -285,16 +290,21 @@ export function DictionaryCard({
               {labels.alignedWith}{" "}
               <span
                 lang={reference}
-                className="font-serif text-lg font-semibold text-index-blue"
+                className={`rounded px-0.5 font-serif text-lg font-semibold text-foreground ${getLangColors(reference)?.highlight ?? ""}`}
               >
                 {aligned}
               </span>
             </p>
           )}
+          {retryBookmark && <p role="alert">{messages.vocabulary.loadError}{" "}
+            <button className="underline" onClick={retryBookmark}>{messages.reader.footer.retry}</button>
+          </p>}
           {entries === undefined ? (
             <p role="status">{labels.lookingUp}…</p>
           ) : !entries ? (
-            <p role="alert">{labels.defUnavailable}</p>
+            <p role="alert">{labels.defUnavailable}{" "}
+              {retryDictionary && <button className="underline" onClick={retryDictionary}>{messages.reader.footer.retry}</button>}
+            </p>
           ) : preview ? (
             <Meanings
               key={active ?? "phrase"}

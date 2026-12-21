@@ -17,7 +17,7 @@
 }
 
 .contentsLayout {
-  --contents-width: min(18rem, 80vw);
+  --contents-width: min(16rem, 72vw);
   --contents-visible-width: 0px;
   --contents-offset: var(--contents-visible-width);
   --contents-transition: 300ms cubic-bezier(.22, .74, .2, 1);
@@ -29,17 +29,25 @@
   --contents-visible-width: var(--contents-width);
 }
 
+.contentsBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(0 0 0 / 8%);
+  touch-action: manipulation;
+}
+
 .contentsRail {
   position: absolute;
   inset: 0 auto 0 0;
-  z-index: 1;
+  z-index: 2;
   width: var(--contents-visible-width);
   transition: width var(--contents-transition);
 }
 
 @media (width >= 48rem) {
   .contentsLayout {
-    --contents-width: 15rem;
+    --contents-width: 14rem;
     grid-template-columns: var(--contents-offset) minmax(0, 1fr);
   }
 
@@ -91,6 +99,12 @@
 
 .footer {
   margin-inline: var(--split-padding);
+}
+
+.annotatedPassage { position: relative; }
+.annotatedPassage [data-after-note] {
+  position: relative;
+  top: var(--note-height, 0px);
 }
 
 .passageRows > * + * {
@@ -289,7 +303,7 @@
   translate: -50% -50%;
 }
 
-.readerFrame[data-expanded] .header > .flip {
+:global(:where(html:not([data-babeling-app]))) .readerFrame[data-expanded] .header > .flip {
   left: calc(100% - var(--focused-padding) - 1rem);
 }
 

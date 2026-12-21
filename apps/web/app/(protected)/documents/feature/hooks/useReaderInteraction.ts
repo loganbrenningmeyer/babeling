@@ -33,6 +33,7 @@ export type ReaderInteraction = {
 
   // Glossary bookmarking
   isBookmarked: boolean | null;
+  retryBookmark?: () => void;
   onBookmarkTarget?: (index: number | null) => void;
   onToggleBookmark: () => void;
 
@@ -194,6 +195,7 @@ export function useReaderInteraction({
 
     // Glossary bookmarking
     isBookmarked: pop.isBookmarked,
+    retryBookmark: pop.retryBookmark,
     onBookmarkTarget: pop.onBookmarkTarget,
     onToggleBookmark: pop.onToggleBookmark,
 

@@ -4,6 +4,7 @@ from dataclasses import replace
 from io import BytesIO
 from unittest.mock import patch
 
+import pymupdf
 from ebooklib import epub
 from fastapi import HTTPException, UploadFile
 
@@ -51,6 +52,46 @@ class EpubReuploadTests(unittest.TestCase):
         db.flush()
 
         self.db, self.user = db, user
+
+    def test_corrected_source_language_is_preserved_for_each_upload_format(self):
+        text = "The original English book has an introduction and several chapters."
+        book = epub.EpubBook()
+        book.set_title("Sample")
+        book.set_language("en-US")
+        chapter = epub.EpubHtml(title="Introduction", file_name="chapter.xhtml")
+        chapter.content = f"<p>{text}</p>"
+        book.add_item(chapter)
+        book.add_item(epub.EpubNcx())
+        book.spine = [chapter]
+        book.toc = [chapter]
+        archive = BytesIO()
+        epub.write_epub(archive, book)
+        with pymupdf.open() as pdf:
+            pdf.new_page().insert_text((30, 50), text)
+            pdf_bytes = pdf.tobytes()
+
+        for extension, data in [("epub", archive.getvalue()), ("pdf", pdf_bytes), ("txt", text.encode())]:
+            with self.subTest(extension=extension):
+                def upload(language):
+                    file = UploadFile(BytesIO(data), filename=f"test.{extension}")
+                    return create_document_with_file("Sample", language, file, self.db, self.user)
+
+                wrong = upload("fr")
+                if extension == "epub":
+                    # Reproduce the old file-only identity of a mislabeled upload.
+                    from api.routes.documents import _personal_hash
+                    old = self.db.get(Document, wrong.document_id)
+                    old.source_file_hash = _personal_hash(self.user.id, hashlib.sha256(data).hexdigest())
+                    self.db.commit()
+                    self.assertEqual(upload("fr").document_id, wrong.document_id)
+                corrected = upload("en")
+                self.assertNotEqual(wrong.document_id, corrected.document_id)
+                self.assertEqual(upload("en").document_id, corrected.document_id)
+                self.assertEqual(self.db.get(Document, wrong.document_id).src_lang, "fr")
+                self.assertEqual(corrected.reader.src_lang, "en")
+                saved = load_document(corrected.document_id, self.db, self.user)
+                self.assertEqual(saved.src_lang, "en")
+                self.assertIn("original English", self.db.get(Document, corrected.document_id).src_text)
 
     def test_delete_shared_legacy_upload_and_reparse_identical_file(self):
         db, user = self.db, self.user
@@ -192,6 +233,7 @@ class EpubReuploadTests(unittest.TestCase):
         book.add_item(epub.EpubNcx())
         book.spine = [chapter]
         book.toc = [chapter]
+        book.toc = [chapter]
         data = BytesIO()
         epub.write_epub(data, book)
 
@@ -301,6 +343,7 @@ class EpubReuploadTests(unittest.TestCase):
         book.add_item(chapter)
         book.add_item(epub.EpubNcx())
         book.spine = [chapter]
+        book.toc = [chapter]
         book.toc = [chapter]
         data = BytesIO()
         epub.write_epub(data, book)

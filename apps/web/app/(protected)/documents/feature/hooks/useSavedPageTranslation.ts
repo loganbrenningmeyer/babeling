@@ -55,11 +55,11 @@ export function useSavedPageTranslation(args: {
 
       // The helper normalizes a missing saved translation to null.
       setTranslation(result);
-    } catch (e: any) {
+    } catch {
       if (requestIdRef.current !== reqId) return;
 
       setTranslation(null);
-      setError(e?.message ?? "Failed to load saved translation");
+      setError("Failed to load saved translation");
     } finally {
       if (requestIdRef.current === reqId) {
         setLoading(false);

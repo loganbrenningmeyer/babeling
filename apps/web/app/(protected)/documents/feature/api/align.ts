@@ -1,3 +1,5 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
+import { validateAlignment } from "./validateAlignment";
 import type { AlignmentPayload } from "../types/pageTranslation";
 import type { AlignResponseDTO } from "../types/align";
 import type { TranslateParagraph } from "../types/translate";
@@ -14,7 +16,7 @@ export async function align(args: {
   srcLang: string;
   tgtLang: string;
 }): Promise<AlignmentPayload> {
-  const res = await fetch("/api/align", {
+  const res = await timedFetch("/api/align", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -22,11 +24,11 @@ export async function align(args: {
       src_lang: args.srcLang,
       tgt_lang: args.tgtLang,
     }),
-  });
+  }, 190000);
 
   if (!res.ok) {
     throw new Error("Align failed");
   }
 
-  return (await res.json()) as AlignResponseDTO;
+  return validateAlignment((await res.json()) as AlignResponseDTO);
 }

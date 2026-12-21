@@ -1,3 +1,5 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
+import { validateAlignment } from "./validateAlignment";
 import type { AlignmentPayload, PageTranslation, PageTranslationResponseDTO } from "../types/pageTranslation";
 import type { TranslateResponse, TranslateResponseDTO } from "../types/translate";
 import { toTranslation } from "./translate";
@@ -51,13 +53,13 @@ export async function getPageTranslation(args: {
 
   if (args.personal === "force") params.set("force", "true");
   // GET loads the cached page. PATCH also persists any alignment upgrade the server can make.
-  const res = await fetch(`/api/page_translations?${params.toString()}`, {
+  const res = await timedFetch(`/api/page_translations?${params.toString()}`, {
     method: args.personal ? "PUT" : args.refreshAlignment ? "PATCH" : "GET",
     headers: args.onTranslation ? { Accept: "application/x-ndjson" } : undefined,
     cache: "no-store",
-  });
+  }, 190000);
 
-  if (res.status === 404 && !args.personal) return null;
+  // The API returns a null row for cache misses. A 404 means page access was lost.
 
   if (!res.ok) {
     throw new Error("Failed to load page translation");
@@ -69,13 +71,16 @@ export async function getPageTranslation(args: {
   const page_translation = data.page_translation;
 
   // A missing row leaves translation / alignment to the page loader.
+  if (page_translation === undefined || (page_translation && typeof page_translation.translated_text !== "string")) {
+    throw new Error("Invalid page response");
+  }
   const result = page_translation ? {
     id: page_translation.id,
     documentPageId: page_translation.document_page_id,
     srcLang: page_translation.src_lang,
     tgtLang: page_translation.tgt_lang,
     translatedText: page_translation.translated_text,
-    alignmentData: page_translation.alignment_data,
+    alignmentData: validateAlignment(page_translation.alignment_data),
   } : null;
   if (data.refresh_personal && !args.personal) {
     const refresh = () => getPageTranslation({ ...args, personal: "pending" });
@@ -105,7 +110,7 @@ export async function savePageTranslation(args: {
     alignmentData,
   } = args;
 
-  const res = await fetch("/api/page_translations", {
+  const res = await timedFetch("/api/page_translations", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -115,7 +120,7 @@ export async function savePageTranslation(args: {
       translated_text: translatedText,
       alignment_data: alignmentData,
     })
-  });
+  }, 190000);
 
   if (!res.ok) { 
     throw new Error("Failed to load page translation");

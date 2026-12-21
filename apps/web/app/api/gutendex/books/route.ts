@@ -1,3 +1,4 @@
+import { handleRoute } from "@/lib/route-errors";
 import { NextRequest, NextResponse } from "next/server";
 
 import type { GutendexBooksResponseDTO } from "@/app/(protected)/browse/feature/types/gutendex";
@@ -8,7 +9,7 @@ const GUTENDEX_BOOKS_URL = "https://gutendex.com/books";
 // GET: /api/gutendex/books
 // -- Proxies a filtered Gutendex book search for EPUB imports
 // -------------------------
-export async function GET(req: NextRequest) {
+async function getHandler(req: NextRequest) {
   // -------------------------
   // Parse URL search params
   // -------------------------
@@ -41,7 +42,7 @@ export async function GET(req: NextRequest) {
   try {
     const res = await fetch(`${GUTENDEX_BOOKS_URL}?${upstreamParams.toString()}`, {
       method: "GET",
-      cache: "no-store",
+      cache: "no-store", signal: AbortSignal.timeout(30000),
     });
 
     const text = await res.text();
@@ -103,3 +104,5 @@ export async function GET(req: NextRequest) {
     );
   }
 }
+
+export const GET = handleRoute(getHandler);

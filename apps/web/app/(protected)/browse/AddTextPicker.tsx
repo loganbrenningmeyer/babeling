@@ -1,7 +1,10 @@
 "use client";
+import { MobileSignInButton } from "@/components/mobile/PhoneSignIn";
 
+import { Plus } from "lucide-react";
+import { useBabelingApp } from "@/app/hooks/useBabelingApp";
 import { useEffect, useState } from "react";
-import { useAuth, SignInButton } from "@clerk/nextjs";
+import { useAuth } from "@clerk/nextjs";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMessages } from "@/app/hooks/useMessages";
 import { TabbedInputCard, type InputSelection } from "./feature/components/TabbedInputCard";
@@ -39,16 +42,21 @@ export function AddTextPicker({ initial, initialInput, onConfirm }: {
   const copy = m.browse;
   const [inputOpen, setInputOpen] = useState(initialInput !== undefined);
 
+  const installed = useBabelingApp();
+  const addLabel = installed
+    ? <><Plus size={22} strokeWidth={1.8} aria-hidden /><span className="sr-only">{copy.addText}</span></>
+    : `+ ${copy.addText}`;
+
   if (!isSignedIn && !initialInput) return (
-    <SignInButton mode="modal" forceRedirectUrl="/browse?input=find" signUpForceRedirectUrl="/browse?input=find">
-      <button className={`${inputStyles.selectAction} ${inputStyles.addTextAction}`}>+ {copy.addText}</button>
-    </SignInButton>
+    <MobileSignInButton mode="modal" forceRedirectUrl="/browse?input=find" signUpForceRedirectUrl="/browse?input=find">
+      <button className={`${inputStyles.selectAction} ${inputStyles.addTextAction}`}>{addLabel}</button>
+    </MobileSignInButton>
   );
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Dialog open={inputOpen} onOpenChange={setInputOpen}>
         <DialogTrigger className={`${inputStyles.selectAction} ${inputStyles.addTextAction}`}>
-          + {copy.addText}
+          {addLabel}
         </DialogTrigger>
         <DialogContent
           closeLabel={m.library.close}
@@ -68,9 +76,9 @@ export function AddTextPicker({ initial, initialInput, onConfirm }: {
               }}
             />
           ) : (
-            <SignInButton mode="modal" forceRedirectUrl={`/browse?input=${initialInput ?? "find"}`} signUpForceRedirectUrl={`/browse?input=${initialInput ?? "find"}`}>
+            <MobileSignInButton mode="modal" forceRedirectUrl={`/browse?input=${initialInput ?? "find"}`} signUpForceRedirectUrl={`/browse?input=${initialInput ?? "find"}`}>
               <button className="inline-flex min-h-10 cursor-pointer items-center justify-center border border-current px-3 text-sm font-semibold">{copy.signInToAdd}</button>
-            </SignInButton>
+            </MobileSignInButton>
           )}
         </DialogContent>
       </Dialog>

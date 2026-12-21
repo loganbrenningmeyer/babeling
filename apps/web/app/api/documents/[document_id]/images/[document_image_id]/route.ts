@@ -1,10 +1,11 @@
+import { handleRoute, upstream } from "@/lib/route-errors";
 import { getApiBaseUrl, getBackendToken } from "@/lib/server-api";
 
 // -------------------------
 // GET: /api/documents/[document_id]/images/[document_image_id]
 // -- Proxies authenticated document image bytes from the backend API
 // -------------------------
-export async function GET(
+async function getHandler(
   _req: Request,
   {
     params,
@@ -33,7 +34,7 @@ export async function GET(
   // Proxy image bytes from backend
   // -- The backend route is auth-protected, so the browser cannot call it directly
   // -------------------------
-  const res = await fetch(
+  const res = await upstream(
     `${API_BASE_URL}/documents/${document_id}/images/${document_image_id}`,
     {
       method: "GET",
@@ -68,3 +69,5 @@ export async function GET(
     headers,
   });
 }
+
+export const GET = handleRoute(getHandler);

@@ -4,14 +4,16 @@ import { useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { getLangColors } from "@/lib/langs";
 
-export function ReadingShelf({ heading, headingClassName, headingDetails, language, count, collapsible, action, children }: {
+export function ReadingShelf({ heading, headingClassName, headingDetails, language, count, inlineCount, collapsible, action, tools, children }: {
   heading: string;
   headingClassName?: string;
   headingDetails?: ReactNode;
   language: string;
   count: string;
+  inlineCount?: boolean;
   collapsible: boolean;
   action?: ReactNode;
+  tools?: ReactNode;
   children: ReactNode;
 }) {
   const panelId = useId();
@@ -31,14 +33,14 @@ export function ReadingShelf({ heading, headingClassName, headingDetails, langua
 
   return (
     <section className="mb-6">
-      <div className={`flex items-center gap-3 border-t pt-3 ${collapsible ? "mb-1.5" : "mb-3"}`}>
-        <h2 className="min-w-0 flex-1 type-shelf-title">
+      <div data-shelf-heading="" className={`flex items-center gap-3 border-t pt-3 ${tools ? "flex-wrap gap-y-2" : ""} ${collapsible ? "mb-1.5" : "mb-3"}`}>
+        <h2 className={`min-w-0 flex-1 type-shelf-title ${tools ? "basis-48" : ""}`}>
           {collapsible ? (
             <button type="button" aria-label={headingDetails ? undefined : `${heading}, ${count}`} aria-expanded={!closed} aria-controls={panelId}
               onClick={() => setCollapsed(value => !value)}
               className="group/shelf -my-0.5 flex min-h-9 w-full cursor-pointer items-center gap-2.5 text-start focus-visible:outline-2 focus-visible:outline-index-blue">
               {title}
-              <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 pe-1 type-metadata whitespace-nowrap text-muted-foreground">
+              <span className={`inline-flex shrink-0 items-center gap-1.5 pe-1 type-metadata whitespace-nowrap text-muted-foreground ${inlineCount ? "" : "ms-auto"}`}>
                 {count}
                 <ChevronDown size={14} aria-hidden="true" className="group-aria-[expanded=false]/shelf:-rotate-90 rtl:group-aria-[expanded=false]/shelf:rotate-90 motion-safe:transition-transform motion-safe:duration-200" />
               </span>
@@ -49,6 +51,7 @@ export function ReadingShelf({ heading, headingClassName, headingDetails, langua
         {!collapsible && (
           <span className="shrink-0 text-end type-metadata whitespace-nowrap text-muted-foreground" role="status">{count}</span>
         )}
+        {tools}
       </div>
       {collapsible ? (
         <div id={panelId} inert={closed}

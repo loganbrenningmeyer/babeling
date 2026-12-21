@@ -1,0 +1,97 @@
+.page {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 9px 18px 14px;
+  overflow: clip;
+}
+.page > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.page h1 {
+  min-width: 0;
+  padding-top: 5px;
+  font: 600 36px/1.1 var(--font-serif);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.page h2 {
+  font: 550 25px/1.15 var(--font-serif);
+  letter-spacing: -.035em;
+  margin: 24px 0 12px;
+}
+.page p { color: var(--muted-foreground); font-size: 16px; line-height: 1.45; }
+.empty { padding: clamp(32px, 9dvh, 110px) 0 16px; text-align: center; }
+.empty h2 { font-size: 32px; margin-top: 38px; }
+.empty p { max-width: 30ch; margin-inline: auto; }
+.covers { display: flex; justify-content: center; }
+.covers img, .item img {
+  width: min(29vw, 122px);
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  height: auto;
+  border-radius: 3px 7px 7px 3px;
+  box-shadow: 0 6px 12px #23180f24, 0 2px 4px #23180f20;
+}
+.covers img:first-child { transform: translate(24%, 8%) rotate(-13deg); }
+.covers img:nth-child(2) { z-index: 1; }
+.covers img:last-child { transform: translate(-24%, 8%) rotate(13deg); }
+.item { position: relative; border-bottom: 1px solid var(--border); }
+.item a { display: flex; align-items: center; gap: 18px; padding: 16px 38px 16px 0; }
+.item a div { flex: 1; min-width: 0; }
+.item button { position: absolute; right: -10px; top: 6px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted-foreground); }
+.item img { width: min(23vw, 96px); }
+.item h3 { font: 550 23px/1.1 var(--font-serif); letter-spacing: -.025em; margin: 6px 0 3px; overflow-wrap: anywhere; }
+.item small { font: 12px var(--font-mono); color: var(--muted-foreground); }
+.item small:first-child { color: var(--index-blue); text-transform: uppercase; }
+.item progress { display: block; width: 100%; height: 5px; margin: 12px 0 3px; accent-color: var(--index-blue); }
+.signIn, .browse {
+  display: flex;
+  min-height: 48px;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 10px auto;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--index-blue);
+}
+.browse {
+  margin-top: 22px;
+  background: var(--index-blue);
+  color: var(--background);
+  border-radius: 16px;
+  max-width: 21rem;
+}
+.intro { margin: 14px 0 32px; }
+.intro .signIn { margin: 0; }
+.review { --serif: var(--font-serif); margin: 0 4px 0 0; }
+.review article { border-radius: 20px; border-color: var(--border); }
+.review article header { padding: 20px; background: transparent; border: 0; }
+.review article h3 { font-size: 22px; }
+.review article blockquote { font-size: 23px; }
+.review article [data-revealed=false] { padding: 28px 18px 46px; }
+.review article footer { padding: 16px; border: 0; }
+.review article footer button { min-height: 46px; border-radius: 14px; font: 600 15px var(--font-sans); }
+.review article footer button:last-child { background: var(--index-blue); color: var(--background); }
+.page :is(a,button):active { opacity: .65; }
+
+.item progress { appearance: none; border-radius: 4px; overflow: hidden; }
+.item progress::-webkit-progress-bar { background: var(--border); }
+.item progress::-webkit-progress-value { background: var(--index-blue); }
+.review article:has([data-revealed=true]) header { display: none; }
+.review article [data-revealed=true] { padding: 18px 16px 4px; }
+.review article [data-revealed=true] > div { border-radius: 12px; padding: 12px; }
+.review article [data-revealed=true] > div > div:first-child {
+  display: flex; align-items: center; gap: 6px; font: 550 24px var(--font-serif);
+}
+.review article [data-revealed=true] button {
+  display: grid; place-items: center; border: 0; color: var(--index-blue); flex: 0 0 44px;
+}
+.review article p { font: 400 15px/1.35 var(--font-sans); margin-top: 6px; }
+.review article p strong { display: inline; font: inherit; font-weight: 600; }
+.review article [data-revealed=true] blockquote { font-size: 19px; }
+@media (max-height: 720px) {
+  .empty { padding-block: 6dvh 8px; }
+  .empty h2 { margin-top: 30px; }
+  .covers img { width: 24vw; }
+  .intro { margin-bottom: 6px; }
+  .review h2 { margin-top: 10px; }
+}

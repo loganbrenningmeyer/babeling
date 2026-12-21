@@ -1,3 +1,4 @@
+import { handleRoute, upstream } from "@/lib/route-errors";
 import { NextResponse } from "next/server";
 import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 
@@ -5,7 +6,7 @@ import { getBackendToken, getApiBaseUrl } from "@/lib/server-api";
 // GET: /api/library/documents/[document_id]/translations
 // -- Gets user's translations for the given documentId
 // -------------------------
-export async function GET(
+async function getHandler(
   _req: Request,
   { params }: { params: Promise<{ document_id: string }> },
 ) {
@@ -26,7 +27,7 @@ export async function GET(
   // -------------------------
   const { document_id } = await params;
 
-  const res = await fetch(`${API_BASE_URL}/library/documents/${document_id}/translations`, {
+  const res = await upstream(`${API_BASE_URL}/library/documents/${document_id}/translations`, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
@@ -52,10 +53,12 @@ async function changeTranslation(
   }
   // Target the reading position for one translation language.
   const query = new URLSearchParams({ tgt_lang: tgtLang });
-  return fetch(`${api.API_BASE_URL}/library/documents/${document_id}/translations?${query}`, {
+  return upstream(`${api.API_BASE_URL}/library/documents/${document_id}/translations?${query}`, {
     method: request.method,
     headers: { Authorization: `Bearer ${auth.token}` },
   });
 }
 
-export { changeTranslation as DELETE, changeTranslation as POST };
+export const GET = handleRoute(getHandler);
+export const DELETE = handleRoute(changeTranslation);
+export const POST = handleRoute(changeTranslation);

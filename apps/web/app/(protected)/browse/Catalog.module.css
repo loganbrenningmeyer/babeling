@@ -43,14 +43,63 @@
 :global(.dark) .catalog :is(.book, .listRow) .author,
 :global([data-page-style="dark"]) .catalog :is(.book, .listRow) .author { color: var(--muted-foreground); }
 .cover img { object-fit: cover; }
-.languageFilterContainer { container: reading-filter / inline-size; margin-bottom: .75rem; }
+/* Center the idle label in the space reserved for the 14px × and 4px gap. */
+.filterOption { --chip-padding: 6px; }
+.filterOption > span { padding-inline: var(--chip-padding); }
+.filterOption[aria-pressed="false"] > span { padding-inline: calc(var(--chip-padding) + 9px); }
+.filterOption[aria-pressed="false"]:hover > span { background: var(--muted); }
+.filterOption[aria-pressed="true"]:hover > span {
+  background: color-mix(in srgb, var(--index-blue) 15%, transparent);
+}
+@container (width < 68rem) {
+  .filterOption { --chip-padding: 3px; }
+}
+
+@container (62rem <= width < 65rem) {
+  .filterOption { --chip-padding: 2px; }
+}
+
+/* At desktop widths, center the rule in the gap after two of six cover slots. */
+@container (min-width: 62rem) {
+  .filterGroups {
+    --half-gap: calc(var(--reading-column-gap) / 2);
+    display: grid;
+    grid-template-columns: calc((100% + var(--reading-column-gap)) / 3 - var(--half-gap)) minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .filterGroups > :first-child { padding-inline-end: var(--half-gap); }
+  .filterGroups > :last-child {
+    /* Account for the inset on the heading and first option. */
+    padding-inline-start: calc(var(--half-gap) - .3125rem);
+  }
+}
+
+.discoveryRow {
+  display: grid;
+  align-items: end;
+  gap: .75rem var(--reading-column-gap);
+  margin-bottom: 1rem;
+}
+.searchControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1.25rem;
+  min-height: 38px;
+}
+.searchControls > div { max-width: none; }
+.searchControls > button { padding-inline-end: 0; text-align: start; }
+@media (min-width: 1000px) {
+  .discoveryRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .searchControls { flex-wrap: nowrap; }
+  .searchControls > div { min-width: 11rem; }
+}
+.languageFilterContainer { container: reading-filter / inline-size; }
 .languageFilter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .25rem 1rem;
-  border: 1px solid var(--border);
-  padding: .5rem .75rem;
 }
 .languageRow {
   position: relative;
@@ -61,29 +110,19 @@
   width: 100%;
   overflow: clip;
 }
-.fullLanguageNames { width: max-content; }
+.fullLanguageNames { width: max-content; min-width: 100%; }
+.languageRow [role="group"] { width: 100%; }
+.languageRow button { flex-grow: 1; }
 .fullLanguageNames[data-hidden] { position: absolute; visibility: hidden; }
 .languageDisclosure { display: none; }
 
 @container reading-filter (width < 40rem) {
-  .languageFilter { padding: .25rem; }
-  .languageFilter:has(> button) { padding-bottom: 0; }
-  .languageFilter > button { min-height: 24px; width: 100%; }
-  .fullLanguageNames { min-width: 100%; }
-  .languageRow [role="group"] { width: 100%; }
-  .languageRow button { flex-grow: 1; }
   .fullLanguageNames button { padding-inline: .25rem; }
   .languageRow > [role="group"] button { padding-inline: .5rem; }
 }
 @container reading-filter (width < 12rem) {
   .languageRow { display: none; }
   .languageDisclosure { display: block; max-width: 100%; }
-}
-@container reading-filter (min-width: 40rem) {
-  .languageFilter { width: fit-content; max-width: 100%; align-items: end; }
-  .languageRow { width: auto; }
-  .fullLanguageNames[data-hidden] { position: static; visibility: visible; }
-  .languageRow > [role="group"] { display: none; }
 }
 .bookList { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
 .libraryRibbon {
@@ -158,6 +197,23 @@
 .titleHeading { grid-area: title; }
 .editionsHeading { grid-area: languages; text-align: center; }
 .pagesHeading, .pageCount { grid-area: pages; margin-inline-end: var(--edition-gutter); text-align: end; }
+/* Separate floats let each line reserve only the width of its own label. */
+.book .gridLanguage, .gridPages {
+  float: inline-end;
+  margin-inline-start: 8px;
+}
+.book .gridLanguage {
+  position: static;
+  display: flex;
+  align-items: center;
+}
+.gridPages {
+  clear: inline-end;
+  white-space: nowrap;
+  padding-block-start: 2px;
+  font: 400 11px/16px var(--font-mono);
+  color: var(--muted-foreground);
+}
 .pageCount { font: 400 12px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
 .rowLanguages {
   grid-area: languages;

@@ -115,81 +115,55 @@ export function HoverText({
 
   const lines = useMemo(() => clusterLines(clusters, presentation), [clusters, presentation]);
   const passage = useRef<HTMLDivElement>(null);
-  const [lineEnd, setLineEnd] = useState<number | null>(null);
   const annotationSlot = useRef<HTMLDivElement>(null);
   const selectedWord = selectedIndices[0];
   const selectedCluster = clusters.findIndex(c => indexOffset + c.anchorLocalIndex === selectedWord);
   const hasNote = Boolean(annotation);
+  // Keep the card after the entire paragraph in normal flow. Splitting the
+  // inline text would turn the selected line into an unjustified final line.
   useLayoutEffect(() => {
     const root = passage.current;
-    if (!root || !hasNote || listen || selectedCluster < 0) return;
-    const renderedClusters = root.querySelectorAll<HTMLElement>("[data-hover-cluster]");
-    const selected = renderedClusters[selectedCluster]?.firstElementChild;
+    const slot = annotationSlot.current;
+    if (!root || !slot || listen || selectedCluster < 0) return;
+    const column = root.closest<HTMLElement>("[data-annotation-column]") ?? root;
+    const tokens = Array.from(root.querySelectorAll<HTMLElement>("[data-hover-cluster]"));
+    const selected = tokens[selectedCluster]?.firstElementChild as HTMLElement | null;
     if (!selected) return;
 
-    function measure() {
-      if (!root) return;
-      // Measure uninterrupted text without changing the live pane's scroll height.
-      const copy = root.cloneNode(true) as HTMLElement;
-      Object.assign(copy.style, {
-        position: "fixed", top: "0", left: "0", width: getComputedStyle(root).width,
-        height: "0", overflow: "hidden", visibility: "hidden", pointerEvents: "none",
-      });
-      copy.inert = true;
-      copy.querySelector("[data-annotation]")?.remove();
-      root.after(copy);
-      try {
-        const tokens = copy.querySelectorAll<HTMLElement>("[data-hover-cluster]");
-        const top = tokens[selectedCluster].firstElementChild!.getBoundingClientRect().top;
-        let end = selectedCluster;
-        while (end + 1 < tokens.length &&
-          Math.abs(tokens[end + 1].firstElementChild!.getBoundingClientRect().top - top) < 1) end++;
-        setLineEnd(end);
-      } finally {
-        copy.remove();
-      }
-    }
+    const place = () => {
+      // Read the original line positions even when switching words or resizing.
+      root.style.removeProperty("--note-height");
+      slot.style.top = "";
+      const bounds = column.getBoundingClientRect();
+      const box = slot.getBoundingClientRect();
+      slot.style.setProperty("--card-left", `${bounds.left - box.left}px`);
+      slot.style.setProperty("--card-right", `${box.right - bounds.right}px`);
 
-    measure();
-    let width = root.clientWidth;
-    let fontSize = getComputedStyle(selected).fontSize;
-    const observer = new ResizeObserver(() => {
-      const nextSize = getComputedStyle(selected).fontSize;
-      if (width === root.clientWidth && fontSize === nextSize) return;
-      width = root.clientWidth;
-      fontSize = nextSize;
-      measure();
-    });
-    observer.observe(root);
-    observer.observe(selected);
-    document.fonts.addEventListener("loadingdone", measure);
+      const line = selected.getBoundingClientRect();
+      let end = selectedCluster;
+      while (end + 1 < tokens.length &&
+        tokens[end + 1].firstElementChild!.getBoundingClientRect().top < line.bottom - 1) end++;
+      const height = slot.getBoundingClientRect().height;
+      // Fixed PDF pages scale their text layer. Convert screen coordinates
+      // back to layout pixels without relying on the word's offset parent.
+      const scale = root.closest("[data-pdf-column]") ? box.width / parseFloat(getComputedStyle(slot).width) : 1;
+      const offset = (line.bottom - box.top) / (scale || 1);
+      slot.style.top = `${offset}px`;
+      root.style.setProperty("--note-height", `${height}px`);
+      tokens.forEach((token, i) => token.toggleAttribute("data-after-note", i > end));
+    };
+
+    place();
+    const observer = new ResizeObserver(place);
+    for (const element of [root, column, selected, slot]) observer.observe(element);
+    document.fonts.addEventListener("loadingdone", place);
     return () => {
       observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", measure);
+      document.fonts.removeEventListener("loadingdone", place);
+      root.style.removeProperty("--note-height");
+      tokens.forEach(token => token.removeAttribute("data-after-note"));
     };
   }, [hasNote, selectedCluster, readerFont, listen, words.length, indexOffset, paragraphIndent, lines]);
-
-  // Keep the insertion point on the selected line, but size the card to the column.
-  // EPUB lines can have their own margins and hanging indents inside a padded stanza.
-  useLayoutEffect(() => {
-    const slot = annotationSlot.current;
-    const root = passage.current;
-    if (!slot || !root) return;
-    const column = root.closest<HTMLElement>("[data-annotation-column]") ?? root;
-
-    const alignCard = () => {
-      const bounds = column.getBoundingClientRect();
-      const line = slot.getBoundingClientRect();
-      slot.style.setProperty("--card-left", `${bounds.left - line.left}px`);
-      slot.style.setProperty("--card-right", `${line.right - bounds.right}px`);
-    };
-
-    alignCard();
-    const observer = new ResizeObserver(alignCard);
-    observer.observe(column);
-    observer.observe(slot);
-    return () => observer.disconnect();
-  }, [hasNote, lineEnd, lines, listen, paragraphIndent, readerFont, selectedCluster]);
 
   // Toggle blur/unblur (initially all blurred source)
   const [internalBlurred, internalSetBlurred] = useState<Set<number>>(() =>
@@ -387,17 +361,10 @@ export function HoverText({
   });
   // The text line already contributes half its leading at the edge facing the card.
   const annotationRow = annotation && (
-    <div ref={annotationSlot} data-annotation="" key="definition" className="flow-root text-start indent-0 py-[calc(0.5lh_-_0.5em)] whitespace-normal font-sans font-normal not-italic tracking-normal">
+    <div ref={annotationSlot} data-annotation="" key="definition" className="relative flow-root text-start indent-0 py-[calc(0.5lh_-_0.5em)] whitespace-normal font-sans font-normal not-italic tracking-normal">
       <div className="ml-[var(--card-left)] mr-[var(--card-right)]">{annotation}</div>
     </div>
   );
-  const renderTokens = (start: number, end: number) => {
-    const result = tokens.slice(start, end);
-    const insertion = (lineEnd ?? tokens.length - 1) + 1;
-    if (annotationRow && start < insertion && insertion <= end) result.splice(insertion - start, 0, annotationRow);
-    return result;
-  };
-
   return (
     <div ref={passage} style={{ textAlign: align, ...firstLineStyle(paragraphIndent) }} role={hasNote ? undefined : "paragraph"}
       onClick={areaBlur && (event => {
@@ -417,6 +384,7 @@ export function HoverText({
       })}
       className={cn(
         readerFonts[readerFont].className,
+        hasNote && layout.annotatedPassage,
         "whitespace-pre-wrap text-left",
         (paragraphIndent || lines) && layout.formattedText,
         areaBlur && "cursor-pointer",
@@ -427,8 +395,8 @@ export function HoverText({
       {listen ? (
         <ListenText wordLanguage={wordLanguage} lines={lines} presentation={presentation} clusters={clusters} words={words} spaces={spaces} offset={indexOffset} listen={listen}
           isPreviewed={isPreviewed} highlightClassName={highlightClassName} />
-      ) : renderLines(lines, tokens.length, renderTokens)}
-      {listen && annotationRow}
+      ) : renderLines(lines, tokens.length, (start, end) => tokens.slice(start, end))}
+      {annotationRow}
     </div>
   )
 }

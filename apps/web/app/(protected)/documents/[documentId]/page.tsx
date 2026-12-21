@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import ReaderPageClient from "./ReaderPageClient";
 
 export default async function ReaderPage({
@@ -9,6 +10,7 @@ export default async function ReaderPage({
 }) {
   // Keep page turns within the same reader instance.
   const { documentId } = await params;
+  if (!/^[1-9]\d*$/.test(documentId) || !Number.isSafeInteger(Number(documentId))) notFound();
   const sp = await searchParams;
 
   return (

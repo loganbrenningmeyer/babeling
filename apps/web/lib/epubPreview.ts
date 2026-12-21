@@ -73,9 +73,22 @@ export async function readEpubPreview(file: File) {
     const title = (titles.find(el => el.id && "#" + el.id === main?.getAttribute("refines")) ?? titles[0])
       ?.textContent.replace(/\s+/g, " ").trim();
 
+    const language = elements(opf, "language")[0]?.textContent.trim();
+    // Without package metadata, sample a chapter away from the front matter.
+    let sample = "";
+    if (!language || language === "und") {
+      const spine = elements(opf, "itemref");
+      const id = spine[Math.floor(spine.length / 2)]?.getAttribute("idref");
+      const item = elements(opf, "item").find(entry => entry.id === id);
+      if (item) {
+        const chapter = await readXml(files.get(archivePath(item.getAttribute("href"), path)));
+        if (chapter) sample = elements(chapter, "body")[0]?.textContent.slice(0, 16384) ?? "";
+      }
+    }
+
     // Make the title available while the cover image is still decompressing.
     const cover = readCover(opf, path, files).finally(() => reader.close()).catch(() => undefined);
-    return { title, cover };
+    return { title, language, sample, cover };
   } catch (error) {
     await reader.close();
     throw error;

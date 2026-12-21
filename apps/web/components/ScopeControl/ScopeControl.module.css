@@ -65,7 +65,9 @@
   .choices .scopeRow { min-height: 2.25rem; }
 }
 .choices label:hover { background: var(--muted); }
+.choices .scopeRow[aria-pressed="true"],
 .choices label:has(input:checked) { background: color-mix(in srgb, var(--foreground) 9%, transparent); }
+.choices .scopeRow[aria-pressed="true"] > span,
 .choices input:checked + span { font-weight: 600; }
 
 .rates {
@@ -76,6 +78,7 @@
 
 .rates label { justify-content: center; }
 
+.scopeRow[aria-pressed="true"] > span,
 .scopeRow input:checked + span,
 .rates input:checked + span {
   text-decoration: underline;

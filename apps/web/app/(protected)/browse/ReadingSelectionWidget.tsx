@@ -1,7 +1,12 @@
+import { LoadingStopIcon } from "@/app/components/LoadingStopIcon";
+import { AppSheet } from "@/components/mobile/AppSheet";
 import { BookOpen, FileText, LoaderCircle, Type } from "lucide-react";
 import Image from "next/image";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { useMessages } from "@/app/hooks/useMessages";
+import { Dialog, DialogTitle } from "@/components/ui/dialog";
+import { focusSheet } from "./AppBrowse";
+import app from "./AppBrowse.module.css";
 import styles from "./ReadingInput.module.css";
 
 type Props = {
@@ -9,6 +14,8 @@ type Props = {
   title: string;
   languagePicker: ReactNode;
   author?: string;
+  pages?: string;
+  startLabel?: string;
   coverStyle?: CSSProperties;
   coverUrl?: string | null;
   pdfCover?: boolean;
@@ -16,6 +23,8 @@ type Props = {
   busyLabel?: string;
   error?: string | null;
   onStart: () => void;
+  stopAction?: { label: string; onClick: () => void };
+  onDismiss?: () => void;
 };
 
 function BookCover({ url, style, pdf }: { url: string; style?: CSSProperties; pdf?: boolean }) {
@@ -29,9 +38,40 @@ function BookCover({ url, style, pdf }: { url: string; style?: CSSProperties; pd
     onError={() => setFailed(true)} />;
 }
 
-export function ReadingSelectionWidget({ kind, title, author, languagePicker, coverUrl, coverStyle, pdfCover, busy, busyLabel, error, onStart }: Props) {
-  const { upload } = useMessages();
+export function ReadingSelectionWidget({ kind, title, author, languagePicker, pages, startLabel, coverUrl, coverStyle, pdfCover, busy, busyLabel, error, onStart, stopAction, onDismiss }: Props) {
+  const { upload, browse } = useMessages();
   const Icon = { book: BookOpen, file: FileText, text: Type }[kind];
+
+  const stop = busy ? stopAction : undefined;
+  const action = {
+    disabled: busy && !stop,
+    "aria-busy": busy && !stop,
+    onClick: stop?.onClick ?? onStart,
+  };
+  const label = stop?.label ?? upload.startReading;
+
+  if (onDismiss) return (
+    <Dialog open onOpenChange={open => { if (!open && !busy) onDismiss(); }}>
+      <AppSheet className={app.sheet} aria-describedby={undefined} showCloseButton={!busy}
+        onOpenAutoFocus={focusSheet}>
+        <div className="flex items-center gap-5 pr-9">
+          {coverUrl ? <BookCover key={coverUrl} url={coverUrl} style={coverStyle} pdf={pdfCover} />
+            : <Icon aria-hidden size={32} strokeWidth={1.5} className="shrink-0 text-muted-foreground" />}
+          <div className="min-w-0">
+            <DialogTitle className="line-clamp-4 break-words font-serif text-2xl leading-tight">{title}</DialogTitle>
+            {author && <p className="mt-1 text-sm text-muted-foreground">{author}</p>}
+            {pages && <p className="mt-2 text-xs text-muted-foreground">{browse.pages} · {pages}</p>}
+          </div>
+        </div>
+        {languagePicker}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <button type="button" className={app.action} {...action} aria-label={stop?.label}>
+          {stop ? <LoadingStopIcon /> : busy && <LoaderCircle size={18} className="motion-safe:animate-spin" aria-hidden />}
+          {busy && busyLabel ? busyLabel : startLabel ?? upload.startReading}
+        </button>
+      </AppSheet>
+    </Dialog>
+  );
 
   return (
     <section className={`${styles.widget} before:reading-frame before:bg-paper dark:before:bg-[var(--elevated)]`} aria-label={title}>
@@ -46,15 +86,13 @@ export function ReadingSelectionWidget({ kind, title, author, languagePicker, co
         </div>
         <button
           type="button"
-          disabled={busy}
-          aria-busy={busy}
-          aria-label={upload.startReading}
-          title={upload.startReading}
+          {...action}
+          aria-label={label}
+          title={label}
           className={`${styles.startButton} size-20 cursor-pointer disabled:cursor-wait self-center text-background focus-visible:outline-none sm:size-24`}
-          onClick={onStart}
         >
           <span className={styles.arrowDisc}>
-            {busy ? <LoaderCircle aria-hidden="true" className="size-6 motion-safe:animate-spin" /> : (
+            {stop ? <LoadingStopIcon className="size-6" /> : busy ? <LoaderCircle aria-hidden="true" className="size-6 motion-safe:animate-spin" /> : (
             <span aria-hidden="true" className={styles.readingArrow}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m12 5 7 7-7 7" />

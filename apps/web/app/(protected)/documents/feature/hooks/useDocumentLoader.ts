@@ -23,8 +23,9 @@ export function useDocumentLoader(documentId: number | null, pageNumber: number)
     let active = true;
     void cache.load(pageNumber).then(() => {
       if (active) setFailure(null);
-    }).catch((error: Error) => {
-      if (active) setFailure({ key, message: error.message });
+    }).catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : "";
+      if (active) setFailure({ key, message: message === "auth" || message === "missing" ? message : "book" });
     });
     return () => { active = false; };
   }, [cache, pageNumber, key]);

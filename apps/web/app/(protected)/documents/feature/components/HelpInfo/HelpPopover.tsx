@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode } from "react";
 import { LANG_COLOR_BY_CODE } from "@/types/langs";
 import { CircleQuestionMark, Keyboard, Opacity, Volume2 } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ReaderPanel } from "../Reader/ReaderPanel";
 import { useMessages } from "@/app/hooks/useMessages";
 import scopeStyles from "@/components/ScopeControl/ScopeControl.module.css";
 import type { ReaderPageStyle } from "../../hooks/useReaderPageStyle";
@@ -55,7 +55,7 @@ function TouchSection({ heading, tips, language }: { heading: string; tips: Reac
 }
 
 export function HelpPopover({ pageStyle, inert, mobile }: {
-  mobile?: { reading: Language; reference: Language };
+  mobile?: { reading: Language; reference: Language; swipe: boolean };
   pageStyle?: ReaderPageStyle;
   inert: boolean;
 }) {
@@ -66,18 +66,16 @@ export function HelpPopover({ pageStyle, inert, mobile }: {
   const Icon = mobile ? CircleQuestionMark : Keyboard;
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <ReaderPanel pageStyle={pageStyle} label={label} trigger={
         <button type="button" inert={inert} aria-label={label} title={label}
           className={`${layout.underlineControl} relative grid size-8 shrink-0 cursor-pointer place-items-center text-index-blue`}>
           <Icon aria-hidden="true" className="size-4" />
         </button>
-      </PopoverTrigger>
-      <PopoverContent data-reader-shortcuts="" data-page-style={pageStyle} align="end"
-        collisionPadding={8} aria-label={label}
+      }
         className="dropdown-surface w-[19rem] max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-none border-0 bg-background p-1.5 font-sans text-sm text-foreground shadow-none ring-1 ring-inset ring-border focus-visible:outline-2 focus-visible:outline-ring motion-reduce:animate-none">
         {mobile ? (
           <>
+            {mobile.swipe && <TouchSection heading={pageNav.header} tips={[touch.swipe]} />}
             <TouchSection heading={touch.alignment} tips={[touch.highlight]} />
             <TouchSection language={mobile.reading} heading={localize(touch.controls, mobile.reading)}
               tips={[
@@ -107,7 +105,6 @@ export function HelpPopover({ pageStyle, inert, mobile }: {
             </section>
           </>
         )}
-      </PopoverContent>
-    </Popover>
+    </ReaderPanel>
   );
 }

@@ -16,7 +16,8 @@ export function useDictionaryPage(
     key: string;
     data: DictionaryPage | null;
   }>();
-  const key = JSON.stringify([swapped, lang, reference]);
+  const [attempt, setAttempt] = useState(0);
+  const key = JSON.stringify([swapped, lang, reference, attempt]);
   useEffect(() => {
     if (!page || !lang || !reference) return;
     let current = true;
@@ -43,5 +44,5 @@ export function useDictionaryPage(
     if (study.words.length) void loadDictionaryPage(nextPage, swapped, lang, reference);
   }, [visible, nextPage, swapped, lang, reference]);
 
-  return visible;
+  return { entries: visible, retry: () => setAttempt(n => n + 1) };
 }

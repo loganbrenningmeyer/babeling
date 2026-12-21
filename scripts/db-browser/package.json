@@ -1,0 +1,9 @@
+{
+  "name": "babeling-db-browser",
+  "publisher": "local-tools",
+  "version": "1.0.0",
+  "engines": {"vscode": "^1.150.0"},
+  "activationEvents": ["workspaceContains:services/api/scripts/database_viewer.py"],
+  "capabilities": {"untrustedWorkspaces": {"supported": false}},
+  "main": "./extension.js"
+}

@@ -1,7 +1,8 @@
+import { handleRoute } from "@/lib/route-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getApiBaseUrl } from "@/lib/server-api";
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   if (process.env.NODE_ENV !== "development")
     return new Response(null, { status: 404 });
   const base = getApiBaseUrl();
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest) {
   try {
     const response = await fetch(
       `${base.API_BASE_URL}/dictionary${suffix}?${params}`,
-      { cache: "no-store" }
+      { cache: "no-store", signal: AbortSignal.timeout(30000) }
     );
     return NextResponse.json(await response.json(), {
       status: response.status,
@@ -24,3 +25,5 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export const GET = handleRoute(getHandler);

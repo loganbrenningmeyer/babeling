@@ -1,5 +1,6 @@
 "use client";
 
+import { timedFetch } from "../../lib/timedFetch";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef } from "react";
 import useSWR from "swr";
@@ -71,7 +72,7 @@ function nameOf(code: string | null) {
   }
 }
 async function load(url: string) {
-  const response = await fetch(url);
+  const response = await timedFetch(url);
   const data = await response.json();
   if (!response.ok)
     throw new Error(
@@ -427,8 +428,8 @@ export default function Explorer() {
           <button
             className="underline"
             onClick={() => {
-              void retryMeta();
-              void mutate();
+              void retryMeta().catch(() => {});
+              void mutate().catch(() => {});
             }}
           >
             Retry

@@ -29,7 +29,10 @@ export function PronounceButton(props: PronounceProps) {
 
 function StandalonePronounceButton(props: PronounceProps) {
   const player = usePronunciation();
-  return <PronounceControl {...props} player={player} />;
+  const { busy, unavailable } = useMessages().reader.listen;
+  return <><PronounceControl {...props} player={player} />
+    {player.error && <span role="status" className="text-sm">{player.error === "busy" ? busy : unavailable}</span>}
+  </>;
 }
 
 function PronounceControl({
@@ -59,7 +62,7 @@ function PronounceControl({
         // Keep this control from triggering the card's own click handler.
         e.stopPropagation();
         if (active) player.stop();
-        else void player.play(text, tgtLang, observe, key, fixedRate);
+        else void player.play(text, tgtLang, observe, key, fixedRate, true);
       }}
       className={cn("inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border border-border bg-transparent px-3 py-2 text-muted-foreground", className)}
     >

@@ -1,0 +1,182 @@
+:global(html[data-babeling-app]) {
+  background: var(--background);
+  -webkit-tap-highlight-color: transparent;
+  /* The native web view already excludes the safe area. Keep a matching
+     margin around the dock and the final action in each sheet. */
+  --app-edge: clamp(16px, 5.3vmin, 24px);
+  --app-bottom: max(var(--app-edge), env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(80px + var(--app-bottom));
+}
+:global(html[data-babeling-app] nextjs-portal) { display: none; }
+:global(html[data-babeling-app] :is(button, a, [role=button])) {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+:global(html[data-babeling-app] :is(input, textarea, select)) { font-size: max(16px, 1rem); }
+:global(html[data-babeling-app] body:has([data-app-tabs]) > main) {
+  height: auto;
+  padding-bottom: calc(80px + var(--app-bottom));
+}
+.dock {
+  position: fixed;
+  z-index: 40;
+  bottom: var(--app-bottom);
+  left: 50%;
+  translate: -50%;
+  width: min(28rem, calc(100% - 2 * var(--app-edge)));
+  border: 1px solid color-mix(in srgb, var(--border-strong) 50%, transparent);
+  border-radius: 40px;
+  padding: 5px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter: blur(24px) saturate(155%);
+  box-shadow: 0 6px 22px #2116091a, 0 2px 5px #21160908, inset 0 1px 0 #ffffff55;
+}
+.dock::before {
+  content: "";
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  width: calc((100% - 10px) / 3);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--index-blue) 12%, transparent);
+  translate: calc(100% * var(--tab)) 0;
+  transition: translate .27s cubic-bezier(.25,.9,.3,1.1);
+}
+.dock a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 52px;
+  font: 600 clamp(.65rem, 2.8vw, .78rem)/1.1 var(--font-sans);
+  color: var(--muted-foreground);
+  transition: scale .15s, color .16s;
+}
+.dock a[aria-current] { color: var(--index-blue); }
+.dock a:active, .actions button:active { scale: .92; }
+.actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  margin-inline-end: -4px;
+}
+/* Equal hit targets and 36px discs, regardless of sign-in state. */
+.actions.actions button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-radius: 50%;
+  background: var(--muted) padding-box;
+  color: var(--index-blue);
+  transition: scale .15s;
+}
+.actions.actions .profile {
+  background-color: color-mix(in srgb, var(--index-blue) 10%, var(--background));
+  font: 600 16px/1 var(--font-sans);
+}
+.sheet[data-slot] {
+  inset: auto auto 0 50%;
+  translate: -50% 0;
+  width: 100%;
+  max-width: 32rem;
+  padding: 28px 22px 16px;
+  gap: 0;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.sheetTitle { font: 600 29px/1.1 var(--font-serif); letter-spacing: -.035em; margin-bottom: 14px; }
+.sheet > :is(button:not([data-slot]),a), .subnav button {
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  font-size: 16px;
+  gap: 14px;
+  text-align: left;
+}
+.sheet > :is(button:not([data-slot]),a) { border-top: 1px solid var(--border); }
+.sheet span { flex: 1; overflow-wrap: anywhere; }
+.sheet svg { width: 20px; color: var(--index-blue); }
+.sheet :global([data-slot="dialog-close"]) { width: 44px; height: 44px; display:grid; place-items:center; top: 16px; }
+.sheet :is(button,a):active { color: var(--index-blue); }
+.subnav button { gap: 2px; padding-inline: 12px; color: var(--index-blue); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .dock a { min-height: 39px; flex-direction: row; gap: 6px; }
+  :global(html[data-babeling-app]) { --app-edge: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[data-state=open] { animation: rise .28s cubic-bezier(.22,.85,.28,1); }
+  .sheet[data-state=closed] { animation: rise .19s ease-in reverse; }
+  .dock[aria-busy=true] { animation: wait 1s .24s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock::before, .dock a, .profile { transition: none; }
+}
+@keyframes rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes wait { to { opacity: .75; } }
+
+.grip {
+  position: absolute;
+  top: 0;
+  left: 18%;
+  width: 64%;
+  height: 28px;
+  z-index: 2;
+  touch-action: none;
+}
+.grip::after {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 5px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--muted-foreground) 32%, transparent);
+  margin: 9px auto;
+}
+:global(html[data-babeling-app] [data-app-sheet][data-slot]) {
+  width: 100%;
+  padding-inline: var(--app-edge);
+  padding-block: 28px var(--app-bottom);
+  border-radius: 28px 28px 0 0;
+  overscroll-behavior: contain;
+}
+:global(html[data-babeling-app] [data-app-sheet] > header) { padding-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-babeling-app] body:has([data-app-tabs]) > main) > :first-child {
+    animation: arrive .2s ease-out;
+  }
+}
+@keyframes arrive { from { opacity: .4; transform: translateY(4px); } }
+
+:global(html[data-babeling-app] [data-preferences]) { padding: 4px 18px 40px; }
+:global(html[data-babeling-app] [data-preferences] h1) {
+  font: 600 36px/1.1 var(--font-serif);
+  letter-spacing: -.04em;
+}
+:global(html[data-babeling-app] [data-preferences] section) {
+  background: var(--card);
+  border: 0;
+  border-radius: 18px;
+  padding: 18px 16px 4px;
+  margin-bottom: 18px;
+}
+:global(html[data-babeling-app] [data-preferences] h2) { padding-top: 0; }
+:global(html[data-babeling-app] [data-preferences] [data-slot=select-trigger]) {
+  min-height: 44px;
+  background: var(--subtle);
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+}
+:global(html[data-babeling-app] [data-preferences] label:has(input[name=theme])) {
+  min-height: 44px;
+}

@@ -7,7 +7,7 @@ from api.services.personal_translations import refresh_visited_pages
 from api.database.models.document_read_progress import ReaderPage
 from fastapi import BackgroundTasks, APIRouter, Depends, HTTPException, Response
 from sqlalchemy import delete, select, func, and_, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from api.database.models.catalog import reader_catalog_editions, reader_edition_title
 from api.database.delete_document import delete_document_rows
@@ -59,10 +59,9 @@ def _get_accessible_document(
 def get_library_documents(
     db: Session = Depends(get_db),
     user: AppUser = Depends(get_current_app_user),
+    preview: bool = False,
 ) -> LibraryDocumentResponse:
-    """
-    Load user's library
-    """
+    """The shelf needs a short excerpt. Keep full text for older API clients."""
     documents: list[LibraryDocumentOut] = []
 
     # -------------------------
@@ -77,8 +76,10 @@ def get_library_documents(
         .limit(1)
         .scalar_subquery()
     )
+    source = func.substr(Document.src_text, 1, 160) if preview else Document.src_text
     rows = db.execute(
-        select(Document, UserDocuments, CatalogBook, reader_edition_title(Document))
+        select(Document, UserDocuments, CatalogBook, source, reader_edition_title(Document))
+        .options(defer(Document.src_text))
         .join(UserDocuments, UserDocuments.document_id == Document.id)
         .outerjoin(CatalogBook, CatalogBook.book_id == catalog_book_id)
         .where(UserDocuments.user_id == user.id)
@@ -90,14 +91,14 @@ def get_library_documents(
     if rows:
         progress_rows = db.scalars(select(DocumentReadProgress).where(
             DocumentReadProgress.user_id == user.id,
-            DocumentReadProgress.document_id.in_([doc.id for doc, _, _, _ in rows]),
+            DocumentReadProgress.document_id.in_([doc.id for doc, _, _, _, _ in rows]),
         ).order_by(DocumentReadProgress.last_read_at.desc(), DocumentReadProgress.id.desc()))
         for progress_row in progress_rows:
             progress_by_document[progress_row.document_id].append(progress_row)
 
     layouts, held = catalog_skips(db) if rows else ({}, set())
     skips = {doc_id: skip for (_, _, doc_id), skip in layouts.items()}
-    for doc, user_doc, book, edition_title in rows:
+    for doc, user_doc, book, source_text, edition_title in rows:
         if book and book.book_id in held:
             continue
         skipped = skips.get(doc.id, [])
@@ -108,7 +109,7 @@ def get_library_documents(
                 id=doc.id,
                 title=user_doc.custom_title or edition_title,
                 author=doc.source_file_author,
-                src_text=doc.src_text,
+                src_text=source_text,
                 src_lang=doc.src_lang,
                 total_pages=doc.total_pages - len(skipped),
                 catalog_book_id=book.book_id if book else None,

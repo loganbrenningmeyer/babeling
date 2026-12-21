@@ -25,6 +25,7 @@ export function useGutendexBooks(args: {
     debounceMs = 400,
   } = args;
 
+  const [attempt, setAttempt] = useState(0);
   const [books, setBooks] = useState<GutendexBook[]>([]);
   const [count, setCount] = useState(0);
   const [next, setNext] = useState<string | null>(null);
@@ -73,14 +74,14 @@ export function useGutendexBooks(args: {
         setCount(res.count);
         setNext(res.next);
         setPrevious(res.previous);
-      } catch (e: any) {
+      } catch {
         if (requestIdRef.current !== reqId) return;
 
         setBooks([]);
         setCount(0);
         setNext(null);
         setPrevious(null);
-        setError(e?.message ?? "Failed to search eBooks");
+        setError("Failed to search eBooks");
       } finally {
         if (requestIdRef.current === reqId) {
           setLoading(false);
@@ -91,7 +92,7 @@ export function useGutendexBooks(args: {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [search, author, languages, page, debounceMs]);
+  }, [search, author, languages, page, debounceMs, attempt]);
 
   return {
     books,
@@ -100,5 +101,6 @@ export function useGutendexBooks(args: {
     previous,
     loading,
     error,
+    retry: () => setAttempt(n => n + 1),
   };
 }

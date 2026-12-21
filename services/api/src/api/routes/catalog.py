@@ -1,7 +1,7 @@
 """Browse published editions and open one through the normal library membership."""
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, case, select, func
+from sqlalchemy import or_, case, select, func, null
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -15,7 +15,7 @@ from api.services.catalog_reading import reading_view, edition_notes, catalog_sk
 from api.services.catalog_storage import bucket_cover, published_bucket_page
 from api.auth.users import get_current_app_user
 from api.database.db import get_db
-from api.database.models.catalog import reader_catalog_editions
+from api.database.models.catalog import has_catalog_form, reader_catalog_editions
 from api.database.models import (
     AppUser, CatalogBook, CatalogEdition, CatalogLanguagePair, Document, DocumentImage,
     DocumentReadProgress, EditorialCover, UserDocuments, DocumentPage, DocumentPageBlock, PageTranslation,
@@ -26,11 +26,12 @@ router = APIRouter(prefix="/catalog", tags=["catalog"])
 
 @router.get("")
 def catalog(db: Session = Depends(get_db)):
+    form_column = CatalogBook.form if has_catalog_form(db) else null()
     editions = db.execute(
         select(CatalogBook.book_id, CatalogBook.author, CatalogBook.original_lang, CatalogBook.genres,
                CatalogBook.cover_path, CatalogEdition.lang, CatalogEdition.display_title,
                CatalogLanguagePair.reference_lang, Document.cover_image_id, Document.editorial_cover_id,
-               Document.total_pages)
+               Document.total_pages, form_column)
         .select_from(CatalogBook)
         .join(CatalogEdition, CatalogEdition.book_id == CatalogBook.book_id)
         .join(Document, Document.id == CatalogEdition.document_id)
@@ -43,12 +44,12 @@ def catalog(db: Session = Depends(get_db)):
     layouts, held = catalog_skips(db)
     omitted = {(book, lang): len(skip) for (book, lang, _), skip in layouts.items()}
     cards = {}
-    for book_id, author, original, genres, cover, lang, title, reference, image_id, editorial_id, pages in editions:
+    for book_id, author, original, genres, cover, lang, title, reference, image_id, editorial_id, pages, form in editions:
         if book_id in held:
             continue
         pages -= omitted.get((book_id, lang), 0)
         card = cards.setdefault(book_id, dict(
-            id=book_id, author=author, original=original, genres=genres, cover=cover, editions={},
+            id=book_id, author=author, original=original, genres=genres, form=form, cover=cover, editions={},
         ))
         if lang == original:
             if editorial_id:

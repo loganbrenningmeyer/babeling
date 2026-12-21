@@ -1,6 +1,7 @@
+import { handleRoute, upstream } from "@/lib/route-errors";
 import { getApiBaseUrl } from "@/lib/server-api";
 
-export async function GET(
+async function getHandler(
   _request: Request,
   { params }: { params: Promise<{ coverId: string }> },
 ) {
@@ -8,7 +9,7 @@ export async function GET(
   if ("error" in base) return base.error;
 
   const { coverId } = await params;
-  const cover = await fetch(
+  const cover = await upstream(
     `${base.API_BASE_URL}/catalog/editorial-covers/${encodeURIComponent(coverId)}`,
     { cache: "no-store" },
   );
@@ -19,3 +20,5 @@ export async function GET(
   }
   return new Response(cover.body, { status: cover.status, headers });
 }
+
+export const GET = handleRoute(getHandler);

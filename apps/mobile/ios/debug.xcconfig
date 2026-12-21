@@ -1,0 +1,4 @@
+CAPACITOR_DEBUG = true
+
+BABELING_HOST = localhost
+#include? "local.xcconfig"

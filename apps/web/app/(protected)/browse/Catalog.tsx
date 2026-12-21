@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { timedFetch } from "../../../lib/timedFetch";
+import { recoveryCopy } from "@/app/i18n/recovery";
+import { HeaderActions } from "@/components/mobile/AccountSheet";
+
+import { bookSnapshot, recentBooks, subscribeBooks } from "@/components/mobile/recent";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import useSWR from "swr";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
@@ -31,13 +36,19 @@ import { defaultReadingLanguage, rankedLanguages, resolveReferenceLanguage } fro
 import { compareAuthors } from "@/lib/compareAuthors";
 import { coverFraming } from "@/lib/coverFraming";
 import { openEdition } from "./open";
+import { BrowseFilters } from "./BrowseFilters";
+import { matchesFacets, type BrowseSelection } from "./catalogFacets";
 import style from "./Catalog.module.css";
+import { useBabelingApp } from "@/app/hooks/useBabelingApp";
+import { AppBrowseControls, browseOptions, rememberBrowse } from "./AppBrowse";
+import app from "./AppBrowse.module.css";
 
 export type Book = {
   id: string;
   author: string;
   authorSortName: string;
   original: string;
+  form?: string | null;
   genres: string[];
   cover: string | null;
   editions: Record<string, { title: string; totalPages: number; references: string[] }>;
@@ -45,14 +56,16 @@ export type Book = {
 type CatalogLibrary = Record<string, Record<string, { reference: string | null; page: number }>>;
 
 async function fetchCatalogLibrary(): Promise<CatalogLibrary> {
-  const res = await fetch("/api/catalog/library", { cache: "no-store" });
+  const res = await timedFetch("/api/catalog/library", { cache: "no-store" });
   if (!res.ok) throw new Error("Could not load catalog library status.");
   return res.json();
 }
 
 export default function Catalog({ books, initialInput, initialBookId }: { books: Book[]; initialInput?: "find" | "paste"; initialBookId?: string }) {
+  const installed = useBabelingApp();
+  const [restored] = useState(() => installed ? browseOptions() : undefined);
   const { isSignedIn, userId } = useAuth();
-  const { data: library, isLoading: libraryLoading } = useSWR(userId ? ["catalog-library", userId] : null, fetchCatalogLibrary);
+  const { data: library, isLoading: libraryLoading, error: libraryError, mutate: retryLibrary } = useSWR(userId ? ["catalog-library", userId] : null, fetchCatalogLibrary);
   const router = useRouter();
   const prefs = useUserPreferences();
   const m = useMessages();
@@ -66,20 +79,20 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
   const compareLanguageNames = (a: string, b: string) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, locale);
   const editionSlots = [...TRANSLATION_LANGS].sort(compareLanguageNames);
   const languages = [...new Set(books.map(book => book.original))].sort(compareLanguageNames);
-  const [active, setActive] = useState<string[]>([]);
+  const [active, setActive] = useState<string[]>(restored?.active ?? []);
   const selectedInDisplayOrder = languages.filter(code => active.includes(code));
   const selectedLanguageNames = languageList.format(selectedInDisplayOrder.map(code => names.of(code) ?? code));
   const languageSummary = active.length > 1 ? selectedInDisplayOrder.join(" + ").toUpperCase() : active.length ? names.of(active[0]) : copy.allLanguages;
   const preferredReference = prefs.srcLang;
   const [libraryFilterUser, setLibraryFilterUser] = useState<string | null>(null);
   const hideSaved = Boolean(isSignedIn && userId && libraryFilterUser === userId);
-  const [list, setList] = useState(false);
+  const [list, setList] = useState(restored?.list ?? false);
   const groupOptions = ["none", "language", "genre"] as const;
   type Grouping = typeof groupOptions[number];
-  const [groupChoice, changeGrouping] = useState<Grouping | null>(null);
+  const [groupChoice, changeGrouping] = useState<Grouping | null>(restored?.groupChoice ?? null);
   const grouping = groupChoice ?? (active.length > 1 ? "language" : "none");
-  const [sortBy, setSortBy] = useState<"title" | "author">("title");
-  const alphabetical = useSortDirection(m.library);
+  const [sortBy, setSortBy] = useState<"title" | "author">(restored?.sortBy ?? "title");
+  const alphabetical = useSortDirection(m.library, restored?.reversed);
   const groupLabels = {
     none: copy.noGrouping,
     language: copy.originalLanguageGroup,
@@ -96,7 +109,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       return alphabetical.direction * collator.compare(a.title, b.title);
     };
   }
-  const [expandedShelf, expandShelf] = useState("");
+  const [expandedShelf, expandShelf] = useState(restored?.expandedShelf ?? "");
   type Selection = InputSelection | { type: "catalog"; book: Book; cardLanguage: string; reading: string; reference: string };
   const [selection, confirm] = useState<Selection | null>();
   const initialBook = selection === undefined && initialBookId ? books.find(book => book.id === initialBookId) : undefined;
@@ -108,6 +121,11 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       type: "catalog", book: initialBook, cardLanguage: initialReading,
       reading: initialReading, reference: resolveReference(initialBook, initialReading),
     } : null
+  );
+  const snapshot = useSyncExternalStore(subscribeBooks, () => installed && !isSignedIn ? bookSnapshot() : "[]", () => "[]");
+  const resume = confirmed?.type === "catalog" && recentBooks(snapshot).find(item =>
+    item.book === confirmed.book.id && item.reading === confirmed.reading &&
+    item.reference === confirmed.reference && item.page > 1 && item.page <= confirmed.book.editions[item.reading].totalPages
   );
   function isConfirmedCard(book: Book, language: string) {
     return confirmed?.type === "catalog" && confirmed.book.id === book.id && confirmed.cardLanguage === language;
@@ -127,13 +145,27 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       setError("");
     }
   }
-  const [query, setQuery] = useState("");
+  const [facets, setFacets] = useState<BrowseSelection>(restored?.facets ?? {});
+  const available = new Set(books.flatMap(book => book.form ? [book.form, ...book.genres] : book.genres));
+  function changeFacets(next: BrowseSelection) {
+    setFacets(next);
+    if (confirmed?.type === "catalog" && !matchesFacets(confirmed.book, next)) {
+      confirm(null);
+      setError("");
+    }
+  }
+  const [query, setQuery] = useState(restored?.query ?? "");
+  const reversed = alphabetical.flip.reversed;
+  useEffect(() => {
+    if (installed) rememberBrowse({ active, facets, groupChoice, sortBy, reversed, list, query, expandedShelf });
+  }, [installed, active, facets, groupChoice, sortBy, reversed, list, query, expandedShelf]);
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const matchingBooks = normalizedQuery ? books.filter(book =>
     [book.author, book.authorSortName, ...Object.values(book.editions).map(edition => edition.title)]
       .some(value => value?.toLocaleLowerCase().includes(normalizedQuery))
   ) : books;
   const filtered = matchingBooks.flatMap(book => {
+    if (!matchesFacets(book, facets)) return [];
     if (active.length && !active.includes(book.original)) return [];
     if (hideSaved && isInLibrary(book)) return [];
     const language = defaultReadingLanguage(book.editions, Object.keys(book.editions), preferredReference, prefs.tgtLang, book.original);
@@ -141,8 +173,17 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
     return [{ book, language, title: book.editions[language].title }];
   }).sort(compareEntries(active.length === 1 ? active[0] : locale));
   const hiddenMatches = normalizedQuery && !filtered.length && matchingBooks.length > 0;
-  const literatureHeading = (languageNames: string) => copy.literature.replace("{language}", languageNames);
+  function browseHeading(languageNames: string, genre = facets.genre) {
+    if (!facets.form && !genre) {
+      return languageNames || copy.allBooks;
+    }
+    const form = facets.form ? genreLabel(facets.form) : "";
+    const title = languageNames ? [languageNames, form.toLocaleLowerCase(locale)].filter(Boolean).join(" ") : form;
+    return [title, genre && genreLabel(genre)].filter(Boolean).join(" — ");
+  }
   const singleLanguage = active.length === 1 ? active[0] : "";
+  const resultsHeading = browseHeading(selectedLanguageNames);
+  const bookCount = (count: number) => (count === 1 ? copy.oneBook : copy.manyBooks).replace("{count}", numbers.format(count));
   type Shelf = { key: string; heading: string; language: string; entries: typeof filtered };
   let shelves: Shelf[];
   if (grouping === "language") {
@@ -150,19 +191,19 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
     shelves = shelfLanguages.flatMap(code => {
       const entries = filtered.filter(({ book }) => book.original === code);
       if (!entries.length && code !== singleLanguage) return [];
-      const heading = literatureHeading(names.of(code) ?? code);
+      const heading = browseHeading(names.of(code) ?? code);
       return [{ key: code, heading, language: code, entries }];
     });
   } else if (grouping === "genre") {
     const genresOf = (book: Book) => book.genres.length ? book.genres : ["Other"];
-    const genres = [...new Set(filtered.flatMap(({ book }) => genresOf(book)))];
+    const genres = [...new Set(filtered.flatMap(({ book }) => genresOf(book)))]
+      .filter(value => !facets.genre || facets.genre === value);
     shelves = genres.sort((a, b) => genreLabel(a).localeCompare(genreLabel(b), locale)).map(genre => ({
-      key: genre, heading: genreLabel(genre), language: singleLanguage,
+      key: genre, heading: browseHeading(selectedLanguageNames, genre), language: singleLanguage,
       entries: filtered.filter(({ book }) => genresOf(book).includes(genre)),
     }));
   } else {
-    const heading = active.length ? literatureHeading(selectedLanguageNames) : copy.allBooks;
-    shelves = [{ key: "all", heading, language: singleLanguage, entries: filtered }];
+    shelves = [{ key: "all", heading: resultsHeading, language: singleLanguage, entries: filtered }];
   }
   function resolveReference(book: Book, reading: string, current?: string) {
     return resolveReferenceLanguage(
@@ -185,6 +226,7 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
     setError("");
     if (!isSignedIn) {
       const params = new URLSearchParams({ reading: confirmed.reading, reference: confirmed.reference });
+      if (resume) params.set("page", String(resume.page));
       startNavigation(() => router.push(`/read/${encodeURIComponent(confirmed.book.id)}?${params}`));
       return;
     }
@@ -200,24 +242,45 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
       setOpening(false);
     }
   }
+  const browseTools = !installed && (
+    <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-3">
+      <ArrangeBy
+        flipOrder={alphabetical.flip}
+        sort={{ label: m.library.sortBy, options: ["title", "author"],
+          labels: { title: alphabetical.label(m.library.title), author: alphabetical.label(m.library.author) },
+          selected: sortBy, onChange: setSortBy }}
+        group={{ label: copy.groupBy, options: groupOptions, labels: groupLabels,
+          selected: grouping, onChange: changeGrouping }} />
+      <ReadingViewSwitch list={list} setList={setList} />
+    </div>
+  );
   return (
-    <article className={`${style.page} ${style.catalog} ${readingGrid.pageGutter}`}>
+    <article className={`${installed ? app.page : ""} ${style.page} ${style.catalog} ${readingGrid.pageGutter}`}>
       <header className={`${readingGrid.masthead} ${readingGrid.pageContent}`}>
         <div>
-          <h1 className="type-page-title-serif">{copy.heading}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{copy.introduction}</p>
+          <h1 className="type-page-title-serif">{installed ? m.nav.browse : copy.heading}</h1>
+          {libraryError && <p role="status" className="mt-2 text-sm">
+            {recoveryCopy(locale).library}{" "}
+            <button className="underline" onClick={() => void retryLibrary().catch(() => {})}>{m.reader.footer.retry}</button>
+          </p>}
+          {!installed && <p className="mt-2 text-sm text-muted-foreground">{copy.introduction}</p>}
         </div>
-        <AddTextPicker initialInput={initialInput} initial={confirmed?.type === "catalog" ? undefined : confirmed ?? undefined}
-          onConfirm={selection => {
-            confirm(selection);
-            setError("");
-          }} />
+        <HeaderActions>
+          <AddTextPicker initialInput={initialInput} initial={confirmed?.type === "catalog" ? undefined : confirmed ?? undefined}
+            onConfirm={selection => {
+              confirm(selection);
+              setError("");
+            }} />
+        </HeaderActions>
       </header>
       {confirmed?.type === "catalog" ? (
         <ReadingSelectionWidget
           kind="book"
+          onDismiss={installed ? () => confirm(null) : undefined}
           title={confirmed.book.editions[confirmed.reading].title}
           author={confirmed.book.author}
+          pages={numbers.format(confirmed.book.editions[confirmed.reading].totalPages)}
+          startLabel={resume ? `${m.library.continue} · ${m.library.pageAbbrev} ${numbers.format(resume.page)}` : undefined}
           languagePicker={
             <ReadingLanguagePicker readingIsSource key={confirmed.book.id} disabled={opening} name={code => names.of(code) ?? code}
               source={{
@@ -247,19 +310,32 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
           onStart={open}
         />
       ) : confirmed && (
-        <ReadingInput key={confirmed.type} selection={confirmed} />
+        <ReadingInput key={confirmed.type} selection={confirmed} onDismiss={installed ? () => confirm(null) : undefined} />
       )}
-      <section aria-label={copy.booksLabel} className={`${readingGrid.pageContent} ${confirmed ? "pb-48" : ""}`}>
-        <div className={style.languageFilterContainer}>
-          <div role="group" aria-label={copy.languageFilters} className={style.languageFilter}>
-            <FittingLanguageOptions label={copy.originalLanguageGroup} languages={languages} selected={active}
-              name={code => names.of(code) ?? code} summary={languageSummary}
-              onToggle={toggleOriginal} />
+      <section aria-label={copy.booksLabel} className={`${readingGrid.pageContent} ${confirmed && !installed ? "pb-48" : ""}`}>
+        {installed ? (
+          <AppBrowseControls
+            active={active} languages={languages} name={code => names.of(code) ?? code}
+            toggle={toggleOriginal} clearLanguages={() => setActive([])}
+            available={available} facets={facets} changeFacets={changeFacets}
+            grouping={grouping} changeGrouping={changeGrouping}
+            list={list} changeList={setList} sortBy={sortBy} changeSort={setSortBy}
+            reversed={reversed} flip={alphabetical.flip.onClick}
+            query={query} changeQuery={setQuery} heading={resultsHeading}
+            hideSaved={hideSaved} toggleSaved={isSignedIn && library
+              ? () => setLibraryFilterUser(hideSaved ? null : userId ?? null) : undefined}
+          />
+        ) : <>
+        <div className={style.discoveryRow}>
+          <div className={style.languageFilterContainer}>
+            <div role="group" aria-label={copy.languageFilters} className={style.languageFilter}>
+              <FittingLanguageOptions label={copy.originalLanguageGroup} languages={languages} selected={active}
+                name={code => names.of(code) ?? code} summary={languageSummary}
+                onToggle={toggleOriginal} />
+            </div>
           </div>
-        </div>
-        <div className={`${readingGrid.toolbarGap} mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}>
-          <BookSearch query={query} onChange={setQuery} label={copy.searchCatalog} />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={style.searchControls}>
+            <BookSearch query={query} onChange={setQuery} label={copy.searchCatalog} />
             {isSignedIn && (
               <ReadingFilterToggle label={copy.hideLibraryBooks} pressed={hideSaved} disabled={!library}
                 onClick={() => {
@@ -270,150 +346,179 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
                 }} />
             )}
           </div>
-          <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-3">
-            <ArrangeBy
-              flipOrder={alphabetical.flip}
-              sort={{ label: m.library.sortBy, options: ["title", "author"],
-                labels: { title: alphabetical.label(m.library.title), author: alphabetical.label(m.library.author) },
-                selected: sortBy, onChange: setSortBy }}
-              group={{ label: copy.groupBy, options: groupOptions, labels: groupLabels,
-                selected: grouping, onChange: changeGrouping }} />
-            <ReadingViewSwitch list={list} setList={setList} />
-          </div>
         </div>
-        {shelves.map(({ key, heading, language: shelfLanguage, entries }) => (
-          <ReadingShelf key={`${grouping}-${key}`} heading={heading} language={shelfLanguage}
-            count={(entries.length === 1 ? copy.oneBook : copy.manyBooks).replace("{count}", numbers.format(entries.length))}
-            collapsible={grouping !== "none" && entries.length > 0}
-            action={grouping === "genre" && !list && entries.length > 2 && (
-              <button className="min-h-9 shrink-0 cursor-pointer text-sm text-index-blue underline underline-offset-4"
-                aria-expanded={expandedShelf === key}
-                onClick={() => expandShelf(expandedShelf === key ? "" : key)}>
-                {expandedShelf === key ? copy.collapse : copy.viewAll}
-              </button>
-            )}>
-            {list && entries.length > 0 && (
-              <div className={style.listHeadings}>
-                <span className={style.titleHeading}>{m.library.title}</span>
-                <span className={style.pagesHeading}>{copy.pages}</span>
-                <span className={style.editionsHeading}>{copy.readingEditions}</span>
-              </div>
-            )}
-            <ul
-              className={
-                list
-                  ? style.bookList
-                  : grouping === "genre" && expandedShelf !== key
-                    ? "grid auto-cols-[45%] grid-flow-col gap-4 overflow-x-auto pt-1.5 pb-2 sm:auto-cols-[23%] lg:auto-cols-[18%]"
-                    : readingGrid.grid
-              }
-            >
-              {entries.map(({ book: b, language, title }) => {
-                const saved = isInLibrary(b);
-                const ribbon = saved && <span aria-hidden="true" className={style.libraryRibbon} title={copy.inLibrary} />;
-                const originalLabel = copy.originalLanguage.replace("{language}", names.of(b.original) ?? b.original);
-                const originalLanguage = <OriginalLanguageCode code={b.original} label={originalLabel} />;
-                const alternatePair = preferredReference && !b.editions[language].references.includes(preferredReference) && (
-                  <span className="mt-1 block"><LanguagePair reading={language} reference={resolveReference(b, language)} /></span>
-                );
-                return (
-                  <li key={b.id}>
-                    <button
-                      aria-pressed={isConfirmedCard(b, language)}
-                      className={`${style.catalogEntry} ${
-                        list
-                          ? style.listRow
-                          : `${style.book} group/book`
-                      }`}
-                      disabled={prefs.loading || (isSignedIn && libraryLoading)}
-                      onClick={() => chooseBook(b, language)}
-                    >
-                      {list ? (
-                        <span className={style.thumbnail} aria-hidden="true">
-                          <BookOpen size={15} />
-                          {b.cover && <Image src={b.cover} alt="" fill sizes="30px" unoptimized
-                            style={coverFraming[b.id]} className="object-cover"
-                            onError={event => { event.currentTarget.hidden = true; }} />}
-                        </span>
-                      ) : (
-                        <span className={style.cover}>
-                          {b.cover ? (
-                            <Image
-                              src={b.cover}
-                              style={coverFraming[b.id]}
-                              alt=""
-                              fill
-                              sizes="(max-width:650px) 45vw, 210px"
-                              unoptimized
-                            />
-                          ) : (
-                            <span className="flex h-full flex-col justify-between bg-deep-blue p-3 text-paper sm:p-5">
-                              <span className="font-serif text-xl">
+        <BrowseFilters available={available} selected={facets} onChange={changeFacets} />
+        {(grouping === "none" || !shelves.length) && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t py-3">
+            <h2 className="type-shelf-title flex min-w-0 items-center gap-2.5 [overflow-wrap:anywhere]">
+              <span aria-hidden className={`h-[1em] shrink-0 border-s-4 border-current ${getLangColors(singleLanguage)?.text ?? "text-border-strong"}`} />
+              {resultsHeading}
+            </h2>
+            {browseTools}
+          </div>
+        )}
+        </>}
+        {shelves.map(({ key, heading, language: shelfLanguage, entries }, index) => {
+          const books = (
+            <>
+              {list && entries.length > 0 && (
+                <div className={style.listHeadings}>
+                  <span className={style.titleHeading}>{m.library.title}</span>
+                  <span className={style.pagesHeading}>{copy.pages}</span>
+                  <span className={style.editionsHeading}>{copy.readingEditions}</span>
+                </div>
+              )}
+              <ul
+                className={
+                  list
+                    ? style.bookList
+                    : grouping === "genre" && expandedShelf !== key
+                      ? "grid auto-cols-[45%] grid-flow-col gap-4 overflow-x-auto pt-1.5 pb-2 sm:auto-cols-[23%] lg:auto-cols-[18%]"
+                      : readingGrid.grid
+                }
+              >
+                {entries.map(({ book: b, language, title }) => {
+                  const { totalPages } = b.editions[language];
+                  const pageCount = totalPages == null ? null : numbers.format(totalPages);
+                  const saved = isInLibrary(b);
+                  const ribbon = saved && <span aria-hidden="true" className={style.libraryRibbon} title={copy.inLibrary} />;
+                  const originalLabel = copy.originalLanguage.replace("{language}", names.of(b.original) ?? b.original);
+                  const originalLanguage = <OriginalLanguageCode code={b.original} label={originalLabel} />;
+                  const alternatePair = preferredReference && !b.editions[language].references.includes(preferredReference) && (
+                    <span className="mt-1 block"><LanguagePair reading={language} reference={resolveReference(b, language)} /></span>
+                  );
+                  return (
+                    <li key={b.id}>
+                      <button
+                        aria-pressed={isConfirmedCard(b, language)}
+                        className={`${style.catalogEntry} ${
+                          list
+                            ? style.listRow
+                            : `${style.book} group/book`
+                        }`}
+                        disabled={prefs.loading || (isSignedIn && libraryLoading)}
+                        onClick={() => chooseBook(b, language)}
+                      >
+                        {list ? (
+                          <span className={style.thumbnail} aria-hidden="true">
+                            <BookOpen size={15} />
+                            {b.cover && <Image src={b.cover} alt="" fill sizes="30px" unoptimized
+                              style={coverFraming[b.id]} className="object-cover"
+                              onError={event => { event.currentTarget.hidden = true; }} />}
+                          </span>
+                        ) : (
+                          <span className={installed ? `${style.cover} ${app.cover}` : style.cover}>
+                            {b.cover ? (
+                              <Image
+                                src={b.cover}
+                                style={coverFraming[b.id]}
+                                alt=""
+                                fill
+                                sizes="(max-width:650px) 45vw, 210px"
+                                unoptimized
+                              />
+                            ) : (
+                              <span className="flex h-full flex-col justify-between bg-deep-blue p-3 text-paper sm:p-5">
+                                <span className="font-serif text-xl">
+                                  {title}
+                                </span>
+                                <span className="text-xs">{b.author}</span>
+                              </span>
+                            )}
+                            {ribbon}
+                          </span>
+                        )}
+                        {saved && <span className="sr-only">{copy.inLibrary}. </span>}
+                        {list ? (
+                          <>
+                            <span className={`${style.bookTitle} type-book-title`}><span>{title}</span>{ribbon}</span>
+                            <span className={`${style.author} type-book-author`}>
+                              {b.author}{b.author && <span aria-hidden="true"> · </span>}{originalLanguage}
+                              {alternatePair}
+                            </span>
+                          </>
+                        ) : installed ? (
+                          <>
+                            <span className={app.caption}>{title}</span>
+                            <span className={app.author}>
+                              <span className="truncate">{b.author}</span>
+                              {originalLanguage}
+                            </span>
+                            {alternatePair}
+                          </>
+                        ) : (
+                          <>
+                            <span className={`${caption.titleWithLanguage} block`}>
+                              <span className={`${caption.languageTag} ${style.gridLanguage}`}>{originalLanguage}</span>
+                              {pageCount && (
+                                <span className={style.gridPages} title={`${copy.pages}: ${pageCount}`}>
+                                  <span className="sr-only">{copy.pages}: </span>
+                                  {pageCount}<span aria-hidden="true"> {m.library.pageAbbrev}</span>
+                                </span>
+                              )}
+                              <span className={`${caption.title} type-book-title decoration-1 underline-offset-2 group-hover/book:underline`}>
                                 {title}
                               </span>
-                              <span className="text-xs">{b.author}</span>
                             </span>
-                          )}
-                          {ribbon}
-                        </span>
-                      )}
-                      {saved && <span className="sr-only">{copy.inLibrary}. </span>}
-                      {list ? (
-                        <>
-                          <span className={`${style.bookTitle} type-book-title`}><span>{title}</span>{ribbon}</span>
-                          <span className={`${style.author} type-book-author`}>
-                            {b.author}{b.author && <span aria-hidden="true"> · </span>}{originalLanguage}
+                            {b.author && <span className={`${caption.author} type-book-author block`}>{b.author}</span>}
                             {alternatePair}
+                          </>
+                        )}
+                        {list && (
+                          <span className={style.pageCount}>
+                            <span className="sr-only">{copy.pages}: </span>
+                            {pageCount ?? "—"}
                           </span>
-                        </>
-                      ) : (
-                        <>
-                          <span className={`${caption.titleWithLanguage} block`}>
-                            <span className={`${caption.title} type-book-title decoration-1 underline-offset-2 group-hover/book:underline`}>
-                              <span aria-hidden="true" className={caption.languageSpace} />{title}
-                            </span>
-                            <span className={`${caption.languageTag} inline-flex items-center`}>{originalLanguage}</span>
+                        )}
+                        {list && (
+                          <span className={style.rowLanguages}>
+                            <span className="sr-only">{copy.readingEditions}: </span>
+                            {editionSlots.map(code => b.editions[code] ? (
+                              <span key={code} className={getLangColors(code)?.text}>
+                                <span aria-hidden="true">{code.toUpperCase()}</span>
+                                <span className="sr-only">{names.of(code) ?? code} </span>
+                              </span>
+                            ) : <span key={code} className={style.emptySlot} aria-hidden="true" />)}
                           </span>
-                          {b.author && <span className={`${caption.author} type-book-author block`}>{b.author}</span>}
-                          {alternatePair}
-                        </>
-                      )}
-                      {list && (
-                        <span className={style.pageCount}>
-                          <span className="sr-only">{copy.pages}: </span>
-                          {b.editions[language].totalPages != null ? numbers.format(b.editions[language].totalPages) : "—"}
-                        </span>
-                      )}
-                      {list && (
-                        <span className={style.rowLanguages}>
-                          <span className="sr-only">{copy.readingEditions}: </span>
-                          {editionSlots.map(code => b.editions[code] ? (
-                            <span key={code} className={getLangColors(code)?.text}>
-                              <span aria-hidden="true">{code.toUpperCase()}</span>
-                              <span className="sr-only">{names.of(code) ?? code} </span>
-                            </span>
-                          ) : <span key={code} className={style.emptySlot} aria-hidden="true" />)}
-                        </span>
-                      )}
-                      {!list && isConfirmedCard(b, language) && (
-                        <span className="absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full border border-white bg-paper-index-blue text-white">
-                          <Check aria-hidden="true" size={16} strokeWidth={3} />
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </ReadingShelf>
-        ))}
+                        )}
+                        {!list && isConfirmedCard(b, language) && (
+                          <span className="absolute right-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full border border-white bg-paper-index-blue text-white">
+                            <Check aria-hidden="true" size={16} strokeWidth={3} />
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          );
+          if (grouping === "none") return <div className="mb-6" key={key}>{books}</div>;
+          return (
+            <ReadingShelf key={`${grouping}-${key}`} heading={heading} language={shelfLanguage}
+              tools={index === 0 ? browseTools : undefined}
+              inlineCount={!installed && grouping === "language"}
+              count={bookCount(entries.length)}
+              collapsible={entries.length > 0}
+              action={grouping === "genre" && !list && entries.length > 2 && (
+                <button className="min-h-9 shrink-0 cursor-pointer text-sm text-index-blue underline underline-offset-4"
+                  aria-expanded={expandedShelf === key}
+                  onClick={() => expandShelf(expandedShelf === key ? "" : key)}>
+                  {expandedShelf === key ? copy.collapse : copy.viewAll}
+                </button>
+              )}>
+              {books}
+            </ReadingShelf>
+          );
+        })}
         {!filtered.length && (
           <div className="py-6">
-            <p role="status">{hiddenMatches ? copy.hiddenSearchMatches : normalizedQuery ? copy.noSearchResults : hideSaved ? copy.emptyLibraryFilter : copy.empty}</p>
+            <p role="status">{hiddenMatches ? copy.hiddenSearchMatches : normalizedQuery ? copy.noSearchResults : facets.form || facets.genre ? copy.noFilteredBooks : hideSaved ? copy.emptyLibraryFilter : copy.empty}</p>
             {hiddenMatches ? (
               <button type="button" className="mt-2 min-h-9 cursor-pointer text-sm text-index-blue underline underline-offset-4"
                 onClick={() => {
                   setActive([]);
+                  setFacets({});
                   setLibraryFilterUser(null);
                 }}>
                 {copy.showAllMatches}

@@ -1,3 +1,4 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import {
   LibraryTranslationResponse,
   LibraryTranslationResponseDTO,
@@ -15,7 +16,7 @@ export async function getRecentTranslations(args: {
   const { documentId } = args;
   const limit = args.limit ?? null;
 
-  const res = await fetch(
+  const res = await timedFetch(
     `/api/library/documents/${encodeURIComponent(String(documentId))}/translations`,
     {
       method: "GET",

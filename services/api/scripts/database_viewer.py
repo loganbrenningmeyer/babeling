@@ -8,7 +8,10 @@ from pathlib import Path
 import secrets
 import socket
 from typing import Literal
-import webbrowser
+import os
+import time
+
+import httpx
 
 from fastapi import Body, FastAPI, HTTPException, Request, Response
 from fastapi.responses import PlainTextResponse
@@ -112,7 +115,33 @@ def plan(db, selection):
     return versions, statements, params
 
 
-def create_app(engine, address, token, label):
+def production_users():
+    key = os.getenv("CLERK_SECRET_KEY", "")
+    issuer = "https://clerk.babeling.app"
+    if not key.startswith("sk_live_") or os.getenv("CLERK_ISSUER") != issuer:
+        raise RuntimeError("Load the production Clerk environment used by npm run dev:prod-auth.")
+    with httpx.Client(base_url="https://api.clerk.com/v1/",
+                      headers={"Authorization": f"Bearer {key}"}) as client:
+        domains = client.get("domains").raise_for_status().json()["data"]
+        if not any(d["frontend_api_url"] == issuer for d in domains):
+            raise RuntimeError("Clerk key does not belong to Babeling production.")
+        users = set()
+        offset = 0
+        while True:
+            page = client.get("users", params={"limit": 100, "offset": offset}).raise_for_status().json()
+            users.update(u["id"] for u in page)
+            if len(page) < 100:
+                return users
+            offset += len(page)
+
+
+def create_app(engine, address, token, label, clerk_ids=None):
+    def check_reader(db, user):
+        if clerk_ids is not None and db.scalar(
+            text("SELECT clerk_user_id FROM app_users WHERE id=:id"), {"id": user}
+        ) not in clerk_ids:
+            raise HTTPException(404, "Reader not found.")
+
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     signing_key = secrets.token_bytes(32)
 
@@ -140,13 +169,16 @@ def create_app(engine, address, token, label):
     @app.get("/api/accounts")
     def accounts():
         with engine.connect() as db:
-            return dict(database=label, users=rows(db, """
+            users = rows(db, """
                 SELECT a.id, a.clerk_user_id, a.created_at, a.last_seen_at, p.preferred_src_lang, p.preferred_tgt_lang,
                     (SELECT count(*) FROM user_documents WHERE user_id=a.id) AS books,
                     (SELECT count(*) FROM glossary_items WHERE user_id=a.id) AS words
                 FROM app_users a LEFT JOIN user_preferences p ON p.user_id=a.id
                 ORDER BY last_seen_at DESC NULLS LAST, a.id DESC
-            """))
+            """)
+            if clerk_ids is not None:
+                users = [u for u in users if u["clerk_user_id"] in clerk_ids]
+            return dict(database=label, users=users)
 
     @app.get("/api/catalog")
     def catalog():
@@ -218,6 +250,7 @@ def create_app(engine, address, token, label):
     @app.get("/api/users/{user}")
     def detail(user: int):
         with engine.connect() as db:
+            check_reader(db, user)
             return dict(
                 preferences=rows(db, "SELECT * FROM user_preferences WHERE user_id=:user", user=user),
                 library=rows(db, """
@@ -243,6 +276,7 @@ def create_app(engine, address, token, label):
     def change(s):
         with engine.begin() as db:
             db.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"))
+            check_reader(db, s.user)
             versions, statements, params = plan(db, s)
             payload = json.dumps([s.action, params, versions], sort_keys=True).encode()
             signature = hmac.digest(signing_key, payload, "sha256").hex()
@@ -269,7 +303,25 @@ def create_app(engine, address, token, label):
     return app
 
 
+def open_integrated(link):
+    request = Path(__file__).with_name(".db-open-" + secrets.token_hex(8))
+    pending = request.with_suffix(".tmp")
+    try:
+        with os.fdopen(os.open(pending, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as f:
+            f.write(link)
+        pending.rename(request)
+        for _ in range(40):
+            if not request.exists():
+                return
+            time.sleep(0.05)
+        print("Open the private link in VS Code using Browser: Open Integrated Browser.", flush=True)
+    finally:
+        pending.unlink(missing_ok=True)
+        request.unlink(missing_ok=True)
+
+
 def launch():
+    clerk_ids = production_users()
     with database_connection() as (url, _), socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         address = "127.0.0.1:" + str(sock.getsockname()[1])
@@ -277,12 +329,12 @@ def launch():
         port = url.query.get("port") or url.port or 5432
         label = f"{url.database} · {url.host or 'local socket'}:{port}"
         engine = create_engine(url, pool_pre_ping=True, hide_parameters=True)
-        app = create_app(engine, address, token, label)
+        app = create_app(engine, address, token, f"Production Clerk · {label}", clerk_ids)
         server = uvicorn.Server(uvicorn.Config(app, access_log=False, proxy_headers=False))
 
         app.state.server = server
         link = f"http://{address}/#{token}"
         print(f"Private database link (keep secret): {link}", flush=True)
         sock.listen()
-        webbrowser.open(link)
+        open_integrated(link)
         server.run(sockets=[sock])

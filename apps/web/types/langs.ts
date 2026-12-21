@@ -18,6 +18,7 @@ export const LANG_COLOR_BY_CODE = {
       "group-hover/gloss-front:border-blue-700/40 group-focus-visible/gloss-front:border-blue-700/40 dark:group-hover/gloss-front:border-blue-400/35 dark:group-focus-visible/gloss-front:border-blue-400/35",
     stroke: "stroke-blue-700 dark:stroke-blue-300",
     progress: "bg-blue-700 dark:bg-blue-400",
+    partnerHighlight: "bg-blue-400/10",
     highlight: "bg-blue-400/20 hover:bg-blue-400/20 dark:bg-blue-400/20 dark:hover:bg-blue-400/20",
   },
   fr: {
@@ -34,6 +35,7 @@ export const LANG_COLOR_BY_CODE = {
       "group-hover/gloss-front:border-rose-700/40 group-focus-visible/gloss-front:border-rose-700/40 dark:group-hover/gloss-front:border-rose-400/35 dark:group-focus-visible/gloss-front:border-rose-400/35",
     stroke: "stroke-rose-700 dark:stroke-rose-300",
     progress: "bg-rose-700 dark:bg-rose-400",
+    partnerHighlight: "bg-rose-400/10",
     highlight: "bg-rose-400/20 hover:bg-rose-400/20 dark:bg-rose-400/20 dark:hover:bg-rose-400/20",
   },
   es: {
@@ -50,6 +52,7 @@ export const LANG_COLOR_BY_CODE = {
       "group-hover/gloss-front:border-amber-700/40 group-focus-visible/gloss-front:border-amber-700/40 dark:group-hover/gloss-front:border-amber-400/35 dark:group-focus-visible/gloss-front:border-amber-400/35",
     stroke: "stroke-amber-600 dark:stroke-amber-300",
     progress: "bg-amber-600 dark:bg-amber-400",
+    partnerHighlight: "bg-amber-400/10",
     highlight: "bg-amber-400/20 hover:bg-amber-400/20 dark:bg-amber-400/20 dark:hover:bg-amber-400/20",
   },
   it: {
@@ -66,6 +69,7 @@ export const LANG_COLOR_BY_CODE = {
       "group-hover/gloss-front:border-emerald-700/40 group-focus-visible/gloss-front:border-emerald-700/40 dark:group-hover/gloss-front:border-emerald-400/35 dark:group-focus-visible/gloss-front:border-emerald-400/35",
     stroke: "stroke-emerald-700 dark:stroke-emerald-300",
     progress: "bg-emerald-700 dark:bg-emerald-400",
+    partnerHighlight: "bg-emerald-400/10",
     highlight: "bg-emerald-400/20 hover:bg-emerald-400/20 dark:bg-emerald-400/20 dark:hover:bg-emerald-400/20",
   },
   de: {
@@ -82,6 +86,7 @@ export const LANG_COLOR_BY_CODE = {
       "group-hover/gloss-front:border-violet-700/40 group-focus-visible/gloss-front:border-violet-700/40 dark:group-hover/gloss-front:border-violet-400/35 dark:group-focus-visible/gloss-front:border-violet-400/35",
     stroke: "stroke-violet-700 dark:stroke-violet-300",
     progress: "bg-violet-700 dark:bg-violet-400",
+    partnerHighlight: "bg-violet-400/10",
     highlight: "bg-violet-400/20 hover:bg-violet-400/20 dark:bg-violet-400/20 dark:hover:bg-violet-400/20",
   },
 } as const;

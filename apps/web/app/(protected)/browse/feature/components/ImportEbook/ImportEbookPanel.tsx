@@ -46,7 +46,8 @@ export function ImportEbookPanel({
   const resultsRef = useRef<HTMLDivElement>(null);
   const [searchDraft, setSearchDraft] = useState(initialSearch?.search ?? "");
 
-  const { books, loading, error, count } = useGutendexBooks({
+  const retryLabel = useMessages().reader.footer.retry;
+  const { books, loading, error, count, retry } = useGutendexBooks({
     search,
     languages: selectedLanguages,
     page,
@@ -116,7 +117,7 @@ export function ImportEbookPanel({
               </div>
             ) : error ? (
               <div role="alert" className="mt-3 border border-destructive-border bg-destructive-subtle p-3 text-sm text-destructive-subtle-foreground">
-                {msgs.searchFailed}
+                {msgs.searchFailed} <button type="button" className="underline" onClick={retry}>{retryLabel}</button>
               </div>
             ) : books.map(book => (
               <BookRow locale={locale} key={book.id} book={book} selectedBookId={selectedBookId} onSelect={book => onSelectBook(book, { search, languages: selectedLanguages, page })} msgs={msgs} />

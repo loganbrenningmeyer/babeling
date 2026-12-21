@@ -45,6 +45,15 @@ export const sampleVocabulary: LibraryGlossaryItem[] = [
   const srcSentence = src.words.join(" ");
   const sentence = { tgt, src };
   return {
+    blankChoices: [
+      null, ["question", "promesse", "rumeur"], ["regarde", "encadre", "décrit"],
+      ["se moque", "se plaint", "se méfie"], ["avons peur", "avons besoin", "avons prévu"],
+    ][index],
+    reviewChoices: [
+      ["everything", "something", "anything"], ["rumor", "question", "secret"],
+      ["to display", "to collect", "to frame"], ["to forget", "to ignore", "to hide"],
+      ["to postpone something", "to plan something", "to cancel something"],
+    ][index],
     glossaryItemId: index + 1, documentTitle, tgtLang: "fr", srcLang: "en",
     createdAt: new Date(Date.UTC(2026, 11, 9 - index)).toISOString(),
     definition: {

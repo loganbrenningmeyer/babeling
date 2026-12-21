@@ -858,10 +858,10 @@
     .language { border: 0; padding: 0; }
     .scene:has(.spread) { gap: .6rem; }
     .book h3 { font-size: .9rem; }
-    @media (max-height: 730px) {
+    @media (max-height: 800px) {
       .scene:has(.spread) { gap: .3rem; padding-block: .3rem; }
       .spreadColumn { padding: .1rem .75rem .4rem; }
-      .spread .passage { margin-top: .1rem; font-size: 1.06rem; }
+      .spread .passage { margin-top: .1rem; font-size: 1.06rem; text-wrap: pretty; }
     }
     .importGallery { padding: .3rem; text-align: left; }
     .importGallery p { margin: 0; }

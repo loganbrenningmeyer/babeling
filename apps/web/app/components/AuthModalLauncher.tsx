@@ -1,4 +1,5 @@
 "use client";
+import { phoneLogin } from "@/components/mobile/PhoneSignIn";
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
@@ -20,6 +21,7 @@ export function AuthModalLauncher({ forceRedirectUrl }: AuthModalLauncherProps) 
 
     hasOpenedRef.current = true;
 
+    if (phoneLogin(clerk, forceRedirectUrl)) return;
     clerk.openSignUp({
       forceRedirectUrl,
       signInForceRedirectUrl: forceRedirectUrl,

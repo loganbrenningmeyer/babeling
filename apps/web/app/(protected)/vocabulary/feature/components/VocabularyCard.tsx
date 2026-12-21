@@ -1,7 +1,8 @@
-import { definitionSelectionClass } from "@/lib/appearance";
+import dictionaryStyles from "../../Vocabulary.module.css";
+import styles from "../../../Collections.module.css";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Check, ChevronLeft, ChevronRight, Maximize2, Star, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Maximize2, Star, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { EntrySection } from "@/app/components/EntrySection";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -18,13 +19,13 @@ import { buildClusters } from "@/lib/textClusters";
 import { useAnnotationSpeech } from "../../../documents/feature/components/Annotate/useAnnotationSpeech";
 import { useSpokenPassage } from "../../../documents/feature/components/HoverText/useSpokenPassage";
 import type { ObservePronunciation } from "@/app/hooks/usePronunciation";
-import { DefinitionPlayback } from "../../../documents/feature/components/Pronounce/DefinitionPlayback";
+import { DefinitionPlayback, useDefinitionPlayback } from "../../../documents/feature/components/Pronounce/DefinitionPlayback";
 import { PronunciationIcon } from "../../../documents/feature/components/Pronounce/PronunciationIcon";
 import { PronounceButton } from "../../../documents/feature/components/Pronounce/PronounceButton";
 import { HighlightedTokenSlice } from "../../../library/feature/components/GlossaryItemCard/HighlightedTokenSlice";
 import type { LibraryGlossaryItem } from "../../../library/feature/types/glossaryItem";
 
-function partOfSpeech(meaning: LibraryGlossaryItem) {
+export function partOfSpeech(meaning: LibraryGlossaryItem) {
   const d = meaning.definition;
   const pos = d.posLemma || d.posForm || "";
   return isUiLang(meaning.srcLang) ? partOfSpeechLabel(pos, meaning.srcLang) || pos : pos;
@@ -41,25 +42,8 @@ function MeaningLine({ meaning, number }: { meaning: LibraryGlossaryItem; number
   </>;
 }
 
-export function VocabularyCard({ word, showLanguage, onRemove }: {
-  word: VocabularyWord;
-  showLanguage: boolean;
-  onRemove: (id: number) => Promise<void>;
-}) {
+function useSavedPassage(item: LibraryGlossaryItem, onRemove: (id: number) => Promise<void>) {
   const m = useMessages();
-  const { meanings, contextCount } = word;
-  const [selectedMeaning, setMeaning] = useState<string | number>();
-  const [selected, select] = useState<number>();
-  const active = meanings.find(c => (c.meaningId ?? c.glossaryItemId) === selectedMeaning) ?? meanings[0];
-  const { contexts } = active;
-  const index = Math.max(0, contexts.findIndex(c => c.glossaryItemId === selected));
-  const item = contexts[index];
-  const definition = meanings[0].definition;
-  const multiple = meanings.length > 1;
-  const summary = [
-    multiple && m.vocabulary.meaningCount.replace("{count}", String(meanings.length)),
-    contextCount > 1 && m.vocabulary.contexts.replace("{count}", String(contextCount)),
-  ].filter(Boolean).join(" · ");
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const label = m.reader.annotationCard.removeFromGlossary;
@@ -85,6 +69,29 @@ export function VocabularyCard({ word, showLanguage, onRemove }: {
     </Button>
   );
   const failure = failed && <p role="alert" className="text-sm text-destructive">{m.library.deleteFailed}</p>;
+  return { star, failure, setFailed };
+}
+
+export function VocabularyCard({ word, showLanguage, onRemove }: {
+  word: VocabularyWord;
+  showLanguage: boolean;
+  onRemove: (id: number) => Promise<void>;
+}) {
+  const m = useMessages();
+  const { meanings, contextCount } = word;
+  const [selectedMeaning, setMeaning] = useState<string | number>();
+  const [selected, select] = useState<number>();
+  const active = meanings.find(c => (c.meaningId ?? c.glossaryItemId) === selectedMeaning) ?? meanings[0];
+  const { contexts } = active;
+  const index = Math.max(0, contexts.findIndex(c => c.glossaryItemId === selected));
+  const item = contexts[index];
+  const definition = meanings[0].definition;
+  const multiple = meanings.length > 1;
+  const summary = [
+    multiple && m.vocabulary.meaningCount.replace("{count}", String(meanings.length)),
+    contextCount > 1 && m.vocabulary.contexts.replace("{count}", String(contextCount)),
+  ].filter(Boolean).join(" · ");
+  const { star, failure, setFailed } = useSavedPassage(item, onRemove);
   return (
     <li className="flex min-w-0 flex-col">
       <Dialog onOpenChange={open => {
@@ -129,13 +136,13 @@ export function VocabularyCard({ word, showLanguage, onRemove }: {
           {contextCount === 1 && <div className="absolute end-3 top-4 sm:end-4">{star}</div>}
         </div>
         {failure}
-        <DialogContent showCloseButton={false} className="block max-w-[calc(100%-1rem)] overflow-hidden rounded-none bg-card [[data-page-style=softWhite]_&]:bg-subtle dark:bg-popover p-0 sm:max-w-4xl">
+        <DialogContent showCloseButton={false} className={`${styles.entry} block max-w-[calc(100%-1rem)] overflow-hidden rounded-none bg-card [[data-page-style=softWhite]_&]:bg-subtle dark:bg-popover p-0 sm:max-w-4xl`}>
           <DialogClose aria-label={m.library.close}
             className="group absolute top-4 right-4 grid size-8 cursor-pointer place-items-center bg-card [[data-page-style=softWhite]_&]:bg-subtle dark:bg-popover text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-index-blue">
             <X aria-hidden="true" className="size-4" />
             <span aria-hidden="true" className="absolute bottom-1.5 h-px w-3 bg-current opacity-0 group-hover:opacity-100" />
           </DialogClose>
-          <VocabularyEntry key={item.glossaryItemId} item={item}
+          <DialogEntry key={item.glossaryItemId} item={item}
             pos={partOfSpeech(item)}
             selector={multiple && (
               <EntrySection title={m.vocabulary.meanings}>
@@ -172,17 +179,35 @@ export function VocabularyCard({ word, showLanguage, onRemove }: {
   );
 }
 
-function VocabularyEntry({ item, pos, selector, star, failure, navigation }: {
-  pos: string;
-  selector: ReactNode;
+export function DictionaryPassage({ item, onRemove }: {
+  item: LibraryGlossaryItem;
+  onRemove: (id: number) => Promise<void>;
+}) {
+  const { star, failure } = useSavedPassage(item, onRemove);
+  return <VocabularyEntry dictionary item={item} star={star} failure={failure} />;
+}
+
+type EntryProps = {
+  dictionary?: boolean;
+  pos?: string;
+  selector?: ReactNode;
   item: LibraryGlossaryItem;
   star: ReactNode;
   failure: ReactNode;
-  navigation: ReactNode;
-}) {
+  navigation?: ReactNode;
+};
+
+function DialogEntry(props: EntryProps) {
+  const player = usePronunciation();
+  return <DefinitionPlayback.Provider value={{ player }}>
+    <VocabularyEntry {...props}/>
+  </DefinitionPlayback.Provider>;
+}
+
+function VocabularyEntry({ item, pos, selector, star, failure, navigation, dictionary }: EntryProps) {
   const m = useMessages();
   const { definition, usage } = item;
-  const player = usePronunciation();
+  const { player } = useDefinitionPlayback();
   const { sentence } = definition.contextAlignment;
   const partners = useVocabularyPartners(item);
   const lemma = definition.lemma || definition.form;
@@ -200,16 +225,77 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation }: {
 
   function sentenceButton(text: string, key: string, playLabel: string, observe?: ObservePronunciation) {
     if (!text.trim()) return null;
-    const active = player.activeKey === key;
+    const audioKey = item.glossaryItemId + ":" + key;
+    const active = player.activeKey === audioKey;
     const label = active ? m.reader.annotationCard.stopPronunciation : playLabel;
     return (
       <button type="button" title={label} aria-label={`${label} · ${text}`} aria-pressed={active}
         className="inline-flex size-7 cursor-pointer items-center justify-center align-middle text-muted-foreground"
-        onClick={() => active ? player.stop() : void player.play(text, item.tgtLang, observe, key)}>
+        onClick={() => active ? player.stop() : void player.play(text, item.tgtLang, observe, audioKey, undefined, key === "form")}>
         <PronunciationIcon active={active} />
       </button>
     );
   }
+
+  function renderPassage(slice: typeof sentence.tgt, lang: string, text: string) {
+    const target = slice === sentence.tgt;
+    if (!slice.words.length) return <p>{target ? fallback.content : text}</p>;
+    return <HighlightedTokenSlice spokenCue={target ? spoken?.cue : null} slice={slice} className="leading-relaxed"
+      partnerIds={target ? partners : undefined}
+      partnerClassName={getLangColors(lang)?.partnerHighlight}
+      highlightClassName={getLangColors(lang)?.highlight ?? "bg-index-blue/15"} />;
+  }
+
+  const explanation = (usage.explanation || usage.examples.length > 0) && (
+    <div className="space-y-3 break-words p-3 text-base leading-relaxed">
+      {usage.explanation && <ReactMarkdown>{usage.explanation}</ReactMarkdown>}
+      {usage.examples.length > 0 && <VocabularyExamples item={item} renderReading={(text, index) => (
+        <SpokenExample text={text} lang={item.tgtLang}
+          button={(sentence, observe) => sentenceButton(sentence, `example-${index}`, m.reader.annotationCard.playExample, observe)} />
+      )} />}
+    </div>
+  );
+
+  const showForm = definition.form.trim().normalize() !== lemma.trim().normalize();
+  if (dictionary) return (
+    <div>
+      <figure>
+        <div className="flex min-h-8 items-center gap-2 text-sm">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+            <span className={`type-ui-label ${dictionaryStyles.sectionLabel}`}>{m.vocabulary.inContext}</span>
+            {showForm && <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2">
+              <strong lang={item.tgtLang} className="font-serif text-lg">{definition.form}</strong>
+              {definition.ipaForm && <span className="text-muted-foreground">{definition.ipaForm}</span>}
+              {sentenceButton(definition.form, "form", m.reader.annotationCard.pronounceWord)}
+            </span>}
+          </div>
+          <span className="ms-auto shrink-0">
+            {sentenceButton(contextText, "context", m.reader.annotationCard.playSentence,
+              clusters.length ? observePassage(clusters) : fallback.observe)}
+          </span>
+        </div>
+        <div lang={item.tgtLang} className={`mt-1 border-l-2 pl-3 font-serif text-xl ${getLangColors(item.tgtLang)?.border ?? "border-border-strong"}`}>
+          {renderPassage(sentence.tgt, item.tgtLang, definition.tgtSentence)}
+        </div>
+        <div className="mt-2 ml-6">
+          <div lang={item.srcLang} className={`ml-auto w-fit border-r-2 pr-3 text-start text-muted-foreground ${getLangColors(item.srcLang)?.border ?? "border-border-strong"}`}>
+            {renderPassage(sentence.src, item.srcLang, definition.srcSentence)}
+          </div>
+        </div>
+        <figcaption className="flex items-center gap-1 text-sm text-muted-foreground">
+          {star}<cite className="break-words">{item.documentTitle}</cite>
+        </figcaption>
+        {failure}
+      </figure>
+      {explanation && <details className="group/explanation">
+        <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5">
+          <span className={`type-ui-label ${dictionaryStyles.sectionLabel}`}>{m.vocabulary.usageAndExamples}</span>
+          <ChevronDown aria-hidden size={16} className="me-1 shrink-0 group-open/explanation:rotate-180" />
+        </summary>
+        {explanation}
+      </details>}
+    </div>
+  );
 
   return (
     <div className="flex h-[min(32rem,75dvh)] flex-col font-sans md:block md:h-auto md:max-h-[calc(100dvh-4rem)] md:overflow-y-auto md:overscroll-contain md:p-8">
@@ -223,11 +309,10 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation }: {
         <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
           <i>{pos}</i>
           <span>{definition.ipaLemma || (!definition.lemma && definition.ipaForm)}</span>
-          <DefinitionPlayback.Provider value={{ player }}>
-            <PronounceButton observe={headword.observe} iconOnly text={lemma} tgtLang={item.tgtLang} label={m.reader.annotationCard.pronounceWord}
+          <PronounceButton observe={headword.observe} iconOnly text={lemma} tgtLang={item.tgtLang} label={m.reader.annotationCard.pronounceWord}
               className="size-8 justify-center rounded-none border-0 p-0" />
-          </DefinitionPlayback.Provider>
         </div>
+        {player.error && <p role="status" className="text-sm">{player.error === "busy" ? m.reader.listen.busy : m.reader.listen.unavailable}</p>}
         <DialogDescription className={selector ? "sr-only" : "mt-1 break-words font-serif text-xl font-medium text-foreground"}>{definition.gloss}</DialogDescription>
 
         <div className="mt-5 space-y-4">
@@ -252,23 +337,14 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation }: {
                     )}
                   </div>
                   <div lang={lang} className="break-words font-serif text-lg leading-relaxed">
-                    {slice.words.length ? <HighlightedTokenSlice spokenCue={slice === sentence.tgt ? spoken?.cue : null} slice={slice} className="leading-relaxed"
-                      partnerIds={slice === sentence.tgt ? partners : undefined}
-                      partnerClassName="bg-amber-400/15 dark:bg-amber-400/20"
-                      highlightClassName={slice === sentence.src ? getLangColors(lang)?.highlight ?? definitionSelectionClass : definitionSelectionClass} /> : <p>{slice === sentence.tgt ? fallback.content : text}</p>}
+                    {renderPassage(slice, lang, text)}
                   </div>
                 </div>
               ))}
             </div>
           </EntrySection>
-          {(usage.explanation || usage.examples.length > 0) && <EntrySection title={m.reader.annotationCard.inSentence}>
-            <div className="space-y-3 break-words p-3 text-base leading-relaxed">
-              {usage.explanation && <ReactMarkdown>{usage.explanation}</ReactMarkdown>}
-              {usage.examples.length > 0 && <VocabularyExamples item={item} renderReading={(text, index) => (
-                <SpokenExample text={text} lang={item.tgtLang}
-                  button={(sentence, observe) => sentenceButton(sentence, `example-${index}`, m.reader.annotationCard.playExample, observe)} />
-              )} />}
-            </div>
+          {explanation && <EntrySection title={m.vocabulary.usageAndExamples}>
+            {explanation}
           </EntrySection>}
         </div>
         <footer className="mt-5 border-t border-border pt-2.5">

@@ -42,6 +42,7 @@ export type AnnotatePopoverController = {
 
   // bookmarking
   isBookmarked: boolean | null;
+  retryBookmark?: () => void;
   onBookmarkTarget?: (index: number | null) => void;
   onToggleBookmark: () => void;
 
@@ -258,6 +259,7 @@ export function useAnnotatePopover({
     }
   }, [lockedTargetIndex, requestContext]);
 
+  const [failedBookmark, setFailedBookmark] = useState<string | null>(null);
   const onBookmarkTarget = useCallback((target: number | null) => {
     if (!session || lockedTargetIndex === null) return;
     const ids = studySelection(session.alignment, isSwapped, lockedTargetIndex).ids;
@@ -271,6 +273,7 @@ export function useAnnotatePopover({
       setExplanationLoading(false);
     }
     bookmark.current = { key, target };
+    setFailedBookmark(null);
     const update = () => {
       if (bookmark.current?.key === key) {
         // Reuse historical bookmarks for the same occurrence without rewriting saved snapshots.
@@ -287,7 +290,9 @@ export function useAnnotatePopover({
     else if (savedGlossaryKeysLoadedRef.current) update();
     else {
       setIsBookmarked(null);
-      void ensureSavedGlossaryKeysLoaded().then(update).catch(console.error);
+      void ensureSavedGlossaryKeysLoaded().then(update).catch(() => {
+        if (bookmark.current?.key === key) setFailedBookmark(key);
+      });
     }
   }, [documentId, ensureSavedGlossaryKeysLoaded, isSwapped, lockedTargetIndex, pageWordKey, session]);
 
@@ -379,6 +384,7 @@ export function useAnnotatePopover({
     defineData,
 
     isBookmarked,
+    retryBookmark: failedBookmark ? () => onBookmarkTarget(bookmark.current?.target ?? null) : undefined,
     onBookmarkTarget,
     onToggleBookmark,
 

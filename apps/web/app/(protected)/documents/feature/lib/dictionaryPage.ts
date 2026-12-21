@@ -1,3 +1,4 @@
+import { timedFetch } from "../../../../../lib/timedFetch";
 import type { DictionaryPage } from "../components/Annotate/DictionaryCard";
 import type { AlignmentPayload, TokenBlock } from "../types/pageTranslation";
 import { studySelection } from "./readerUnit";
@@ -33,7 +34,7 @@ export function loadDictionaryPage(
   if (cached) return cached;
 
   const query = new URLSearchParams({ lang, reference });
-  const task = fetch(`/api/reader-dictionary?${query}`, {
+  const task = timedFetch(`/api/reader-dictionary?${query}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(dictionaryRequest(page, swapped)),
@@ -41,6 +42,9 @@ export function loadDictionaryPage(
   }).then(response => {
     if (!response.ok) throw new Error("Dictionary unavailable");
     return response.json() as Promise<DictionaryPage>;
+  }).then(data => {
+    if (!data?.words || !data.groups) throw new Error("Invalid dictionary response");
+    return data;
   });
   pages.set(page, cache);
   cache.set(key, task);

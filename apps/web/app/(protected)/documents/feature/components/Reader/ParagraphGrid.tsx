@@ -15,7 +15,7 @@ import type { TranslateResponse } from "../../types/translate";
 
 import { HoverText } from "@/app/(protected)/documents/feature/components/HoverText/HoverText";
 import type { ObserveDefinitionPassage } from "../HoverText/useSpokenPassage";
-import type { ListenSelection } from "../HoverText/ListenText";
+import type { ObservePronunciation } from "@/app/hooks/usePronunciation";
 import type { BlurMode } from "../../types/blur";
 import type { LoadedDocumentImage, SavedPageBlock } from "../../types/document";
 import type { ReaderSession } from "../../types/readerSession";
@@ -64,8 +64,10 @@ type ParagraphGridProps = {
   selectedSourceIndices: number[];
   keyboardStudyWords?: boolean;
   passageLanguages?: { study: string; reference: string };
+  pageFooter?: React.ReactNode;
+  speakingReferenceParagraph?: number | null;
   listenScope: BlurMode | null;
-  onListen: ListenSelection["onPlay"];
+  onListen: (text: string, observe: ObservePronunciation, side: ReaderPane, paragraph: number) => void;
 
   className?: string;
 };
@@ -261,6 +263,8 @@ export function ParagraphGrid({
   selectedSourceIndices,
   keyboardStudyWords,
   passageLanguages,
+  pageFooter,
+  speakingReferenceParagraph,
   listenScope,
   onListen,
   className,
@@ -409,10 +413,11 @@ export function ParagraphGrid({
       data-reader-scroll
       className={cn(
         "relative h-full overflow-y-auto overscroll-y-contain no-scrollbar",
+        pageFooter && "flex flex-col",
         className
       )}
     >
-      <div className={positioned ? undefined : cn("min-h-full pt-4 pb-8", layout.passageRows)}>
+      <div className={positioned ? undefined : cn(pageFooter ? "grow shrink-0 py-4" : "min-h-full pt-4 pb-8", layout.passageRows)}>
         {pdf && positioned && viewBox && <div className={cn(layout.row,pdfStyles.spread)}>
           {(["study","help"] as const).map((pane,i)=>{
             const hidden=!!expandedPane && expandedPane!==pane;
@@ -511,7 +516,7 @@ export function ParagraphGrid({
                 listen={listenScope && expandedPane !== "help" ? {
                   scope: listenScope,
                   sentIds: (isSwapped ? session.alignment.src : session.alignment.tgt).sentIds,
-                  onPlay: onListen,
+                  onPlay: (text, observe) => onListen(text, observe, "study", row.parId),
                 } : undefined}
                 onHover={onTargetHover}
                 highlightClassName={targetHighlightClassName}
@@ -525,6 +530,8 @@ export function ParagraphGrid({
                 className={blockStyle.textClassName}
               />
             );
+            // Keep just the playing paragraph live after a swap so the rest
+            // of the reference text still respects Blur.
             help = (
               <HoverText
                 display={!isSwapped ? row.display : translatedDisplay}
@@ -535,10 +542,10 @@ export function ParagraphGrid({
                 previewSentence={previewSentence}
                 spaces={sourceSlice.spaces}
                 indexOffset={sourceSlice.offset}
-                listen={listenScope && expandedPane === "help" ? {
+                listen={listenScope && (expandedPane === "help" || (!expandedPane && row.parId === speakingReferenceParagraph)) ? {
                   scope: listenScope,
                   sentIds: sourceBlock.sentIds,
-                  onPlay: onListen,
+                  onPlay: (text, observe) => onListen(text, observe, "help", row.parId),
                 } : undefined}
                 onHover={onSourceHover}
                 wordLanguage={passageLanguages?.reference}
@@ -599,19 +606,26 @@ export function ParagraphGrid({
               data-gap-before={row.display?.paragraph?.before}
               data-gap-after={row.display?.paragraph?.after} data-heading={/^h[1-6]$/.test(row.tag ?? "") || undefined}
               data-flush={row.display?.paragraph?.indent === "0" || undefined} data-preview-paragraph={row.parId === previewParagraph || undefined} className={layout.row}>
-              <div className={cn(layout.cell, studyBorder)} inert={expandedPane === "help"}>
+              {/* Move the existing ListenText and its live timing observer with the language. */}
+              <div key={isSwapped ? "original" : "translation"} className={cn(layout.cell, studyBorder)} inert={expandedPane === "help"}>
                 <div data-annotation-column className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>
                   {study}
                 </div>
               </div>
 
-              <div className={cn(layout.cell, referenceBorder)} inert={expandedPane === "study"}>
+              <div key={isSwapped ? "translation" : "original"} className={cn(layout.cell, referenceBorder)} inert={expandedPane === "study"}>
                 <div className={cn(blockStyle.wrapperClassName, row.display && layout.epubMeasure, row.display?.verse && "px-[5%]")}>{help}</div>
               </div>
             </div>
           );
         })}
       </div>
+      {pageFooter && (
+        <div className={cn("flex w-full shrink-0 justify-center text-center", readerFonts[readerFont].className)}
+          style={{ paddingBottom: "max(28px, env(safe-area-inset-bottom, 0px))" }}>
+          {pageFooter}
+        </div>
+      )}
     </div>
   );
 }

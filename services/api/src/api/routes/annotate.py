@@ -1,5 +1,5 @@
 import json
-import logging
+from api.errors import safe_error
 
 from babeling_nlp.define import (
     dictionary_preview,
@@ -173,9 +173,8 @@ def annotate(req: AnnotateRequest, request: Request):
                     yield json.dumps({**event, "preview": {**event["preview"], **context}}) + "\n"
                 else:
                     yield complete(event).model_dump_json() + "\n"
-        except Exception:
-            logging.getLogger(__name__).exception("Reader annotation failed")
-            yield json.dumps({"error": "Could not complete the annotation"}) + "\n"
+        except Exception as exc:
+            yield json.dumps(safe_error("annotation", exc)) + "\n"
 
     return StreamingResponse(events(), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"})

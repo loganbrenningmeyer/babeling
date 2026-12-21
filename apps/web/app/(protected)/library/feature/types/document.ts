@@ -53,6 +53,10 @@ export type LibraryDocumentResponseDTO = {
 export function fromLibraryDocumentDTO(
   dto: LibraryDocumentDTO
 ): LibraryDocument {
+  if (!Number.isSafeInteger(dto.id) || typeof dto.title !== "string" || !dto.src_lang ||
+      (dto.bookmarks && !dto.bookmarks.every(b => typeof b.tgt_lang === "string" && Number.isSafeInteger(b.page)))) {
+    throw new Error("Invalid library document");
+  }
   return {
     id: dto.id,
     title: dto.title,

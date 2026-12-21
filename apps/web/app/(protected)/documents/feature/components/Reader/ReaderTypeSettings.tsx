@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { useMessages } from "@/app/hooks/useMessages";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ReaderPanel } from "../Reader/ReaderPanel";
 import { isReaderFont, readerFontGroups, readerFonts } from "@/lib/reader-font";
 import styles from "@/components/ScopeControl/ScopeControl.module.css";
 import { pageStyles, type ReaderPageStyle, type ReaderPageStylePreference } from "../../hooks/useReaderPageStyle";
@@ -46,14 +46,12 @@ export function ReaderTypeSettings({ size, onSizeChange, pageWidth, pageStyle, p
   }
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <ReaderPanel pageStyle={pageStyle} label={p.readingSettings} trigger={
         <button type="button" inert={inert} aria-label={p.readingSettings} title={p.readingSettings}
           className={`${layout.underlineControl} relative grid size-8 shrink-0 cursor-pointer place-items-center font-serif text-lg italic text-index-blue`}>
           Aa
         </button>
-      </PopoverTrigger>
-      <PopoverContent data-page-style={pageStyle} align="end" sideOffset={4} collisionPadding={8} aria-label={p.readingSettings}
+      }
         className="dropdown-surface w-[17.5rem] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto max-w-[calc(100vw-1rem)] p-1.5 font-sans text-sm">
         <fieldset className={styles.choices} disabled={loading || saving}>
           <legend className="font-mono"><span className={styles.headingTint}>{p.fontLabel}</span></legend>
@@ -89,7 +87,8 @@ export function ReaderTypeSettings({ size, onSizeChange, pageWidth, pageStyle, p
                   title={automatic ? p.followAppTheme : undefined}>
                   <input type="radio" name={`${group}-page`} value={style} checked={selected}
                     onChange={() => onPageStyleChange(style)} aria-label={label}
-                    aria-description={automatic ? p.followAppTheme : undefined} />
+                    aria-describedby={automatic ? `${group}-auto` : undefined} />
+                  {automatic && <span id={`${group}-auto`} className="sr-only">{p.followAppTheme}</span>}
                   <span aria-hidden="true" data-page-style={automatic ? undefined : style}
                     className={`grid h-9 w-full place-items-center rounded-sm border border-border font-serif text-lg ${automatic ? layout.autoPageSwatch : "bg-background text-foreground"}`}>
                     <span>Aa</span>
@@ -107,7 +106,6 @@ export function ReaderTypeSettings({ size, onSizeChange, pageWidth, pageStyle, p
             min={minPageWidth} max={maxPageWidth} defaultValue={defaultPageWidth} onChange={pageWidth.onChange} />
         )}
         {failed && <p role="alert" className="mt-2 text-xs text-destructive">{p.readerFontError}</p>}
-      </PopoverContent>
-    </Popover>
+    </ReaderPanel>
   );
 }
