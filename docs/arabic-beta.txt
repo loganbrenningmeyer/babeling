@@ -80,3 +80,37 @@ and supported plural links. Redirects, unresolved templates and other layouts ca
 be missed. Review screen/, repairs.json and removed-links.json before wider use.
 The checks verify data integrity, repair replay and example lookups. They do not
 certify sense accuracy on unseen books or complete coverage across languages.
+
+Pronunciation lab
+Open http://localhost:3117/preview/arabic/pronunciation in development. Select a
+voice name for a row comparison, a method heading for a column, or a single clip.
+Stars and notes stay in browser storage by example and mode. Export notes as JSON.
+No synthesis or authentication is required at playback time.
+
+Run from the beta worktree root in the configured Babeling API environment, with
+the Python paths and prompt directory above, local Arabic database and ffmpeg.
+  export BABELING_ARABIC_BETA=1 DEFINITIONS_DB_PATH="$PWD/data/reader-local.sqlite"
+  python scripts/arabic_listening.py
+  python scripts/arabic_listening.py --generate
+
+The first command previews the choices and request manifest. The second uses
+SPEECHIFY_API_KEY and incurs synthesis charges only for uncached requests.
+Keep work/arabic-audio/ local. It includes the index, request payloads,
+recordings and source WAV response data for inspecting cuts. The local clip
+route serves only MP3 files identified by request hashes. Regenerate in a fresh
+directory when changing audio processing or testing provider changes.
+
+The generator uses the signed-in reader's ranking function on the saved demo
+alignments. The controlled examples pass explicit English links to the same
+ranker. These isolate the pronunciation decision from alignment quality.
+The optional offline evidence database supplies the selected English-edition
+source record and its vocalized forms. The reader's single visible meaning is
+a heuristic. Cases without a safe matching form use labeled manual references.
+IPA override phone strings are manually prepared. The displayed IPA for ط keeps
+the emphatic consonant even though Speechify rejects that phone in its API.
+The lab labels these approximations. No deployed pronunciation is changed.
+
+Compare ordinary sentence synthesis, a raw single word and a reader clip cut
+from a cue plus target. The reader clip requires a unique pause. If the normal
+cut fails, the lab retries with a higher silence threshold on the same recording.
+This is a listening test, not a guarantee that a generated voice honors the marks.

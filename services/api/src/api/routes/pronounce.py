@@ -43,11 +43,11 @@ def frame_energy(samples: np.ndarray, step: int) -> np.ndarray:
     return np.mean(normalized ** 2, axis=1)
 
 
-def pause_cut(samples: np.ndarray, rate: int, marked_start: float) -> int | None:
+def pause_cut(samples: np.ndarray, rate: int, marked_start: float, *, silence_db: float = -55) -> int | None:
     """Find a unique pause near the target mark and keep 50 ms of its lead-in."""
     step = rate // 100
     energy = frame_energy(samples, step)
-    quiet = np.r_[False, energy < 10 ** (-55 / 10), False]
+    quiet = np.r_[False, energy < 10 ** (silence_db / 10), False]
     starts = np.flatnonzero(~quiet[:-1] & quiet[1:])
     ends = np.flatnonzero(quiet[:-1] & ~quiet[1:])
     speech = energy > 10 ** (-38 / 10)
@@ -75,7 +75,7 @@ def trim_word_tail(samples: np.ndarray, rate: int) -> np.ndarray:
     return samples
 
 
-def extract_word(data: dict, prefix: str, word: str):
+def extract_word(data: dict, prefix: str, word: str, *, silence_db: float = -55):
     with wave.open(io.BytesIO(base64.b64decode(data["audio_data"], validate=True))) as src:
         rate = src.getframerate()
         if src.getnchannels() != 1 or src.getsampwidth() != 2 or rate < 100:
@@ -92,7 +92,7 @@ def extract_word(data: dict, prefix: str, word: str):
         if start < 0 or end <= start or start * rate >= len(samples):
             raise ValueError("Invalid target interval")
         samples = samples[:round(rate * end)]
-        cut = pause_cut(samples, rate, start)
+        cut = pause_cut(samples, rate, start, silence_db=silence_db)
         if cut is None:
             return None
         samples = trim_word_tail(samples[cut:], rate)

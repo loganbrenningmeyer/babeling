@@ -52,7 +52,10 @@ function Passage({ page, select, cards }: { page: number; select: (index: number
   return <main className="mx-auto flex h-[94dvh] w-full max-w-6xl flex-col gap-4 p-4 md:p-8">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4">
       <h1 className="font-serif text-2xl">Arabic reader <span className="font-mono text-sm text-teal-700">BETA</span></h1>
-      <Link className="text-index-blue underline underline-offset-4" href="/browse?input=paste">Try your own text →</Link>
+      <div className="flex flex-wrap gap-4 text-sm text-index-blue underline underline-offset-4">
+        {process.env.NODE_ENV === "development" && <Link href="/preview/arabic/pronunciation">Pronunciation lab</Link>}
+        <Link href="/browse?input=paste">Try your own text →</Link>
+      </div>
     </div>
     <div className="space-y-2">
       <nav aria-label="Sample passage" className="flex flex-wrap gap-2">

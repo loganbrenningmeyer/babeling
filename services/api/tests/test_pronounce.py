@@ -20,3 +20,8 @@ class PauseCutTest(unittest.TestCase):
         ]:
             with self.subTest(lengths=lengths):
                 self.assertIsNone(pause_cut(np.repeat(levels, lengths), 1000, marked_start=0.5))
+
+    def test_low_level_noise_in_arabic_cue_gap(self):
+        samples = np.repeat([4000, 0, 90, 0, 4000], [650, 150, 20, 180, 550])
+        self.assertIsNone(pause_cut(samples, 1000, marked_start=1.0))
+        self.assertEqual(pause_cut(samples, 1000, marked_start=1.0, silence_db=-45), 950)
