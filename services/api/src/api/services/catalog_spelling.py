@@ -6,7 +6,7 @@ import os
 
 from sqlalchemy import text
 
-from api.services.catalog_storage import _pins
+from api.services.catalog_storage import release_pin
 
 
 def project(data, side, edits):
@@ -103,7 +103,7 @@ def reading_alignment(db, page_id, reading, reference, data):
     ).first()
     if not row:
         return data
-    pin = _pins(os.environ["CATALOG_BUCKET_RELEASES"]).get(row.book_id, {})
+    pin = release_pin(row) or {}
     if (pin.get("sha256"), pin.get("build"), pin.get("release")) != (
         row.release_sha,
         row.build_signature,

@@ -28,6 +28,20 @@ class CatalogStorageTest(unittest.TestCase):
         self.addCleanup(release.stop)
         self.release.page.return_value = self.page
 
+    def test_release_switch_tracks_database_identity_and_rollback(self):
+        new = dict(release="v2", build="sig", key="next", sha256="new")
+        with patch.dict(os.environ, CATALOG_BUCKET_TRANSITION=json.dumps({"book": new})):
+            for version, key in [("v1", "key"), ("v2", "next"), ("v1", "key")]:
+                self.identity.catalog_release = version
+                self.assertIs(storage.bucket_page(self.db, self.row), self.page)
+                self.assertEqual(storage._release.call_args.args[1], key)
+            self.identity.catalog_release = "v2"
+            self.identity.build_signature = "stale"
+            self.assertIsNone(storage.bucket_page(self.db, self.row))
+            self.identity.build_signature = "sig"
+            self.identity.catalog_release = "v3"
+            self.assertIsNone(storage.bucket_page(self.db, self.row))
+
     def test_disabled_uses_inline_without_lookup(self):
         self.row.alignment_data = {"local": True}
         with patch.dict(os.environ, CATALOG_BUCKET_RELEASES=""):

@@ -85,6 +85,19 @@ def _pins(config):
     return json.loads(config)
 
 
+def release_pin(identity):
+    """During a rolling publication, SQL selects one of two verified manifests."""
+    for name in ("CATALOG_BUCKET_RELEASES", "CATALOG_BUCKET_TRANSITION"):
+        config = os.getenv(name)
+        if not config:
+            continue
+        pin = _pins(config).get(identity.book_id)
+        if (pin and pin.get("release") == identity.catalog_release
+                and pin.get("build") == identity.build_signature):
+            return pin
+    return None
+
+
 def _read(identity, lookup):
     # A SQL error must propagate. Only object/config failures can use the
     # existing database path without rolling back the current transaction.
@@ -101,8 +114,8 @@ def _read(identity, lookup):
         sdk_errors = (BotoCoreError, ClientError)
 
     try:
-        pin = _pins(os.environ["CATALOG_BUCKET_RELEASES"]).get(identity.book_id)
-        if not pin or pin["release"] != identity.catalog_release or pin["build"] != identity.build_signature:
+        pin = release_pin(identity)
+        if not pin:
             return None
         result = lookup(_release(identity.book_id, pin["key"], pin["sha256"]))
         logger.debug("Catalog bucket hit for %s", identity.book_id)
