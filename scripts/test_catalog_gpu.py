@@ -67,6 +67,15 @@ class TestGPU(unittest.TestCase):
             with self.assertRaises(ValueError):
                 exporter.new_pane(edition, [[4, 8], [4, 10]], lang)
 
+    def test_verse_keeps_its_line_breaks(self):
+        class Lossy:
+            def tokenize_with_spaces(self, text):
+                words = text.split()
+                return words, [" "] * (len(words) - 1) + [""] if "\n" not in text else [""] * len(words)
+
+        words, gaps = exporter.pane_tokens(Lossy(), "um dois,\ntres")
+        self.assertEqual("".join(x + y for x, y in zip(words, gaps)), "um dois,\ntres")
+
     def test_damaged_edges(self):
         for bad in ([[0, 1], [1, 1], [0, 0]], [[0, 2]], [[1, 1], [1, 1]], [[-1, 1]]):
             with self.assertRaises(ValueError):

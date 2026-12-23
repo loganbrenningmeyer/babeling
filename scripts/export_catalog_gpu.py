@@ -87,6 +87,21 @@ def accepted(base):
     return entries
 
 
+def pane_tokens(segmenter, text):
+    """Words and gaps for one sentence. Verse keeps its line breaks."""
+    words, gaps = segmenter.tokenize_with_spaces(text)
+    if "\n" not in text or "".join(a + b for a, b in zip(words, gaps)) == text:
+        return words, gaps
+    words, gaps = [], []
+    for n, line in enumerate(text.split("\n")):
+        if n and gaps:
+            gaps[-1] += "\n"
+        w, g = segmenter.tokenize_with_spaces(line)
+        words.extend(w)
+        gaps.extend(g)
+    return words, gaps
+
+
 def new_pane(edition, slots, lang):
     words, gaps, ends = [], [], []
     segmenter = get_segmenter(lang)
@@ -98,7 +113,7 @@ def new_pane(edition, slots, lang):
     gpu.check([[a, b] for a, b, _ in translations] == slots, "Wrong edition slots " + lang)
     for i, (pid, _, text) in enumerate(translations):
         text = text.strip()
-        w, g = segmenter.tokenize_with_spaces(text)
+        w, g = pane_tokens(segmenter, text)
         gpu.check(
             w and "".join(a + b for a, b in zip(w, g, strict=True)) == text,
             "Tokenizer lost text " + lang,
