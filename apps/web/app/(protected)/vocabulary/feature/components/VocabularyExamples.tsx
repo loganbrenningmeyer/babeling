@@ -7,18 +7,17 @@ export function VocabularyExamples({ item, renderReading }: {
   item: LibraryGlossaryItem;
   renderReading?: (text: string, index: number) => ReactNode;
 }) {
-  const readingRule = getLangColors(item.tgtLang)?.border ?? "border-border-strong";
-  const referenceRule = getLangColors(item.srcLang)?.border ?? "border-border-strong";
+  const rtl = item.tgtLang === "ar";
+  const rule = getLangColors(item.tgtLang)?.border ?? "border-border-strong";
 
   return (
-    <ul className="grid grid-cols-[fit-content(min(100%,36rem))_minmax(0,1fr)] gap-y-3">
+    <ul className="space-y-3">
       {item.usage.examples.map((example, index) => (
-        <li key={index} className="col-span-full grid min-w-0 grid-cols-subgrid break-words">
-          {index > 0 && <hr aria-hidden="true" className="col-span-full mx-4 mb-3 border-border" />}
-          <div dir="auto" lang={item.tgtLang} className={`col-span-full min-w-0 border-s-2 ps-3 font-serif text-lg leading-relaxed ${readingRule}`}>
+        <li key={index} dir={rtl ? "rtl" : "ltr"} className={`min-w-0 break-words border-s-2 ps-3 ${rtl ? "text-right" : "text-left"} ${rule}`}>
+          <div dir="auto" lang={item.tgtLang} className="font-serif text-lg leading-relaxed">
             {renderReading ? renderReading(example.target, index) : <p><ExampleText text={example.target} /></p>}
           </div>
-          <p dir="auto" lang={item.srcLang} className={`col-start-1 mt-2 ms-6 min-w-0 border-e-2 pe-2 text-end font-serif text-base leading-relaxed ${referenceRule}`}>
+          <p dir="auto" lang={item.srcLang} className="mt-1.5 text-base leading-relaxed text-muted-foreground">
             <ExampleText text={example.source} />
           </p>
         </li>

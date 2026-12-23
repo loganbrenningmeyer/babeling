@@ -241,10 +241,10 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation, dicti
     );
   }
 
-  function renderPassage(slice: typeof sentence.tgt, lang: string, text: string) {
+  function renderPassage(slice: typeof sentence.tgt, lang: string, text: string, trailing?: ReactNode) {
     const target = slice === sentence.tgt;
-    if (!slice.words.length) return <p>{target ? fallback.content : text}</p>;
-    return <HighlightedTokenSlice spokenCue={target ? spoken?.cue : null} slice={slice} className="leading-relaxed"
+    if (!slice.words.length) return <p>{target ? fallback.content : text}{trailing && <> {trailing}</>}</p>;
+    return <HighlightedTokenSlice trailing={trailing} spokenCue={target ? spoken?.cue : null} slice={slice} className="leading-relaxed"
       partnerIds={target ? partners : undefined}
       partnerClassName={getLangColors(lang)?.partnerHighlight}
       highlightClassName={getLangColors(lang)?.highlight ?? "bg-index-blue/15"} />;
@@ -273,21 +273,22 @@ function VocabularyEntry({ item, pos, selector, star, failure, navigation, dicti
               {sentenceButton(definition.form, "form", m.reader.annotationCard.pronounceWord)}
             </span>}
           </div>
-          <span className="ms-auto shrink-0">
-            {sentenceButton(contextText, "context", m.reader.annotationCard.playSentence,
-              clusters.length ? observePassage(clusters) : fallback.observe)}
-          </span>
+          <span className="ms-auto shrink-0">{star}</span>
         </div>
-        <div dir="auto" lang={item.tgtLang} className={`mt-1 border-s-2 ps-3 font-serif text-xl ${getLangColors(item.tgtLang)?.border ?? "border-border-strong"}`}>
-          {renderPassage(sentence.tgt, item.tgtLang, definition.tgtSentence)}
-        </div>
-        <div className="mt-2 ms-6">
-          <div dir="auto" lang={item.srcLang} className={`ms-auto w-fit border-e-2 pe-3 text-start text-muted-foreground ${getLangColors(item.srcLang)?.border ?? "border-border-strong"}`}>
+        {/* One rule per pair: the translation starts on the same edge as its sentence. */}
+        <div className={`mt-1 border-s-2 ps-3 ${item.tgtLang === "ar" ? "text-right" : "text-left"} ${getLangColors(item.tgtLang)?.border ?? "border-border-strong"}`}
+          dir={item.tgtLang === "ar" ? "rtl" : "ltr"}>
+          <div dir="auto" lang={item.tgtLang} className="font-serif text-xl">
+            {renderPassage(sentence.tgt, item.tgtLang, definition.tgtSentence,
+              sentenceButton(contextText, "context", m.reader.annotationCard.playSentence,
+                clusters.length ? observePassage(clusters) : fallback.observe))}
+          </div>
+          <div dir="auto" lang={item.srcLang} className="mt-1.5 text-base text-muted-foreground">
             {renderPassage(sentence.src, item.srcLang, definition.srcSentence)}
           </div>
         </div>
-        <figcaption className="flex items-center gap-1 text-sm text-muted-foreground">
-          {star}<cite dir="auto" className="break-words">{item.documentTitle}</cite>
+        <figcaption className="mt-2 text-sm text-muted-foreground">
+          <cite dir="auto" className="break-words">{item.documentTitle}</cite>
         </figcaption>
         {failure}
       </figure>

@@ -169,8 +169,10 @@ body:has(.shell) > main {
   background: var(--muted);
 }
 .spread article {
-  padding: 32px clamp(24px, 5vw, 78px);
-  max-width: calc(42rem + 2 * clamp(24px, 5vw, 78px));
+  --desktop-inset: clamp(24px, 5vw, 78px);
+  --entry-inset: var(--desktop-inset);
+  padding: var(--entry-inset) var(--entry-inset) 32px;
+  max-width: calc(42rem + 2 * var(--desktop-inset));
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -228,8 +230,6 @@ body:has(.shell) > main {
 }
 .contextGroup {
   margin-top: 1rem;
-  border-inline-start: 2px solid var(--border-strong);
-  padding-inline-start: clamp(10px, 1.25vw, 16px);
 }
 .contextGroup > div + div {
   margin-top: 1rem;
@@ -241,9 +241,6 @@ body:has(.shell) > main {
   font-size: 12px;
   letter-spacing: 0.015em;
   color: var(--muted-foreground);
-}
-.contextGroup figcaption {
-  margin-inline-start: -6px;
 }
 .contextGroup details {
   margin-top: 14px;
@@ -371,7 +368,7 @@ body:has(.shell) > main {
     flex: none;
     background: var(--background);
     padding: 4px 0;
-    margin-bottom: 12px;
+    margin-bottom: var(--page-inline-padding);
     border-bottom: 1px solid var(--border);
     z-index: 1;
   }
@@ -519,20 +516,18 @@ body:has(.shell) > main {
     font-size: 20px;
     margin-top: 4px;
   }
-  .actions {
-    margin-bottom: 6px;
-  }
 }
 
 @media (min-width: 761px) and (min-height: 521px) {
   :global(html[data-babeling-app]) .spread article {
     position: relative;
-    padding-inline: 16px;
+    --entry-inset: 16px;
+    padding-top: var(--entry-inset);
   }
   :global(html[data-babeling-app]) .actions {
     position: absolute;
-    inset-inline-end: 16px;
-    top: 0;
+    inset-inline-end: var(--entry-inset);
+    top: var(--entry-inset);
     border: 0;
   }
   :global(html[data-babeling-app]) .entryHeading h2 {
@@ -542,12 +537,13 @@ body:has(.shell) > main {
 @media (max-height: 520px) {
   .spread article {
     position: relative;
-    padding: 0 12px;
+    --entry-inset: 12px;
+    padding: 0 var(--entry-inset);
   }
   .spread .actions {
     position: absolute;
-    inset-inline-end: 12px;
-    top: 0;
+    inset-inline-end: var(--entry-inset);
+    top: var(--entry-inset);
     border: 0;
   }
   .spread .entryHeading {
@@ -555,7 +551,7 @@ body:has(.shell) > main {
     align-items: baseline;
     flex-wrap: wrap;
     gap: 0 10px;
-    padding: 4px 0;
+    padding: var(--entry-inset) 0 4px;
     padding-inline-end: 155px;
   }
   .spread .entryHeading h2 {

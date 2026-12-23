@@ -12,6 +12,7 @@ export function HighlightedTokenSlice({
   partnerIds,
   className,
   highlightClassName = "bg-yellow-200/70",
+  trailing,
 }: {
   slice: GlossaryContextTokenSlice;
   spokenCue?: { first: number; last: number } | null;
@@ -19,6 +20,7 @@ export function HighlightedTokenSlice({
   highlightClassName?: string;
   partnerClassName?: string;
   partnerIds?: number[];
+  trailing?: ReactNode;
 }) {
   const partners = new Set(partnerIds);
   const highlighted = new Set(slice.highlightedLocalWordIds);
@@ -77,6 +79,7 @@ export function HighlightedTokenSlice({
           </span>
         );
       })}
+      {trailing && <> {trailing}</>}
     </p>
   );
 }
