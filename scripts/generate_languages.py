@@ -33,9 +33,11 @@ def validate(rows):
             raise ValueError(f"Invalid or duplicate language {code}")
         seen.add(code)
         if row["direction"] not in ("ltr", "rtl") or not all(
-            row[k] for k in ("name", "native", "palette")
+            row[k] for k in ("name", "native")
         ):
             raise ValueError(f"Invalid metadata for {code}")
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", row["color"]):
+            raise ValueError(f"Invalid color for {code}")
         if "beta" in row and not re.fullmatch("[A-Z_]+", row["beta"]):
             raise ValueError(f"Invalid beta flag for {code}")
         caps = set(row["capabilities"])
@@ -49,6 +51,35 @@ def validate(rows):
             raise ValueError(f"Unknown segmenter for {code}")
         if not all(row["speech"][k] for k in ("locale", "voice", "model")):
             raise ValueError(f"Incomplete speech configuration for {code}")
+
+
+def palette(color):
+    # Emit complete literals so Tailwind can discover every utility at build time.
+    # Mix with 50% white in sRGB for a lighter dark-mode counterpart.
+    rgb = bytes.fromhex(color[1:])
+    tint = "#" + bytes((channel + 256) // 2 for channel in rgb).hex().upper()
+    light, dark = f"[{color}]", f"[{tint}]"
+
+    def border(*variants):
+        return " ".join(
+            f"{v}border-{light}/40 dark:{v}border-{dark}/35" for v in variants
+        )
+
+    return {
+        "bg": f"bg-{light}/8 dark:bg-{dark}/15",
+        "chip": f"bg-{light} text-white border-{light} dark:bg-{dark} dark:text-gray-950 dark:border-{dark}",
+        "hoverBg": f"hover:bg-{light}/8 dark:hover:bg-{dark}/15",
+        "text": f"text-{light} dark:text-{dark}",
+        "accent": f"bg-{light}/40 dark:bg-{dark}/18",
+        "border": border(""),
+        "focusBorder": border("focus-visible:"),
+        "hoverBorder": border("group-hover/doc-front:", "group-focus-visible/doc-front:"),
+        "glossaryHoverBorder": border("group-hover/gloss-front:", "group-focus-visible/gloss-front:"),
+        "stroke": f"stroke-{light} dark:stroke-{dark}",
+        "progress": f"bg-{light} dark:bg-{dark}",
+        "partnerHighlight": f"bg-{light}/10 dark:bg-{dark}/10",
+        "highlight": f"bg-{light}/20 hover:bg-{light}/20 dark:bg-{dark}/20 dark:hover:bg-{dark}/20",
+    }
 
 
 def render(rows):
@@ -75,7 +106,7 @@ def render(rows):
         )
     web.append("export const LANGUAGES = {")
     for row in rows:
-        data = {k: row[k] for k in ("native", "direction", "palette")}
+        data = {k: row[k] for k in ("native", "direction")}
         enabled = row["beta"] + "_BETA" if "beta" in row else "true"
         web.append(f'  {row["code"]}: {ts(data)[:-1]}, "enabled": {enabled}}},')
     web.extend(["} as const;", "export const CAPABILITIES = {"])
@@ -89,6 +120,13 @@ def render(rows):
             + ");",
         ]
     )
+    web.append("export const LANG_COLOR_BY_CODE = {")
+    for row in rows:
+        web.append(f'  {row["code"]}: {{')
+        for key, classes in palette(row["color"]).items():
+            web.append(f"    {key}: {ts(classes)},")
+        web.append("  },")
+    web.append("} as const;")
     yield "apps/web/types/languages.generated.ts", "\n".join(web) + "\n"
 
     def python_module(**constants):

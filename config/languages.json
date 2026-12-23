@@ -4,7 +4,7 @@
     "name": "English",
     "native": "English",
     "direction": "ltr",
-    "palette": "blue",
+    "color": "#3156B8",
     "capabilities": [
       "catalogBuild",
       "txt",
@@ -34,7 +34,7 @@
     "name": "Spanish",
     "native": "Español",
     "direction": "ltr",
-    "palette": "amber",
+    "color": "#A05A12",
     "capabilities": [
       "catalogBuild",
       "txt",
@@ -64,7 +64,7 @@
     "name": "French",
     "native": "Français",
     "direction": "ltr",
-    "palette": "rose",
+    "color": "#A34283",
     "capabilities": [
       "catalogBuild",
       "txt",
@@ -94,7 +94,7 @@
     "name": "German",
     "native": "Deutsch",
     "direction": "ltr",
-    "palette": "violet",
+    "color": "#435875",
     "capabilities": [
       "catalogBuild",
       "txt",
@@ -124,7 +124,7 @@
     "name": "Italian",
     "native": "Italiano",
     "direction": "ltr",
-    "palette": "emerald",
+    "color": "#23804D",
     "capabilities": [
       "catalogBuild",
       "txt",
@@ -154,7 +154,7 @@
     "name": "Brazilian Portuguese",
     "native": "Português (Brasil)",
     "direction": "ltr",
-    "palette": "teal",
+    "color": "#147D91",
     "beta": "PORTUGUESE",
     "alias": "por",
     "capabilities": ["txt", "epub", "eld", "morphology", "betaWorker", "interface", "listeningRecall"],
@@ -176,7 +176,7 @@
     "name": "Japanese",
     "native": "日本語",
     "direction": "ltr",
-    "palette": "roseDark",
+    "color": "#BD3443",
     "beta": "JAPANESE",
     "alias": "jpn",
     "capabilities": [
@@ -196,7 +196,7 @@
     "name": "Korean",
     "native": "한국어",
     "direction": "ltr",
-    "palette": "pink",
+    "color": "#7651B5",
     "beta": "KOREAN",
     "alias": "kor",
     "capabilities": [
@@ -216,7 +216,7 @@
     "name": "Modern Standard Arabic",
     "native": "العربية",
     "direction": "rtl",
-    "palette": "cyan",
+    "color": "#68701A",
     "beta": "ARABIC",
     "alias": "ara",
     "capabilities": [

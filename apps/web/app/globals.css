@@ -2,6 +2,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Include generated language utilities in the preview's watched sources. */
+@source "../types/languages.generated.ts";
+
 @custom-variant dark (&:is(.dark *, [data-page-style="dark"] *):not(:where([data-page-style="softWhite"] *, [data-page-style="paper"] *)));
 
 /* -------------------------
