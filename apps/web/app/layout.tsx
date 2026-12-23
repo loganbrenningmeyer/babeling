@@ -3,7 +3,6 @@ import { uiFontVariables } from "./ui-fonts";
 import { auth } from "@clerk/nextjs/server";
 import { isTheme, readerStyleKey, readPageStyle } from "@/lib/appearance";
 import { cookies, headers } from "next/headers";
-import { arSA } from "@clerk/localizations";
 import { browserUiLanguage, isUiLang, uiDirection } from "./i18n/locales";
 import { ClerkProvider } from "@clerk/nextjs";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -15,6 +14,8 @@ import { MobileNavigation } from "@/components/mobile/MobileNavigation";
 import { isBabelingApp } from "@/lib/isBabelingApp";
 import { AppNav } from "@/components/AppNav";
 import { getInitialPreferences } from "@/lib/server-api";
+import { clerkAppearance } from "@/lib/clerkAppearance";
+import { clerkLocalization } from "@/lib/clerkLocalization";
 
 import {
   // Sans-serif
@@ -126,7 +127,8 @@ export default async function RootLayout({
       </head>
       <body className="font-sans min-h-screen antialiased">
         <ClerkProvider
-          localization={initialUiLang === "ar" ? arSA : undefined}
+          appearance={clerkAppearance}
+          localization={clerkLocalization(initialUiLang === "ar")}
           afterSignOutUrl="/"
           signUpFallbackRedirectUrl="/reading-setup"
         >
