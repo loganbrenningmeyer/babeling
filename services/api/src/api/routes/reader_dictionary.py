@@ -120,6 +120,14 @@ def reader_preview(page: PreviewPage, lang: str, reference: str):
             ]
             entries = (korean_lookup.candidates(candidates, form, lang, tag)
                        if morphology_pair else candidates(form))
+            if lang == "es" and form.casefold() == "íbase":
+                # Historical enclisis (se iba). Preserve the single reader token
+                # and never expose the infinitive's pronunciation as the surface form.
+                tag = ("VERB", "ir", "")
+                entries = [
+                    dict(e, direct=False, form_ipa=None)
+                    for e in candidates("irse") if e["pos"] == "verb" and e["lemma"] in ("ir", "irse")
+                ] or [dict(e, direct=False, form_ipa=None) for e in candidates("iba") if e["lemma"] == "ir"]
             if lang == "ar" and not morphology_pair:
                 keys = list(arabic_lookup.keys(form))
                 entries = [

@@ -85,7 +85,7 @@ def reading_alignment(db, page_id, reading, reference, data):
         return data
     row = db.execute(
         text("""
-        SELECT b.book_id, b.original_lang, b.build_signature, b.catalog_release, s.release_sha, s.edits, s.pane_sha
+        SELECT b.book_id, b.original_lang, b.build_signature, b.catalog_release, s.release_sha, s.edits, s.pane_sha, op.id AS original_page
         FROM document_pages p
         JOIN catalog_editions e ON e.document_id=p.document_id AND e.lang=:reading
         JOIN catalog_books b ON b.book_id=e.book_id
@@ -94,16 +94,31 @@ def reading_alignment(db, page_id, reading, reference, data):
             AND pair.reading_lang=e.lang AND pair.reference_lang=:reference
         JOIN catalog_editions orig ON orig.book_id=b.book_id AND orig.lang=b.original_lang
         JOIN document_pages op ON op.document_id=orig.document_id AND op.page_number=p.page_number
-        JOIN catalog_spelling s ON s.page_id=op.id
+        LEFT JOIN catalog_spelling s ON s.page_id=op.id
         JOIN catalog_reading_view v ON v.document_id=orig.document_id
-            AND v.build_signature=b.build_signature AND v.layout=s.layout AND v.revision='core-v1'
+            AND v.build_signature=b.build_signature AND (s.page_id IS NULL OR v.layout=s.layout) AND v.revision='core-v1'
         WHERE p.id=:page AND b.original_lang IN (:reading,:reference)
+            AND (s.page_id IS NOT NULL OR (b.book_id='lazarillo' AND op.id=235457))
     """),
         {"reading": reading, "reference": reference, "page": page_id},
     ).first()
     if not row:
         return data
     pin = release_pin(row) or {}
+    # The pinned archive contains a transcription error, not a historical spelling.
+    # Both ILCE (p. 35) and Libro al Viento (p. 50) read "Íbase a mis pajas".
+    if (
+        row.book_id == "lazarillo" and row.original_page == 235457
+        and row.original_lang == "es" and row.release_sha is None
+        and pin.get("sha256") == "f27ef810df2dc14e0dbaaadd9e218c3742e13298c4c1fdb8a9bc133ed2402add"
+    ):
+        side = "src" if reading == "es" else "tgt"
+        if pane_digest(data[side]) == "4b532547419655744880c69151942eea913f9a9c6af2f4a37b819be946dac6a3":
+            fixed = project(data, side, [[311, 312, "êbase", "Íbase", 10, 3]])
+            if fixed is not data:
+                # Don't send the corrupt form back to dictionary or pronunciation.
+                fixed[side].pop("originalWords", None)
+            return fixed
     if (pin.get("sha256"), pin.get("build"), pin.get("release")) != (
         row.release_sha,
         row.build_signature,
