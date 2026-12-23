@@ -61,10 +61,11 @@ def export(db, folder, stage, limit=1000):
                     rows = e.tasks(db, l, t, False, 0)
                 else:
                     condition = "a.code IS NULL" if stage == "strict" else "a.code='OK'"
+                    # Audit columns have no affinity. Unary plus lets their key be used.
                     rows = db.execute(
                         f"""SELECT s.id,s.spelling,s.pos,s.ref,s.gloss,s.example,d.gloss
                       FROM seed s JOIN draft d ON s.id=d.id AND d.target=?
-                      LEFT JOIN audit a ON a.id=s.id AND a.target=d.target AND a.stage='strict'
+                      LEFT JOIN audit a ON a.id=+s.id AND a.target=+d.target AND a.stage='strict'
                       WHERE s.lang=? AND d.verdict IS NULL AND {condition}
                       ORDER BY s.freq DESC,s.id""",
                         (t, l),

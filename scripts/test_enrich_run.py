@@ -88,6 +88,48 @@ class Hybrid(unittest.TestCase):
             self.assertEqual([e.json.loads(x)[0]["gloss"] for x, in rows], ["銀行"])
         db.close()
 
+    def test_publish_keeps_sense_order(self):
+        glosses = ["一番", "二番", "三番", "四番", "五番"]
+        self.replay(self.stage("draft"), glosses)
+        ok = dict(meaning="bank", verdict="OK")
+        self.replay(self.stage("strict"), [ok] * 5)
+        self.replay(self.stage("contrast"), [dict(ok, back_translation="bank")] * 5)
+        dest = self.root / "ordered.sqlite"
+        e.publish(self.db, self.base, dest)
+        with e.readonly(dest) as db:
+            rows = db.execute(
+                "SELECT senses_json FROM dict_entries WHERE gloss_lang='ja' ORDER BY source_id"
+            ).fetchall()
+            self.assertEqual(len(rows), 1)
+            senses = e.json.loads(rows[0][0])
+            self.assertEqual([x["gloss"] for x in senses], glosses)
+            self.assertEqual([x["ordinal"] for x in senses], list(range(5)))
+            self.assertEqual(
+                db.execute("SELECT sense,ordinal FROM enrichment ORDER BY sense").fetchall(),
+                [(i, i) for i in range(5)],
+            )
+        db.close()
+
+    def test_review_queries_use_audit_key(self):
+        from scripts.lexicon import level75_worker as worker
+
+        self.replay(self.stage("draft"), ["銀行"] * 5)
+        seen = []
+        self.db.set_trace_callback(seen.append)
+        self.stage("strict")
+        worker.remaining(self.db, "strict")
+        with self.assertRaises(ValueError):
+            v.complete(self.db)
+        self.db.execute("UPDATE draft SET verdict='accepted'")
+        with self.assertRaises(ValueError):
+            v.complete(self.db)
+        self.db.set_trace_callback(None)
+        queries = [q for q in seen if "audit a" in q]
+        self.assertGreaterEqual(len(queries), 3)
+        for query in queries:
+            plan = [r[3] for r in self.db.execute("EXPLAIN QUERY PLAN " + query)]
+            self.assertFalse([x for x in plan if x.startswith("SCAN a")], plan)
+
     def test_partial_retry(self):
         shard = self.stage("draft")
         key = e.json.loads((shard / "requests.jsonl").read_text())["custom_id"]
@@ -134,6 +176,23 @@ class Hybrid(unittest.TestCase):
 class BatchWorker(unittest.TestCase):
     setUp = Hybrid.setUp
     stage = Hybrid.stage
+
+    def test_hold_after_strict(self):
+        from unittest.mock import patch
+        from scripts.lexicon import level75_worker as worker
+
+        self.root.joinpath("HOLD_AFTER_STRICT").touch()
+        with patch.object(worker, "remaining", return_value=0) as left, patch.object(
+            v, "complete"
+        ) as complete:
+            worker.drive(self.db, self.root)
+            self.assertNotIn("contrast", [c.args[1] for c in left.call_args_list])
+            complete.assert_not_called()
+            self.assertFalse((self.root / "finished").exists())
+            (self.root / "HOLD_AFTER_STRICT").unlink()
+            worker.drive(self.db, self.root)
+            complete.assert_called_once()
+            self.assertTrue((self.root / "finished").exists())
 
     def test_worker_transitions(self):
         from unittest.mock import patch

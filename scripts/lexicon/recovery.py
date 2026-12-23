@@ -13,7 +13,7 @@ def route(reason):
     reason = reason.removeprefix("held: ")
     if reason in ("given name", "surname", "unexplained name", "specific place"):
         return "identify"
-    if reason in ("empty", "invalid", "copied evidence"):
+    if reason in ("empty", "invalid", "copied evidence", "wrong language"):
         return "translate"
     if reason.startswith(("strict ", "contrast ")) and reason.split()[-1] in (
         "FORM",
@@ -94,7 +94,7 @@ def prepare(source, root, preview=False):
             # Keep source identifiers stable even when several targets share a sense.
             rows = src.execute(
                 """SELECT s.*,d.target,d.gloss,d.verdict,coalesce(a.detail,'null')
-                FROM draft d JOIN seed s USING(id) LEFT JOIN audit a ON a.id=d.id AND a.target=d.target
+                FROM draft d JOIN seed s USING(id) LEFT JOIN audit a ON a.id=+d.id AND a.target=+d.target
                 AND a.stage=CASE WHEN d.verdict LIKE 'held: strict %' THEN 'strict' WHEN d.verdict LIKE 'held: contrast %' THEN 'contrast' END
                 WHERE d.verdict LIKE 'held:%' ORDER BY d.id,d.target"""
             )

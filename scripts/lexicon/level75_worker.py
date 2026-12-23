@@ -80,7 +80,7 @@ def remaining(db, stage):
         ).fetchone()[0]
     op = "IS NULL" if stage == "strict" else "='OK'"
     return db.execute(f"""select count(*) from draft d left join audit a
-        on a.id=d.id and a.target=d.target and a.stage='strict'
+        on a.id=+d.id and a.target=+d.target and a.stage='strict'
         where d.verdict is null and a.code {op}""").fetchone()[0]
 
 
@@ -124,6 +124,9 @@ def drive(db, root):
                 time.sleep(90)
         if remaining(db, stage):
             raise ValueError("Unresolved requests")
+        if stage == "strict" and (root / "HOLD_AFTER_STRICT").exists():
+            print("Strict review complete; holding before contrast", flush=True)
+            return
     verification.complete(db)
     (root / "finished").touch()
     print("Complete; no publication", flush=True)

@@ -151,7 +151,7 @@ def complete(db):
         raise ValueError("Run incomplete")
     if db.execute(
         """SELECT 1 FROM draft d WHERE verdict='accepted' AND
-        (SELECT count(*) FROM audit a WHERE a.id=d.id AND a.target=d.target AND
+        (SELECT count(*) FROM audit a WHERE a.id=+d.id AND a.target=+d.target AND
         (a.code='OK' OR (a.stage='contrast' AND a.code='VAGUE')))!=3 LIMIT 1"""
     ).fetchone():
         raise ValueError("Missing review trail")

@@ -357,18 +357,26 @@ def publish(db, base, output):
     with tmp.open("xb") as dst, base.open("rb") as src:
         shutil.copyfileobj(src, dst)
     with closing(sqlite3.connect(tmp)) as dest, dest:
-        dest.execute("CREATE TABLE IF NOT EXISTS enrichment(base, model, source_id INTEGER PRIMARY KEY, edition, entry, ordinal)")
-        uid = min(0, dest.execute("SELECT min(source_id) FROM dict_entries").fetchone()[0] or 0)
-        for lang, lemma, pos, spelling, ref, source, ordinal, target, gloss in db.execute("""
-                SELECT s.lang,s.lemma,s.pos,s.spelling,s.ref,s.source,s.ordinal,d.target,d.gloss
-                FROM draft d JOIN seed s USING(id) WHERE verdict='accepted' ORDER BY d.id,d.target"""):
-            if not valid(gloss, target):
-                raise ValueError("Invalid accepted gloss")
-            uid -= 1
+        dest.execute("""CREATE TABLE IF NOT EXISTS enrichment(base, model, source_id INTEGER, sense INTEGER,
+            edition, entry, ordinal, PRIMARY KEY(source_id,sense))""")
+        low = min(0, dest.execute("SELECT min(source_id) FROM dict_entries").fetchone()[0] or 0)
+        # The reader sorts by source ID. Assign ascending negative IDs below any existing
+        # ones, with one row per source entry so its senses keep their original order.
+        uid = low - 1 - db.execute("SELECT count(*) FROM draft WHERE verdict='accepted'").fetchone()[0]
+        rows = db.execute("""
+                SELECT s.lang,s.lemma,s.pos,s.spelling,s.ref,s.source,d.target,s.ordinal,d.gloss
+                FROM draft d JOIN seed s USING(id) WHERE verdict='accepted' ORDER BY d.target,d.id""")
+        for (lang, lemma, pos, spelling, ref, source, target), group in groupby(rows, lambda r: r[:7]):
+            uid += 1
+            senses = []
+            for *_, ordinal, gloss in group:
+                if not valid(gloss, target):
+                    raise ValueError("Invalid accepted gloss")
+                dest.execute("INSERT INTO enrichment VALUES(?,?,?,?,?,?,?)",
+                             (digest, MODEL, uid, len(senses), ref, source, ordinal))
+                senses.append(dict(gloss=gloss, ordinal=len(senses)))
             dest.execute("INSERT INTO dict_entries VALUES(?,?,?,?,?,?,NULL,?)",
-                         (lang, lemma, pos, target, uid, spelling, compact([dict(gloss=gloss, ordinal=0)])))
-            dest.execute("INSERT INTO enrichment VALUES(?,?,?,?,?,?)",
-                         (digest, MODEL, uid, ref, source, ordinal))
+                         (lang, lemma, pos, target, uid, spelling, compact(senses)))
         if dest.execute("PRAGMA quick_check").fetchone() != ("ok",):
             raise ValueError("Failed integrity check")
     tmp.rename(output)

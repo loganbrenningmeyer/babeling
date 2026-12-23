@@ -162,6 +162,8 @@ From the repository root, run ./scripts/watch_enrichment.py for a read-only disp
 
 If the Mac restarts or the worker stops, first inspect the log and batch IDs. Reconcile any empty batch.id with the provider before restarting. Resume the existing run with the original API credentials using screen -dmS babel-level75 "$PWD/scripts/level75-start.sh" from the repository root. Do not rerun preparation. Creating work/enrichment/level75/PAUSE pauses new submissions at the next check without cancelling jobs already submitted. Removing the file permits further submissions.
 
+While work/enrichment/level75/HOLD_AFTER_STRICT exists, the worker exits after the strict review without submitting the contrast review. Run `python -m scripts.lexicon.strict_sample` to write outputs/enrichment-level75/strict-sample.csv with up to 10 approvals and 5 rejections per direction. To continue, remove the file and restart the worker.
+
 Successful completion writes work/enrichment/level75/finished after the completeness check. Preserve the database and audit records. Publication and regeneration of held entries are separate operations.
 
 ## Recovery after the 75% run
