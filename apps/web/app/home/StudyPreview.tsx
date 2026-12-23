@@ -3,7 +3,7 @@
 import { useMessages } from "@/app/hooks/useMessages";
 import { makeReviewWords } from "./reviewWords";
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeftRight, ChevronLeft, ChevronRight, MoveVertical } from "lucide-react";
+import { ArrowLeftRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { ReviewPreview } from "./ReviewPreview";
 import { DefinitionPreview } from "./DefinitionPreview";
@@ -49,7 +49,7 @@ export function StudyPreview({ excerpt, opening }: {
   ] as const;
   const position = (label: string, index: number) => h.position.replace("{label}", label)
     .replace("{index}", String(index + 1)).replace("{total}", String(pages.length));
-  const { page, pagerPage, goTo, frame, pane, foldLayer, scrollTrack } = usePreviewNavigation(pages.length);
+  const { page, goTo, frame, pane, foldLayer } = usePreviewNavigation(pages.length);
   const destinations = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const row = destinations.current;
@@ -68,7 +68,7 @@ export function StudyPreview({ excerpt, opening }: {
     // Earlier labels can shift the active label when fonts finish loading.
     row.querySelectorAll("button").forEach(button => resize.observe(button));
     return () => resize.disconnect();
-  }, [pagerPage, h]);
+  }, [page, h]);
 
   const gestureStart = useRef<{ x: number; y: number } | null>(null);
   const stageId = useId();
@@ -82,93 +82,90 @@ export function StudyPreview({ excerpt, opening }: {
       ? previous.filter(item => wordKey(item) !== key) : [word, ...previous]);
   }
 
-  const previous = pages[pagerPage - 1];
-  const next = pages[pagerPage + 1];
+  const previous = pages[page - 1];
+  const next = pages[page + 1];
   const { label } = pages[page];
   return <section className={`${styles.preview} ${preview.colors}`} aria-label={h.examples}>
-    <div className={styles.pager} role="group" aria-label={h.navigation}
-      onKeyDown={event => {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const forward = event.currentTarget.matches(":dir(rtl)") ? "ArrowLeft" : "ArrowRight";
-        const destination = event.key === "Home" ? 0 : event.key === "End" ? pages.length - 1
-          : event.key === forward ? pagerPage + 1
-          : event.key === "ArrowLeft" || event.key === "ArrowRight" ? pagerPage - 1 : null;
-        if (destination === null) return;
-        event.preventDefault();
-        const button = destinations.current?.querySelectorAll("button")[destination];
-        if (!button) return;
-        button.focus({ preventScroll: true });
-        goTo(destination);
-      }}>
-      <button type="button" className={styles.step} aria-disabled={!previous} aria-controls={stageId}
-        aria-label={previous ? `${h.previous}, ${previous.label}` : h.previous} onClick={() => goTo(pagerPage - 1)}>
-        <ChevronLeft className="rtl:rotate-180" size={15} aria-hidden="true" />
-      </button>
-      <div ref={destinations} className={styles.destinations}>
-        {pages.map(({ label }, index) =>
-          <button key={index} type="button" aria-controls={stageId}
-            aria-label={position(label, index)} aria-current={index === pagerPage ? "step" : undefined}
-            title={label} onClick={() => goTo(index)}>
-            <span>{label}</span>
-          </button>
-        )}
-      </div>
-      <button type="button" className={styles.step} aria-disabled={!next} aria-controls={stageId}
-        aria-label={next ? `${h.next}, ${next.label}` : h.next} onClick={() => goTo(pagerPage + 1)}>
-        <ChevronRight className="rtl:rotate-180" size={15} aria-hidden="true" />
-      </button>
-    </div>
-    <div className={styles.previewFrame} ref={frame}>
-      {pages.map(({ title, emphasis }, index) => <header key={index} className={styles.previewHeader}
-        data-preview-header={index} hidden={index !== page}>
-        <h2 id={`${titleId}-${index}`}>{title} <em>{emphasis}</em></h2>
-      </header>)}
-      <div className={styles.scrollTrack} ref={scrollTrack}>
-        <div className={styles.paneViewport}>
-          <div id={stageId} className={styles.pane} ref={pane} role="region" aria-labelledby={`${titleId}-${page}`} tabIndex={-1}
-            onTouchStart={event => {
-              const touch = event.touches[0];
-              gestureStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
-            }}
-            onTouchCancel={() => { gestureStart.current = null; }}
-            onTouchEnd={event => {
-              const start = gestureStart.current;
-              gestureStart.current = null;
-              if (!start || window.matchMedia(previewWheelMedia).matches) return;
-              const { clientX, clientY } = event.changedTouches[0];
-              const dx = clientX - start.x;
-              if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(clientY - start.y)) {
-                const forward = event.currentTarget.matches(":dir(rtl)") ? dx > 0 : dx < 0;
-                goTo(page + (forward ? 1 : -1));
-              }
-            }}>
-            {pages.map(({ hint }, index) => <div key={index} className={styles.slide}
-              data-active={index === page} inert={index !== page} aria-hidden={index !== page || undefined}>
-              <div className={`${styles.instruction} type-ui-instruction`}>
-                <p>{hint}</p>
-              </div>
-              <div className={styles.scene}>
-                {index === 0 && <Passage touch={touch} excerpt={opening} visible={page === 0} />}
-                {index === 1 && <>
-                  <DefinitionPreview words={excerpt.fr} saved={saved} onToggleWord={toggle} visible={page === 1} />
-                  <div className={styles.savedNotice}>
-                    <p role="status">{saved.length > 0 && (saved.length === 1 ? m.vocabulary.oneWord : m.vocabulary.manyWords).replace("{count}", String(saved.length))}</p>
-                    {saved.length > 0 && <button type="button" className="type-ui-action" onClick={() => goTo(2)}>{h.practiceSaved} <ChevronRight className="rtl:rotate-180" size={15} aria-hidden="true" /></button>}
-                  </div>
-                </>}
-                {index === 2 && <ReviewPreview visible={page === 2} key={saved.map(wordKey).join(",")} words={reviewWords} />}
-                {index === 3 && <ImportPreview />}
-              </div>
-            </div>)}
-          </div>
+    <div className={styles.paneViewport}>
+      <div className={styles.pager} role="group" aria-label={h.navigation}
+        onKeyDown={event => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          const forward = event.currentTarget.matches(":dir(rtl)") ? "ArrowLeft" : "ArrowRight";
+          const destination = event.key === "Home" ? 0 : event.key === "End" ? pages.length - 1
+            : event.key === forward ? page + 1
+            : event.key === "ArrowLeft" || event.key === "ArrowRight" ? page - 1 : null;
+          if (destination === null) return;
+          event.preventDefault();
+          const button = destinations.current?.querySelectorAll("button")[destination];
+          if (!button) return;
+          button.focus({ preventScroll: true });
+          goTo(destination);
+        }}>
+        <button type="button" className={styles.step} aria-disabled={!previous} aria-controls={stageId}
+          aria-label={previous ? `${h.previous}, ${previous.label}` : h.previous} onClick={() => goTo(page - 1)}>
+          <ChevronLeft className="rtl:rotate-180" size={15} aria-hidden="true" />
+        </button>
+        <div ref={destinations} className={styles.destinations}>
+          {pages.map(({ label }, index) =>
+            <button key={index} type="button" aria-controls={stageId}
+              aria-label={position(label, index)} aria-current={index === page ? "step" : undefined}
+              title={label} onClick={() => goTo(index)}>
+              <span>{label}</span>
+            </button>
+          )}
         </div>
+        <button type="button" className={styles.step} aria-disabled={!next} aria-controls={stageId}
+          aria-label={next ? `${h.next}, ${next.label}` : h.next} onClick={() => goTo(page + 1)}>
+          <ChevronRight className="rtl:rotate-180" size={15} aria-hidden="true" />
+        </button>
       </div>
-      <footer className={styles.previewFooter}>
-        <p className={styles.scrollHint}><MoveVertical size={14} aria-hidden="true" /> {h.scroll}</p>
-        <p className={styles.swipeHint}><ArrowLeftRight size={14} aria-hidden="true" /> {h.swipe}</p>
-      </footer>
+      <div className={styles.previewFrame} ref={frame}>
+        {pages.map(({ title, emphasis }, index) => <header key={index} className={styles.previewHeader}
+          data-preview-header={index} hidden={index !== page}>
+          <h2 id={`${titleId}-${index}`}>{title} <em>{emphasis}</em></h2>
+        </header>)}
+        <div id={stageId} className={styles.pane} ref={pane} role="region" aria-labelledby={`${titleId}-${page}`} tabIndex={-1}
+          onTouchStart={event => {
+            const touch = event.touches[0];
+            gestureStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+          }}
+          onTouchCancel={() => { gestureStart.current = null; }}
+          onTouchEnd={event => {
+            const start = gestureStart.current;
+            gestureStart.current = null;
+            if (!start || window.matchMedia(previewWheelMedia).matches) return;
+            const { clientX, clientY } = event.changedTouches[0];
+            const dx = clientX - start.x;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(clientY - start.y)) {
+              const forward = event.currentTarget.matches(":dir(rtl)") ? dx > 0 : dx < 0;
+              goTo(page + (forward ? 1 : -1));
+            }
+          }}>
+          {pages.map(({ hint }, index) => <div key={index} className={styles.slide}
+            data-active={index === page} inert={index !== page} aria-hidden={index !== page || undefined}>
+            <div className={`${styles.instruction} type-ui-instruction`}>
+              <p>{hint}</p>
+            </div>
+            <div className={styles.scene}>
+              {index === 0 && <Passage touch={touch} excerpt={opening} visible={page === 0} />}
+              {index === 1 && <>
+                <DefinitionPreview words={excerpt.fr} translation={excerpt.en} saved={saved} onToggleWord={toggle} visible={page === 1} />
+                <div className={styles.savedNotice}>
+                  <p role="status">{saved.length > 0 && (saved.length === 1 ? m.vocabulary.oneWord : m.vocabulary.manyWords).replace("{count}", String(saved.length))}</p>
+                  {saved.length > 0 && <button type="button" className="type-ui-action" onClick={() => goTo(2)}>{h.practiceSaved} <ChevronRight className="rtl:rotate-180" size={15} aria-hidden="true" /></button>}
+                </div>
+              </>}
+              {index === 2 && <ReviewPreview visible={page === 2} key={saved.map(wordKey).join(",")} words={reviewWords} />}
+              {index === 3 && <ImportPreview />}
+            </div>
+          </div>)}
+        </div>
+        <footer className={styles.previewFooter}>
+          <p className={styles.swipeHint}><ArrowLeftRight size={14} aria-hidden="true" /> {h.swipe}</p>
+        </footer>
+      </div>
+      <div className={styles.foldLayer} ref={foldLayer} inert aria-hidden="true" />
+      <span className="sr-only" role="status">{position(label, page)}</span>
     </div>
-    <div className={styles.foldLayer} ref={foldLayer} inert aria-hidden="true" />
-    <span className="sr-only" role="status">{position(label, page)}</span>
   </section>;
 }

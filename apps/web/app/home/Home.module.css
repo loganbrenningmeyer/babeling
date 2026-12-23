@@ -67,6 +67,9 @@
   max-height: var(--preview-with-nav-min);
   contain: size;
   container: preview / inline-size;
+}
+.paneViewport {
+  height: 100%;
   display: grid;
   grid-template-areas: "frame" "pager";
   grid-template-columns: minmax(0, 1fr);
@@ -74,7 +77,7 @@
   row-gap: var(--preview-nav-gap);
 }
 /* Keep the rule stationary above the page-turn animation. */
-.preview::after {
+.paneViewport::after {
   content: "";
   grid-area: frame;
   justify-self: start;
@@ -96,18 +99,7 @@
   background: var(--card);
   box-shadow: 3px 4px 0 color-mix(in srgb, var(--foreground) 5%, transparent);
 }
-.scrollTrack {
-  display: grid;
-  min-width: 0;
-  min-height: 0;
-}
-.paneViewport {
-  display: grid;
-  min-width: 0;
-  min-height: 0;
-}
 .pane {
-  grid-area: 1 / 1;
   min-width: 0;
   min-height: 0;
   position: relative;
@@ -139,7 +131,7 @@
   --fold-still: var(--fold-left);
 }
 .foldSnapshot { isolation: isolate; box-shadow: none; }
-.foldSnapshot .pane { grid-area: auto; overflow: hidden; }
+.foldSnapshot .pane { overflow: hidden; }
 .foldStill, .foldFront, .foldBack { background: var(--card); }
 .foldStill, .foldBack { clip-path: var(--fold-still); }
 .foldHinge { transform-style: preserve-3d; }
@@ -180,7 +172,7 @@
   letter-spacing: -.035em;
   text-align: start;
 }
-.scrollHint, .swipeHint {
+.swipeHint {
   color: var(--muted-foreground);
   font: 500 .73rem var(--font-mono);
 }
@@ -191,7 +183,7 @@
   padding-inline: var(--preview-inset);
   border-block-start: 1px solid var(--border-strong);
 }
-.scrollHint, .swipeHint { display: none; align-items: center; gap: .35rem; }
+.swipeHint { display: none; align-items: center; gap: .35rem; }
 .instruction {
   display: grid;
   gap: .2rem;
@@ -289,24 +281,36 @@
 .reviewExit { position: absolute; inset: 0; display: grid; align-content: center; pointer-events: none; }
 .reviewCard { overflow: clip; display: flex; flex-direction: column; border: 1px solid var(--border-strong); background: var(--card); }
 .reviewCard[data-stacked=true] { box-shadow: 3px 3px var(--muted), 4px 4px var(--border-strong); }
-.reviewCard header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .6rem; background: var(--subtle); border-bottom: 1px solid var(--border); padding: .8rem 1rem; }
-.reviewCard h3 { font: 500 1.18rem/1.25 var(--serif); }
+.reviewCard header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .35rem; background: var(--subtle); border-bottom: 1px solid var(--border); padding: .6rem 1rem; }
+.reviewCard header h3 { grid-column: 1 / -1; font: 400 1.1rem/1.25 var(--font-sans); }
 .reviewCard header span { color: var(--muted-foreground); font: .72rem var(--font-mono); }
 .reviewCard progress { grid-column: 1 / -1; width: 100%; height: .35rem; appearance: none; background: var(--muted); color: var(--index-blue); }
 .reviewCard progress::-webkit-progress-bar { background: var(--muted); }
 .reviewCard progress::-webkit-progress-value { background: var(--index-blue); }
 .reviewCard progress::-moz-progress-bar { background: var(--index-blue); }
-.reviewBody { padding: .75rem 1rem; min-height: 0; overflow: clip; }
+.reviewBody { padding: .75rem 1rem; min-height: 0; overflow-y: auto; overflow-anchor: none; }
+.reviewBody > * + * { margin-top: .65rem; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.choices button {
+  display: flex; align-items: center; gap: .65rem; min-height: 44px; padding: .45rem .7rem;
+  border: 1px solid var(--border-strong); font: 400 1.15rem/1.2 var(--serif); text-align: start;
+  cursor: pointer; overflow-wrap: anywhere;
+}
+.choices button:hover { border-color: var(--index-blue); background: color-mix(in srgb, var(--index-blue) 10%, transparent); }
+.contextAudio { display: flex; align-items: center; gap: .4rem; min-height: 40px; font: 600 .8rem var(--font-mono); color: var(--index-blue); cursor: pointer; }
+.contextAudio:hover { text-decoration: underline; }
+.listenAudio, .wordAudio { display: grid; place-items: center; cursor: pointer; }
+.listenAudio { width: 3rem; height: 3rem; background: var(--index-blue); color: var(--primary-foreground); }
+.wordAudio { width: 2rem; height: 2rem; color: var(--muted-foreground); }
+.wordAudio:is(:hover, [aria-pressed=true]) { color: var(--index-blue); }
+.reviewCard footer button:disabled { cursor: default; opacity: .5; }
+.reviewCard button:focus-visible { outline: 2px solid var(--index-blue); outline-offset: 1px; }
 .reviewCard :is(header, footer) { flex-shrink: 0; }
 .reviewBody blockquote {
   padding-inline-start: .7rem;
   border-inline-start-width: 2px;
   font: 400 clamp(1.1rem, 3.5cqi, 1.5rem)/1.4 var(--serif);
 }
-.reviewBody mark, .meaning { color: var(--foreground); background: var(--preview-meaning); }
-.meaning { margin-bottom: .65rem; padding: .5rem .75rem; font-family: var(--serif); }
-.meaning p { color: var(--muted-foreground); font-size: 1.05rem; font-weight: 600; line-height: 1.12; }
-.meaning strong { display: block; font-size: clamp(1.3rem, 4cqi, 1.8rem); line-height: 1.12; }
 .reviewBody[data-revealed=true] blockquote {
   --translation-inset: clamp(1rem, 10%, 3.75rem);
   padding-inline-end: var(--translation-inset);
@@ -318,9 +322,9 @@
   .reviewCard header { gap: .35rem; }
 }
 .reviewCard footer { display: flex; gap: .5rem; border-top: 1px solid var(--border); padding: .65rem 1rem; }
-.reviewCard button { flex: 1; min-height: 36px; border: 1px solid var(--border-strong); font: 600 .8rem var(--font-mono); cursor: pointer; }
+.reviewCard footer button { flex: 1; min-height: 36px; border: 1px solid var(--border-strong); font: 600 .8rem var(--font-mono); cursor: pointer; }
 .reviewCard .reviewPrimary { background: var(--index-blue); border-color: var(--index-blue); color: var(--primary-foreground); }
-.reviewCard button:hover { text-decoration: underline; }
+.reviewCard footer button:enabled:hover { text-decoration: underline; }
 
 .slide[data-active=true]:has(.importGallery) { display: grid; grid-template-rows: auto 1fr; min-height: 100%; }
 .scene:has(.importGallery) { display: grid; align-items: center; }
@@ -342,7 +346,7 @@
 .fileStack span:last-child { transform: rotate(10deg) translateY(4px); }
 .clippedPage { position: relative; width: 98px; padding: 14px 8px 7px; border: 1px solid var(--border-strong); background: var(--card); box-shadow: 3px 3px 0 var(--border); transform: rotate(4deg); font: 400 .73rem/1.25 var(--serif); }
 .clippedPage::before { content: ""; position: absolute; top: -5px; left: 30%; width: 40%; height: 9px; border: 1px solid var(--index-blue); border-radius: 2px; background: var(--card); }
-.clippedPage mark { background: var(--preview-import); color: var(--index-blue); }
+.clippedPage mark { background: Highlight; color: HighlightText; }
 @container (max-width: 32rem) {
   .importGallery { grid-template-columns: 1fr; }
   .importGallery figure { display: grid; grid-template-columns: 42% 1fr; align-items: center; column-gap: .65rem; padding: .25rem 0; }
@@ -356,26 +360,8 @@
   .opener { container-type: inline-size; }
   .opener > h1 { font-size: clamp(2.55rem, 12.8cqi, 4.8rem); }
 }
-@media (any-hover: hover) and (any-pointer: fine) {
-  .scrollTrack {
-    display: block;
-    overflow: auto;
-    scrollbar-width: none;
-    overflow-anchor: none;
-  }
-  .scrollTrack::after {
-    /* Leave room for momentum to finish while the pane stays pinned. */
-    content: "";
-    display: block;
-    height: 24000px;
-  }
-  .paneViewport { position: sticky; top: 0; height: 100%; }
-
-  .scrollHint { display: inline-flex; }
-}
 @media (hover: none) and (pointer: coarse) {
   .swipeHint { display: inline-flex; }
-  .scrollHint { display: none; }
 }
 @container (max-width: 17rem) {
   .previewFooter { display: none; }
@@ -439,27 +425,45 @@
 }
 .catalogSection > .catalogGutter { padding-block-start: 0; }
 .catalogHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: .5rem;
-  border-block-end: 1px solid var(--border-strong);
-  font: 500 clamp(.72rem, 1.1vw, .9rem) var(--font-mono);
+  font: 500 clamp(.82rem, 1.2vw, 1.05rem) var(--font-mono);
+  letter-spacing: .08em;
 }
-.catalogHeader h2 {
-  padding-block: .4rem;
-  letter-spacing: .06em;
-}
+.catalogHeader:dir(rtl) { letter-spacing: 0; }
+/* The same blue and lettering as the highlighted headline. */
 .catalogLink {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: .45rem;
-  min-height: 40px;
-  color: var(--index-blue);
+  min-height: 34px;
+  border-block-end: 4px solid var(--foreground);
+  background: var(--index-blue);
+  color: white;
   cursor: pointer;
 }
+:global(.dark) .catalogLink { color: black; }
 .catalogLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.catalogHeader .catalogLink:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.catalogCurve { display: none; }
+/* Once the books form a ring, the band and its words are drawn to follow them. */
+.catalogHeader[data-curved] { position: relative; z-index: 2; }
+.catalogHeader[data-curved] .catalogLink { border-color: transparent; background: none; color: transparent; outline: 0; }
+.catalogHeader[data-curved] .catalogCurve {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  inline-size: 100%;
+  block-size: 1px;
+  overflow: visible;
+  pointer-events: none;
+  fill: var(--index-blue);
+}
+/* The whole band is the link, including the ends that rise past the header. */
+.catalogCurve :is(path, text) { pointer-events: auto; }
+.catalogRim { fill: none; stroke: var(--foreground); stroke-width: 4px; }
+.catalogCurve text { fill: white; }
+:global(.dark) .catalogCurve text { fill: black; }
+.catalogHeader:has(.catalogLink:is(:hover, :focus-visible)) .catalogCurve text { text-decoration: underline; }
 .catalogShelf {
   display: flex;
   width: 100%;
@@ -473,7 +477,8 @@
 .catalogShelf :is(a, button):focus-visible { outline: 2px solid var(--index-blue); outline-offset: -2px; }
 @media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   .covers :is(a, button) {
-    transform-origin: bottom center;
+    /* Grow downwards, away from the band above. */
+    transform-origin: top center;
     transition: transform 180ms ease-out;
   }
   .covers li:hover > :is(a, button) {
@@ -481,20 +486,39 @@
     transform: scale(1.08);
   }
 }
+/* The 3D ring. Without motion or scripts the covers stay a flat, scrollable row. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* The space below holds a hovered book as it grows. */
+  .catalogSection { padding-block-end: 0; }
+  .catalogShelf { display: block; overflow: clip; padding-block: 0 calc(var(--cover-width) * .15); }
+  .covers {
+    --ring-cover: calc(var(--cover-width) * .94);
+    position: relative;
+    inline-size: 100%;
+    block-size: calc(var(--ring-cover) * 1.9 + 4px);
+    padding: 0;
+  }
+  .covers li {
+    position: absolute;
+    inline-size: var(--ring-cover);
+    inset-block-end: 4px;
+    inset-inline-start: calc(50% - var(--ring-cover) / 2);
+    opacity: 0;
+    transform-origin: 50% 100%;
+  }
+}
 @media (max-width: 900px) {
   .catalogSection { --cover-width: min(clamp(96px, 31vw, 156px), 14svh); }
 }
 @media (max-width: 900px) and (max-height: 740px), (max-height: 500px) {
   .catalogSection { --cover-width: 10svh; padding-block-end: clamp(.5rem, 2.5svh, 1.25rem); }
-  .catalogHeader h2 { letter-spacing: .035em; }
-  .catalogLink { min-height: 34px; }
+  .catalogLink { min-height: 28px; }
 }
 @media (max-height: 360px) {
   .catalogSection { --cover-width: 9.5svh; padding-block-end: .25rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .catalogShelf { overflow-x: auto; scrollbar-width: none; }
-  .covers[aria-hidden=true] { display: none; }
 }
 
 .book { display: flex; align-items: center; gap: .85rem; }
@@ -533,20 +557,13 @@
 .readerParagraph { text-indent: 1em; }
 .readerParagraph button { text-indent: 0; }
 .readerParagraph > .sentenceAction { display: block; width: 100%; text-indent: inherit; }
-.lookupPassage button:is(:hover, [data-highlighted]), .alignmentHighlight { background: color-mix(in srgb, var(--index-blue) 14%, transparent); }
-:global(.dark) .lookupPassage button:is(:hover, [data-highlighted]), :global(.dark) .alignmentHighlight { background: color-mix(in srgb, var(--index-blue) 20%, transparent); }
-.alignmentHighlight { border-radius: 2px; }
-.definition [data-inline-annotation] > section > div:last-child { padding-block: .3rem; }
-.definition [data-inline-annotation] li:not(:last-child) { margin-bottom: .2rem; }
-.definition [data-inline-annotation] :global(.prose) { font-size: .875rem; line-height: 1.4; }
-.definition [data-inline-annotation] :global(.prose) p { line-height: inherit; }
-.scene:has(.lookupPassage) { padding-block: .45rem; }
-.lookupPassage { margin: 0 0 .4rem; }
-.lookupPassage button[data-highlighted] { color: var(--index-blue); }
-.definition { container-type: inline-size; background: var(--card); }
-@container (max-width: 36rem) {
-  .definition :global(.prose) { display: none; }
+.lookupPassage button:is(:hover, :focus-visible, [aria-pressed=true]) {
+  text-decoration: underline;
+  text-underline-offset: .25rem;
 }
+.lookupPassage button[aria-pressed=false]:hover { background: color-mix(in srgb, var(--index-blue) 14%, transparent); }
+:global(.dark) .lookupPassage button[aria-pressed=false]:hover { background: color-mix(in srgb, var(--index-blue) 20%, transparent); }
+.lookupPassage { margin: 0 0 .4rem; }
 .audioError { margin-top: .15rem; color: var(--muted-foreground); font-size: .85rem; }
 @media (max-width: 420px) {
   .layout { --preview-min: 36rem; }
@@ -588,31 +605,10 @@
   }
   .opener {
     display: block;
-    position: relative;
-    isolation: isolate;
     margin-inline: calc(-1 * var(--mobile-gutter));
     padding: clamp(.75rem, 1.8svh, 1.25rem) calc(2 * var(--mobile-gutter));
   }
-  .opener figure {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    width: auto;
-    margin: 0;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: .13;
-    mask-image: linear-gradient(to right, transparent, #000 67%);
-  }
-  .opener:dir(rtl) figure { mask-image: linear-gradient(to left, transparent, #000 67%); }
-  .opener img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 44%;
-    transform: scale(-1.15, 1.15);
-  }
+  .opener figure { display: none; }
   .opener > h1 { font-size: clamp(1.9rem, min(9vw, 4.8svh), 3rem); }
   .opener > p { margin-top: .4rem; font-size: 1rem; line-height: 1.35; }
   .opener .actions { margin-top: .45rem; gap: .2rem .75rem; }
@@ -638,8 +634,7 @@
   .lookupPassage { font-size: 1.05rem; line-height: 1.25; }
   .sourceArt { height: 5.7rem; }
   .catalogSection { margin-block-start: clamp(.2rem, calc(10svh - 4.75rem), 2rem); flex: none; --cover-width: clamp(48px, 8svh, 85px); padding-bottom: .35rem; }
-  .catalogLink { min-height: 30px; }
-  .catalogShelf { padding-top: .35rem; }
+  .catalogLink { min-height: 28px; }
 }
 
 @media (max-width: 767px) and (orientation: landscape) {
@@ -649,7 +644,7 @@
 
 /* Budget the desktop preview and shelf against the visible browser height. */
 @media (min-width: 901px) and (max-height: 68rem) {
-  .layout { --preview-min: clamp(25rem, 54svh, 35rem); }
+  .layout { --preview-min: clamp(31rem, 54svh, 35rem); }
   .page > .hero { padding-block-start: clamp(.8rem, 3svh, 2rem); }
   .catalogSection {
     --cover-width: min(11.1vw, 13svh);
@@ -715,55 +710,10 @@
   .scopeTrigger { border: 0; }
   .readerParagraph { text-indent: 0; }
   .spread .passage, .lookupPassage { font-size: clamp(1.2rem, 3.6cqi, 1.8rem); line-height: 1.38; margin-top: 1rem; }
-  .alignmentHighlight, .lookupPassage button:is(:hover, [data-highlighted]), .reviewBody mark, .clippedPage mark {
-    background: var(--preview-marker);
-    color: var(--foreground);
-    box-shadow: 0 0 0 2px var(--preview-marker);
-  }
-  .lookupPassage { margin: 0 auto 1rem; text-align: center; text-wrap: balance; }
+  .lookupPassage { margin: 0 auto .5rem; text-align: center; text-wrap: balance; }
   .definition, .savedNotice, .reviewStack { width: min(100%, 33rem); margin-inline: auto; }
-  .definition [data-inline-annotation], .definition section { border: none; }
-  .definition section > div:first-child { background: transparent; box-shadow: none; border: none; }
-  .definition p[aria-live] { text-wrap: pretty; }
   .scene:has(.lookupPassage) { padding-block: .45rem; }
-  .slide:has(.lookupPassage) .instruction { overflow: hidden; max-height: 4rem; }
-  .slide:has([data-usage-dropdown] > [aria-expanded=true]) .instruction {
-    max-height: 0;
-    margin-top: 0;
-    opacity: 0;
-  }
-  .scene:has([data-usage-dropdown] > [aria-expanded=true]) .lookupPassage {
-    margin-bottom: .45rem;
-    font-size: clamp(1.1rem, 3.1cqi, 1.45rem);
-  }
-  .definition [data-usage-dropdown] {
-    border-top: 1px solid var(--border);
-    margin: 0;
-    > button {
-      display: flex;
-      width: 100%;
-      align-items: center;
-      justify-content: space-between;
-      padding: .65rem .375rem;
-      cursor: pointer;
-    }
-    > button svg { color: var(--muted-foreground); }
-    > button:is(:hover, [aria-expanded=true]) { background: var(--subtle); }
-    > button[aria-expanded=true] svg { transform: rotate(180deg); }
-    > div { display: grid; grid-template-rows: 0fr; opacity: 0; }
-    > div > div { min-height: 0; overflow: hidden; }
-    > button[aria-expanded=true] + div { grid-template-rows: 1fr; opacity: 1; }
-    :global(.prose) { display: block; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .slide:has(.lookupPassage) .instruction { transition: max-height 240ms ease, margin-top 240ms ease, opacity 160ms ease; }
-    .lookupPassage { transition: margin-bottom 240ms ease, font-size 240ms ease; }
-    .definition [data-usage-dropdown] > button svg { transition: transform 240ms ease; }
-    .definition [data-usage-dropdown] > div { transition: grid-template-rows 240ms ease, opacity 200ms ease; }
-  }
-  .reviewCard header, .reviewCard footer { background: transparent; border: 0; }
-  .reviewCard header { color: var(--muted-foreground); }
-  .reviewCard progress { height: 2px; }
+  .definition [data-inline-annotation] { margin-top: 0; }
   .reviewComplete { display: grid; justify-items: center; gap: .75rem; padding: 1.5rem 1rem .65rem; }
   .reviewComplete h3 { font-size: clamp(1.65rem, 5cqi, 2.25rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; text-align: center; }
   .completionIcon {
@@ -792,7 +742,7 @@
     .reviewComplete { padding-block: .75rem .2rem; gap: .45rem; }
     .completionIcon { width: 3rem; }
   }
-  .reviewBody { padding-block: 1.6rem; }
+  .reviewBody[data-revealed=false] { padding-block: .55rem; }
   .reviewCard:has([data-revealed=true]) header { display: none; }
   .reviewBody[data-revealed=true] { padding-block: 1rem .25rem; }
   .reviewBody[data-revealed=true] blockquote { font-size: clamp(1rem, 3cqi, 1.25rem); }
@@ -800,8 +750,11 @@
   @container (max-width: 32rem) {
     .scene:has(.reviewStack) { padding-block: .4rem; }
     .reviewBody[data-revealed=true] { padding-block: .65rem .1rem; }
-    .reviewBody[data-revealed=true] blockquote { line-height: 1.22; }
-    .reviewBody .meaning { margin-bottom: .4rem; }
+    .reviewBody blockquote { line-height: 1.22; font-size: 1rem; }
+    .reviewBody > * + * { margin-top: .45rem; }
+    .choices button { font-size: 1rem; padding: .25rem .5rem; gap: .4rem; }
+    .reviewBody form button { min-width: 2rem; }
+    .reviewBody form input { padding-block: .5rem; }
     .reviewCard footer { padding-block: .55rem; }
   }
   .slide[data-active=true]:has(.reviewStack) { grid-template-rows: auto minmax(0, 1fr); }
@@ -814,39 +767,44 @@
   }
   .reviewStack { display: flex; flex-direction: column; }
   .reviewStack, .reviewCard { max-height: 100%; min-height: 0; }
-  .reviewBody[data-revealed=true] { overflow-y: auto; }
-  @media (max-width: 767px), (hover: none) and (pointer: coarse) {
-    /* Keep departing cards out of the slide's scroll area. */
-    .slide[data-active=true]:has(.reviewStack) { overflow: clip; }
-    .reviewBody {
-      scrollbar-width: none;
-      &::-webkit-scrollbar { display: none; }
-    }
+  /* Keep departing cards out of the slide's scroll area, and keep a resizing
+     card from flashing a scrollbar. The card body can still scroll. */
+  .slide[data-active=true]:has(.reviewStack) { overflow: clip; }
+  .reviewBody {
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
   }
-  .meaning { text-align: start; background: var(--subtle); overflow-wrap: anywhere; }
-  .reviewWord { display: flex; align-items: center; gap: .25rem; color: var(--muted-foreground); font-size: 1.25rem; font-weight: 600; }
-  .reviewWord button { display: grid; place-items: center; border: none; min-height: 30px; width: 32px; padding: 0; }
-  .reviewWord button:is(:hover, [aria-pressed=true]) { color: var(--index-blue); }
-  .reviewExplanation p { text-wrap: pretty; margin-top: .35rem; color: var(--foreground); font: 400 .875rem/1.4 var(--font-sans); }
-  .reviewExplanation strong { display: inline; font: inherit; font-weight: 600; }
-  .reviewCard footer { justify-content: center; padding-bottom: 1rem; }
   @media (max-height: 760px) {
     .reviewCard:has([data-revealed=true]) footer { padding-block: .35rem; }
     .reviewBody[data-revealed=true] { padding-block: .4rem; }
   }
-  .reviewCard button { flex: 0 1 auto; padding-inline: 1.25rem; }
+  @media (max-width: 767px) and (max-height: 800px) {
+    .slide[data-active=true]:has(.reviewStack) { grid-template-rows: minmax(0, 1fr); }
+    .slide:has(.reviewStack) .instruction { display: none; }
+    .reviewBody form { display: grid; gap: .35rem; }
+    .reviewBody form > div:first-child > p { display: none; }
+    .reviewBody form .listenAudio { width: 36px; height: 36px; }
+    .reviewCard:has(form) header h3 { display: none; }
+    .reviewBody form > div:first-child { padding-inline-start: .4rem; margin: 0; }
+    .reviewBody form > div:last-child { min-width: 0; }
+    .reviewBody form input { font-size: 1rem; padding-block: .35rem; }
+    .reviewBody form button:not(.listenAudio) { min-width: 1.65rem; height: 36px; }
+    .reviewBody form > div:last-child > div { gap: .2rem; }
+    .reviewBody[data-revealed=false] blockquote > p { display: none; }
+    .reviewCard:has(.choices) header h3 { display: none; }
+    .reviewCard:has(.choices) header { padding-block: .4rem; }
+    .reviewBody[data-revealed=false] .choices { gap: .3rem; }
+    .choices button { min-height: 38px; }
+  }
   @media (max-width: 479px) and (max-height: 730px) {
     .scene:has(.reviewStack) { padding-block: 0; }
-    .reviewCard:has([data-revealed=false]) header { padding: .6rem .75rem; gap: .35rem; }
+    .reviewCard:has([data-revealed=false]) header { padding: .35rem .75rem; gap: .25rem; }
     .reviewCard header h3 { font-size: 1.05rem; }
-    .reviewBody[data-revealed=false] { padding-block: .65rem; }
+    .reviewBody[data-revealed=false] { padding: .35rem .65rem; }
     .reviewCard footer { padding-block: .35rem .6rem; }
     .reviewBody[data-revealed=true] { padding: .3rem .6rem 0; }
-    .reviewBody .meaning { margin-bottom: .3rem; padding: .1rem .5rem .3rem; }
-    .reviewExplanation p { margin-top: .15rem; font-size: .8125rem; line-height: 1.3; }
     .reviewBody[data-revealed=true] .referencePassage { margin-top: .3rem; }
   }
-  .reviewCard .reviewPrimary { background: var(--foreground); color: var(--background); border: none; }
   .importGallery { padding: 1.3rem .5rem; text-align: center; }
   .importGallery p { margin-inline: auto; font-size: .82rem; }
   .coverFan svg, .fileStack span { color: var(--foreground); }
@@ -871,5 +829,18 @@
     .sourceArt { height: 4.85rem; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
     .sourceArt > div { scale: .68; }
     .sourceArt .clippedPage { scale: .61; }
+  }
+}
+
+/* Center the band and books in the space between the preview and the bottom of
+   the screen. The content above keeps its place. */
+@media (min-width: 768px) {
+  .page { grid-template-rows: auto 1fr; }
+  .page > .hero { padding-block-end: 0; }
+  .page > .catalogSection {
+    align-self: center;
+    /* The top margin matches the hover room under the books, so the visible parts are centered. */
+    margin-block-start: calc(var(--cover-width) * .15 + 4px);
+    padding-block-end: 0;
   }
 }

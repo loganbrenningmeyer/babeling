@@ -12,8 +12,7 @@ import type { GlossaryContextTokenSlice } from "../../../documents/feature/types
 import { usePronunciation, type LocalClip } from "@/app/hooks/usePronunciation";
 import { getLangLabel } from "@/app/i18n/messages";
 import { ExampleText } from "@/app/components/ExampleTranslations";
-import ReactMarkdown from "react-markdown";
-import { spellingDifference } from "../dictation";
+import { ReviewAnswer } from "./ReviewAnswer";
 import { DictationInput } from "./DictationInput";
 import { BlankSentence } from "./BlankSentence";
 import type { VocabularyMeaning } from "../meanings";
@@ -304,69 +303,21 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
   const answers = queue[0].answers;
   const reverse = mode === "reverseRecall";
   const cloze = mode === "fillBlank";
+  const pos = partOfSpeech(item);
   const answerKey = cloze ? blankAnswer(item) : d.gloss.trim();
   const choiceLanguage = cloze ? readingLanguage : item.srcLang;
-  const dictation = mode === "listeningRecall";
-  const difference = dictation && selected ? spellingDifference(selected, expression) : null;
-  const correct = dictation ? selected !== null && !difference : selected === answerKey;
-  const feedbackPanel = !selected || ((cloze || dictation) && !correct) ? "bg-index-blue/15"
-    : correct ? "bg-emerald-100 dark:bg-emerald-950" : "bg-red-100 dark:bg-red-950";
   const language = getLangLabel(readingLanguage, m.langs);
   const title = listening ? copy.listeningPrompt
     : reverse ? copy.reversePrompt.replace("{language}", language)
     : cloze ? copy.blankPrompt
     : passage.highlightedLocalWordIds.length > 1 ? copy.expressionPrompt : copy.prompt;
-  const wordFirst = dictation || cloze || reverse || !d.gloss.trim();
-  const pos = partOfSpeech(item);
-  const largeText = "text-[clamp(1.6875rem,1.03125rem_+_1.5vw,2.4375rem)] leading-none font-bold tracking-tight";
-  const smallText = "text-[1.5rem] leading-none font-semibold text-muted-foreground";
-
-  const wordRow = (
-    <div className="flex items-center gap-1">
-      <p id="review-expression" dir="auto" lang={readingLanguage} className={`min-w-0 ${wordFirst ? largeText : smallText}`}>{word}</p>
-      {listenButton(word, "word", audioLabels.pronounceWord)}
-    </div>
-  );
-  const glossRow = d.gloss.trim() && (
-    <p id="review-gloss" dir="auto" lang={item.srcLang} className={wordFirst ? smallText : largeText}>{d.gloss}</p>
-  );
-  const answerLabels = !glossRow ? "review-expression"
-    : wordFirst ? "review-expression review-gloss" : "review-gloss review-expression";
-
   return stack(title, <>
     <div ref={bodyRef} data-review-body className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 [overflow-anchor:none] sm:px-6">
       <DialogDescription className="sr-only">{reverse && !revealed ? d.gloss : language}</DialogDescription>
-      <section id="review-answer" ref={answerRef} hidden={!revealed} tabIndex={-1} aria-labelledby={`${selected ? "choice-result " : ""}review-meaning ${answerLabels}`}
-        className="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-index-blue">
-        <div className={`${feedbackPanel} px-4 py-4 sm:px-5 sm:py-5`}>
-          {selected && <p id="choice-result" className="mb-3 text-sm font-semibold">
-            {correct ? <span className="text-emerald-900 dark:text-emerald-200">✓ {copy.correctChoice}</span>
-              : difference ? <>
-                {copy.youTyped}<span className="mx-2">·</span>
-                <bdi lang={readingLanguage} className="break-words font-serif text-lg">
-                  {difference.typed.map((letter, index) => difference.wrong.has(index)
-                    ? <mark key={index} className="bg-red-200 text-red-950 dark:bg-red-900 dark:text-red-100">{letter}</mark>
-                    : letter)}
-                </bdi>
-              </>
-              : cloze ? copy.originalAnswer
-              : <span className="text-red-900 dark:text-red-200">✗ {copy.incorrectChoice} · <s dir="auto" lang={choiceLanguage}>{selected}</s></span>}
-          </p>}
-          <h3 id="review-meaning" className="sr-only">{copy.meaning}</h3>
-          <div className="space-y-1 break-words font-serif">
-            {wordFirst ? wordRow : glossRow}
-            {wordFirst ? glossRow : wordRow}
-            {lemma !== expression && (
-              <p className="text-sm text-muted-foreground">
-                {reverse ? m.vocabulary.inContext : m.reader.annotationCard.baseForm}{" "}
-                <strong dir="auto" lang={readingLanguage}>{reverse ? expression : lemma}</strong>
-              </p>
-            )}
-          </div>
-          {explanation && <div dir="auto" lang={item.srcLang} className="mt-2 space-y-2 break-words leading-relaxed">
-            <ReactMarkdown>{explanation}</ReactMarkdown>
-          </div>}
-        </div>
+      <ReviewAnswer mode={mode} selected={selected} answerKey={answerKey} expression={expression}
+        lemma={lemma} word={word} gloss={d.gloss} explanation={explanation} readingLanguage={readingLanguage}
+        referenceLanguage={item.srcLang} pronunciation={listenButton(word, "word", audioLabels.pronounceWord)}
+        answerRef={answerRef} revealed={revealed}>
         {examples.length > 0 && <ReviewDisclosure id="review-examples" label={m.reader.annotationCard.examples} tone="neutral"
           expanded={expanded === "examples"} onToggle={() => {
             if (expanded === "examples" && audio.activeKey?.startsWith("example-")) audio.stop();
@@ -379,7 +330,7 @@ function RecallSession({ items, listeningDemoClips, nextActionRef }: ReviewProps
             </div>
           )} />
         </ReviewDisclosure>}
-      </section>
+      </ReviewAnswer>
       {!revealed && (cloze || reverse) && <div className={`border-s-2 ps-3 text-start ${getLangColors(item.srcLang)?.border}`}>
         <p className={`mb-2 font-mono text-xs uppercase tracking-wide ${getLangColors(item.srcLang)?.text}`}>{getLangLabel(item.srcLang, m.langs)}</p>
         <p dir="auto" lang={item.srcLang} className="break-words font-serif text-3xl font-semibold">{d.gloss}</p>

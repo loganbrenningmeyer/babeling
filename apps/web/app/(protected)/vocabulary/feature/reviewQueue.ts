@@ -2,7 +2,7 @@ import { enabledLanguages } from "../../../../types/languageOrder";
 import type { LibraryGlossaryItem } from "../../library/feature/types/glossaryItem";
 import type { GlossaryContextTokenSlice } from "../../documents/feature/types/glossaryItem";
 
-type ReviewMode = "listeningRecall" | "multipleChoice" | "contextualRecall" | "fillBlank" | "reverseRecall";
+export type ReviewMode = "listeningRecall" | "multipleChoice" | "contextualRecall" | "fillBlank" | "reverseRecall";
 
 export function canMask({ words, highlightedLocalWordIds: ids }: GlossaryContextTokenSlice) {
   return ids.length > 0 && ids.every(i => Number.isInteger(i) && words[i]?.trim());

@@ -20,4 +20,5 @@ export function saveAppearanceCookie(key: string, value: string) {
   } catch { /* Keep the current theme when device storage is blocked. */ }
 }
 
+export const alignmentHighlightClass = "bg-index-blue/[0.14] dark:bg-index-blue/20";
 export const definitionSelectionClass = "bg-paper-selection dark:bg-amber-400/30";

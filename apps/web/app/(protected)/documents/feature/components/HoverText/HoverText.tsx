@@ -2,7 +2,7 @@ import { supportsLanguage } from "@/types/languageOrder";
 import { FormulaWord } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 import { clusterLines, firstLineStyle, renderLines, tokenPresentation, runStyle, indentStyle } from "../Reader/epubDisplay";
 import type { EpubDisplay } from "../../types/document";
-import { definitionSelectionClass } from "@/lib/appearance";
+import { alignmentHighlightClass, definitionSelectionClass } from "@/lib/appearance";
 import React from "react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { uiDirection } from "@/app/i18n/locales";
@@ -350,7 +350,6 @@ export function HoverText({
 
   const highlightSet = new Set(highlightIndices);
   const selectedSet = new Set(selectedIndices);
-  const hoverMark = "bg-index-blue/[0.14] dark:bg-index-blue/20";
   const selectionMark = definitionSelectionClass;
   const marks = clusters.map(cluster => {
     if (!cluster.wordText) return "";
@@ -361,7 +360,7 @@ export function HoverText({
       if (selectedSet.has(indexOffset + i)) return selectionMark;
       if (highlightSet.has(indexOffset + i)) hovered = true;
     }
-    return hovered ? hoverMark : "";
+    return hovered ? alignmentHighlightClass : "";
   });
   const isConcealed = (position: number) => {
     const cluster = clusters[position];

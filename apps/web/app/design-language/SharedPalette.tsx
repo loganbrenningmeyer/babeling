@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { definitionSelectionClass, pageStyles, type ReaderPageStyle } from "@/lib/appearance";
+import { alignmentHighlightClass, definitionSelectionClass, pageStyles, type ReaderPageStyle } from "@/lib/appearance";
 import preview from "../home/PreviewColors.module.css";
 import { palette } from "@/lib/palette";
 import { LANG_COLOR_BY_CODE, TRANSLATION_LANGS } from "@/types/langs";
@@ -69,7 +69,7 @@ function interfaceGroups() {
 function highlightGroups() {
   return [
     group("Reading & vocabulary", [
-      utility("Aligned hover", "bg-index-blue/[0.14] dark:bg-index-blue/20"), utility("Held pair", definitionSelectionClass),
+      utility("Aligned hover", alignmentHighlightClass), utility("Held pair", definitionSelectionClass),
       utility("Review word", "bg-index-blue/15"), utility("Speaking", "bg-index-blue/30 dark:bg-index-blue/40"),
       utility("Glossary fallback", "bg-yellow-200/70"), utility("Saved star", "bg-amber-400"),
       utility("Star outline", "text-amber-600 dark:text-amber-400", "color"), utility("Star hover", "text-amber-700 dark:text-amber-500", "color"),
@@ -79,10 +79,9 @@ function highlightGroups() {
       <span className="font-serif text-xl">It’s the <span className={definitionSelectionClass}>rule</span>.</span>
       <span className="text-amber-600 dark:text-amber-400">★ Saved</span>
     </>),
-    group("Homepage preview", [utility("Marker ink", "bg-[#efa92c]"), token("Frame", "preview-wash"), token("Matched words", "preview-marker"),
-      token("Meaning", "preview-meaning"), token("Import sample", "preview-import")], <>
+    group("Homepage preview", [token("Frame", "preview-wash"), utility("Matched words", alignmentHighlightClass)], <>
       <span className="border-l-4 border-index-blue bg-[var(--preview-wash)] p-3 font-serif text-xl">
-        The oldest <span className="bg-[var(--preview-marker)]">rule</span> in the book
+        The oldest <span className={`${alignmentHighlightClass} underline underline-offset-4`}>rule</span> in the book
       </span>
     </>),
     group("Selections & progress", [utility("Review controls", "bg-index-blue/5"), utility("Selected row", "bg-index-blue/10"),

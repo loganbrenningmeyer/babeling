@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
+import Image from "next/image";
 
+import { alignmentHighlightClass } from "@/lib/appearance";
 import { buildClusters } from "@/lib/textClusters";
 import { useSpokenPassage } from "@/app/(protected)/documents/feature/components/HoverText/useSpokenPassage";
 import { usePronunciation } from "@/app/hooks/usePronunciation";
@@ -19,6 +20,9 @@ import styles from "./Home.module.css";
 
 export type WordSelection = { language: Language; token: ExcerptToken };
 export const wordKey = ({ language, token }: { language: Language; token: PassageToken }) => `${language}-${token.id}`;
+
+const alignedWord = `${alignmentHighlightClass} underline underline-offset-4`;
+const spokenWord = `${LANG_COLOR_BY_CODE.fr.highlight} underline underline-offset-4 decoration-1 [text-decoration-skip-ink:none]`;
 
 type ReadingSelection = { language: Language; token: PassageToken };
 
@@ -124,6 +128,14 @@ export function Passage({ excerpt, visible, touch }: { touch: boolean; excerpt: 
     const wordMode = (french ? playScope : blurScope) === "word";
     const lexical = words.filter(isWord);
     const concealed = !french && lexical.every(t => blurred.has(t.id));
+    function wordClass(id: number, matched?: boolean) {
+      if (french && spoken) {
+        const cue = spoken.cue;
+        return cue && id >= cue.first && id <= cue.last ? spokenWord : undefined;
+      }
+      return matched ? alignedWord : undefined;
+    }
+
     // Use the reader's punctuation anchors for visibility, keeping marks on words only.
     const clusters = buildClusters(words.map(t => t.word), words.map(t => t.space));
     if (touch) return clusters.map(cluster => {
@@ -131,8 +143,7 @@ export function Passage({ excerpt, visible, touch }: { touch: boolean; excerpt: 
       const selected = active?.language === lang && active.token.id === token.id;
       const matched = selected || (active?.language !== lang && active?.token.links.includes(token.id));
       const hidden = !french && blurred.has(token.id) && !matched;
-      const speaking = french && spoken?.cue && token.id >= spoken.cue.first && token.id <= spoken.cue.last;
-      const marked = spoken && french ? speaking : matched;
+      const mark = wordClass(token.id, matched);
       return <Fragment key={token.id}>
         <button type="button" className={hidden ? readerStyles.blurredText : undefined}
           aria-pressed={selected} onClick={() => {
@@ -141,8 +152,7 @@ export function Passage({ excerpt, visible, touch }: { touch: boolean; excerpt: 
             highlight(next);
             setTapped(next);
           }}>
-          {cluster.beforeWord}<span data-speaking={speaking || undefined}
-            className={marked ? styles.alignmentHighlight : undefined}>{cluster.wordText}</span>{cluster.afterWord}
+          {cluster.beforeWord}<span data-speaking={mark === spokenWord || undefined} className={mark}>{cluster.wordText}</span>{cluster.afterWord}
         </button>{cluster.afterSpace}
       </Fragment>;
     });
@@ -157,10 +167,9 @@ export function Passage({ excerpt, visible, touch }: { touch: boolean; excerpt: 
       const anchor = anchors[position];
       const matched = selection?.language === lang ? selection.token.id === anchor.id : selection?.token.links.includes(anchor.id);
       const hidden = !french && blurred.has(anchor.id) && !matched;
-      const speaking = french && spoken?.cue && token.id >= spoken.cue.first && token.id <= spoken.cue.last;
-      const marked = isWord(token) && (spoken && french ? speaking : matched);
-      const text = <span data-speaking={speaking || undefined}
-        className={marked ? styles.alignmentHighlight : hidden ? readerStyles.blurredText : undefined}
+      const mark = isWord(token) ? wordClass(token.id, matched) : undefined;
+      const text = <span data-speaking={mark === spokenWord || undefined}
+        className={mark || (hidden ? readerStyles.blurredText : undefined)}
         onPointerEnter={e => { if (e.pointerType === "mouse" && (french || !blurred.has(anchor.id)) && isWord(token)) highlight({ language: lang, token }); }}
         onPointerLeave={e => { if (e.pointerType === "mouse") highlight(null); }}>{token.word}</span>;
       return <Fragment key={token.id}>
