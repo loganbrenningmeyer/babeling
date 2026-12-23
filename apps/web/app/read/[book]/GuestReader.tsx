@@ -299,6 +299,7 @@ export function GuestReader({
         value={{
           request,
           imageBase: `/api/catalog/${encodeURIComponent(book)}/editions/${encodeURIComponent(reading)}/images`,
+          dictionaryUrl: `/api/catalog/${encodeURIComponent(book)}/pages/${current.pageNumber}/dictionary?${new URLSearchParams({ reading, reference })}`,
         }}
       >
         <ReaderPageClient

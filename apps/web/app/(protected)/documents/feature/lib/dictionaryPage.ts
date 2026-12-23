@@ -27,19 +27,24 @@ const pages = new WeakMap<AlignmentPayload, Map<string, Promise<DictionaryPage>>
 
 export function loadDictionaryPage(
   page: AlignmentPayload, swapped: boolean, lang: string, reference: string,
+  guestUrl?: string,
 ) {
-  const key = JSON.stringify([swapped, lang, reference]);
+  const key = JSON.stringify([swapped, lang, reference, guestUrl]);
   const cache = pages.get(page) ?? new Map<string, Promise<DictionaryPage>>();
   const cached = cache.get(key);
   if (cached) return cached;
 
   const query = new URLSearchParams({ lang, reference });
-  const task = timedFetch(`/api/reader-dictionary?${query}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(dictionaryRequest(page, swapped)),
-    cache: "no-store",
-  }).then(response => {
+  // Guests name the published page; the server reads its words itself.
+  const request = guestUrl
+    ? timedFetch(`${guestUrl}&swapped=${swapped}`)
+    : timedFetch(`/api/reader-dictionary?${query}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dictionaryRequest(page, swapped)),
+        cache: "no-store",
+      });
+  const task = request.then(response => {
     if (!response.ok) throw new Error("Dictionary unavailable");
     return response.json() as Promise<DictionaryPage>;
   }).then(data => {

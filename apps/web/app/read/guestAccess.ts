@@ -4,6 +4,7 @@ import { createContext } from "react";
 
 export type ReaderAction =
   | { kind: "definition"; index: number; swapped: boolean }
+  | { kind: "explain"; index: number; swapped: boolean }
   | { kind: "pronunciation"; text: string; language: string; swapped: boolean }
   | { kind: "continue" }
   | { kind: "leave"; destination: string };
@@ -28,7 +29,7 @@ export function readIntent(
     const action = value.action;
     if (action?.kind === "continue" ||
         (action?.kind === "leave" && typeof action.destination === "string") ||
-        (action?.kind === "definition" && Number.isSafeInteger(action.index) && action.index >= 0) ||
+        ((action?.kind === "definition" || action?.kind === "explain") && Number.isSafeInteger(action.index) && action.index >= 0) ||
         (action?.kind === "pronunciation" && typeof action.text === "string" && typeof action.language === "string")) {
       return value;
     }
@@ -41,4 +42,5 @@ export function readIntent(
 export const GuestAccess = createContext<{
   request: (action: ReaderAction) => void;
   imageBase: string;
+  dictionaryUrl: string;
 } | null>(null);

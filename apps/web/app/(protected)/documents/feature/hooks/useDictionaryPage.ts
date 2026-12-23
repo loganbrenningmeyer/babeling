@@ -10,6 +10,7 @@ export function useDictionaryPage(
   lang: string,
   reference: string,
   nextPage?: AlignmentPayload,
+  guestUrl?: string,
 ) {
   const [resolved, setResolved] = useState<{
     page: AlignmentPayload;
@@ -21,7 +22,7 @@ export function useDictionaryPage(
   useEffect(() => {
     if (!page || !lang || !reference) return;
     let current = true;
-    loadDictionaryPage(page, swapped, lang, reference).then(
+    loadDictionaryPage(page, swapped, lang, reference, guestUrl).then(
       (data) => {
         if (current) setResolved({ page, key, data });
       },
@@ -32,7 +33,7 @@ export function useDictionaryPage(
     return () => {
       current = false;
     };
-  }, [page, swapped, lang, reference, key]);
+  }, [page, swapped, lang, reference, key, guestUrl]);
   const visible = resolved && resolved.page === page && resolved.key === key
     ? resolved.data : undefined;
 

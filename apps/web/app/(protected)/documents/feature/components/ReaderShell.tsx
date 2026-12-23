@@ -40,6 +40,8 @@ import { contentCode, LANG_COLOR_BY_CODE, TEXT_LANGS } from "@/types/langs";
 import { PdfContext } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
 
 import { GuestAccess, intentKey, readIntent } from "@/app/read/guestAccess";
+import { guestCopy } from "@/app/read/[book]/guestCopy";
+import { toUiLang } from "@/app/i18n/messages";
 
 const listenScopeKey = "babeling.listenScope";
 const mobileReaderQuery = "(width < 48rem)";
@@ -163,7 +165,7 @@ export function ReaderShell({
 }: ReaderShellProps) {
   const { isSignedIn } = useAuth();
   const guest = useContext(GuestAccess);
-  const { readerFont } = useUserPreferences();
+  const { readerFont, uiLang } = useUserPreferences();
   const srcLangColors = LANG_COLOR_BY_CODE[contentCode(srcLang)];
   const tgtLangColors = LANG_COLOR_BY_CODE[contentCode(tgtLang)];
   // Original / translated describe the stored text. Study / help follow the reader's direction.
@@ -172,9 +174,11 @@ export function ReaderShell({
   const studyPane = isSwapped ? originalPane : translatedPane;
   const helpPane = isSwapped ? translatedPane : originalPane;
   const noListening = [srcLang, tgtLang].some(lang => !TEXT_LANGS.includes(contentCode(lang)));
+  // Signed-in readers preload the page. Guests look it up when a card opens.
   const dictionary = useDictionaryPage(
-    sampleDictionary === undefined && !guest && interaction.onExplain && !loading && srcLangReady ? session?.alignment : undefined,
-    isSwapped, studyPane.lang, helpPane.lang, nextAlignment
+    sampleDictionary === undefined && interaction.onExplain && !loading && srcLangReady
+      && (!guest || interaction.popoverOpen) ? session?.alignment : undefined,
+    isSwapped, studyPane.lang, helpPane.lang, nextAlignment, guest?.dictionaryUrl
   );
   const subscribeToViewport = useCallback((notify: () => void) => {
     const mobile = window.matchMedia(mobileReaderQuery);
@@ -295,6 +299,17 @@ export function ReaderShell({
     if (focusedPane && speakingLanguage && speakingLanguage !== listenTarget.lang) stop();
   }, [focusedPane, speakingLanguage, listenTarget.lang, stop]);
 
+  // Run a guest's requested explanation once the reopened card has its word.
+  const [explainAfterResume, setExplainAfterResume] = useState<number>();
+  const { popoverOpen, selectedIndex, onExplain } = interaction;
+  useEffect(() => {
+    // A phrase can change the card's selection when its dictionary arrives, so wait for it.
+    if (explainAfterResume === undefined || !popoverOpen || selectedIndex !== explainAfterResume
+        || studyEntries === undefined) return;
+    setExplainAfterResume(undefined);
+    onExplain?.();
+  }, [explainAfterResume, popoverOpen, selectedIndex, onExplain, studyEntries]);
+
   useEffect(() => {
     if (guest || loading || !session || !documentId || !currentPage) return;
     const url = new URL(window.location.href);
@@ -306,10 +321,11 @@ export function ReaderShell({
       try { sessionStorage.removeItem(intentKey); } catch { /* The URL also clears the intent. */ }
       url.searchParams.delete("resume");
       window.history.replaceState(window.history.state, "", url);
-      if (action.kind === "definition") {
+      if (action.kind === "definition" || action.kind === "explain") {
         const word = readerRef.current?.querySelector<HTMLElement>(`[data-study-index="${action.index}"]`);
         word?.scrollIntoView({block:"nearest"});
         word?.click();
+        if (action.kind === "explain") setExplainAfterResume(action.index);
       } else if (action.kind === "pronunciation") {
         setListenEnabled(true);
         setSpokenParagraph(null);
@@ -531,7 +547,6 @@ export function ReaderShell({
                     onSourceHover={interaction.onSourceHover}
                     onTargetHover={interaction.onTargetHover}
                     onTargetWordClick={(index, word) => {
-                      if (guest) { guest.request({kind: "definition", index, swapped: isSwapped}); return; }
                       setDefinitionIndex(index);
                       interaction.onTargetWordClick(index, word);
                     }}
@@ -544,9 +559,17 @@ export function ReaderShell({
                         busy={interaction.explanationLoading} error={interaction.explanationError}
                         definition={interaction.defineData} usage={interaction.explainData}
                         saved={interaction.isBookmarked}
-                        onBookmarkTarget={interaction.onBookmarkTarget}
-                        onToggleBookmark={interaction.onToggleBookmark}
-                        onExplain={interaction.onExplain}
+                        onBookmarkTarget={guest ? undefined : interaction.onBookmarkTarget}
+                        onToggleBookmark={guest
+                          ? () => guest.request({kind: "definition", index: interaction.selectedIndex!, swapped: isSwapped})
+                          : interaction.onToggleBookmark}
+                        onExplain={guest
+                          ? () => guest.request({kind: "explain", index: interaction.selectedIndex!, swapped: isSwapped})
+                          : interaction.onExplain}
+                        guest={guest ? {
+                          explainLabel: guestCopy[toUiLang(uiLang)].explain,
+                          onListen: (text) => guest.request({kind: "pronunciation", text, language: studyPane.lang, swapped: isSwapped}),
+                        } : undefined}
                         onClose={() => interaction.onPopoverOpenChange(false)}
                       /> : (
                         <InlineAnnotation key={interaction.selectedIndex} anchor={interaction.anchorEl}

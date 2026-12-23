@@ -20,6 +20,7 @@ from api.routes import (
     align,
     annotate,
     catalog,
+    guest_dictionary,
     auth,
     documents,
     glossary_items,
@@ -124,6 +125,7 @@ if local_api and (loopback or LOCAL_HTTPS) and ARABIC_BETA:
     app.include_router(arabic_demo_router)
 
 app.include_router(catalog.router)
+app.include_router(guest_dictionary.router)
 app.include_router(gutenberg_search.router)
 app.include_router(align.router)
 app.include_router(annotate.router)

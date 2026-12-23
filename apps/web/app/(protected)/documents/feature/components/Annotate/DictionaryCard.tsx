@@ -2,7 +2,7 @@
 
 import { supportsLanguage } from "@/types/languageOrder";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
-import { ArrowRight, X, Sparkles, Star } from "lucide-react";
+import { ArrowRight, X, Sparkles, Star, Volume2 } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
 import { toUiLang } from "@/app/i18n/messages";
@@ -147,6 +147,8 @@ type Props = {
   onClose: () => void;
   demo?: boolean;
   isSignedIn?: boolean;
+  /** Signed-out reader: these actions open sign-in and resume on this word. */
+  guest?: { explainLabel: string; onListen: (text: string) => void };
 };
 
 const letters = /\p{L}/u;
@@ -171,6 +173,7 @@ export function DictionaryCard({
   onClose,
   demo = false,
   isSignedIn = true,
+  guest,
 }: Props) {
   const messages = useMessages();
   const labels = messages.reader.annotationCard;
@@ -218,7 +221,7 @@ export function DictionaryCard({
   const displayWord = vocalized && surface(vocalized) === surface(spokenWord) ? vocalized : spokenWord;
   const headword = useAnnotationSpeech(multi ? form : displayWord);
   const ipa = reading === "ar" ? preview?.ipa : form === sel.form ? whole?.ipa : null;
-  const showAudio = reading === "ar" ? sound && (isSignedIn || sound.demoClip) : isSignedIn;
+  const showAudio = !guest && (reading === "ar" ? sound && (isSignedIn || sound.demoClip) : isSignedIn);
   const selected = definition?.senseKey;
   function heading() {
     if (!parts.length || !entries) return headword.content;
@@ -283,19 +286,24 @@ export function DictionaryCard({
                 tgtLang={reading}
               />
             )}
+            {guest && (
+              <button title={labels.pronounceWord} aria-label={labels.pronounceWord} onClick={() => guest.onListen(spokenWord)}>
+                <Volume2 size={19} />
+              </button>
+            )}
             {ipa && <span dir="ltr" className="text-muted-foreground">/{ipa}/</span>}
-            {isSignedIn && (
+            {(isSignedIn || guest) && (
               <button
                 className="ms-auto"
                 title={bookmarkLabel}
                 aria-label={bookmarkLabel}
-                aria-pressed={!!saved}
-                disabled={busy || saved === null || (multi && !entries)}
+                aria-pressed={!guest && !!saved}
+                disabled={!guest && (busy || saved === null || (multi && !entries))}
                 onClick={onToggleBookmark}
               >
                 <Star
                   size={19}
-                  className={saved ? "fill-amber-400 text-amber-600" : ""}
+                  className={!guest && saved ? "fill-amber-400 text-amber-600" : ""}
                 />
               </button>
             )}
@@ -371,6 +379,12 @@ export function DictionaryCard({
             </p>
           )}
         </>
+      ) : guest ? (
+        <button className={css.action} onClick={onExplain}>
+          <Sparkles size={15} />
+          {guest.explainLabel}
+          <ArrowRight className="ms-auto rtl:rotate-180" size={16} />
+        </button>
       ) : isSignedIn ? (
         <>
           <button className={css.action} disabled={busy} onClick={onExplain}>
