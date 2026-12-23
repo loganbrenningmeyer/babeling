@@ -2,6 +2,7 @@
 import re
 
 TITLE = {
+    "pt": r"Sr|Sra|Srta|Dr|Dra|Prof|Profa|D",
     "ja": r"Mr|Mrs|Dr|Prof", "ko": r"Mr|Mrs|Dr|Prof", "ar": r"Mr|Mrs|Dr|Prof",
     "fr": r"Mr|Mrs|Mlle|Mme|M|Dr",
     "it": r"Dott|Dr|Sig|Prof",

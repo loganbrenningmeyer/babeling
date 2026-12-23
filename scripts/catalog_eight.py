@@ -25,6 +25,7 @@ from catalog_translation_validation import acceptance_errors, coverage_errors
 
 OLD = ("en", "de", "es", "fr", "it")
 NEW = ("ar", "ko", "ja")
+PORTUGUESE = ROOT / "work/catalog-portuguese"
 PILOT = {
     "alice-in-wonderland": 3,
     "die-verwandlung": 12,
@@ -93,7 +94,7 @@ def source_slots(page, src, hide):
     return paragraphs
 
 
-def records(pilot):
+def records(pilot, targets=NEW):
     pins_file = Path(
         (Path.home() / ".config/babeling/catalog-mirror").read_text().strip()
     ).resolve()
@@ -138,12 +139,12 @@ def records(pilot):
                     src=src,
                     ref=ref,
                     paragraphs=pars,
-                    targets=[t for t in NEW if t not in page["documents"]],
+                    targets=[t for t in targets if t not in page["documents"]],
                 )
 
 
-def prompt_digest():
-    return digest(encode([load_prompt("translate_keyed.txt", a, b) for a in OLD for b in NEW]))
+def prompt_digest(targets=NEW):
+    return digest(encode([load_prompt("translate_keyed.txt", a, b) for a in OLD for b in targets]))
 
 
 def lines(rows):
@@ -160,20 +161,22 @@ def encode(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
 
 
-def prepare(out, pilot):
+def prepare(out, pilot, targets=NEW):
     out.mkdir(parents=True, exist_ok=True)
     temp = out / "plan.tmp"
     count = jobs = slots = 0
     books = set()
     with temp.open("wb") as f:
-        for row in records(pilot):
+        for row in records(pilot, targets):
+            if not row["targets"]:
+                continue
             f.write(encode(row))
             books.add(row["book"])
             count += 1
             jobs += len(row["targets"])
             slots += sum(len(p["sentences"]) for p in row["paragraphs"])
-    if pilot and (jobs != 15 or count != 5):
-        raise ValueError("Expected five pilot pages and fifteen translations")
+    if pilot and (jobs != 5 * len(targets) or count != 5):
+        raise ValueError("Expected five pilot pages with all requested translations")
     info = dict(
         pilot=pilot,
         books=len(books),
@@ -182,7 +185,7 @@ def prepare(out, pilot):
         slots=slots,
         sha256=digest(temp.read_bytes()),
         model=luna_translation.MODEL,
-        prompts=prompt_digest(),
+        prompts=prompt_digest(targets),
     )
     if (out / "manifest.json").exists() and read(out / "manifest.json") != info:
         raise ValueError("Plan changed. Use a fresh directory.")
@@ -196,12 +199,21 @@ def load_plan(out):
     data = (out / "plan.jsonl").read_bytes()
     if digest(data) != info["sha256"]:
         raise ValueError("Corrupted plan")
-    return info, [json.loads(line) for line in data.splitlines()]
+    rows = [json.loads(line) for line in data.splitlines()]
+    if any("pt" in row["targets"] for row in rows) and any(
+        row["targets"] != ["pt"] for row in rows
+    ):
+        raise ValueError("Portuguese needs a dedicated plan")
+    return info, rows
+
+
+def plan_prompts(rows):
+    return prompt_digest(("pt",)) if rows and rows[0]["targets"] == ["pt"] else prompt_digest()
 
 
 def submit(base, out, limit):
     info, rows = load_plan(out)
-    if info["model"] != luna_translation.MODEL or info["prompts"] != prompt_digest():
+    if info["model"] != luna_translation.MODEL or info["prompts"] != plan_prompts(rows):
         raise ValueError("Replan after prompt/model changes")
     if info["pilot"] != (out.name == "pilot") or info["requests"] != sum(
         len(r["targets"]) for r in rows
@@ -430,19 +442,22 @@ def main():
         "action", choices=("plan", "submit", "collect", "review", "status", "reconcile")
     )
     parser.add_argument("--scope", choices=("pilot", "full"), default="pilot")
-    parser.add_argument("--base", type=Path, default=DEFAULT)
+    locations = parser.add_mutually_exclusive_group()
+    locations.add_argument("--base", type=Path, default=DEFAULT)
+    locations.add_argument("--portuguese", action="store_true", help="Use the separate Brazilian Portuguese plan and ledger")
     parser.add_argument(
         "--limit", type=int, help="maximum new batch requests or total editorial calls per job"
     )
     parser.add_argument("--job", help="batch id for collection or editorial review")
     args = parser.parse_args()
-    base = args.base.resolve()
+    base = (PORTUGUESE if args.portuguese else args.base).resolve()
+    portuguese = base == PORTUGUESE.resolve()
     base.mkdir(exist_ok=True, parents=True)
     out = base / args.scope
     with (base / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.action == "plan":
-            return prepare(out, args.scope == "pilot")
+            return prepare(out, args.scope == "pilot", ("pt",) if portuguese else NEW)
         if args.action == "submit":
             if not args.limit:
                 parser.error("Set an explicit request limit")

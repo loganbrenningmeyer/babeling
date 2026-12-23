@@ -391,22 +391,27 @@ def refill(base, expected, api):
                 waiting.append(folder)
             elif status not in ("completed", "expired", "cancelled", "failed"):
                 active += len(c.read(folder / "job.json")["reserved"])
-        if active > 32015:
+        # Leave room for concurrent dictionary work. These are local request
+        # counts, not a measurement of the provider's shared token queue.
+        ceiling = 5000 if base == c.PORTUGUESE else 33015
+        if active > ceiling - 1000:
             return
         if waiting:
             oldest = min(waiting, key=lambda f: (f / "job.json").stat().st_mtime)
+            if active + len(c.read(oldest / "job.json")["reserved"]) > ceiling:
+                return
             if time.time() - (oldest / "job.json").stat().st_mtime >= 180:
                 retry_capacity(oldest, api)
         elif n < len(expected):
-            c.submit(base, base / "full", min(1000, len(expected) - n))
+            c.submit(base, base / "full", min(1000, ceiling - active, len(expected) - n))
 
 
-def run(base, sha, submit_remaining=False):
+def checked_plan(base, sha):
     info, rows = c.load_plan(base / "full")
     if (
         info["sha256"] != sha
         or info["model"] != c.luna_translation.MODEL
-        or info["prompts"] != c.prompt_digest()
+        or info["prompts"] != c.plan_prompts(rows)
     ):
         raise RuntimeError("Unexpected plan, model or instructions")
     expected = {
@@ -426,6 +431,11 @@ def run(base, sha, submit_remaining=False):
     }
     if len(expected) != info["requests"]:
         raise RuntimeError("Duplicate keys in plan")
+    return rows, expected
+
+
+def run(base, sha, submit_remaining=False):
+    rows, expected = checked_plan(base, sha)
     following = {
         (a["book"], a["page"]): b["paragraphs"][0]["sentences"][0]["source"]
         for a, b in itertools.pairwise(rows)
@@ -459,10 +469,9 @@ def run(base, sha, submit_remaining=False):
                 except TRANSIENT as exc:
                     print(time.ctime(), folder.name, type(exc).__name__, flush=True)
                     continue
-                if result["status"] in ("failed", "cancelled"):
-                    print(
-                        "Provider rejected or cancelled batch", result["id"], flush=True
-                    )
+                if result["status"] == "failed":
+                    print("Provider rejected batch", result["id"], flush=True)
+                # A cancelled batch keeps its finished rows. Review retries the rest.
                 elif "held" in result:
                     ready.append(folder)
             if summary(base, folders, len(expected)):
@@ -487,7 +496,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan-sha", required=True)
     parser.add_argument("--submit-remaining", action="store_true")
+    parser.add_argument(
+        "--portuguese",
+        action="store_true",
+        help="Use the isolated Portuguese ledger",
+    )
     args = parser.parse_args()
-    with (c.DEFAULT / "finish.lock").open("a") as lock:
+    base = c.PORTUGUESE if args.portuguese else c.DEFAULT
+    with (base / "finish.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(c.DEFAULT, args.plan_sha, args.submit_remaining)
+        run(base, args.plan_sha, args.submit_remaining)

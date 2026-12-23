@@ -181,3 +181,44 @@ class FinishTest(unittest.TestCase):
         self.assertIn("IndexError", result["issues"]["review"])
         self.assertFalse(f.destination(self.base, self.row).exists())
         self.assertTrue(list(self.folder.glob("checks/*/hold.json")))
+
+    def test_clean_portuguese_draft_needs_no_review_call(self):
+        self.row["targets"] = ["pt"]
+        self.good["paragraphs"][0]["sentences"][0]["target"] = "O gato dorme."
+        entry = f.process(self.base, self.folder, self.row, self.good, {}, "")
+        self.assertFalse(entry["issues"])
+        self.assertNotIn("audit", entry)
+        self.assertEqual(entry["calls"], 0)
+        self.api.responses.create.assert_not_called()
+        self.assertEqual(c.read(f.destination(self.base, self.row)), self.good)
+
+    def test_unresolved_portuguese_validation_still_holds(self):
+        self.row["targets"] = ["pt"]
+        with patch.object(c, "acceptance_errors", return_value={"review": "unresolved"}), patch.object(
+            f, "retranslate", side_effect=lambda req, ed, *a, **kw: ed
+        ) as repair:
+            entry = f.process(self.base, self.folder, self.row, self.good, {}, "")
+        repair.assert_called_once()
+        self.assertTrue(entry["issues"])
+        self.assertFalse(f.destination(self.base, self.row).exists())
+
+
+class CancelledBatch(unittest.TestCase):
+    def test_cancelled_batch_is_reviewed_but_failed_is_not(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+
+        for status, expected in [("cancelled", 1), ("expired", 1), ("failed", 0)]:
+            with tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp) / "job"
+                folder.mkdir()
+                with patch.object(f, "checked_plan", return_value=([], {})), patch.object(
+                    f.c.luna_translation, "client"
+                ), patch.object(f, "inventory", return_value=([folder], 0)), patch.object(
+                    f.c, "collect", return_value=dict(id="b", status=status, held={})
+                ), patch.object(
+                    f, "summary", side_effect=[False, True]
+                ), patch.object(f, "finish") as finish, patch.object(f.time, "sleep"):
+                    f.run(Path(tmp), "sha")
+                self.assertEqual(min(finish.call_count, 1), expected, status)

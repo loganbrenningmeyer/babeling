@@ -3,15 +3,16 @@
 import re
 
 
-QUOTES = {'ja': [('「','」'), ('“','”')], 'ko': [('“','”'), ('「','」')],
+QUOTES = {'pt': [('“','”'), ('«','»')], 'ja': [('「','」'), ('“','”')], 'ko': [('“','”'), ('「','」')],
           'ar': [('«','»'), ('“','”')],
           'en': [('“','”')], 'de': [('»','«'), ('„','“')], 'fr': [('«','»')],
           'it': [('«','»'), ('“','”')], 'es': [('«','»'), ('“','”')]}
-SUBJECT = {"ja": "彼は|彼女は|私は", "ko": "그는|그녀는|나는", "ar": "هو|هي|أنا|نحن",
+SUBJECT = {"pt": "eu|ele|ela|eles|elas|nós", "ja": "彼は|彼女は|私は", "ko": "그는|그녀는|나는", "ar": "هو|هي|أنا|نحن",
            "en": "I|he|she|they|we", "de": "ich|er|sie|wir",
            "es": "yo|él|ella|ellos|ellas", "it": "io|lui|lei|loro",
            "fr": "je|il|elle|ils|elles"}
 REPORTING_VERB = {
+    'pt': r'gritou|disse|perguntou|respondeu|replicou|sussurrou|exclamou',
     'ar': r'قالت?|سأل[ت]?|أجاب[ت]?|صاح[ت]?|همس[ت]?',
     'ko': r'(?:라고\s*)?(?:말했다|물었다|대답했다|외쳤다|했다)',
     'ja': r'と?(?:言った|聞いた|答えた|叫んだ|尋ねた|つぶやいた)',
@@ -304,10 +305,10 @@ def nested_outer_close_patch(source, target, src, tgt):
     return {suspect: revised} if revised is not None else {}
 
 
-INNER = {"ar": ("“", "”"), "ja": ("『", "』"), "ko": ("‘", "’"),
+INNER = {"pt": ("‘", "’"), "ar": ("“", "”"), "ja": ("『", "』"), "ko": ("‘", "’"),
          "en": ("‘", "’"), "de": ("‚", "‘"), "fr": ("“", "”"),
          "it": ("“", "”"), "es": ("“", "”")}
-FIRST_PERSON = {"ja": "私|僕|俺", "ar": "أنا|لي|عندي", "ko": "나|내|저|제",
+FIRST_PERSON = {"pt": "eu|me|meu|minha|mim", "ja": "私|僕|俺", "ar": "أنا|لي|عندي", "ko": "나|내|저|제",
                 "en": "I|me|my", "fr": "je|j|moi|mon|ma", "de": "ich|mich|mein",
                 "es": "yo|me|mi", "it": "io|mi|mio|mia"}
 
@@ -472,7 +473,7 @@ def explicit_scope_patch(source, target, src, tgt, continuation="", previous="")
 
 def doubled_attribution_close(source, target, src, tgt):
     """Two adjacent closers around one explicit utterance and its speech tag."""
-    repeated = {"ar": "كرر|كررت", "ja": "繰り返した", "ko": "반복했다",
+    repeated = {"pt": "repetiu", "ar": "كرر|كررت", "ja": "繰り返した", "ko": "반복했다",
                 "en": "repeated", "it": "ripeté|ripetè", "es": "repitió",
                 "fr": "répéta", "de": "wiederholte"}
     edits = {}

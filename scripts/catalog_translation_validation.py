@@ -177,20 +177,29 @@ def repeated_speech_labels(request, edition):
 review_provider = ContextVar("review_provider", default=None)
 
 
-def request_review(prompt, payload, schema, name):
+def request_review(prompt, payload, schema, name, *, effort="low"):
     provider = review_provider.get()
     create = provider if provider is not None else luna_translation.client().responses.create
     response = create(
         model=luna_translation.MODEL,
         store=False,
-        reasoning={"effort": "low"},
+        reasoning={"effort": effort},
         instructions=prompt,
         input=json.dumps(payload, ensure_ascii=False),
         text={"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}},
     )
     if response.status != 'completed':
         raise ValueError(f'Incomplete bilingual {name} response.')
-    return json.loads(response.output_text)
+    if not isinstance(response.output_text, str):
+        raise ValueError(f"Missing bilingual {name} response")
+    result = json.loads(response.output_text)
+    if name == "confirm_slot" and (
+        not isinstance(result, dict) or not isinstance(result.get("contradiction"), bool)
+        or not isinstance(result.get("excerpt"), str) or not isinstance(result.get("evidence"), str)
+        or (result["contradiction"] and not result["evidence"].strip())
+    ):
+        raise ValueError("Invalid bilingual confirmation")
+    return result
 
 
 def grounded_excerpt(finding, target):
@@ -238,9 +247,10 @@ def confirmed_finding(payload, key, src, tgt, claim, adjacent_to=()):
     return result["evidence"].strip()
 
 
-NEGATIVE_REPLY = {"ja": "いいえ", "ko": "아니요", "ar": "لا", "en": "no", "es": "no", "it": "no", "fr": "non", "de": "nein"}
-ANOTHER = {"en": r"another", "es": r"otr[oa]", "fr": r"autre", "it": r"altr[oa]", "de": r"ander\w*"}
-PERSON_ROLE = {"en": r"driver|doctor|teacher|reader|writer|friend|stranger|visitor|guest",
+NEGATIVE_REPLY = {"pt": "não", "ja": "いいえ", "ko": "아니요", "ar": "لا", "en": "no", "es": "no", "it": "no", "fr": "non", "de": "nein"}
+ANOTHER = {"pt": r"outr[oa]", "en": r"another", "es": r"otr[oa]", "fr": r"autre", "it": r"altr[oa]", "de": r"ander\w*"}
+PERSON_ROLE = {"pt": r"motorista|médic[oa]|professora?|leitora?|escritora?|amig[oa]|visitante|hóspede",
+               "en": r"driver|doctor|teacher|reader|writer|friend|stranger|visitor|guest",
                "es": r"conductor[a]?|m[eé]dic[oa]|profesor[a]?|amig[oa]|visitante",
                "fr": r"conduct(?:eur|rice)|m[ée]decin|professeur|ami[e]?|visiteur|visiteuse",
                "it": r"guidatore|guidatrice|conducente|medic[oa]|insegnante|amic[oa]|ospite",
@@ -250,6 +260,7 @@ PERSON_ROLE = {"en": r"driver|doctor|teacher|reader|writer|friend|stranger|visit
 # Reviewed literary distinctions. A match requests a bilingual decision, never
 # a literal substitution. Generic equivalents in the target can carry the nuance.
 MEANING_CUES = {
+    "pt": (r"(?:apenas|só|somente|mal) (?:há )?(?:\w+ ){1,3}(?:horas?|semanas?|dias?)", r"descart\w* com uma explicação", r"(?:ainda|enquanto) viv[oa]"),
     "ja": (r"(?:わずか|ほんの|たった).{1,6}(?:時間|週間|日)前", r"説明して片付け", r"生きたまま|まだ生きて"),
     "ko": (r"(?:불과|겨우) (?:하루|이틀|사흘|나흘|며칠|.{1,8}(?:시간|주|일)) 전", r"설명으로 일축", r"살아 있는 동안|살아 있는 채"),
     "ar": (r"(?:منذ|قبل) (?:\w+ ){0,2}(?:ساعات|أيام|أسابيع|ساعتين|يومين|أسبوعين) فقط", r"رفضه بتفسير", r"وهو حي|وهي حية|على قيد الحياة"),
@@ -266,6 +277,7 @@ MEANINGS = ("emphasis on how recently it happened", "dismissing something by off
 # When both sides explicitly measure a past interval, withholding its
 # limiting adverb is independently observable. Constrain this to matching units.
 TIME_UNITS = {
+    "pt": ("horas?", "semanas?", "dias?"),
     "ja": ("時間", "週間?", "日"), "ko": ("시간", "주일?", "하루|이틀|사흘|나흘|며칠|일"),
     "ar": ("ساعات|ساعة|ساعتين", "أسابيع|أسبوع|أسبوعين", "أيام|يوم|يومين"),
     "en": ("hours?", "weeks?", "days?"), "fr": ("heures?", "semaines?", "jours?"),
@@ -273,6 +285,7 @@ TIME_UNITS = {
     "it": ("or[ae]", "settiman[ae]", "giorn[oi]"),
 }
 RECENCY = {
+    "pt": r"apenas|só|somente|mal|tão somente|não mais",
     "ja": "わずか|ほんの|たった|だけ|しか|ばかり|つい|僅か|にすぎ",
     "ko": "불과|겨우|고작|단지|밖에|뿐|얼마 안|지나지 않",
     "ar": "فقط|مجرد|سوى|إلا|لم يمض",
@@ -300,7 +313,9 @@ def plain_time_interval(source, target, src, tgt):
     for a, b in zip(TIME_UNITS[src], TIME_UNITS[tgt], strict=True):
         if not _matches(a, source, src):
             continue
-        if tgt == "ar":
+        if tgt == "pt":
+            interval = rf"(?:há|faz) (?:\w+ ){{1,3}}(?:{b})|(?:{b}) (?:antes|atrás)"
+        elif tgt == "ar":
             interval = r"(?:منذ|قبل)\s+(?:\w+\s+){0,2}(?:" + b + ")"
         elif tgt in {"ja", "ko"}:
             interval = "(?:" + b + (r")\s*前" if tgt == "ja" else r")\s*전")
@@ -316,8 +331,25 @@ def meaning_slots(request, src):
             for i, pattern in enumerate(MEANING_CUES[src]) if _matches(pattern, s.source, src)}
 
 
+# A page can mention the same distance several times. Keep the source unit
+# consistently even when an editorial model accepts a rough conversion.
+_MILES = {"en": r"miles?", "de": r"Meilen?", "fr": r"milles", "it": r"miglia", "es": r"millas?"}
+
+
+def converted_miles(source, target, src):
+    return (src in _MILES and _matches(_MILES[src], source, src)
+            and not _matches(r"km|kilometers?|kilom[eè]tres?|kilometern|chilometri|kilómetros?", source, src)
+            and _matches(r"quilômetros?|km", target, "pt")
+            and not _matches(r"milhas?", target, "pt"))
+
+
 def meaning_errors(request, edition, src, tgt):
     candidates = meaning_slots(request, src)
+    if tgt == "pt":
+        for p, q in zip(request.paragraphs, edition.paragraphs, strict=True):
+            for s, t in zip(p.sentences, q.sentences, strict=True):
+                if converted_miles(s.source, t.target, src):
+                    candidates[p.par_id, s.sent_id] = "source distance in miles"
     if not candidates:
         return {}
     passage = {f"p{p.par_id+1}s{s.sent_id+1}": [s.source, t.target]
@@ -326,7 +358,9 @@ def meaning_errors(request, edition, src, tgt):
     issues = {}
     for (pid, sid), sense in candidates.items():
         key = f"p{pid+1}s{sid+1}"
-        if sense == MEANINGS[0] and plain_time_interval(*passage[key], src, tgt):
+        if sense == "source distance in miles":
+            evidence = "Preserve the original distance in milhas without converting it to kilometers."
+        elif sense == MEANINGS[0] and plain_time_interval(*passage[key], src, tgt):
             evidence = ("Keep the interval and its explicit limiting emphasis. Use a natural equivalent of "
                         "'only' or 'barely' immediately with the time phrase.")
         else:
@@ -351,10 +385,27 @@ def role_slots(request, src):
             if re.search(pattern, _ARABIC_MARKS.sub("", s.source) if src == "ar" else s.source, re.I)}
 
 
+def portuguese_copy_candidate(source, target, src, tgt):
+    """Review ambiguous Latin copies without rejecting bilingual front matter."""
+    if "pt" not in (src, tgt) or {src, tgt} & {"ar", "ko", "ja"}:
+        return False
+    words = lexical_words(source)
+    if len(words) < 10 or words != lexical_words(target):
+        return False
+    left = get_lang_class(src).Defaults.stop_words
+    right = get_lang_class(tgt).Defaults.stop_words
+    tokens = set(words)
+    origin = len((tokens & left) - right)
+    destination = len((tokens & right) - left)
+    return origin >= 2 and origin > destination
+
+
 def context_candidates(request, edition, src, tgt):
     result = {pid for pid, _ in role_slots(request, src)}
     for p, q in zip(request.paragraphs, edition.paragraphs, strict=True):
         for s, t in zip(p.sentences, q.sentences, strict=True):
+            if portuguese_copy_candidate(s.source, t.target, src, tgt):
+                result.add(p.par_id)
             if (s.source.rstrip(" »”’“」』").endswith(("?", "？", "؟"))
                     and t.target.rstrip(" »”’“」』").endswith((".", "。"))
                     and len(lexical_words(t.target)) >= 2):
@@ -400,11 +451,11 @@ def referent_errors(request, edition, src, tgt):
 
 # A repeated short invocation can drop its subject when the second speaker
 # echoes it. Require the source narrator to explicitly identify the repetition.
-ECHO_SUBJECTS = {"ja": {"神", "彼", "彼女"}, "ar": {"الله", "هو", "هي"}, "ko": {"그는", "그녀는", "신은"},
+ECHO_SUBJECTS = {"pt": {"deus", "ele", "ela"}, "ja": {"神", "彼", "彼女"}, "ar": {"الله", "هو", "هي"}, "ko": {"그는", "그녀는", "신은"},
                  "en": {"god", "he", "she"}, "fr": {"dieu", "il", "elle"},
                  "it": {"dio", "egli", "ella"}, "es": {"dios", "él", "ella"},
                  "de": {"gott", "er", "sie"}}
-REPEATED = {"ja": {"繰り返し", "繰り返す"}, "ar": {"كرر", "كررت"}, "ko": {"반복했다", "되풀이했다"},
+REPEATED = {"pt": {"repetiu"}, "ja": {"繰り返し", "繰り返す"}, "ar": {"كرر", "كررت"}, "ko": {"반복했다", "되풀이했다"},
             "en": {"repeated"}, "fr": {"répéta"}, "it": {"ripeté", "ripetè", "ripetette"},
             "es": {"repitió"}, "de": {"wiederholte"}}
 

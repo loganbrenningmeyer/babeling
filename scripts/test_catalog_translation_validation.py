@@ -97,6 +97,19 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("Empty translation slot", coverage_errors(source, edition([""]))[0])
         self.assertFalse(coverage_errors(source, edition(["—"])))
 
+    def test_prompt_policy_block_requires_manual_review(self):
+        import httpx
+        from openai import BadRequestError
+        from build_catalog import review_reason
+
+        response = httpx.Response(400, request=httpx.Request("POST", "https://example.org"))
+        body = {"code": "invalid_prompt"}
+        blocked = BadRequestError("Your prompt was flagged as potentially violating our usage policy.",
+                                  response=response, body=body)
+        self.assertIn("Manual review", review_reason(blocked))
+        with self.assertRaises(BadRequestError):
+            review_reason(BadRequestError("Malformed prompt", response=response, body=body))
+
     def test_blocked_review_is_local_to_one_page(self):
         import httpx
         from openai import BadRequestError

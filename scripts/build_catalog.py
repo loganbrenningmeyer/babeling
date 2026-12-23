@@ -263,8 +263,10 @@ def following_sentence(requests, index):
 
 
 def review_reason(exc):
-    """Only a blocked response is page-local. Propagate invalid request/schema errors."""
+    """Only a policy block is page-local. Propagate invalid request/schema errors."""
     if isinstance(exc, BadRequestError):
+        if exc.code == "invalid_prompt" and "flagged as potentially violating our usage policy" in str(exc).lower():
+            return "OpenAI flagged the prompt (invalid_prompt). Manual review required."
         if exc.code != "invalid_response" or "request blocked" not in str(exc).lower():
             raise exc
         return "OpenAI blocked the response (invalid_response). Manual review required."

@@ -4,15 +4,19 @@ from unittest.mock import patch
 
 from test_catalog_translation_validation import edition
 from repair_catalog import source_request
-from api.languages_generated import CATALOG_BUILD_LANGS as LANGS
+from api.languages_generated import CATALOG_BUILD_LANGS
 from catalog_punctuation import punctuation_patch
 from catalog_quotation_scope import inner_pairs, mapped_span_patch, QUOTES
 from catalog_translation_validation import NEGATIVE_REPLY, review_duplicate_pairs, context_candidates
 
 
+# Exercise the pending edition without enabling it in the production catalog.
+LANGS = set(CATALOG_BUILD_LANGS) | {"pt"}
+
+
 class CatalogLanguageMatrixTest(unittest.TestCase):
     def test_all_supported_directions(self):
-        role = {"ja": "別の運転手", "ko": "또 다른 운전사", "ar": "سائق آخر",
+        role = {"pt": "outra motorista", "ja": "別の運転手", "ko": "또 다른 운전사", "ar": "سائق آخر",
                 "en": "another bad driver", "es": "otra mala conductora", "fr": "une autre conductrice",
                 "de": "ein anderer Fahrer", "it": "un altro conducente"}
         for src, tgt in itertools.permutations(LANGS, 2):
@@ -58,11 +62,32 @@ class CatalogLanguageMatrixTest(unittest.TestCase):
 
 
 class MultilingualCatalogTest(unittest.TestCase):
+    def test_repeated_distances_keep_both_original_units(self):
+        from catalog_translation_validation import meaning_errors
+        req = source_request(edition(["A hundred miles!", "All those miles."]))
+        bad = edition(["Cento e cinquenta quilômetros!", "Todos esses quilômetros."])
+        reasons = meaning_errors(req, bad, "en", "pt")[0]
+        self.assertIn("p1s1", reasons)
+        self.assertIn("p1s2", reasons)
+        good = edition(["Cem milhas!", "Todas essas milhas."])
+        self.assertFalse(meaning_errors(req, good, "en", "pt"))
+
+    def test_portuguese_time_and_foreign_front_matter(self):
+        from catalog_translation_validation import plain_time_interval, portuguese_copy_candidate
+        self.assertTrue(plain_time_interval("only three days ago", "três dias atrás", "en", "pt"))
+        self.assertFalse(plain_time_interval("only three days ago", "há apenas três dias", "en", "pt"))
+        note = "Esta edição em português já está disponível para todos os leitores."
+        self.assertFalse(portuguese_copy_candidate(note, note, "es", "pt"))
+        copied = "El hombre que vivía con su hermano en Madrid regresó ayer."
+        self.assertIn(0, context_candidates(source_request(edition([copied])), edition([copied]), "es", "pt"))
+
+
     def test_acceptance_and_real_omissions(self):
         from catalog_translation_validation import acceptance_errors, coverage_errors
         from catalog_boundaries import refine
 
         lines = {
+            "pt": "O gato dormia na cama.",
             "en": "The cat slept on the bed.",
             "de": "Die Katze schlief auf dem Bett.",
             "fr": "Le chat dormait sur le lit.",
@@ -101,6 +126,7 @@ class MultilingualCatalogTest(unittest.TestCase):
     def test_recency_and_role_labels(self):
         from catalog_translation_validation import meaning_slots, plain_time_interval, coverage_errors
         for lang, recent, plain, line in [
+            ("pt", "há apenas três dias", "há três dias", "REI: Volte!"),
             ("ja", "ほんの三日前に", "三日前に", "王：戻れ！"),
             ("ar", "قبل ثلاثة أيام فقط", "قبل ثلاثة أيام", "الملك: ارجع!"),
             ("ko", "불과 사흘 전", "삼 일 전", "왕: 돌아와!"),
