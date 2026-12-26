@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Babeling · Arabic rehearsal</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:36px 4vw;color:#183c3b;background:#f7f6ef;font:16px/1.5 system-ui}header,nav,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between;border-bottom:1px solid #c6d4cd;padding-bottom:14px}h1{font:normal clamp(31px,5vw,52px) Georgia;margin:26px 0 10px}small{color:#496a63}button,select{background:white;border:1px solid #b9cac5;border-radius:8px;padding:10px;color:inherit;font:inherit;cursor:pointer;max-width:100%}#pick{flex:auto;min-width:120px;width:180px}#play{background:#00685c;color:white}#target{font:30px/1.85 'Geeza Pro',serif;margin:20px 0}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:14px}section{background:white;padding:19px;border:1px solid #d8e0db;border-radius:16px;min-width:0}audio{display:block;width:100%;margin:16px 0}footer{padding:18px 0}#status{margin-top:14px}aside{color:#94431b}section p{margin:10px 0}nav{margin-top:22px}a{color:#116b65}details{margin-top:15px}summary{cursor:pointer}section.on{outline:2px solid #0d7563}
+</style>
+<header><b>Babeling &nbsp; / &nbsp; Audio lab</b><small>ARABIC &nbsp; · &nbsp; SILMA v1</small></header>
+<h1>Omar and Studio rehearsal</h1>
+<div id="counts"></div><div id="examples"></div>
+<nav><select aria-label="Review list" id="filter"><option value="sample">Random audit</option><option value="all">All prompts</option><option value="notes">Listening notes</option><option value="review">Automatic checks</option><option value="retry">Retried</option><option value="hold">Quarantine</option></select>
+<select id="group" aria-label="Length"><option>All lengths</option><option>Short words</option><option>Longer words</option><option>Short passages</option><option>Long passages</option></select>
+<select id="pick" aria-label="Select prompt"></select><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></nav>
+<small id="status"></small><div id="target" lang="ar" dir="rtl"></div>
+<div id="cards"></div>
+<footer><button id="play">▶ Play pair</button><a href="results.csv">Measurements CSV</a></footer>
+<details><summary>What to listen for</summary><p>Check final vowels and consonants, pacing and pauses. In passages, listen for missing or repeated words. Some source excerpts end mid-sentence. Automatic checks are listening prompts. Transcription can miss short vowels and mishear names.</p>
+<p>The random audit selects up to five accepted clips per narrator and length group. Both voices appear for comparison. A dot beside a narrator marks a sampled clip. The last 20 ms measure audio level at the endpoint. Speech span excludes quiet edges. Rejected audio is not retained.</p></details>
+<script src="data.js"></script><script>
+const $=id=>document.getElementById(id), groups=new Map()
+for(const r of rows){if(!groups.has(r.unit))groups.set(r.unit,[]);groups.get(r.unit).push(r)}
+$('counts').textContent=rows.filter(r=>r.state==='accepted').length+' accepted of '+rows.length+' clips · '+rows.filter(r=>r.state==='quarantine').length+' quarantined'
+let list=[],idx=0,seq=0
+function stop(){seq++;for(const a of document.querySelectorAll('audio')){a.pause();a.currentTime=0}$('play').textContent='▶ Play pair'}
+function add(parent,tag,t){let e=document.createElement(tag);e.textContent=t;parent.append(e);return e}
+function draw(){
+ stop();$('cards').replaceChildren();$('target').textContent='';$('pick').value=idx
+ for(const id of ['prev','next','play','pick'])$(id).disabled=!list.length
+ if(!list.length){$('status').textContent='No matching prompts';return}
+ let pair=list[idx],x=pair[0];$('target').textContent=x.text;$('status').textContent=(idx+1)+' / '+list.length+' · '+x.group+' · Unit '+x.unit
+ for(const r of pair){
+ let box=add($('cards'),'section','');add(box,'b',r.name+(r.sample?' ●':'')+' · '+r.state)
+ if(r.spoken!==r.text)add(box,'p',r.spoken).dir='rtl'
+ if(r.path){
+ let a=add(box,'audio','');a.controls=true;a.src=r.path
+ a.onplay=()=>{for(let b of document.querySelectorAll('audio'))if(a!==b)b.pause();box.classList.add('on')};a.onpause=()=>box.classList.remove('on')
+ a.onpointerdown=()=>{seq++;$('play').textContent='▶ Play pair'}
+ add(box,'small',r.span_ms+' ms speech · '+r.end_db+' dBFS end · '+r.attempt+' retries')
+ }
+ if(r.reason)add(box,'p','Last rejection · '+r.reason)
+ if(r.review)add(box,'aside',r.review)
+ if(r.notes)add(box,'p',r.notes)
+ if(r.heard){let d=add(box,'details','');add(d,'summary','Whisper transcript');add(d,'p',r.heard).dir='rtl'}
+ }
+ $('play').disabled=!document.querySelector('audio')
+}
+function filter(){
+ let f=$('filter').value;list=[...groups.values()].filter(pair=>(!$('group').selectedIndex||pair[0].group===$('group').value)&&pair.some(x=>f==='all'||f==='hold'&&x.state==='quarantine'||f==='retry'&&x.attempt||x[f]))
+ $('pick').replaceChildren(...list.map(([x],i)=>new Option(x.unit+' · '+x.text.slice(0,36),i)));idx=0;draw()
+}
+$('filter').onchange=$('group').onchange=filter;$('pick').onchange=()=>{idx=+$('pick').value;draw()}
+for(let [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{idx=(idx+d+list.length)%list.length;draw()}
+$('play').onclick=()=>{let busy=$('play').textContent.includes('Stop');stop();if(busy)return;let q=seq,tracks=[...document.querySelectorAll('audio')];$('play').textContent='■ Stop';function play(){if(q!==seq)return;let a=tracks.shift();if(!a)return stop();a.onended=()=>setTimeout(play,300);a.play().catch(stop)}play()}
+function jump(unit){
+ $('filter').value='all';$('group').selectedIndex=0;filter()
+ const i=list.findIndex(pair=>pair[0].unit===unit)
+ if(i>=0){idx=i;draw()}
+}
+for(const r of rows.filter(x=>x.notes&&x.notes.startsWith('Review first'))){
+ let b=add($('examples'),'button',r.text.slice(0,18));b.style.margin='10px 6px 0 0';b.onclick=()=>jump(r.unit)
+}
+filter()
+if(location.hash)jump(Number(location.hash.slice(1)))
+</script></html>

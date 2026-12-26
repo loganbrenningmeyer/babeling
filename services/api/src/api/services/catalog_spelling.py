@@ -8,6 +8,14 @@ from sqlalchemy import text
 
 from api.services.catalog_storage import release_pin
 
+# The published Spanish text has one transcription error, not a historical spelling.
+# Both ILCE (p. 35) and Libro al Viento (p. 50) read "Íbase a mis pajas". The digest
+# names the exact pane, so the correction holds in every release that carries it.
+LAZARILLO = (
+    "4b532547419655744880c69151942eea913f9a9c6af2f4a37b819be946dac6a3",
+    [[311, 312, "êbase", "Íbase", 10, 3]],
+)
+
 
 def project(data, side, edits):
     """Return a new view. Never write this view back to the alignment store."""
@@ -110,11 +118,11 @@ def reading_alignment(db, page_id, reading, reference, data):
     if (
         row.book_id == "lazarillo" and row.original_page == 235457
         and row.original_lang == "es" and row.release_sha is None
-        and pin.get("sha256") == "f27ef810df2dc14e0dbaaadd9e218c3742e13298c4c1fdb8a9bc133ed2402add"
+        and pin.get("sha256")
     ):
         side = "src" if reading == "es" else "tgt"
-        if pane_digest(data[side]) == "4b532547419655744880c69151942eea913f9a9c6af2f4a37b819be946dac6a3":
-            fixed = project(data, side, [[311, 312, "êbase", "Íbase", 10, 3]])
+        if pane_digest(data[side]) == LAZARILLO[0]:
+            fixed = project(data, side, LAZARILLO[1])
             if fixed is not data:
                 # Don't send the corrupt form back to dictionary or pronunciation.
                 fixed[side].pop("originalWords", None)

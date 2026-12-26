@@ -12,7 +12,7 @@ import styles from "./ListenText.module.css";
 export type ListenSelection = {
   scope: BlurMode;
   sentIds: number[];
-  onPlay: (text: string, observe: ObservePronunciation, wordIndex?: number) => void;
+  onPlay: (text: string, observe: ObservePronunciation, tokens: [number, number], wordIndex?: number) => void;
 };
 
 export function ListenText({ lines, presentation, clusters, words, wordLanguage, spaces, offset, listen, isPreviewed, highlightClassName }: {
@@ -69,7 +69,7 @@ export function ListenText({ lines, presentation, clusters, words, wordLanguage,
       const text = words.slice(start, last.end + 1)
         .map((word, i) => word + (spaces[start + i] ?? "")).join("").trim();
       if (text) listen.onPlay(text, observePassage(group, () => setFinishedStart(start)),
-        listen.scope === "word" ? offset + group[0].anchorLocalIndex : undefined);
+        [offset + start, offset + last.end + 1], listen.scope === "word" ? offset + group[0].anchorLocalIndex : undefined);
     };
     return (
       <Fragment key={fragment[0].start}>

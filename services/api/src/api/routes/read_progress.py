@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.dialects.postgresql import insert
-from api.database.models.catalog import reader_catalog_editions
+from api.database.models.catalog import CatalogEdition, CatalogLanguagePair, reader_catalog_editions
 from api.database.models.document_read_progress import ReaderPage
 from api.services.catalog_reading import document_skips, folio
 from api.database.models import DocumentPage
@@ -17,7 +17,7 @@ from api.database.models import (
     DocumentReadProgress,
     UserDocuments,
 )
-from api.config import PERSONAL_ONLY
+from api.languages_generated import BETA_FLAGS
 from api.routes.reading_languages import check_pair
 from api.schemas.read_progress import (
     SaveReadProgressRequest,
@@ -101,10 +101,16 @@ def save_read_progress(
         if row is None:
             document = db.get(Document, req.document_id)
             check_pair(document.src_lang, req.tgt_lang, document.source_kind)
-            if {document.src_lang, req.tgt_lang} & PERSONAL_ONLY:
+            if not {document.src_lang, req.tgt_lang}.isdisjoint(BETA_FLAGS):
+                # These editions join a book later than the others, and never its older documents.
                 editions = reader_catalog_editions()
-                if db.scalar(select(editions.c.book_id).where(editions.c.document_id == document.id).limit(1)):
-                    raise HTTPException(422, "Personal reading beta is unavailable for catalog editions")
+                published = select(CatalogEdition.book_id).join(
+                    CatalogLanguagePair, (CatalogLanguagePair.book_id == CatalogEdition.book_id)
+                    & (CatalogLanguagePair.reading_lang == CatalogEdition.lang)
+                ).where(CatalogEdition.document_id == document.id, CatalogLanguagePair.reference_lang == req.tgt_lang)
+                if (db.scalar(select(editions.c.book_id).where(editions.c.document_id == document.id).limit(1))
+                        and not db.scalar(published.limit(1))):
+                    raise HTTPException(422, "This language pair is not published for this book")
             row = DocumentReadProgress(
                 user_id=user.id,
                 document_id=req.document_id,

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+exec uv run --offline -q --python 3.11 --with openai --with sqlalchemy --with numpy==2.2.6 --with soundfile python -u watch_luna.py "$@"

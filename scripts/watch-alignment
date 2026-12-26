@@ -1,0 +1,3 @@
+#!/bin/sh
+# Watch the alignment run on the PC from the Mac. Ctrl+C exits and leaves the run going.
+exec ssh -t pc 'wsl.exe bash -lc "~/work/catalog-align/watch"'

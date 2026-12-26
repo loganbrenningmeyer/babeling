@@ -12,6 +12,22 @@ from api.services.catalog_bucket import PublicRelease, digest
 
 logger = logging.getLogger(__name__)
 
+# Editions added after the first release objects. A release pin lists the ones it
+# contains; the rest are read from SQL.
+LATER_LANGS = frozenset(("ar", "ja", "ko", "pt"))
+
+
+def released(identity, *langs):
+    """Whether the pinned release holds these editions."""
+    later = LATER_LANGS.intersection(langs)
+    if not later:
+        return True
+    try:
+        pin = release_pin(identity) if identity is not None else None
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+    return bool(pin) and later <= set(pin.get("languages", ()))
+
 
 def load_mirror_releases(root: Path, manifest: Path):
     """Extend a local reader snapshot with subsequent published catalog additions."""
@@ -166,7 +182,7 @@ def published_bucket_page(identity, reading, reference, row):
     Both callers resolve the current edition, permitted pair and exact page first.
     Personal translations are handled separately before this shared lookup.
     """
-    if not os.getenv("CATALOG_BUCKET_RELEASES"):
+    if not os.getenv("CATALOG_BUCKET_RELEASES") or not released(identity, reading, reference):
         return None
 
     def lookup(release):

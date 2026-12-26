@@ -15,7 +15,7 @@ from babeling_nlp.phrase_alignment import (
 from pydantic import ValidationError
 
 from api.languages_generated import BETA_WORKER_LANGS
-from api.config import ALIGN_BACKEND, LOCAL_HTTPS, PERSONAL_ONLY
+from api.config import ALIGN_BACKEND, BETA_FLAGS, LOCAL_HTTPS
 from api.modal_worker import ALIGN_APP, READER_MODE, READER_BETA_APP
 from api.schemas.align import AlignRequest, AlignResponse, ModelAlignment
 from api.services.segmenter import get_segmenter
@@ -126,7 +126,7 @@ def align_reader(req: AlignRequest) -> AlignResponse:
     # Exercise checkout tokenizers in the local signed-in reader.
     pair = {req.src_lang, req.tgt_lang}
     beta_pair = not pair.isdisjoint(BETA_WORKER_LANGS)
-    local_pilot = (LOCAL_HTTPS and bool(PERSONAL_ONLY & pair)) or (
+    local_pilot = (LOCAL_HTTPS and bool(BETA_FLAGS.keys() & pair)) or (
         beta_pair and ALIGN_BACKEND == "local"
     )
     if ALIGN_BACKEND == "modal" and not local_pilot:

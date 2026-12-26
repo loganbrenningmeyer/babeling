@@ -157,7 +157,7 @@
     "color": "#147D91",
     "beta": "PORTUGUESE",
     "alias": "por",
-    "capabilities": ["txt", "epub", "eld", "morphology", "betaWorker", "interface", "listeningRecall"],
+    "capabilities": ["txt", "epub", "eld", "morphology", "betaWorker", "interface", "listeningRecall", "catalog"],
     "segmenter": {
       "engine": "spacy",
       "model": "pt_core_news_sm",
@@ -186,7 +186,8 @@
       "keyboardStudy",
       "inlineWords",
       "morphology",
-      "betaWorker"
+      "betaWorker",
+      "catalog"
     ],
     "segmenter": { "engine": "japanese" },
     "speech": { "locale": "ja-JP", "voice": "saku", "model": "simba-3.5" }
@@ -206,7 +207,8 @@
       "keyboardStudy",
       "inlineWords",
       "morphology",
-      "betaWorker"
+      "betaWorker",
+      "catalog"
     ],
     "segmenter": { "engine": "korean" },
     "speech": { "locale": "ko-KR", "voice": "da-on", "model": "simba-3.5" }
@@ -227,7 +229,8 @@
       "inlineWords",
       "listeningRecall",
       "interface",
-      "dictionaryExplorer"
+      "dictionaryExplorer",
+      "catalog"
     ],
     "segmenter": { "engine": "arabic" },
     "speech": { "locale": "ar-AE", "voice": "aseel", "model": "simba-3.5" }

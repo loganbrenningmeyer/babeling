@@ -25,7 +25,7 @@ def edges():
 
 class TestGPU(unittest.TestCase):
     def test_decoder(self):
-        self.assertEqual(len(gpu.PAIRS), 18)
+        self.assertEqual(len(gpu.PAIRS), 26)
         self.assertEqual(
             [(a, b) for a, b in gpu.PAIRS if gpu.decoder(a, b) == "student-blocks"],
             [("en", "ja"), ("ar", "ja")],
@@ -94,14 +94,14 @@ class TestGPU(unittest.TestCase):
             )
             info = dict(model="m", prompts="p")
             with patch.object(exporter.c, "load_plan", return_value=(info, [row])):
-                self.assertEqual(exporter.inventory(base, "full")[2], 3)
+                self.assertEqual(exporter.inventory(base, "full", base)[2], 4)
                 path = base / "editions/fixture/pages/00001/ja.json"
                 exporter.c.save(path, {"paragraphs": []})
                 with patch.object(
                     exporter, "accepted", return_value={"fixture:1:ja": ("wrong", "wrong")}
                 ):
                     with self.assertRaisesRegex(ValueError, "Stale"):
-                        exporter.inventory(base, "full")
+                        exporter.inventory(base, "full", base)
 
     def test_resume_and_checksums(self):
         with TemporaryDirectory() as tmp, patch.object(gpu, "load_model") as model, patch.object(

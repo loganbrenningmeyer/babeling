@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run from the process-selected environment, never in the live writer.
+set -eu
+cd "$(dirname "$0")"
+umask 077
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+for script in italian_recovery.py italian_probe.py italian_render.py italian_verify.py; do
+    uv run --offline --python 3.11 --with openai-whisper --with av==18.1.1 --with sqlalchemy --with pyloudnorm --with soundfile --with scipy --with numpy==2.4.6 python -u "$script"
+done

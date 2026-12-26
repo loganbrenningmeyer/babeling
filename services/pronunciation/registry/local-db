@@ -1,0 +1,12 @@
+#!/bin/sh
+# Private Audio First staging only. Ignore ambient application DB settings.
+set -eu
+umask 077
+home=$(cd "$(dirname "$0")/../../../outputs/audio-registry/consolidated" && pwd)
+unset PGHOSTADDR PGSERVICE PGOPTIONS
+case "${1:-}" in
+ start) exec pg_ctl -D "$home/pgdata" -l "$home/postgres.log" start ;;
+ stop) exec pg_ctl -D "$home/pgdata" stop ;;
+ status) exec pg_ctl -D "$home/pgdata" status ;;
+ *) exec psql -X -h "$home" -p 55439 -U "$(id -un)" -d babeling_audio -v ON_ERROR_STOP=1 "$@" ;;
+esac

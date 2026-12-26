@@ -10,7 +10,7 @@ from api.routes.documents import apply_catalog_title, reader_document
 from sqlalchemy.orm import defer
 from api.services.catalog_spelling import reading_alignment
 from api.services.catalog_payloads import database_alignment, catalog_image
-from api.services.catalog_pairs import translated_page
+from api.services.catalog_pairs import require_release, translated_page
 from api.services.catalog_reading import reading_view, edition_notes, catalog_skips
 from api.services.catalog_storage import bucket_cover, published_bucket_page
 from api.auth.users import get_current_app_user
@@ -174,6 +174,8 @@ def published_page(book_id: str, page: int, reading: str, reference: str,
     cached = translated_page(result, original_lang, reading, reference) if translation is None else None
     if cached is None:
         cached = published_bucket_page(result, reading, reference, translation)
+    if cached is None and translation is None and original_lang not in (reading, reference):
+        require_release(db, result.page_id, reading, reference)
     if response is not None:
         response.headers["X-Catalog-Source"] = "bucket" if cached else "database"
     if cached and cached["document"]["catalog_book_id"] == book_id:

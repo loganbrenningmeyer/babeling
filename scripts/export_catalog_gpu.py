@@ -30,7 +30,13 @@ def build_runtime(root):
         src.mkdir(parents=True)
         shutil.copyfile(gpu.__file__, stage / "catalog_gpu.py")
         for package, files in [
-            ("binaryalign", ["__init__.py", "models/*.py", "inference/*.py", "tokenization/*.py"]),
+            ("binaryalign", [
+                "__init__.py",
+                "languages_generated.py",
+                "models/*.py",
+                "inference/*.py",
+                "tokenization/*.py",
+            ]),
             (
                 "babeling-nlp",
                 ["__init__.py", "align.py", "schemas/__init__.py", "schemas/align.py"],
@@ -168,7 +174,7 @@ def make_page(row, mirror, editions):
     return page
 
 
-def inventory(base, scope):
+def inventory(base, scope, portuguese=None):
     info, rows = c.load_plan(base / ("pilot" if scope == "smoke" else scope))
     if scope == "smoke":
         quick = c.read(c.ROOT / "outputs/catalog-eight/quick.json")
@@ -178,30 +184,43 @@ def inventory(base, scope):
         editions = {r["language"]: r["edition"] for r in quick["results"] if not r["issues"]}
         gpu.check(set(editions) == set(gpu.NEW), "Unreviewed sample")
         return info, [({**row, "paragraphs": pars}, editions)], 0
-    receipts = accepted(base)
+    # Portuguese was translated under its own plan, ledger and prompt.
+    other = portuguese or c.PORTUGUESE
+    other_info, other_rows = c.load_plan(other / "full")
+    pt_rows = {(r["book"], r["page"]): r for r in other_rows}
+    main = (base, info, accepted(base))
+    pt = (other, other_info, accepted(other))
     ready = []
     missing = 0
     for row in rows:
         complete = {}
+        match = pt_rows.get((row["book"], row["page"]))
+        gpu.check(
+            match is None
+            or (match["ref"]["sha256"], match["paragraphs"])
+            == (row["ref"]["sha256"], row["paragraphs"]),
+            f'Portuguese source differs {row["book"]}:{row["page"]}',
+        )
         for lang in gpu.NEW:
+            folder, plan, receipts = pt if lang == "pt" else main
             key = f'{row["book"]}:{row["page"]}:{lang}'
             if key not in receipts:
                 missing += 1
                 continue
             path = (
-                base / "editions" / row["book"] / "pages" / f'{row["page"]:05}' / (lang + ".json")
+                folder / "editions" / row["book"] / "pages" / f'{row["page"]:05}' / (lang + ".json")
             )
             edition = c.read(path)
             fingerprint = c.digest(
                 c.encode(
-                    [info["model"], info["prompts"], row["ref"]["sha256"], row["paragraphs"], lang]
+                    [plan["model"], plan["prompts"], row["ref"]["sha256"], row["paragraphs"], lang]
                 )
             )
             gpu.check(
                 receipts[key] == (c.digest(c.encode(edition)), fingerprint), "Stale approval " + key
             )
             complete[lang] = path
-        if len(complete) == 3:
+        if len(complete) == len(gpu.NEW):
             ready.append((row, complete))
     return info, ready, missing
 
@@ -236,6 +255,7 @@ def export(base, root, scope, inspect=False):
         scope=scope,
         runtime=runtime,
         plan=info["sha256"],
+        portuguese_plan=c.load_plan(c.PORTUGUESE / "full")[0]["sha256"],
         pages=len(ready),
         pairs=gpu.PAIRS,
         shards=shards,

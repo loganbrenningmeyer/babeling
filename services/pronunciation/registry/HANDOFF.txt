@@ -1,0 +1,59 @@
+Phase B.2 update • Local PostgreSQL now has versioned pronunciation rules.
+Read docs/catalog-audio.md and inspect correction_counts.sql via local-db.
+Use the active revision for B.3. Keep held blocks out of automatic selection.
+Logan’s quarantine decisions are mapped. No release or playback choices yet.
+
+Phase B.1 update • The two finished campaigns are indexed in private local
+PostgreSQL. See docs/catalog-audio.md and run services/pronunciation/registry/local-db
+-f services/pronunciation/registry/registry_counts.sql from the repository root.
+The older handoff below precedes consolidation. No releases have been pinned.
+
+Audio First handoff • 22 December 2026 • private, unpublished
+
+Start with outputs/audio-registry/handoff/manifest.json. This is an input inventory,
+not a release manifest. Rebuild to a fresh directory from the repository root
+with python3 services/pronunciation/registry/handoff.py <new_directory>.
+The snapshot checks the specific completed A.5.5 campaign and the current
+quarantine occurrence report. A mismatch requires investigation, not overwriting
+reviewed choices. Refresh quarantine.py separately if source receipts change.
+
+Sources of truth
+* outputs/audio-first/queue.db holds original receipts. Read accepted masters
+  from the configured store. Do not copy a running SQLite file without its WAL.
+* outputs/audio-sentence-24/queue.db and masters/ hold 7,723 replacements.
+  handoff/sentences.jsonl ties each verified file digest to a voice, reference,
+  prompt, seed, exact edition occurrence and page token range. Preserve both
+  queues. Scope job identity by edition signature, campaign and job. The pilot
+  indexer is for originals only. The sentence queue also uses kind passage.
+  Never retire originals or globally replace a shared source clip.
+* outputs/audio-first/phase-a5-2/overlay.jsonl and holds.jsonl define proposed
+  pronunciation grouping and exclusions. Apply only to matching source hashes.
+  phase-a5-5/reconciled/decisions.jsonl selects proposed timelines. Reproduce
+  base or small alignment and processing before using their sample ranges.
+  phase-a5-5/approved.jsonl pins Logan's eight approved cuts including German
+  job 546721, whose first clip needs a trailing breath check. Keep originals.
+* phase-a5-5/plan.jsonl is the unqueued review inventory. Priority, source
+  repairs, blocks and pause candidates overlap that inventory. Do not add
+  counts across phases or submit it. Recheck newly completed original jobs
+  from remaining.csv. Resolve grouping, dependencies and reuse before any TTS.
+* services/pronunciation/registry/quarantine.csv is Logan's reviewed decision
+  file. Match all six identity fields. Blank non-word readings are intentional.
+  Use action and occurrence context. Recovery can use the original word.
+  outputs/audio-registry/quarantine-review.csv maps the decisions to contexts.
+  handoff/reuse.json contains candidates only. No automatic case folding.
+* Korean and Brazilian Portuguese policies live in expansion_readings.py and
+  reviewed-prompts.json. The earlier five-language word and digit inventories
+  are separate. Do not assume numbers in prose all need replacement.
+
+Release work
+Use the scoped replacements and pronunciation overlay in a private page build,
+verify each neighbor and exact spoken text, apply contextual decisions, render
+processed clips and validate cues against decoded audio. Support overlapping
+alignment windows for takes over 30 seconds. Require coverage and listening
+review before any choice, publication, book pin or reader change. Check that a
+repeated import preserves both campaigns, offline replay has no new TTS and
+rollback restores the previous page. See docs/catalog-audio.md.
+
+This checkpoint does not back up the FLACs or live databases. Retain both
+stores, matching queue backups, processing recipes, reference identities and
+source catalog separately. Local outputs and Markdown may be ignored by Git.

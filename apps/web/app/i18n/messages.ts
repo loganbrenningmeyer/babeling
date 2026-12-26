@@ -155,6 +155,7 @@ export type MessagesSchema = {
     listen: {
       settings: string;
       speed: string;
+      voice: { heading: string; female: string; male: string };
       toggle: string;
       heading: { click: string; tap: string };
       instruction: string;
@@ -650,6 +651,7 @@ export const en = {
     listen: {
       settings: "Listen settings",
       speed: "Playback speed",
+      voice: { heading: "Voice", female: "Female", male: "Male" },
       toggle: "Listen",
       heading: { click: "Click to hear", tap: "Tap to hear" },
       instruction: "Select text to hear it",
@@ -1174,6 +1176,7 @@ export const es = {
     listen: {
       settings: "Ajustes de escucha",
       speed: "Velocidad de reproducción",
+      voice: { heading: "Voz", female: "Femenina", male: "Masculina" },
       toggle: "Escuchar",
       heading: { click: "Haz clic para escuchar", tap: "Toca para escuchar" },
       instruction: "Selecciona el texto para escucharlo",
@@ -1698,6 +1701,7 @@ export const fr = {
     listen: {
       settings: "Réglages d’écoute",
       speed: "Vitesse de lecture",
+      voice: { heading: "Voix", female: "Féminine", male: "Masculine" },
       toggle: "Écouter",
       heading: { click: "Cliquez pour écouter", tap: "Touchez pour écouter" },
       instruction: "Sélectionnez le texte pour l’écouter",
@@ -2222,6 +2226,7 @@ export const de = {
     listen: {
       settings: "Höreinstellungen",
       speed: "Wiedergabegeschwindigkeit",
+      voice: { heading: "Stimme", female: "Weiblich", male: "Männlich" },
       toggle: "Anhören",
       heading: { click: "Zum Anhören klicken", tap: "Zum Anhören tippen" },
       instruction: "Text auswählen, um ihn anzuhören",
@@ -2746,6 +2751,7 @@ export const it = {
     listen: {
       settings: "Impostazioni di ascolto",
       speed: "Velocità di riproduzione",
+      voice: { heading: "Voce", female: "Femminile", male: "Maschile" },
       toggle: "Ascolta",
       heading: { click: "Fai clic per ascoltare", tap: "Tocca per ascoltare" },
       instruction: "Seleziona il testo per ascoltarlo",

@@ -8,6 +8,7 @@ import { PronunciationIcon } from "./PronunciationIcon";
 import { useMessages } from "@/app/hooks/useMessages";
 
 import { usePronunciation, type ArabicReading, type ObservePronunciation } from "@/app/hooks/usePronunciation";
+import { japaneseClip, type JapaneseClips } from "@/lib/japaneseClip";
 import { DefinitionPlayback } from "./DefinitionPlayback";
 
 
@@ -43,6 +44,7 @@ function StandalonePronounceButton(props: PronounceProps) {
 function PronounceControl({
   player,
   wordIndex,
+  japaneseClips,
   fixedRate,
   text,
   label,
@@ -52,7 +54,7 @@ function PronounceControl({
   tgtLang,
   className,
   iconClassName,
-}: PronounceProps & { player: ReturnType<typeof usePronunciation>; wordIndex?: number; fixedRate?: 1 }) {
+}: PronounceProps & { player: ReturnType<typeof usePronunciation>; wordIndex?: number; japaneseClips?: JapaneseClips; fixedRate?: 1 }) {
   const key = `${wordIndex}:word:${tgtLang}:${text}` + (reading ? `:${reading.source}` : "");
   const labels = useMessages().reader.annotationCard;
   const speed = fixedRate ?? player.speed;
@@ -68,7 +70,7 @@ function PronounceControl({
         // Keep this control from triggering the card's own click handler.
         e.stopPropagation();
         if (active) player.stop();
-        else void player.play(text, tgtLang, observe, key, fixedRate, true, reading);
+        else void player.play(text, tgtLang, observe, key, fixedRate, true, reading, { japaneseUrl: tgtLang === "ja" ? japaneseClip(japaneseClips, wordIndex, text) : undefined });
       }}
       className={cn("inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border border-border bg-transparent px-3 py-2 text-muted-foreground", className)}
     >

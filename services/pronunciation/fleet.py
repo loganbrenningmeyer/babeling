@@ -12,7 +12,7 @@ import time
 import numpy as np
 import soundfile as sf
 
-from prepare import digest, pilot
+from prepare import default, digest, pilot
 from spoken import prompt
 
 
@@ -27,14 +27,16 @@ def probes(source):
     return jobs
 
 
-def checked(raw, kind, text):
+def checked(raw, kind, text, *, japanese=False, silma=False):
+    from worker import japanese_word_limit, word_limit
+    maximum = 58 if japanese and kind=="passage" else 48
     with sf.SoundFile(io.BytesIO(raw)) as f:
         if (f.format, f.subtype, f.samplerate, f.channels) != (
             "WAV",
             "PCM_16",
             24000,
             1,
-        ) or not 0 < len(f) <= 24000 * 48:
+        ) or not 0 < len(f) <= 24000 * maximum:
             raise ValueError("format")
         x = f.read(dtype="int16")
         if len(x) != len(f):
@@ -44,7 +46,7 @@ def checked(raw, kind, text):
         return "silence", None, duration
     if duration < max(0.18, sum(c.isalnum() for c in text) / 40):
         return "truncated", None, duration
-    if kind == "word" and duration > 2.8:
+    if kind == "word" and duration > (japanese_word_limit(text) if japanese else 2.8 if silma else word_limit(text)):
         return "long word", None, duration
     if (np.abs(x.astype("int32")) >= 32766).mean() > 0.01:
         return "clipping", None, duration
@@ -84,6 +86,7 @@ def ranking(row):
 
 
 class Fleet:
+    word_floor = 2  # speed-test words per second
     def __init__(self, folder, store, slots=2, minimum=80):
         self.folder = folder
         self.store = store
@@ -95,16 +98,49 @@ class Fleet:
         self.db.row_factory = sqlite3.Row
         self.db.execute("pragma journal_mode=WAL")
         self.db.execute("pragma synchronous=FULL")
-        self.source = json.loads((pilot / "optimize/abc/private/input").read_text())
-        self.tests = {x["id"]: x for x in probes(self.source)}
+        self.arabic = bool(self.db.execute(
+            "select 1 from meta where key='engine' and value='silma-v1'"
+        ).fetchone())
+        self.sentence = bool(self.db.execute(
+            "select 1 from meta where key='scope' and value='sentence-v1'"
+        ).fetchone())
+        self.expansion = None
+        if self.db.execute("select 1 from meta where key='engine' and value='qwen-expansion-v1'").fetchone():
+            from expansion import probes as expansion_probes
+            self.expansion = self.db.execute("select value from meta where key='lang'").fetchone()[0]
+            self.source, self.tests = expansion_probes(self.db, self.expansion)
+            self.minimum = 30 if self.expansion in ("ko","ja") else 65
+            chars, words = self.db.execute(
+                "select sum(case when kind='passage' then size else 0 end),sum(kind='word') from jobs"
+            ).fetchone()
+            self.rank = lambda row: chars / row["passrate"] + words / row["wordrate"]
+        elif self.arabic:
+            from arabic import probes as arabic_probes
+            self.source, self.tests = arabic_probes(self.db)
+            forms = self.db.execute("select value from meta where key='numeric_forms'").fetchone()
+            self.numeric_forms = json.loads(forms[0]) if forms else {}
+            self.minimum = 30
+            chars, words = self.db.execute(
+                "select sum(case when kind='passage' then size else 0 end),sum(kind='word') from jobs"
+            ).fetchone()
+            self.rank = lambda row: chars / row["passrate"] + words / row["wordrate"]
+        else:
+            self.rank = ranking
+            self.source = json.loads((pilot / "optimize/abc/private/input").read_text())
+            self.tests = {x["id"]: x for x in probes(self.source)}
         self.last_probe = {}
+        self.scaler = None
+        self.received_at = None
 
     def register(self, name, token):
         with self.db:
-            self.db.execute(
-                "insert into workers(id,token,stage,started,seen) values(?,?,'launch',?,?)",
-                (name, digest(token.encode()), time.time(), time.time()),
-            )
+            self.insert_worker(name, token)
+
+    def insert_worker(self, name, token):
+        self.db.execute(
+            "insert into workers(id,token,stage,started,seen) values(?,?,'launch',?,?)",
+            (name, digest(token.encode()), time.time(), time.time()),
+        )
 
     def expire(self, now):
         self.db.execute(
@@ -112,7 +148,9 @@ class Fleet:
    (select id from leases where expires<=?)""",
             (now,),
         )
-        self.db.execute("delete from leases where expires<=?", (now,))
+        expired = self.db.execute("delete from leases where expires<=?", (now,))
+        if self.scaler:
+            self.scaler.expired += expired.rowcount
 
     def retire(self, name):
         self.db.execute("update workers set stage='retired' where id=?", (name,))
@@ -122,6 +160,12 @@ class Fleet:
         self.expire(now)
         workers = list(self.db.execute("select * from workers where stage!='retired'"))
         for r in workers:
+            if self.scaler and r["stage"] == "launch" and r["id"] in self.scaler.pulls:
+                reason = self.scaler.pulls[r["id"]].timeout(now-r["seen"], now)
+                if reason:
+                    print("Retiring", r["id"], reason)
+                    self.retire(r["id"])
+                continue
             if now - r["seen"] > (1800 if r["stage"] in ("launch", "loading") else 720):
                 self.retire(r["id"])
         # Re-rank on every arrival, including late starts and requalifications.
@@ -132,7 +176,7 @@ class Fleet:
                 "select * from workers where stage in ('qualified','active') "
                 "order by stage,id"
             ),
-            key=ranking,
+            key=self.rank,
         )
         busy = {r[0] for r in self.db.execute("select worker from leases")}
         draining = 0
@@ -161,7 +205,7 @@ class Fleet:
             return json.loads(old[0])
         if self.folder.joinpath("STOP").exists():
             return {"stop": True}
-        if shutil.disk_usage(self.store).free < 2 * 1024**3:
+        if shutil.disk_usage(self.store).free < (12 if self.expansion or self.sentence or self.folder.resolve() == default.resolve() else 2) * 1024**3:
             self.folder.joinpath("STOP").touch()
             return {"stop": True}
         first = db.execute(
@@ -170,26 +214,58 @@ class Fleet:
         if not first:
             return {"wait": 10}
         attempt, kind = first
-        limit = 1 if attempt else (16 if kind == "passage" else 24)
+        limit = 1 if attempt else (7 if self.sentence else 16 if kind == "passage" else 24)
         rows = db.execute(
             """select j.id,j.voice,u.text,u.lang from jobs j join units u on j.unit=u.id
     where state='pending' and attempt=? and j.kind=? order by j.size,j.id limit ?""",
             (attempt, kind, limit),
         ).fetchall()
+        if self.expansion == "ja":
+            rows = db.execute(
+                """select j.id,j.voice,u.text,u.lang from jobs j join units u on j.unit=u.id
+                where state='pending' and attempt=? and j.kind=? and j.voice=?
+                order by j.size,j.id limit ?""",
+                (attempt,kind,rows[0][1],1 if attempt else 12),
+            ).fetchall()
+        if self.arabic:
+            # Keep one narrator per lease and batch retries by attempt.
+            rows = db.execute(
+                """select j.id,j.voice,u.text,u.lang from jobs j join units u on j.unit=u.id
+                where state='pending' and attempt=? and j.kind=? and j.voice=?
+                order by j.size,j.id limit ?""",
+                (attempt, kind, rows[0][1], 24 if kind == "word" else 8),
+            ).fetchall()
         key = secrets.token_hex(16)
         items = []
         for jid, v, t, lang in rows:
-            t = prompt(lang, kind, t, v, attempt)
-            ref = v + "w" if kind == "word" and v + "w" in self.source["refs"] else v
-            items.append([v, str(jid), ref, t + ("." if ref != v and not t.endswith((".", "!")) else "")])
+            if self.expansion=="ja" and attempt:
+                t=db.execute("select alternate from japanese q join jobs j on j.unit=q.unit where j.id=?",(jid,)).fetchone()[0]
+            if self.arabic and any(c.isdigit() for c in t):
+                t = self.numeric_forms[kind + "|" + t]
+            if not self.arabic and not self.sentence and not self.expansion:
+                t = prompt(lang, kind, t, v, attempt)
+            # The paired 1.7B trial used the word reference for this narrator
+            # with the original passage punctuation and unchanged voice key.
+            ref = v
+            if kind == "passage" and v == "esESm12-v1":
+                ref = v + "w"
+                if ref not in self.source["refs"]:
+                    raise ValueError("Missing short Spanish reference")
+            elif kind == "word" and v + "w" in self.source["refs"]:
+                ref = v + "w"
+                if not t.endswith((".", "!")):
+                    t += "."
+            items.append([v, str(jid), ref, t])
             db.execute("update jobs set state='leased',lease=? where id=?", (key, jid))
         job = dict(
             id=key,
             kind=kind,
             items=items,
-            split=attempt == 2 and kind == "passage",
+            split=not self.sentence and attempt == 2 and kind == "passage",
             seed=14713 + int(rows[0][0]) + attempt * 1000003,
         )
+        if self.arabic:
+            job["attempt"] = attempt
         db.execute(
             "insert into leases values(?,?,?,?,?,null)",
             (key, r["id"], r["session"], time.time() + 720, json.dumps(job)),
@@ -199,25 +275,46 @@ class Fleet:
     def retry(self, jid, reason):
         self.db.execute(
             """update jobs set attempt=attempt+1,reason=?,lease=null,
-   state=case when attempt>=2 then 'quarantine' else 'pending' end where id=?""",
-            (reason, jid),
+   state=case when attempt>=? then 'quarantine' else 'pending' end where id=?""",
+            (reason, 1 if self.expansion=="ja" else 2, jid),
         )
 
     def receive(self, job, metrics, clips):
         items = {i[1]: i for i in job["items"]}
+        accepted = rejected = 0
         for voice, jid, encoded in clips:
             v, _, _, text = items[jid]
             if v != voice:
                 raise ValueError("voice")
-            if not self.db.execute(
-                "select 1 from jobs where id=? and lease=?", (jid, job["id"])
-            ).fetchone():
+            row = self.db.execute(
+                "select size from jobs where id=? and lease=?", (jid, job["id"])
+            ).fetchone()
+            if not row:
                 continue
             flagged = metrics["bad"][list(items).index(jid)]
+            raw = base64.b64decode(encoded, validate=True)
             reason, audio, seconds = checked(
-                base64.b64decode(encoded, validate=True), job["kind"], text
+                raw, job["kind"], text, japanese=self.expansion=="ja", silma=self.arabic
             )
+            if self.expansion=="ja":
+                from worker import japanese_cap
+                cap=japanese_cap(job["kind"]=="word",[i[3] for i in job["items"]])
+                if seconds>=cap/12.5-0.15:
+                    reason="near token limit"
+            if self.sentence:
+                # The rehearsed image reports options and marks cap hits as bad.
+                # Independently reject near-limit audio before recording a receipt.
+                cap = min(575, round(95 + 1.55 * max(len(i[3]) for i in job["items"])))
+                if seconds >= cap / 12.5 - 0.15:
+                    reason = "near token limit"
+            if self.arabic and not reason:
+                from arabic_policy import endpoint
+                wave, _ = sf.read(io.BytesIO(audio), dtype="float32")
+                if endpoint(wave):
+                    reason = "strong endpoint"
             if flagged or reason:
+                if self.expansion == "ja":
+                    save(self.folder / "quarantine" / f"{int(jid)}-{job['seed']}.wav", raw)
                 # The pinned worker only emits a boolean. Record independent
                 # PCM findings without guessing which model-side guard fired.
                 detail = reason or "worker flag only"
@@ -232,14 +329,39 @@ class Fleet:
                     "from jobs j join leases l on l.id=j.lease where j.id=?",
                     (detail, seconds, job["seed"], jid),
                 )
+                rejected += 1
                 self.retry(jid, detail)
                 continue
+            accepted += row[0]
             key = digest(audio)
             save(clip(self.store, key), audio)
+            if self.sentence:
+                self.db.execute(
+                    """insert or replace into takes
+                    select id,?,attempt,?,?,? from jobs where id=?""",
+                    (job["seed"], items[jid][2], job["id"], key, jid),
+                )
             self.db.execute(
                 "update jobs set state='accepted',lease=null,sha=?,bytes=?,seconds=? where id=?",
                 (key, len(audio), seconds, jid),
             )
+
+        return accepted, rejected
+
+    def probe_plan(self, row):
+        if self.db.execute(
+            "select 1 from meta where key=? and value=?",
+            ("short-plan:" + row["id"], row["session"]),
+        ).fetchone():
+            return {k: self.tests[k] for k in ("p00", "p01", "w0")}
+        return self.tests
+
+    def reject_speed(self, row, label):
+        if self.sentence:
+            self.db.execute("insert or replace into meta values(?,?)",
+                            ("speed-rejected:"+row["id"], label))
+        print("Speed rejection", row["id"], label)
+        self.retire(row["id"])
 
     def probe(self, r, event):
         label = event["test"]
@@ -257,11 +379,41 @@ class Fleet:
             "update workers set probes=?,stage='testing' where id=?",
             (json.dumps(data), r["id"]),
         )
-        if len(data) != len(self.tests):
+        plan = self.probe_plan(r)
+        floor = self.minimum
+        retry = False
+        if self.sentence and self.scaler:
+            active = self.db.execute("select count(*) from workers where stage='active'").fetchone()[0]
+            if active < self.slots:
+                floor = 65
+                retry = active < self.slots / 2 and not r["passrate"] and not self.db.execute(
+                    "select 1 from meta where key=? and value=?",
+                    ("speed-retest:"+r["id"],r["session"])).fetchone()
+        if self.scaler or self.expansion=="ja":
+            # Even infinitely fast remaining probes cannot recover this score.
+            for prefix, minimum in (
+                ("p", max(50 if retry else floor, 0.8 * (r["passrate"] or 0))),
+                ("w", self.word_floor),
+            ):
+                ids = [k for k in plan if k.startswith(prefix)]
+                units = sum(
+                    len(item[3]) if prefix == "p" else 1
+                    for k in ids
+                    for item in plan[k]["items"]
+                )
+                elapsed = sum(data[k][0] for k in ids if k in data)
+                if not any(event["bad"]) and elapsed * minimum > units:
+                    self.reject_speed(r,label)
+                    return
+                if any(event["bad"]):
+                    print("Early probe rejection", r["id"], label)
+                    self.retire(r["id"])
+                    return
+        if not plan.keys() <= data.keys():
             return
 
         def rate(prefix):
-            ids = [k for k in self.tests if k.startswith(prefix)]
+            ids = [k for k in plan if k.startswith(prefix)]
             return sum(
                 len(item[3]) if prefix == "p" else 1
                 for k in ids
@@ -270,11 +422,19 @@ class Fleet:
 
         self.last_probe[r["id"]] = time.monotonic()
         p, w = rate("p"), rate("w")
-        ok = (
-            p >= max(self.minimum, 0.80 * (r["passrate"] or 0))
-            and w >= 2
-            and not any(d[1] for d in data.values())
-        )
+        clean = not any(d[1] for d in data.values())
+        if retry and 50 <= p < 65 and clean and w >= self.word_floor:
+            self.db.execute("insert or replace into meta values(?,?)",
+                            ("speed-retest:"+r["id"],r["session"]))
+            self.db.execute("update workers set stage='recheck' where id=?", (r["id"],))
+            print("Retesting borderline sentence worker",r["id"],round(p,1))
+            return
+        ok = p >= max(floor, 0.80 * (r["passrate"] or 0)) and w >= self.word_floor and clean
+        if self.sentence and clean and not ok:
+            self.reject_speed(r,label)
+            return
+        if self.sentence and ok and p<80:
+            print("Provisional sentence worker",r["id"],round(p,1))
         self.db.execute(
             "update workers set stage=?,passrate=?,wordrate=?,slow=0 where id=?",
             ("qualified" if ok else "retired", p, w, r["id"]),
@@ -288,6 +448,13 @@ class Fleet:
         if r["stage"] == "retired" or (self.folder / "STOP").exists():
             return {"stop": True}
         evt = x.get("event") if route == "event" else None
+        if self.expansion and evt=="start" and name!="preflight":
+            from prepare import here
+            from worker import REVISIONS
+            if (x.get("worker_sha256")!=digest((here/"worker.py").read_bytes())
+                    or x.get("revision")!=REVISIONS["1.7B"] or x.get("backend")!="sdpa"):
+                self.retire(name)
+                return {"stop":True}
         if evt == "start" and r["session"] != session:
             db.execute("update leases set expires=0 where worker=?", (name,))
             self.expire(time.time())
@@ -300,7 +467,23 @@ class Fleet:
             raise PermissionError()
         db.execute("update workers set seen=? where id=?", (time.time(), name))
         if route == "input":
-            return dict(refs=self.source["refs"], batches=list(self.tests.values()))
+            # The pinned worker reuses its initial plan for later checks.
+            # Leave inherited and already-testing sessions on their original plan.
+            if (
+                self.scaler
+                and r["stage"] == "loading"
+                and db.execute(
+                    "select count(*) from workers where stage='active'"
+                ).fetchone()[0]
+                < self.slots
+            ):
+                db.execute(
+                    "insert or replace into meta values(?,?)",
+                    ("short-plan:" + name, session),
+                )
+            return dict(
+                refs=self.source["refs"], batches=list(self.probe_plan(r).values())
+            )
         if route == "next":
             if r["stage"] == "recheck":
                 db.execute(
@@ -334,9 +517,25 @@ class Fleet:
                 or not 0 < x["seconds"] < 720
             ):
                 raise ValueError("metrics")
+            if self.expansion=="ja":
+                from worker import japanese_cap
+                expected=japanese_cap(job["kind"]=="word",[i[3] for i in job["items"]])
+                if (x.get("temperature")!=0.55 or x.get("token_limit")!=expected
+                        or x.get("seed")!=job["seed"] or x.get("non_streaming") is not True):
+                    raise ValueError("Japanese rendering profile mismatch")
+            if self.sentence and (
+                job["split"] or x.get("options", {}).get("split") is not False
+                or x.get("seed") != job["seed"] or x.get("non_streaming") is not True
+            ):
+                raise ValueError("Missing continuous-take evidence")
             db.execute("update leases set metrics=? where id=?", (json.dumps(x), label))
         elif route == "audio":
-            self.receive(job, json.loads(lease["metrics"]), x["clips"])
+            accepted, rejected = self.receive(
+                job, json.loads(lease["metrics"]), x["clips"]
+            )
+            if self.scaler and (accepted or rejected):
+                latency = time.monotonic() - self.received_at if self.received_at else 0
+                self.scaler.record(name, accepted, rejected, latency, label, session)
         elif evt in ("uploaded", "oom", "unsupported"):
             for row in db.execute(
                 "select id from jobs where lease=?", (label,)
@@ -349,7 +548,7 @@ class Fleet:
                 )
             if r["stage"] == "draining":
                 self.retire(name)
-            elif evt == "uploaded" and len(job["items"]) >= 16:
+            elif evt == "uploaded" and len(job["items"]) >= (7 if self.sentence else 12 if self.expansion=="ja" else 16):
                 seconds = json.loads(lease["metrics"])["seconds"]
                 ratio = (
                     sum(len(i[3]) for i in job["items"]) / r["passrate"]
@@ -360,7 +559,7 @@ class Fleet:
                 # representative batches, with a cooldown after each probe.
                 comparable = (
                     job["kind"] == "word"
-                    or sum(len(i[3]) for i in job["items"]) >= 16 * 80
+                    or sum(len(i[3]) for i in job["items"]) >= (12 * 35 if self.expansion=="ja" else 16 * 80)
                 )
                 cooled = time.monotonic() - self.last_probe.get(name, 0) >= 1800
                 slow = r["slow"] + 1 if comparable and cooled and ratio < 0.65 else 0

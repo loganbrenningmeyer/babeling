@@ -38,7 +38,7 @@ for (const enabled of [false, true]) {
     }
     for (const sourceKind of ["txt", "epub", "pdf", undefined]) {
       const doc = { sourceKind, srcLang: "en", originalLang: null, catalogBookId: null };
-      const supportsArabic = sourceKind === "txt" || sourceKind === "epub";
+      const supportsArabic = sourceKind !== "pdf"; // Without a kind, these are the catalog's languages.
       const expected = enabled && supportsArabic ? "ar" : "es";
       assert.equal(importLanguages(sourceKind).includes("ar"), expected === "ar");
       assert.equal(importLanguages(sourceKind, "ar").includes("fr"), expected === "ar");
@@ -47,7 +47,8 @@ for (const enabled of [false, true]) {
       assert.equal(readerTargetLanguage(doc, "ar", null, null, false), supportsArabic ? "ar" : "es");
       assert.equal(readerTargetLanguage({ ...doc, srcLang: "ar" }, "ar", "ar", "fr", false), "fr");
       const catalog = { ...doc, catalogBookId: "book", originalLang: "de" };
-      assert.equal(readerTargetLanguage(catalog, "ar", "ar", null, false), "de");
+      assert.equal(readerTargetLanguage(catalog, "ar", "ar", null, false), "ar");
+      assert.equal(readerTargetLanguage(catalog, undefined, "ar", null, false), "de");
     }
   });
 }
@@ -62,7 +63,8 @@ test("pickers keep the same language order across beta settings and saved subset
     });
   }
   const base = ["en", "es", "fr", "de", "it"];
-  const extras = ["ja", "ko", "ar", "pt"];
+  const extras = ["pt", "ja", "ko", "ar"];
+  const bit = { ja: 1, ko: 2, ar: 4, pt: 8 };
   for (let mask = 0; mask < 16; mask++) {
     flags.forEach((flag, index) => { process.env[flag] = mask & (1 << index) ? "1" : "0"; });
     const jiti = createJiti(import.meta.url, {
@@ -71,21 +73,22 @@ test("pickers keep the same language order across beta settings and saved subset
     });
     const { TEXT_LANGS, TRANSLATION_LANGS } = await jiti.import("../types/langs.ts");
     const { rankedLanguages } = await jiti.import("../app/(protected)/browse/readingLanguage.ts");
-    assert.deepEqual(TRANSLATION_LANGS, base);
-    assert.deepEqual(TEXT_LANGS, [...base, ...extras.filter((_, i) => mask & (1 << i))]);
+    const active = [...base, ...extras.filter(code => mask & bit[code])];
+    assert.deepEqual(TRANSLATION_LANGS, active);
+    assert.deepEqual(TEXT_LANGS, active);
     assert.deepEqual(rankedLanguages(["ar", "fr", "ko", "es", "ja"]), ["es", "fr", "ja", "ko", "ar"]);
     const { enabledLanguages } = await jiti.import("../types/languageOrder.ts");
     const { importLanguageCode, importLanguages, readerTargetLanguage } = await jiti.import("./langs.ts");
     const { contentCode } = await jiti.import("../types/langs.ts");
-    for (const feature of ["pdf", "catalog"]) assert.deepEqual(enabledLanguages(feature), base);
+    assert.deepEqual(enabledLanguages("pdf"), base);
+    assert.deepEqual(enabledLanguages("catalog"), TRANSLATION_LANGS);
     assert.deepEqual(enabledLanguages("eld"), mask & 8 ? [...base, "pt"] : base);
-    assert.deepEqual(enabledLanguages("interface"), [...base, ...(mask & 4 ? ["ar"] : []), ...(mask & 8 ? ["pt"] : [])]);
+    assert.deepEqual(enabledLanguages("interface"), [...base, ...(mask & 8 ? ["pt"] : []), ...(mask & 4 ? ["ar"] : [])]);
     const { canListen } = await jiti.import("../app/(protected)/vocabulary/feature/reviewQueue.ts");
     const { browserUiLanguage } = await jiti.import("../app/i18n/locales.ts");
     assert.equal(browserUiLanguage("pt-BR,es;q=0.5"), mask & 8 ? "pt" : "es");
     assert.equal(canListen({ tgtLang: "pt", definition: { form: "coração" } }), !!(mask & 8));
     assert.equal(canListen({ tgtLang: "ar", definition: { form: "كتاب" } }), !!(mask & 4));
-    const active = [...base, ...extras.filter((_, i) => mask & (1 << i))];
     for (const sourceKind of ["txt", "epub"]) {
       assert.deepEqual(importLanguages(sourceKind), active);
       for (const tag of ["pt-BR", "pt_PT", "por", "PT"]) {

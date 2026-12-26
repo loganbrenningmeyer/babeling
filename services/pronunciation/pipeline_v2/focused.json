@@ -1,0 +1,1090 @@
+{
+ "ar|pinocchio:217:4:17": {
+  "bind": "7272c74f5756097098a138cbdb0cbf615ded79252f02e6cc81a99ff0cca6c68b",
+  "mode": "source",
+  "text": "— أعرف حق المعرفة أنه كان يضيق بي، وأنه كان يتسلى دائمًا بافترائه عليّ؛ لكنني كريم وأسـامحه!"
+ },
+ "ar|sherlock-holmes:55:5:16": {
+  "bind": "4c7315d3ae42b30942e9a01b2eaf794cfcb34ede96cfcfe5a25f2439069b59d2",
+  "mode": "trim",
+  "text": "«إنها أول ليلة سبت منذ سبعة وعشرين عامًا لا ألعب فيها لعبة الورق»."
+ },
+ "ja|alice-in-wonderland:25:3:15": {
+  "bind": "7b5dd6925211d3313845c8aeb1ca058af1af6ef2b93683dd3d9d1cfcb1ec7b12",
+  "cut": "。",
+  "edits": [
+   [
+    57,
+    "W",
+    "だぶりゅー"
+   ],
+   [
+    60,
+    "RABBIT",
+    "らびっと"
+   ]
+  ],
+  "mode": "reading",
+  "text": "そう言いながら、アリスはこぢんまりとしたきちんとした家に行き着いた。ドアには、明るく光る真鍮の札がかかっていて、「W. RABBIT」と刻まれていた。"
+ },
+ "ja|alice-in-wonderland:76:0:0": {
+  "bind": "b9ec15dfcfd30121aa283bdb4eda3b7a893d3b8cbeebf42ca23842e04e7cc7fd",
+  "edits": [
+   [
+    1,
+    "10章",
+    "じゅっしょう"
+   ]
+  ],
+  "mode": "reading",
+  "text": "第10章　ロブスターのカドリール"
+ },
+ "ja|alice-in-wonderland:80:1:1": {
+  "bind": "44dc2dde2d23b32e8c14dbeb4fd899a870c952e14aec7b2f236ef41981d28ea0",
+  "edits": [
+   [
+    5,
+    "purpose",
+    "ぱーぱす"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「『目的（purpose）』のことじゃないの？」とアリスは言った。"
+ },
+ "ja|alice-in-wonderland:81:1:5": {
+  "bind": "5250626807beb9ee899e1fdf3c00216a063a697841f115fc693e63e6e2a8c05b",
+  "mode": "silent"
+ },
+ "ja|alice-in-wonderland:82:0:1": {
+  "bind": "f55efa0ff1481ed5502da8d2f82856c4c77289bf4829b301782df207de436d1b",
+  "mode": "silent"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:110:6:13": {
+  "bind": "94321689ca2aa753aa2603b29114ecf22a9e48b3cc0f6c75913a4d810d65b2be",
+  "edits": [
+   [
+    53,
+    "一〇二番地",
+    "ひゃくにばんち"
+   ]
+  ],
+  "mode": "reading",
+  "text": "十年前、若い鉱山技師ルイ・ラクームは、自らが続けていた研究に時間と財産を捧げようと、職を辞し、マイヨ大通り一〇二番地にある小さな邸宅を借りた。それは、あるイタリア人伯爵が最近建てさせ、装飾を施したものだった。"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:110:6:14": {
+  "bind": "9ecb3df8fe4d4d7a1316394a47febef1cf6cd640fb7fdf1691119851968c9db0",
+  "mode": "trim",
+  "text": "ローザンヌのヴァラン兄弟という二人を仲介として、彼はＨ・ジョルジュ・アンデルマットと知り合った。兄弟の一人は実験助手として彼を手伝い、もう一人は出資者を探していた。アンデルマットは、ちょうど金属取引所を創設したばかりだった。」"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:114:22:36": {
+  "bind": "2464f2f8c3042a000fd59c8faab924a9b5ef66c88e13cecbadfaf4c063756672",
+  "mode": "trim",
+  "text": "ロシアへ旅行するという話はたしかにしていましたが、あまりにも曖昧でした！」"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:146:20:40": {
+  "bind": "7b2e217bc108481d0dc73d99f44b1424e510b627e2d52d3e9bb5c09ca37e5e3b",
+  "mode": "trim",
+  "text": "そうだ、君、私はまんまとだまされたんだ！」"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:21:9:17": {
+  "bind": "020e3e26f8db6818c7b0e30759958c8fb27a64e9739e5b7f7a429720d798c5b6",
+  "edits": [
+   [
+    2,
+    "十歩",
+    "じゅっぽ"
+   ]
+  ],
+  "mode": "reading",
+  "text": "だが十歩も進まないうちに、ガニマールが私たちの行く手を遮った。"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:25:2:9": {
+  "bind": "e660b8c2df29bd59c023f74096956d5bb24d19a0c745abe2be066b8ea657a7cd",
+  "edits": [
+   [
+    19,
+    "七世",
+    "ななせい"
+   ]
+  ],
+  "mode": "reading",
+  "text": "かつてジュミエージュ修道院や、シャルル七世の美しい愛人アニェス・ソレルの館へ通じていたという、名高い地下道の話も出る。"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:32:9:21": {
+  "bind": "5b661ea3e43718f4dc1f3cc4f060303c8ca78b5b09f00583757127a0c6d1adb6",
+  "edits": [],
+  "mode": "reading",
+  "text": "建物の配置を把握すると、彼は脅かされている部屋へ通じる出入口をすべて念入りに閉め、バリケードを築いた。"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:41:2:8": {
+  "bind": "c83b7c00fdabb486683601f08a7e8b62884b22df69302d733f0dfe5ee49418b6",
+  "edits": [],
+  "mode": "reading",
+  "text": "――では、男爵カオルンの城のように、厳重に閉ざされ、バリケードが築かれた城を想定しましょう。"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:49:5:19": {
+  "bind": "1dab2f2074d639de0c2b0d6e049f917ff04d855e6f47d03b0299b8eea0fefc4a",
+  "edits": [
+   [
+    5,
+    "H",
+    "えいち"
+   ],
+   [
+    7,
+    "P",
+    "ぴー"
+   ],
+   [
+    22,
+    "H",
+    "えいち"
+   ],
+   [
+    24,
+    "P",
+    "ぴー"
+   ],
+   [
+    26,
+    "horse",
+    "ほーす"
+   ],
+   [
+    32,
+    "power",
+    "ぱわー"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「ここでのH-Pは、自動車を意味するはずだ。H-P、horse power。スポーツ用語では、エンジンの出力をこう呼ぶんじゃなかったか？"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:81:9:28": {
+  "bind": "8cb23bfb86e8458510b72789bd897ee539f8ed3a7e2f3c549b2a4094b83ae102",
+  "mode": "trim",
+  "text": "「絶対に無理です。」"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:94:17:38": {
+  "bind": "027a7a01072c9cf09fa25685fa552e348cf36b8e2d17f1e6de8acbf4a2045ce4",
+  "mode": "source",
+  "text": "「ここだ、ここ、この棚板の上だ。他の場所じゃない。」"
+ },
+ "ja|arsene-lupin-gentleman-cambrioleur:9:3:11": {
+  "bind": "f92f42a9e9224fa5ae399c4fffd24d9bf43cb09cf6279d1d4c1dd01f4258a81d",
+  "edits": [
+   [
+    11,
+    "貴船",
+    "きせん"
+   ],
+   [
+    17,
+    "一等",
+    "いっとう"
+   ],
+   [
+    36,
+    "R",
+    "あーる"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「アルセーヌ・ルパンが貴船に乗船。一等船室、金髪、右前腕に傷。単独旅行。R……という名を名乗る」"
+ },
+ "ja|cuentos-de-la-selva:18:0:2": {
+  "bind": "c480217324eae69b0ea3a55d2de7f2a6af1f1faa2f813e39859e384e96b120a3",
+  "edits": [],
+  "mode": "reading",
+  "text": "怒り狂い、痛みに正気を失ったその獣は、吠え、水の中で跳ね、前脚を振り回して水しぶきの雲を巻き上げた。"
+ },
+ "ja|cuentos-de-la-selva:54:0:2": {
+  "bind": "26517218540c4a9d8895a20e3b0824c6c43391363e78e2cbf98656e5ba63ee2e",
+  "edits": [
+   [
+    0,
+    "二発目",
+    "にはつめ"
+   ],
+   [
+    4,
+    "一発目",
+    "いっぱつめ"
+   ],
+   [
+    15,
+    "堤",
+    "つつみ"
+   ]
+  ],
+  "mode": "reading",
+  "text": "二発目は一発目のそばで炸裂し、堤の別の一部分が空中に吹き飛んだ。"
+ },
+ "ja|cuentos-de-la-selva:58:0:1": {
+  "bind": "a71a5133dd2051337cb1b8c14b065a8019485a3ae15e3737b4300751fd7e3924",
+  "edits": [
+   [
+    8,
+    "二発目",
+    "にはつめ"
+   ],
+   [
+    32,
+    "堤",
+    "つつみ"
+   ],
+   [
+    36,
+    "一片",
+    "いっぺん"
+   ]
+  ],
+  "mode": "reading",
+  "text": "その瞬間、戦艦が二発目の砲弾を撃ち放った。砲弾は杭の間で炸裂し、堤の別の一片を粉々に吹き飛ばそうとしていた。"
+ },
+ "ja|cuentos-de-la-selva:60:5:8": {
+  "bind": "e107b78d26f9aa9870030c0fa18c1846bce948c4a4553e8f6057f29b3d83a865",
+  "edits": [
+   [
+    0,
+    "II",
+    "に"
+   ]
+  ],
+  "mode": "reading",
+  "text": "II 川をよく見て、飲みに下りる前にじっとしていること。カイマンがいないか確かめるため。"
+ },
+ "ja|die-verwandlung:46:0:4": {
+  "bind": "23e501d48bb2daf433f42ebf343ab57bb78d8de963fc1fca4dff9851f0fbb7ca",
+  "edits": [
+   [
+    13,
+    "第一声",
+    "だいいっせい"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「何があったんだ？」父親の第一声だった。グレーテの様子を見て、すべてを察したのだろう。"
+ },
+ "ja|die-verwandlung:7:0:0": {
+  "bind": "b86b7005b03fd8f9c21432063a3dc8d816d755d42d6fa82b93d2c02c03c58e92",
+  "mode": "split",
+  "v": "すこしからだ",
+  "w": "少し体"
+ },
+ "ja|jekyll-and-hyde:68:0:6": {
+  "bind": "0b371a534b117a17ec6750b08678e0ee2b72bedab01336d1efa0d1f6d9850dbd",
+  "mode": "split",
+  "v": "すうひゃく",
+  "w": "数百"
+ },
+ "ja|jekyll-and-hyde:76:0:1": {
+  "bind": "2665f096e2a13e4201a8a90752af27446605bf9685e5e28ccf50ad593e0d4fb4",
+  "mode": "split",
+  "v": "あるしゅ",
+  "w": "ある種"
+ },
+ "ja|jekyll-and-hyde:86:0:4": {
+  "bind": "c1e5e83de5a22ab9a3655a839246e9f664aff9453c763fbcedaeb0d592922671",
+  "mode": "split",
+  "v": "しらぬま",
+  "w": "知らぬ間"
+ },
+ "ja|jekyll-and-hyde:8:0:7": {
+  "bind": "f0fe6fe4d33536b69dc9547c9bbb459d0b3f4d37a31cbf17ea1d32258e03a14f",
+  "mode": "source",
+  "text": "小切手は本物だった。」"
+ },
+ "ja|la-cigarra-y-la-hormiga:1:0:0": {
+  "bind": "174e8b3a5f4aa7a8ea45f54d895f057c36149c59f9e4075020399199e79df53a",
+  "edits": [
+   [
+    3,
+    "II",
+    "に"
+   ]
+  ],
+  "mode": "reading",
+  "text": "寓話 II"
+ },
+ "ja|la-zorra-y-las-uvas:2:0:5": {
+  "bind": "fa3e2bd9149b85d61e04e864a90ce5802564ebc6604b98d646a45471525acc86",
+  "mode": "silent"
+ },
+ "ja|lazarillo:72:0:0": {
+  "bind": "37b198a9dccc54dbec68f6df31c6f950acb7143be88fe37947a736ea4fb4575a",
+  "edits": [
+   [
+    46,
+    "免償",
+    "めんしょう"
+   ]
+  ],
+  "mode": "reading",
+  "text": "皆がすっかり受け取り終えると、主人は説教壇から、自分の書記と町の書記に、立ち上がって、聖なる免償と聖なる教書の赦しにあずかる者が誰なのかを知るため、また自分を遣わした人にきちんと報告できるよう、名を書き留めるよう言った。"
+ },
+ "ja|pinocchio:223:6:18": {
+  "bind": "55375f4977042699e2f128a7ae50234743ea33705ced8451e8b566e4dac19cb8",
+  "cut": "おかないぞ！",
+  "mode": "source",
+  "text": "ああ……！ でも、もしルチニョーロに会ったら、ただじゃおかないぞ！ 言いたいことを山ほど言ってやる。」"
+ },
+ "ja|pinocchio:263:9:13": {
+  "bind": "63d6df23f80c880b6f9c61c0aadca31dff99f82e11814981f449d17086babadf",
+  "mode": "trim",
+  "text": "とにかく、もし天がわしたちの死を定めているのなら、せめて抱き合ったまま死ねるという、大きな慰めがあるじゃありませんか。」"
+ },
+ "ja|pinocchio:274:11:20": {
+  "bind": "026a36b433acf393443b4ceb842f1c9ea79b89e475ef0a8edb591b5130235127",
+  "mode": "trim",
+  "text": "まずはその一ソルドを払ってもらおう。」"
+ },
+ "ja|pinocchio:33:2:10": {
+  "bind": "7359bcb3f5d96aa0bb83aa8ae25faa6d038ef4a01fbf65231262fafd3e616f23",
+  "mode": "trim",
+  "text": "それですぐ家に帰って、まだひどくお腹がすいていたから、乾かそうと思って火鉢に足をのせたんだ。そこへお父さんが帰ってきて、ぼくの足は焼けてしまっていた。それなのに、お腹は今もすいているし、足はもうないんだ！」"
+ },
+ "ja|pinocchio:97:4:17": {
+  "bind": "aa3712346edf0f5efc083d6879e3f1d6360ebdfef98f98f60ac0c2b7692cc2c0",
+  "mode": "trim",
+  "text": "それでぼくは夜道を歩きはじめた。ありえないほど真っ暗だったよ。すると道で、炭入れ袋に入った二人の殺し屋に出会ったんだ。二人はぼくにこう言った。」"
+ },
+ "ja|sherlock-holmes:111:0:4": {
+  "bind": "14058298165594d7c1db9f02ea00b68ae7558931a4eee455f12d1845ba6138e4",
+  "edits": [
+   [
+    4,
+    "七",
+    "なな"
+   ],
+   [
+    6,
+    "八か所",
+    "はっかしょ"
+   ]
+  ],
+  "mode": "reading",
+  "text": "それらを七、八か所から念入りに測り終えると、ホームズは中庭へ案内するよう求めた。私たちは皆、そこからボスコム池へ続く曲がりくねった小道をたどった。"
+ },
+ "ja|sherlock-holmes:117:14:34": {
+  "bind": "4b221b42b8a7c1cbff31e924dc09905a46776c35d66afc7950e3ad5d49ec06ae",
+  "mode": "source",
+  "text": "些細なことの観察に基づいているのです。」"
+ },
+ "ja|sherlock-holmes:117:5:16": {
+  "bind": "883d77ea4f5f3c7b6de4e1b4b68dbdbc8c51e21c873c008fe7228ef2207415db",
+  "edits": [
+   [
+    1,
+    "BALLARAT",
+    "ばららっと"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「BALLARATです。」"
+ },
+ "ja|sherlock-holmes:125:1:1": {
+  "bind": "1c583bc19eb377da9a43231e0d585483ca3bf10fb2b23e9895753818d53a94dc",
+  "edits": [
+   [
+    0,
+    "一八八二年",
+    "せんはっぴゃくはちじゅうにねん"
+   ],
+   [
+    7,
+    "九〇年",
+    "きゅうじゅうねん"
+   ],
+   [
+    13,
+    "シャーロック・ホームズ",
+    "しゃーろっくほーむず"
+   ]
+  ],
+  "mode": "reading",
+  "text": "一八八二年から九〇年までのシャーロック・ホームズ事件に関する私の記録や覚え書きを見返してみると、奇妙で興味深い特徴を備えた事件があまりにも多く、どれを選び、どれを除くべきか決めるのは容易ではない。"
+ },
+ "ja|sherlock-holmes:128:9:16": {
+  "bind": "033de84aaee5828d9603cc9b6cf5d2e0925625ad791305fe75ba0279220f0159",
+  "edits": [],
+  "mode": "reading",
+  "text": "タンカーヴィル・クラブのスキャンダルの折、あなたがプレンダーガスト少佐を救ったと、本人から聞きました。」"
+ },
+ "ja|sherlock-holmes:135:4:17": {
+  "bind": "f25a7e5f9adc9ec1a31d2e854665b0fb7bc7940ba310021066ced5317d88ec6e",
+  "mode": "reading",
+  "text": "だが、その上には何と書いてあるんだ？』」",
+  "edits": [
+   [
+    8,
+    "何",
+    "なん"
+   ]
+  ]
+ },
+ "ja|sherlock-holmes:136:10:19": {
+  "bind": "061716a6f8c0cb0d749b064009d211783ab23670241b9a3dd3d22a2739c7f13e",
+  "mode": "source",
+  "text": "それでも私は、胸騒ぎを抱えたまま過ごした。」"
+ },
+ "ja|sherlock-holmes:139:10:27": {
+  "bind": "7c277afc59a8d5dcd51efcb7b680b457a320e7fec30cfed3fd2b4329d1db1bb8",
+  "mode": "trim",
+  "text": "すべて順調。」"
+ },
+ "ja|sherlock-holmes:141:0:4": {
+  "bind": "92925854da1b605691ee0f8ecad53bccce3c3e6befe4d89a639045727fb6406a",
+  "edits": [
+   [
+    48,
+    "一片",
+    "いっぺん"
+   ]
+  ],
+  "mode": "reading",
+  "text": "この奇妙で荒々しい話は、狂乱する自然の猛威のただ中から私たちのもとへ吹き寄せられ、嵐の中の海藻の一片のように舞い込んできたかと思うと、今また、そこへ吸い戻されていったようだった。"
+ },
+ "ja|sherlock-holmes:150:0:2": {
+  "bind": "58ab201ec544a192c09f5d9de048765f3f65e2514fc1c7484a1a119a08edb5bd",
+  "edits": [
+   [
+    10,
+    "S",
+    "えす"
+   ],
+   [
+    12,
+    "H",
+    "えいち"
+   ],
+   [
+    14,
+    "for",
+    "ふぉー"
+   ],
+   [
+    18,
+    "J",
+    "じぇい"
+   ],
+   [
+    20,
+    "O",
+    "おー"
+   ],
+   [
+    37,
+    "ジョージア州",
+    "じょーじあしゅう"
+   ]
+  ],
+  "mode": "reading",
+  "text": "封筒のふたの内側に「S・H・for J・O」と書いた。それから封をして、「ジョージア州サバンナ、帆船ローン・スター号、ジェームズ・カルフーン船長殿」と宛名を書いた。"
+ },
+ "ja|sherlock-holmes:208:5:29": {
+  "bind": "eddb5e30e6ab6b1466f741f2598ebd591c0782e39bbfdaeeccd1dcc81626feab",
+  "mode": "trim",
+  "text": "そうすれば、彼への告発は崩れるでしょう。」"
+ },
+ "ja|sherlock-holmes:218:0:5": {
+  "bind": "f5e8c4c82cd4c95daa1784af806784acc1f256a945f64854879221a6e02fd9f0",
+  "edits": [
+   [
+    14,
+    "後",
+    "ご"
+   ]
+  ],
+  "mode": "source",
+  "text": "実際には長い服役を経て、その後、陰気で失意に沈んだ男となってイングランドへ戻りました。」"
+ },
+ "ja|sherlock-holmes:230:0:2": {
+  "bind": "faaeba2a794b9c20bc2983bff688c9285994cbe5a71b0d017e0e0d7db5c7149a",
+  "edits": [
+   [
+    11,
+    "1,100",
+    "せんひゃく"
+   ],
+   [
+    50,
+    "750",
+    "ななひゃくごじゅう"
+   ]
+  ],
+  "mode": "reading",
+  "text": "妻の死去当時、総収入は1,100ポンドにわずかに届かないほどでしたが、農産物価格の下落により、今では750ポンドを超えません。"
+ },
+ "ja|sherlock-holmes:268:2:17": {
+  "bind": "1d4bd6d0a50dbda717ce0181f4afcf675139778c8ea257f22871629e7a71edca",
+  "edits": [
+   [
+    8,
+    "三",
+    "さん"
+   ],
+   [
+    10,
+    "四十センチ",
+    "よんじゅっせんち"
+   ]
+  ],
+  "mode": "reading",
+  "text": "天井は頭上わずか三、四十センチのところまで迫っていた。手を上げると、その硬くざらついた表面に触れられた。"
+ },
+ "ja|sherlock-holmes:272:4:23": {
+  "bind": "4669bfff29ec7895fee88e8385efa8b30b9c1aa6e59ffbe47612ea2a13cee739",
+  "mode": "trim",
+  "text": "「それであの娘の言ったことの意味がわかりました。」"
+ },
+ "ja|sherlock-holmes:281:2:19": {
+  "bind": "d8b5e90bdafb1ff6e4cfd8d6b1b1e9f2f3dea648d81502c8cda2d29624c01ac5",
+  "mode": "trim",
+  "text": "では、君が新聞から抜き出した記事の結果を聞かせてくれ。」"
+ },
+ "ja|sherlock-holmes:321:3:11": {
+  "bind": "124def819e06301711707b5ef38bec0a6192fde10f28fb1015df4d4e30e72ccd",
+  "mode": "trim",
+  "text": "ベリルのありかを教えて、できる範囲で償いさえすれば、すべて水に流して忘れることにしよう。』」"
+ },
+ "ja|sherlock-holmes:323:11:23": {
+  "bind": "078de9eb24fed708fc1c80cc725a128edfdb2fbdde18e0ac3a9d54a1ab8c6f4f",
+  "mode": "trim",
+  "text": "庭全体は、すでに隅々まで念入りに調べられました。」"
+ },
+ "ja|sherlock-holmes:336:0:5": {
+  "bind": "a1f3b730a2d9605968be137cf1c8e04f4281c751180808f78db9af45f3e580d0",
+  "mode": "trim",
+  "text": "彼は、彼女がそっと窓を開け、薄暗がりにいる誰かに宝冠を手渡し、また窓を閉めると急いで自分の部屋へ戻り、カーテンの陰に隠れて立っていた彼のすぐそばを通り過ぎるのを見ました。」"
+ },
+ "ja|sherlock-holmes:358:6:16": {
+  "bind": "4da05dd8f5221d867426d6eb982987edf044cf909b024b7fd676ae43741d9221",
+  "edits": [
+   [
+    8,
+    "三方",
+    "さんぽう"
+   ],
+   [
+    56,
+    "百",
+    "ひゃく"
+   ]
+  ],
+  "mode": "reading",
+  "text": "敷地の周りには、三方に森があり、残る一方にはサウサンプトン街道へ向かって下る野原があります。その道は正面玄関から百ヤードほどのところを曲がって通っています。"
+ },
+ "ja|sherlock-holmes:364:6:22": {
+  "bind": "890e54f38a8e08d32b084039fbf9876af0d789e5bcd275fbddff8ff2dc625b3b",
+  "mode": "trim",
+  "text": "どうか振り返って、あのように手を振って追い払ってください』」"
+ },
+ "ja|sherlock-holmes:365:5:15": {
+  "bind": "b301dcb1840001c0e9ef0bd3083cbf9c4b760063d84e243af4850408e3405cbc",
+  "mode": "trim",
+  "text": "お願いだから、どんな理由があっても夜に敷居をまたいではいけない。命が惜しければね』」"
+ },
+ "ja|sherlock-holmes:38:3:10": {
+  "bind": "d9f350c17144e9c84c8c6412193df06fd470d6afa09ea5acb6e3962bbe396116",
+  "edits": [
+   [
+    1,
+    "一八九〇年四月二十七日付",
+    "せんはっぴゃくきゅうじゅうねんしがつにじゅうしちにちづけ"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「一八九〇年四月二十七日付の『モーニング・クロニクル』です。"
+ },
+ "ja|sherlock-holmes:39:7:21": {
+  "bind": "9b1f8df0c3c9814efd0cb31b183bf5623a3e3f237ba17228875bc6883ff64eea",
+  "mode": "trim",
+  "text": "と私は尋ねました。」"
+ },
+ "ja|sherlock-holmes:41:2:9": {
+  "bind": "af89fc39edd612f009481933759b59aa39173420d316c482c07477475886df00",
+  "mode": "trim",
+  "text": "さて、ウィルスンさん、応募する気があるなら、行けばすぐ採用されるでしょう。とはいえ、数百ポンドのためにわざわざ手間をかけるほどのことでもないかもしれません』」"
+ },
+ "ja|sherlock-holmes:43:0:1": {
+  "bind": "7c15ff47b8ef85fa56dce202ec99b7431ab41bd6141bd0a7c9fb1bb2ec7fe31a",
+  "edits": [
+   [
+    15,
+    "二言三言",
+    "ふたことみこと"
+   ]
+  ],
+  "mode": "reading",
+  "text": "候補者が前に出てくるたび、男は二言三言話しかけ、いつもその者を失格にできるような欠点を見つけ出した。"
+ },
+ "ja|sherlock-holmes:46:6:20": {
+  "bind": "981663d277ec8653c837d259af8cded0f02dbc04bc3731546e030f44696d0b20",
+  "edits": [
+   [
+    0,
+    "一八九〇年",
+    "せんはっぴゃくきゅうじゅうねん"
+   ]
+  ],
+  "mode": "reading",
+  "text": "一八九〇年十月九日。」"
+ },
+ "ja|sherlock-holmes:50:0:1": {
+  "bind": "066e9742f50950ea6091af26120b02e1e3739c830fe0e1b430a3a0e91f3b05c2",
+  "edits": [
+   [
+    9,
+    "三服",
+    "さんぷく"
+   ],
+   [
+    17,
+    "五十分間",
+    "ごじゅっぷんかん"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「これは実にパイプ三服分の難問だ。五十分間、どうか話しかけないでくれ。」"
+ },
+ "ja|sherlock-holmes:51:3:10": {
+  "bind": "80c0c29b61b63a6963717de5f62dd244bc56aca99ebceb16ed40ae5d5965796d",
+  "edits": [
+   [
+    14,
+    "四番目",
+    "よんばんめ"
+   ],
+   [
+    35,
+    "三番目",
+    "さんばんめ"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「私の見立てでは、ロンドンで四番目に頭が切れる男だ。大胆さにかけては、三番目に入ると言ってもいいかもしれない。"
+ },
+ "ja|sherlock-holmes:8:5:14": {
+  "bind": "5c395e7bc170a4f4c3462f0b57646012ecb5e8a7a473cebccdcda43db8c45dfa",
+  "edits": [
+   [
+    21,
+    "E",
+    "いー"
+   ],
+   [
+    28,
+    "g",
+    "じー"
+   ],
+   [
+    35,
+    "P",
+    "ぴー"
+   ],
+   [
+    45,
+    "t",
+    "てぃー"
+   ],
+   [
+    54,
+    "G",
+    "じー"
+   ]
+  ],
+  "mode": "reading",
+  "text": "そうすると、紙の地に織り込まれた、大きな「E」と小さな「g」、それに「P」、そして小さな「t」を伴う大きな「G」が見えた。"
+ },
+ "ja|sherlock-holmes:8:8:18": {
+  "bind": "0beff2a0e9c6584f0815da7385376debd2a3853b6bf334c7206f91054914fbcd",
+  "edits": [
+   [
+    4,
+    "t",
+    "てぃー"
+   ],
+   [
+    10,
+    "G",
+    "じー"
+   ],
+   [
+    14,
+    "Gesellschaft",
+    "げぜるしゃふと"
+   ]
+  ],
+  "mode": "reading",
+  "text": "小さな『t』を伴う『G』は『Gesellschaft』を表す。これはドイツ語で『会社』という意味だ。"
+ },
+ "ja|sherlock-holmes:8:8:19": {
+  "bind": "b3149fdb055fa7ee823d4c401525bb9f23758d1838e90e44c68218235bdf7e84",
+  "edits": [
+   [
+    4,
+    "Co.",
+    "しーおー"
+   ],
+   [
+    28,
+    "P",
+    "ぴー"
+   ],
+   [
+    32,
+    "Papier",
+    "ぱぴーあ"
+   ]
+  ],
+  "mode": "reading",
+  "text": "我々の『Co.』のような、よく使われる略記だ。もちろん『P』は『Papier』を表す。"
+ },
+ "ja|sherlock-holmes:8:8:20": {
+  "bind": "5976be3cb6c3e2ffea10abe5ba16ebefb2a6f80d3bf6fa4dc60b78cf1a267258",
+  "edits": [
+   [
+    4,
+    "Eg",
+    "いーじー"
+   ]
+  ],
+  "mode": "reading",
+  "text": "では、『Eg』だ。"
+ },
+ "ja|sherlock-holmes:91:7:17": {
+  "bind": "65f35e7fab64400f61abd44645221ca8404c6861718858e60092d1778c40aaac",
+  "mode": "trim",
+  "text": "私が理解できたかぎりの状況を、手短に説明しましょう。」"
+ },
+ "ja|siddhartha:59:14:26": {
+  "bind": "fc1598b625372c1954718f7047e4bab727f387b9a5473b84cc45330d87ece032",
+  "mode": "trim",
+  "text": "戦士は力を、商人は商品を、教師は教えを、農夫は米を、漁師は魚を与えます。」"
+ },
+ "ja|siddhartha:96:0:3": {
+  "bind": "2d1e120462a61b90605830ee708e554b163b454b3e077ad926d3ef66795c3934",
+  "mode": "split",
+  "v": "かねをかせぎ",
+  "w": "金を稼ぎ"
+ },
+ "ja|the-great-gatsby:115:0:0": {
+  "bind": "0253c1cfc39a7e67020c7407a333dbf533fd0236d10e0884642fd28bf08e8eca",
+  "edits": [
+   [
+    4,
+    "20セント",
+    "にじゅっせんと"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「１ドル20セント」"
+ },
+ "ja|the-great-gatsby:146:18:32": {
+  "bind": "5fde6ffd68c12ae61b0917cc66a2e1e5c7cd805facc55b35cd1a64049ee49cd0",
+  "mode": "trim",
+  "text": "彼女はそいつに話しかけようと走り出たのに、そいつは止まろうとしなかった。」"
+ },
+ "ja|the-great-gatsby:155:1:2": {
+  "bind": "3d445bb9218928e8e381ee4a4b5205304e349e28146fdd494903628a11da284e",
+  "mode": "split",
+  "v": "まのわるい",
+  "w": "間の悪い"
+ },
+ "ja|the-great-gatsby:20:15:35": {
+  "bind": "df97b6b622e0f235ae9f3d0b9c9e37ea3f8dde99c7227eac418e35dce52513b2",
+  "mode": "trim",
+  "text": "僕は貧しすぎる。」"
+ },
+ "ja|the-great-gatsby:47:2:4": {
+  "bind": "b56a13c732f3cc5d6511773805b108f09182f4ba7b0f03da6b50b72bbb0b1095",
+  "edits": [
+   [
+    1,
+    "28",
+    "にじゅうはち"
+   ]
+  ],
+  "mode": "reading",
+  "text": "第28歩兵連隊にいました。」"
+ },
+ "ja|the-great-gatsby:47:4:8": {
+  "bind": "3c6147d620c0bca1cbefd40635a802dbf26066fc6fc9ff609ce73f2b61c8672a",
+  "mode": "split",
+  "v": "すいじょうひこうき",
+  "w": "水上飛行機"
+ },
+ "ja|the-great-gatsby:56:0:2": {
+  "bind": "c0ee7b017d3080868fb7dec66f75f203dc947661181cb6faac35dd75c170fd34",
+  "edits": [
+   [
+    50,
+    "33丁目",
+    "さんじゅうさんちょうめ"
+   ],
+   [
+    68,
+    "行っ",
+    "いっ"
+   ]
+  ],
+  "mode": "reading",
+  "text": "そのあと、夜が穏やかなら、マディソン・アベニューを、古いマレーヒル・ホテルの前を通ってぶらぶら歩き、33丁目を越えてペンシルベニア駅まで行った。"
+ },
+ "ja|the-great-gatsby:71:15:23": {
+  "bind": "84c0accab423b9b34d896e1752f21cb89059fe5745ac13f1fa51d1cfb4da9192",
+  "mode": "source",
+  "text": "（その日の午後、プラザ・ホテルのティーガーデンで、まっすぐな椅子に背筋をぴんと伸ばして座りながら、ジョーダン・ベイカーはそう語った）」"
+ },
+ "ja|the-great-gatsby:7:1:4": {
+  "bind": "8eca51d01753a8151c91f3c5999f2aa00c67a64b865f45b74e65c26df0628453",
+  "mode": "split",
+  "v": "かねのつかいかた",
+  "w": "金の使い方"
+ },
+ "ja|the-great-gatsby:94:1:5": {
+  "bind": "baafe97d84536173743678c4bdd51b3031c54e67fb0e7a907abe05b678978759",
+  "edits": [
+   [
+    64,
+    "一九〇二年",
+    "せんきゅうひゃくにねん"
+   ]
+  ],
+  "mode": "reading",
+  "text": "新聞記者のエラ・ケイが彼の弱みに付け込み、マントノン夫人よろしく振る舞ってヨットで彼を海へ連れ出すに至った、いかがわしい経緯は、一九〇二年の大げさな新聞記事の間では誰もが知るところだった。"
+ },
+ "ja|the-happy-prince:4:2:16": {
+  "bind": "fdabbea3117f33a164790f9c034c6f9bc43ae410ee0ee02acdd9c2cd829cef16",
+  "edits": [
+   [
+    3,
+    "亜麻布",
+    "あまぬの"
+   ]
+  ],
+  "mode": "reading",
+  "text": "黄色い亜麻布に包まれ、香料で防腐処理されている。"
+ },
+ "ja|the-yellow-wallpaper:2:10:16": {
+  "bind": "ff20a77765bfa7fd1f932bbfc43c8ca9cd88982c4ca4d769dcdf3c249c60a652",
+  "mode": "split",
+  "v": "むかしふう",
+  "w": "昔風"
+ },
+ "ja|tour-du-monde:145:2:4": {
+  "bind": "6224d423cefabf278f0da2bb28df0e27c5d1bf3bdfe87f249ca7dd6d85f1025c",
+  "edits": [
+   [
+    0,
+    "二十トン",
+    "にじゅっとん"
+   ],
+   [
+    7,
+    "八百",
+    "はっぴゃく"
+   ]
+  ],
+  "mode": "reading",
+  "text": "二十トンの船で八百マイルを航海するとは、冒険そのものだった。しかも、それが一年のこの時期となればなおさらである。"
+ },
+ "ja|tour-du-monde:163:1:2": {
+  "bind": "63200e9d8b9dddebe1a9b80eff122edc7b4504e85c49b70bb4824e513cc48481",
+  "mode": "split",
+  "v": "しかめづら",
+  "w": "しかめ面"
+ },
+ "ja|tour-du-monde:198:5:9": {
+  "bind": "3bba9f542be8a6cccc122c5d140fda864ba3bd95aa7f49f33ac678820a1c4cf1",
+  "edits": [
+   [
+    51,
+    "48号",
+    "よんじゅうはちごう"
+   ],
+   [
+    79,
+    "117号",
+    "ひゃくじゅうななごう"
+   ]
+  ],
+  "mode": "reading",
+  "text": "パスパルトゥーが近寄ってその案内の一つを読むと、モルモン教の宣教師であるウィリアム・ヒッチ名誉長老が、48号列車に乗り合わせた機会を利用し、十一時から正午まで117号車でモルモン教について講演するとあった。「末日聖徒」の宗教の神秘について学びたい紳士諸君は、ぜひ聴きに来てほしいとのことだった。"
+ },
+ "ja|tour-du-monde:203:0:2": {
+  "bind": "65431f989412c80ce490cdff65633c91f799f96851dc09bf41f098a2f25b6740",
+  "edits": [
+   [
+    5,
+    "一・一七〇",
+    "いってんいちななぜろ"
+   ],
+   [
+    19,
+    "一・〇〇〇",
+    "いってんぜろぜろぜろ"
+   ]
+  ],
+  "mode": "reading",
+  "text": "その比重は一・一七〇で、蒸留水の比重は一・〇〇〇である。"
+ },
+ "ja|tour-du-monde:207:0:0": {
+  "bind": "c49afb22c069ee56115d55579e1900ef9d5aa349c0397f51f4919d4533a6cd3c",
+  "edits": [
+   [
+    1,
+    "28章",
+    "にじゅうはっしょう"
+   ]
+  ],
+  "mode": "reading",
+  "text": "第28章"
+ },
+ "ja|tour-du-monde:249:4:7": {
+  "bind": "7c9d825c9d9bde035fd8f37005aa9e30d9e793e38f8428d1b0fba3c38fced688",
+  "edits": [
+   [
+    3,
+    "何束",
+    "なんたば"
+   ],
+   [
+    30,
+    "七千",
+    "ななせん"
+   ],
+   [
+    36,
+    "一七万五千",
+    "じゅうななまんごせん"
+   ]
+  ],
+  "mode": "reading",
+  "text": "さらに何束かを海へ投げ捨てていなかったとしても、紙幣袋からは七千ポンド（一七万五千フラン）以上がなくなっていることになる！"
+ },
+ "ja|tour-du-monde:42:11:14": {
+  "bind": "2fefad1a5b260582d7c09ad87d5ccdec3473433f9fe504f80164b826fdd7e0ce",
+  "edits": [
+   [
+    7,
+    "monsieur",
+    "むっしゅ"
+   ]
+  ],
+  "mode": "reading",
+  "text": "「なるほど、 monsieur。"
+ },
+ "ja|tour-du-monde:51:14:28": {
+  "bind": "281336bda7e9c31d8df101f6337bebb3db76f6d6ff092c124d5308463707826e",
+  "mode": "trim",
+  "text": "こうした曲芸まがいの旅もボンベイで終わるのです。疑う余地はありません。」"
+ },
+ "ko|arsene-lupin-gentleman-cambrioleur:2:5:5": {
+  "bind": "c3f82932d7c35b68f4ace67190dbd512db19bc6b165d24ca23d5e80c51160a24",
+  "mode": "sentence"
+ },
+ "ko|sherlock-holmes:135:4:17": {
+  "bind": "42bfbc1765690e8554eb7d634644748567843c029dc45984d3af9757bb337531",
+  "mode": "source",
+  "text": "그런데 그 위에는 뭐라고 적혀 있지?’”"
+ },
+ "ko|sherlock-holmes:187:5:12": {
+  "bind": "ec9ef054efcb50364d489098ce89c5bc4e40b95ff78785b219c61d7a4d748ae6",
+  "mode": "trim",
+  "text": "“그 사람 모자군요.”"
+ },
+ "ko|sherlock-holmes:196:5:19": {
+  "bind": "e411afc33dc9139e2adb9b55821e67dc541256b88e251b09dbc600d3bf7ac394",
+  "mode": "trim",
+  "text": "“어느 신문에 말씀이십니까?”"
+ },
+ "ko|sherlock-holmes:233:7:18": {
+  "bind": "ab16b10c12f36e055b46ef9754cad3087de4c195842554cec99f03ea871024f8",
+  "mode": "trim",
+  "text": "자, 방에 들어가 덧문을 빗장으로 걸어 주시겠습니까?”"
+ },
+ "ko|sherlock-holmes:257:5:13": {
+  "bind": "ddaf50e3db7ad3f64ffe6677bfcf691d0693db0e8944c343aac2fb92f14a8a8f",
+  "mode": "trim",
+  "text": "“‘그렇다고 들었습니다.’”"
+ },
+ "ko|sherlock-holmes:279:12:22": {
+  "bind": "82cb40e8cfc857ab9f60177561efae11bcb072ac8f9830c9545e5113b27ce34f",
+  "mode": "trim",
+  "text": "편지에는 이렇게 적혀 있네:”"
+ },
+ "ko|sherlock-holmes:349:6:19": {
+  "bind": "3094f0ec9d3e6c60800c187901a10511b8345b2ffb6028469f31cc8bc256fa48",
+  "mode": "trim",
+  "text": "무슨 일을 하게 될지 알고 싶습니다.’”"
+ },
+ "ko|sherlock-holmes:40:8:15": {
+  "bind": "0e410d80babd24a78508c4e2bf37b320f76f630c4c32e947ca1084c90d584fe0",
+  "mode": "source",
+  "text": "“‘자세히 말해 보세요.’ 내가 말했지요.”"
+ },
+ "ko|sherlock-holmes:44:15:25": {
+  "bind": "10906eabc9843805be46bf10c51f46f3c2be446b28559a2f6944a837a25d5bbd",
+  "mode": "trim",
+  "text": "“‘명목뿐이라니, 무슨 뜻입니까?’”"
+ },
+ "ko|sherlock-holmes:91:7:17": {
+  "bind": "e3576da2383e054f34be3c8f36807f6343b4003d5a1895044cf25c304e841c5a",
+  "mode": "trim",
+  "text": "내가 파악한 한도에서, 현재 상황을 아주 간단히 설명해 주겠네.”"
+ },
+ "pt|cuentos-de-la-selva:16:3:4": {
+  "bind": "d6786ede483c58fee849ae1eef882c9df227e349f6bce039e2f11d2492b64ff7",
+  "cut": null,
+  "mode": "ellipsis"
+ },
+ "pt|cuentos-de-la-selva:17:3:8": {
+  "bind": "8fc69b04bf016c98ab781b8f18c4cda7f1e26e41b0f4dd8a3cea9291537421c1",
+  "cut": "...",
+  "mode": "ellipsis"
+ },
+ "pt|cuentos-de-la-selva:18:2:14": {
+  "bind": "ef8945bd5e58035426762ae29cdb86714fcf263d4009d0136cb9c1f1e972a003",
+  "cut": "...",
+  "mode": "ellipsis"
+ },
+ "pt|pinocchio:117:5:8": {
+  "bind": "c7ada9a39710ca40ab58dcc27c02e4d257e5bd150672d8f7e74fa11512034c68",
+  "cut": null,
+  "mode": "ellipsis"
+ },
+ "pt|pinocchio:154:4:6": {
+  "bind": "35a1d626b8dc9367e0370f4d6844c9746a115960d4bc6da17b9e131c16efded0",
+  "cut": "...",
+  "mode": "ellipsis"
+ },
+ "pt|pinocchio:260:0:0": {
+  "bind": "f56221f4944b7938d9cfbae55cdbb8f50368427dc4b773a313889900760f26db",
+  "mode": "trim",
+  "text": "“Se não morreu, é sinal de que continua vivo” e então me escapou uma mentira, e meu nariz começou a crescer e já não passava pela porta do quarto, motivo pelo qual fui com a Raposa e o Gato enterrar as quatro moedas de ouro, das quais eu havia gasto uma na Hospedaria, e o papagaio começou a rir, e, por outro lado, das duas mil moedas não encontrei mais nada; quando o Juiz soube que eu tinha sido roubado, mandou me prender imediatamente, para dar satisfação aos ladrões; de onde, ao sair, vi um belo cacho de uvas num campo, fiquei preso na armadilha e o camponês, de santa razão, pôs em mim uma coleira de cachorro para que eu fizesse guarda ao galinheiro; ele reconheceu minha inocência e me deixou ir, e a serpente, com a cauda soltando fumaça, começou a rir e uma veia se rompeu em seu peito, e assim voltei à casa da linda Menina, que estava morta, e o Pombo, vendo que eu chorava, me disse:”"
+ },
+ "pt|sherlock-holmes:139:10:27": {
+  "bind": "221575d0c500baa606380dab1d959a0ee7edd64ec31639d5a16e6c01fa6783a5",
+  "mode": "source",
+  "text": "Tudo bem.”"
+ },
+ "pt|sherlock-holmes:147:2:7": {
+  "bind": "a3d06eaafa5f5f70d13518651c00554a4051f41aca3d718ff6ffd6a9021fdd52",
+  "mode": "initial"
+ },
+ "pt|sherlock-holmes:323:11:23": {
+  "bind": "f85db51110d70ddb879b3b89f2bcc207b92a815d5b6bb8e32a5d6cef793454e6",
+  "mode": "source",
+  "text": "O jardim inteiro já foi examinado minuciosamente.”"
+ },
+ "pt|sherlock-holmes:48:3:12": {
+  "bind": "52ebfad46849833e874b283ba49e4f2c0480a0444a59b1efae891aed2b951ecf",
+  "mode": "initial"
+ },
+ "pt|the-great-gatsby:18:9:28": {
+  "bind": "47602762bd9cbad96723ee8d18fc73e4d04034fa1c733d89ca7bc510cf718cdc",
+  "mode": "source",
+  "text": "“Sofisticada — meu Deus, como sou sofisticada!”"
+ }
+}

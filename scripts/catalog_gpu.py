@@ -13,7 +13,7 @@ import time
 from itertools import combinations
 
 OLD = ("en", "de", "es", "fr", "it")
-NEW = ("ar", "ko", "ja")
+NEW = ("ar", "ko", "ja", "pt")
 LANGS = OLD + NEW
 PAIRS = [(a, b) for a, b in combinations(LANGS, 2) if b in NEW]
 VERSION = "pilot-06-251-v1"
@@ -70,7 +70,7 @@ def validate_page(page):
         and page["page"] > 0,
         "Invalid page identity",
     )
-    check(set(page["panes"]) == set(LANGS), "Expected eight editions")
+    check(set(page["panes"]) == set(LANGS), "Expected nine editions")
     ids = page["slots"]
     check(ids and ids == sorted(ids) and len({s for p, s in ids}) == len(ids), "Invalid slots")
     for lang, pane in page["panes"].items():

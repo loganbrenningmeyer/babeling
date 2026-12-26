@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Listening Room · Babeling</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f7f1;
+      color: #183e36;
+      font: 15px system-ui;
+    }
+    header,
+    main,
+    footer > div {
+      max-width: 1140px;
+      margin: auto;
+      padding: 22px 4%;
+    }
+    header,
+    nav,
+    footer > div,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    strong {
+      letter-spacing: 2px;
+      font-size: 12px;
+    }
+    a {
+      color: inherit;
+    }
+    h1 {
+      font: 42px Georgia;
+      margin: 0 0 20px;
+    }
+    nav {
+      padding-bottom: 22px;
+      border-bottom: 1px solid #ccd4cb;
+    }
+    label,
+    small {
+      font-size: 12px;
+      color: #56726a;
+    }
+    select,
+    button {
+      background: #fffef9;
+      border: 1px solid #ccd4cb;
+      color: inherit;
+      border-radius: 8px;
+      padding: 10px;
+      font: inherit;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    select {
+      display: block;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    label:first-child {
+      flex: 1;
+      min-width: 175px;
+    }
+    #book {
+      width: 100%;
+    }
+    button:hover,
+    button.on {
+      background: #195648;
+      color: white;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 245px;
+      gap: 6%;
+      margin: 28px 0 150px;
+    }
+    article {
+      font: 23px/1.82 Georgia;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    p {
+      margin: 0 0 14px;
+    }
+    span[data-state] {
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    #warning {
+      background: #fff0d9;
+      color: #673d18;
+      max-height: 18vh;
+      overflow: auto;
+      padding: 12px 4%;
+      line-height: 1.5;
+      border-top: 1px solid #e7af6d;
+    }
+    #warning:empty {
+      display: none;
+    }
+    .issue {
+      background: #ffd397;
+      box-shadow: inset 0 -3px #ae5217;
+    }
+    article {
+      padding-bottom: 18vh;
+    }
+    .spoken {
+      background: #154f42;
+      color: white;
+      border-radius: 4px;
+    }
+    span.pending {
+      text-decoration: underline dotted #b17640;
+      text-underline-offset: 6px;
+    }
+    span[data-state]:hover,
+    span.chosen {
+      background: #cde6d8;
+    }
+    span.pending:hover,
+    span.pending.chosen {
+      background: #ffe6c4;
+    }
+    aside {
+      align-self: start;
+      position: sticky;
+      top: 16px;
+      background: white;
+      border: 1px solid #dde0d7;
+      padding: 19px;
+      border-radius: 14px;
+    }
+    aside .row {
+      justify-content: space-between;
+      margin: 11px 0;
+      font-size: 13px;
+    }
+    #bar {
+      background: #f5d7b6;
+      height: 7px;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 15px;
+    }
+    #fill {
+      height: 100%;
+      background: #27806a;
+    }
+    footer {
+      background: #153f37;
+      color: white;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+    }
+    #status {
+      flex: 1;
+      min-width: 210px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    audio {
+      max-width: 100%;
+    }
+    footer > div {
+      padding-block: 14px;
+    }
+    #modes {
+      margin-top: 22px;
+    }
+    #modes small {
+      margin-left: auto;
+    }
+    @media (max-width: 750px) {
+      .grid {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 18px;
+        margin-bottom: 220px;
+      }
+      aside {
+        position: static;
+        width: 100%;
+      }
+      article {
+        font-size: 20px;
+      }
+      h1 {
+        font-size: 34px;
+      }
+      audio {
+        height: 38px;
+      }
+    }
+  </style>
+  <header>
+    <strong>BABELING　/　B.4 · MFA ONLY</strong
+    ><a href="/coverage.csv" download="selection-coverage.csv"
+      >Download catalog coverage ↓</a
+    >
+  </header>
+  <main>
+    <h1>Listening Room</h1>
+    <nav>
+      <label>Book<select id="book"></select></label
+      ><label>Language<select id="lang"></select></label
+      ><label>Narrator<select id="voice"></select></label
+      ><label>Page<select id="page"></select></label
+      ><button id="prev" aria-label="Previous page">←</button
+      ><button id="next" aria-label="Next page">→</button>
+    </nav>
+    <div class="row" id="modes">
+      <button class="on">Word</button><button>Sentence</button
+      ><button>Paragraph</button
+      ><small
+        ><label
+          ><input type="checkbox" id="processed" checked /> Processed
+          audio</label
+        >
+        ·
+        <label
+          ><input type="checkbox" id="ready" checked /> Rendered pages
+          only</label
+        >
+        · <a href="#" id="refresh">Refresh</a></small
+      >
+    </div>
+    <div class="grid">
+      <article id="reader">Loading selections…</article>
+      <aside>
+        <strong>PAGE COVERAGE</strong>
+        <div id="bar"><div id="fill"></div></div>
+        <div id="counts"></div>
+        <small
+          >Click dotted text to hear the available audio and inspect the
+          warning. Amber marks the affected words or boundary. Original context
+          may include neighbors.</small
+        >
+      </aside>
+    </div>
+  </main>
+  <footer>
+    <section id="warning" role="status"></section>
+    <div>
+      <div id="status" role="status">Choose a passage to listen.</div>
+      <audio controls preload="metadata"></audio>
+    </div>
+  </footer>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      controls = [...document.querySelectorAll("select")],
+      reader = $("#reader"),
+      statusBox = $("#status"),
+      audio = $("audio");
+    let pages,
+      rows = [],
+      mode = "word",
+      loadId = 0,
+      playId = 0;
+    const title = (s) =>
+      s.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const reason = (s) =>
+      ({
+        process: "Ready for processing",
+        process_cut: "Approved cut · needs rendering",
+        needs_isolation: "Needs sentence isolation",
+        listen: "Needs listening review",
+        needs_whole_take: "Needs a continuous recording",
+        suppressed: "Context only",
+        review_cut: "Auto-isolated",
+        rendered: "Processed",
+        not_rendered_yet: "Awaiting processing",
+        blocked: "Incomplete paragraph",
+        silent: "Silent",
+        missing: "Missing recording",
+      })[s] || s.replaceAll("_", " ");
+    let frame;
+    function clearCue() {
+      cancelAnimationFrame(frame);
+      document
+        .querySelectorAll(".spoken")
+        .forEach((n) => n.classList.remove("spoken"));
+    }
+    function highlight(span, c) {
+      clearCue();
+      function tick() {
+        let index = c.starts.findLastIndex(
+          (t) => t <= audio.currentTime * 24000,
+        );
+        if (index >= 0) {
+          const [a, b] = c.tokens[index];
+          for (const n of span.querySelectorAll("[data-token]"))
+            n.classList.toggle(
+              "spoken",
+              +n.dataset.token >= a && +n.dataset.token < b,
+            );
+        }
+        if (!audio.paused && !audio.ended) frame = requestAnimationFrame(tick);
+      }
+      tick();
+    }
+    function stop() {
+      clearCue();
+      audio.onplaying = audio.onseeked = null;
+      playId++;
+      audio.onended = null;
+      audio.onerror = null;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    }
+    function markIssue(span, ranges) {
+      reader
+        .querySelectorAll(".issue")
+        .forEach((e) => e.classList.remove("issue"));
+      for (const el of span.closest("p").querySelectorAll("[data-token]"))
+        if (
+          ranges.some(
+            ([a, b]) => a <= +el.dataset.token && +el.dataset.token < b,
+          )
+        )
+          el.classList.add("issue");
+    }
+    function inspect(span, x, id) {
+      const box = $("#warning");
+      markIssue(span, x.marks || []);
+      box.replaceChildren();
+      if (!x.note) return;
+      const heading = document.createElement("strong");
+      heading.textContent =
+        reason(x.state).toUpperCase() +
+        " · " +
+        (x.preview || (x.clips ? "Processed preview" : "Unavailable"));
+      box.append(heading, document.createElement("br"), x.note);
+      box.scrollTop = 0;
+    }
+    function selectClip(span, x) {
+      stop();
+      const id = playId;
+      inspect(span, x.state === "review_cut" ? {} : x, id);
+      document
+        .querySelectorAll(".chosen")
+        .forEach((e) => e.classList.remove("chosen"));
+      span.classList.add("chosen");
+      const info = (x.text || span.textContent).trim().slice(0, 58);
+      if (!x.clips) {
+        statusBox.textContent =
+          info +
+          " · " +
+          (x.state === "process" && !$("#processed").checked
+            ? "Sequence needs rendered cuts"
+            : reason(x.state));
+        return;
+      }
+      const fail = () => {
+        if (id === playId)
+          statusBox.textContent =
+            "Playback failed · " +
+            (audio.error?.message ||
+              "Check browser audio permissions and the local server log.");
+      };
+      async function play(i) {
+        if (id !== playId) return;
+        statusBox.textContent =
+          info +
+          " · " +
+          (x.take
+            ? x.take[0] + " #" + x.take[1]
+            : "Sentence " + (i + 1) + " of " + x.clips.length);
+        if (x.cues) {
+          statusBox.textContent =
+            info +
+            " · " +
+            (x.state === "review_cut"
+              ? "Auto-isolated · awaiting approval"
+              : "Processed");
+          const source = x.cues[i].timeline;
+          if (mode !== "word" && source) {
+            statusBox.textContent +=
+              " · " +
+              ({
+                mfa345: "MFA 3.4.5",
+              }[source] || source);
+          }
+          audio.onplaying = audio.onseeked = () => highlight(span, x.cues[i]);
+        }
+        if (x.preview)
+          statusBox.textContent =
+            x.preview + " · " + (i + 1) + "/" + x.clips.length + " · " + info;
+        if (!x.cues && x.timing) {
+          audio.onplaying = audio.onseeked = null;
+          const label = statusBox.textContent;
+          if (!x.rawCues) {
+            statusBox.textContent = "Preparing original word timings…";
+            try {
+              x.rawCues = await get(x.timing);
+            } catch {
+              x.rawCues = [];
+            }
+          }
+          if (id !== playId) return;
+          const cue = x.rawCues[i];
+          statusBox.textContent = label + (cue ? "" : " · Timing unavailable");
+          if (cue)
+            audio.onplaying = audio.onseeked = () =>
+              highlight(span.closest("p"), cue);
+        }
+        audio.src = x.clips[i];
+        audio.onerror = fail;
+        audio.onended = () => {
+          clearCue();
+          if (i + 1 < x.clips.length) play(i + 1);
+        };
+        audio.play().catch(fail);
+      }
+      play(0);
+    }
+    function draw() {
+      stop();
+      $("#warning").replaceChildren();
+      reader.replaceChildren();
+      let counts = {},
+        total = 0,
+        available = 0;
+      for (const r of rows) {
+        const p = document.createElement("p");
+        let pos = 0;
+        for (const x of mode === "paragraph" ? [r.paragraph] : r[mode + "s"]) {
+          const [a, b] = x.tokens.map((t) => r.offsets[t - r.base]);
+          p.append(r.raw.slice(pos, a));
+          pos = b;
+          const span = document.createElement("span");
+          if (x.tokens) {
+            for (let t = x.tokens[0]; t < x.tokens[1]; t++) {
+              const token = document.createElement("span");
+              token.dataset.token = t;
+              token.textContent = r.raw.slice(
+                r.offsets[t - r.base],
+                r.offsets[t - r.base + 1],
+              );
+              span.append(token);
+            }
+          } else span.textContent = r.raw.slice(a, b).trimEnd();
+          span.dataset.state = x.state;
+          span.title =
+            x.state === "review_cut"
+              ? "Automatically isolated · no manual approval yet"
+              : x.note || reason(x.state);
+          span.tabIndex = 0;
+          span.setAttribute("role", "button");
+          span.onclick = () => selectClip(span, x);
+          span.onkeydown = (e) => {
+            if (["Enter", " "].includes(e.key)) {
+              e.preventDefault();
+              span.click();
+            }
+          };
+          if ((x.note && x.state !== "review_cut") || !x.clips)
+            span.className = "pending";
+          else available++;
+          const key = x.note || x.cues ? reason(x.state) : "Playable original";
+          counts[key] = (counts[key] || 0) + 1;
+          total++;
+          p.append(span, r.raw.slice(a + span.textContent.length, b));
+        }
+        p.append(r.raw.slice(pos));
+        reader.append(p);
+      }
+      $("#fill").style.width = (100 * available) / (total || 1) + "%";
+      $("#counts").replaceChildren();
+      for (const [key, n] of Object.entries(counts)) {
+        const div = document.createElement("div");
+        div.className = "row";
+        div.append(key);
+        const b = document.createElement("b");
+        b.textContent = n;
+        div.append(b);
+        $("#counts").append(div);
+      }
+      statusBox.textContent = "Click a " + mode + " to inspect its recording.";
+    }
+    async function get(path) {
+      const res = await fetch(path);
+      if (!res.ok) throw Error();
+      return res.json();
+    }
+    async function load(initial = false) {
+      const id = ++loadId;
+      stop();
+      rows = [];
+      reader.textContent = "Loading…";
+      let pool = pages;
+      $("#ready").disabled = !$("#processed").checked;
+      if ($("#processed").checked && $("#ready").checked) {
+        try {
+          const indices = await get("/ready");
+          if (id !== loadId) return;
+          if (indices.length) pool = indices.map((i) => pages[i]);
+        } catch {
+          reader.textContent = "Could not read processing progress.";
+          return;
+        }
+      }
+      controls.forEach((el, i) => {
+        const options = [...new Set(pool.map((r) => String(r[i])))],
+          wanted = initial ? ["pinocchio", "es", "", "94"][i] : el.value;
+        el.replaceChildren(
+          ...options.map((v) => new Option(i === 0 ? title(v) : v, v)),
+        );
+        if (options.includes(wanted)) el.value = wanted;
+        pool = pool.filter((r) => String(r[i]) === el.value);
+      });
+      try {
+        const result = await get(
+          ($("#processed").checked ? "/processed/" : "/page/") +
+            pages.indexOf(pool[0]),
+        );
+        if (id === loadId) {
+          rows = result;
+          draw();
+        }
+      } catch {
+        if (id === loadId)
+          reader.textContent =
+            "Page unavailable. Check the registry and restart the review server.";
+      }
+    }
+    $("#ready").onchange = () => load();
+    $("#processed").onchange = () => load();
+    $("#refresh").onclick = (e) => {
+      e.preventDefault();
+      load();
+    };
+    controls.forEach((c) => (c.onchange = () => load()));
+    for (const [selector, step] of [
+      ["#prev", -1],
+      ["#next", 1],
+    ])
+      $(selector).onclick = () => {
+        const el = controls[3],
+          i = el.selectedIndex + step;
+        if (i >= 0 && i < el.length) {
+          el.selectedIndex = i;
+          load();
+        }
+      };
+    document.querySelectorAll("#modes button").forEach(
+      (b) =>
+        (b.onclick = () => {
+          $("#modes .on").className = "";
+          b.className = "on";
+          mode = b.textContent.toLowerCase();
+          draw();
+        }),
+    );
+    get("/pages")
+      .then((data) => {
+        pages = data;
+        load(true);
+      })
+      .catch(() => (reader.textContent = "Could not load local catalog."));
+  </script>
+</html>

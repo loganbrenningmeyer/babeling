@@ -70,7 +70,7 @@ type ParagraphGridProps = {
   pageFooter?: React.ReactNode;
   speakingReferenceParagraph?: number | null;
   listenScope: BlurMode | null;
-  onListen: (text: string, observe: ObservePronunciation, side: ReaderPane, paragraph: number, wordIndex?: number) => void;
+  onListen: (text: string, observe: ObservePronunciation, side: ReaderPane, paragraph: number, tokens: [number, number], wordIndex?: number) => void;
 
   className?: string;
 };
@@ -530,7 +530,7 @@ export function ParagraphGrid({
                 listen={listenScope && expandedPane !== "help" ? {
                   scope: listenScope,
                   sentIds: (isSwapped ? session.alignment.src : session.alignment.tgt).sentIds,
-                  onPlay: (text, observe, index) => onListen(text, observe, "study", row.parId, index),
+                  onPlay: (text, observe, tokens, index) => onListen(text, observe, "study", row.parId, tokens, index),
                 } : undefined}
                 hoverPane={tap ? undefined : hover?.target}
                 onHover={onTargetHover}
@@ -561,7 +561,7 @@ export function ParagraphGrid({
                 listen={listenScope && (expandedPane === "help" || (!expandedPane && row.parId === speakingReferenceParagraph)) ? {
                   scope: listenScope,
                   sentIds: sourceBlock.sentIds,
-                  onPlay: (text, observe, index) => onListen(text, observe, "help", row.parId, index),
+                  onPlay: (text, observe, tokens, index) => onListen(text, observe, "help", row.parId, tokens, index),
                 } : undefined}
                 hoverPane={tap ? undefined : hover?.source}
                 onHover={onSourceHover}

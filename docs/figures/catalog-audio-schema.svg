@@ -1,0 +1,354 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1686" viewBox="0 0 1540 1686" role="img" aria-labelledby="catalog-audio-schema-title catalog-audio-schema-desc">
+  <title id="catalog-audio-schema-title">Catalog audio database</title>
+  <desc id="catalog-audio-schema-desc">Tables and views in the private babeling_audio staging registry after migrations 016 to 021, with row counts from 22 December 2026.</desc>
+  <defs><marker id="catalog-audio-schema-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M 0 0 L 8 4 L 0 8 Z" fill="#677583"/></marker></defs>
+  <rect x="0" y="0" width="1540" height="1686" fill="#ffffff"/>
+  <rect x="776.0" y="423" width="746.0" height="268" rx="8" fill="#f7f8fa" stroke="#677583" stroke-dasharray="5 4"/>
+  <rect x="397.0" y="971" width="1125.0" height="179" rx="8" fill="#f7f8fa" stroke="#677583" stroke-dasharray="5 4"/>
+  <path d="M 810.1 100 L 850.1 100" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 1065.1 100 L 1105.1 100" fill="none" stroke="#677583" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 411.0 191.0 L 371.0 191.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 790.0 191.0 L 750.0 191.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 1169.0 191.0 L 1129.0 191.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 580.5 431 L 580.5 375" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 1338.5 509 L 1338.5 539" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 1338.5 591 L 1338.5 621" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 1169.0 483.0 L 967.5 483 Q 959.5 483 959.5 491 L 959.5 539" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 1129.0 565.0 L 1169.0 565.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 371.0 777.0 L 411.0 777.0" fill="none" stroke="#677583" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 790.0 777.0 L 750.0 777.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 1169.0 777.0 L 1129.0 777.0" fill="none" stroke="#677583" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 451.68 698 L 451.68 724 Q 451.68 732 443.68 732 L 209.5 732 Q 201.5 732 201.5 740 L 201.5 762" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 580.5 698 L 580.5 762" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 709.3199999999999 698 L 709.32 724 Q 709.32 732 717.32 732 L 883.7 732 Q 891.7 732 891.7 740 L 891.7 762" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 699.15 1005 L 699.15 910" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 201.5 1005 L 201.5 963 Q 201.5 955 209.5 955 L 470.8 955 Q 478.8 955 478.8 947 L 478.8 910" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 1169.0 1020.0 L 1129.0 1020.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 298.4 1267.0 L 334.4 1267.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 636.8 1267.0 L 600.8 1267.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 939.1999999999999 1267.0 L 903.1999999999999 1267.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 1374.8 1252 L 1374.8 1244 Q 1374.8 1236 1366.8 1236 L 542.2 1236 Q 534.2 1236 534.2 1244 L 534.1999999999999 1252" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 298.4 1465.0 L 334.4 1465.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 636.8 1465.0 L 600.8 1465.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 939.1999999999999 1465.0 L 903.1999999999999 1465.0" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 467.59999999999997 1450 L 467.59999999999997 1349" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <path d="M 770.0 1450 L 770.0 1383" fill="none" stroke="#677583" stroke-width="1.5" marker-end="url(#catalog-audio-schema-arrow)"/>
+  <text x="32" y="48" font-family="Georgia, &#x27;Times New Roman&#x27;, serif" font-size="35" font-weight="700" fill="#1b2632" text-anchor="start">Catalog audio database</text>
+  <text x="32" y="74" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">Private staging registry babeling_audio after migrations 016–021 · row counts as of 22 Dec 2026 · bold = primary key · [lo, hi) = page-relative half-open token range</text>
+  <rect x="32" y="93" width="16" height="14" rx="3" fill="#daeeea" stroke="#677583"/>
+  <text x="56" y="104" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">Added in 021 (playback contract)</text>
+  <rect x="319.6" y="93" width="16" height="14" rx="3" fill="#f3f5f7" stroke="#677583"/>
+  <text x="343.6" y="104" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">Registry 016 / 017</text>
+  <rect x="505.0" y="93" width="16" height="14" rx="3" fill="#fff1d8" stroke="#677583"/>
+  <text x="529.0" y="104" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">Private staging 018–020</text>
+  <rect x="726.9" y="93" width="16" height="14" rx="3" fill="#e9f0fa" stroke="#677583"/>
+  <text x="750.9" y="104" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">View</text>
+  <text x="860.1" y="104" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">Foreign key, child → parent</text>
+  <text x="1115.1" y="104" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">Shared key, no FK</text>
+  <line x1="32" y1="126" x2="1508" y2="126" stroke="#cdd5dc"/>
+  <text x="32" y="151" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#1b2632" text-anchor="start">Reader occurrence → playback plan → rendered asset</text>
+  <rect x="32.0" y="176" width="339.0" height="165" rx="6" fill="#ffffff"/>
+  <rect x="32.0" y="176" width="339.0" height="30" rx="6" fill="#daeeea"/>
+  <rect x="32.0" y="191.0" width="339.0" height="15.0" fill="#daeeea"/>
+  <line x1="32.0" y1="206" x2="371.0" y2="206" stroke="#677583"/>
+  <rect x="32.0" y="176" width="339.0" height="165" rx="6" fill="none" stroke="#677583"/>
+  <text x="42.0" y="196" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_reader_unit</text>
+  <text x="361.0" y="196" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">021</text>
+  <text x="42.0" y="227" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK unit_sha</text>
+  <text x="42.0" y="244" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">edition, build, book, lang</text>
+  <text x="42.0" y="261" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">page, pane_sha, par</text>
+  <text x="42.0" y="278" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">sentence_id  (null for paragraph)</text>
+  <text x="42.0" y="295" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">kind  word | sentence | paragraph</text>
+  <text x="42.0" y="312" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">[lo, hi), text_sha</text>
+  <text x="42.0" y="330" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">2,603,664 · 2.38M word · 157k sent · 68k par</text>
+  <rect x="411.0" y="176" width="339.0" height="199" rx="6" fill="#ffffff"/>
+  <rect x="411.0" y="176" width="339.0" height="30" rx="6" fill="#daeeea"/>
+  <rect x="411.0" y="191.0" width="339.0" height="15.0" fill="#daeeea"/>
+  <line x1="411.0" y1="206" x2="750.0" y2="206" stroke="#677583"/>
+  <rect x="411.0" y="176" width="339.0" height="199" rx="6" fill="none" stroke="#677583"/>
+  <text x="421.0" y="196" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_playback_plan</text>
+  <text x="740.0" y="196" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">021</text>
+  <text x="421.0" y="227" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK plan_id</text>
+  <text x="421.0" y="244" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">batch_sha, voice</text>
+  <text x="421.0" y="261" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">unit_sha → audio_reader_unit</text>
+  <text x="421.0" y="278" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">mode  direct | extract | pieces | sequence</text>
+  <text x="421.0" y="295" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">expected_parts, gap_after_ms</text>
+  <text x="421.0" y="312" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">association  pending | verified | failed</text>
+  <text x="421.0" y="329" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">provenance</text>
+  <text x="421.0" y="346" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">unique (batch_sha, unit_sha, voice)</text>
+  <text x="421.0" y="364" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">7,848,746 · 50 batches · 14 voices</text>
+  <rect x="790.0" y="176" width="339.0" height="148" rx="6" fill="#ffffff"/>
+  <rect x="790.0" y="176" width="339.0" height="30" rx="6" fill="#daeeea"/>
+  <rect x="790.0" y="191.0" width="339.0" height="15.0" fill="#daeeea"/>
+  <line x1="790.0" y1="206" x2="1129.0" y2="206" stroke="#677583"/>
+  <rect x="790.0" y="176" width="339.0" height="148" rx="6" fill="none" stroke="#677583"/>
+  <text x="800.0" y="196" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_derivative</text>
+  <text x="1119.0" y="196" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">021</text>
+  <text x="800.0" y="227" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (plan_id, recipe_sha, asset_sha)</text>
+  <text x="800.0" y="244" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">plan_id → audio_playback_plan</text>
+  <text x="800.0" y="261" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">object_key, sample_rate, frames</text>
+  <text x="800.0" y="278" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">timeline  [outLo, outHi, part,</text>
+  <text x="879.2" y="295" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">rawLo, rawHi]</text>
+  <text x="800.0" y="313" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">0 rows · insert only verified renders</text>
+  <rect x="1169.0" y="176" width="339.0" height="148" rx="6" fill="#ffffff"/>
+  <rect x="1169.0" y="176" width="339.0" height="30" rx="6" fill="#daeeea"/>
+  <rect x="1169.0" y="191.0" width="339.0" height="15.0" fill="#daeeea"/>
+  <line x1="1169.0" y1="206" x2="1508.0" y2="206" stroke="#677583"/>
+  <rect x="1169.0" y="176" width="339.0" height="148" rx="6" fill="none" stroke="#677583"/>
+  <text x="1179.0" y="196" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_highlights</text>
+  <text x="1498.0" y="196" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">021</text>
+  <text x="1179.0" y="227" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (plan_id, recipe_sha, asset_sha)</text>
+  <text x="1200.6" y="244" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">→ audio_derivative</text>
+  <text x="1179.0" y="261" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">state  pending | mfa | whisper-base</text>
+  <text x="1229.4" y="278" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">| unavailable</text>
+  <text x="1179.0" y="295" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">timings  [tokLo, tokHi, outLo, outHi]</text>
+  <text x="1179.0" y="313" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">0 rows · no row means pending</text>
+  <rect x="411.0" y="431" width="339.0" height="267" rx="6" fill="#ffffff"/>
+  <rect x="411.0" y="431" width="339.0" height="30" rx="6" fill="#daeeea"/>
+  <rect x="411.0" y="446.0" width="339.0" height="15.0" fill="#daeeea"/>
+  <line x1="411.0" y1="461" x2="750.0" y2="461" stroke="#677583"/>
+  <rect x="411.0" y="431" width="339.0" height="267" rx="6" fill="none" stroke="#677583"/>
+  <text x="421.0" y="451" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_playback_part</text>
+  <text x="740.0" y="451" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">021</text>
+  <text x="421.0" y="482" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (plan_id, ordinal)</text>
+  <text x="421.0" y="499" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">plan_id → audio_playback_plan</text>
+  <text x="421.0" y="516" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">lookup_sha → audio_request</text>
+  <text x="421.0" y="533" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">(lookup_sha, master_sha) → audio_take</text>
+  <text x="421.0" y="550" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">(edition_sha, campaign, source_job,</text>
+  <text x="428.2" y="567" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">master_sha) → audio_source</text>
+  <text x="421.0" y="584" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">[start_sample, end_sample)  master frames</text>
+  <text x="421.0" y="601" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">extraction  unnecessary | pending |</text>
+  <text x="507.4" y="618" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">verified | failed</text>
+  <text x="421.0" y="635" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">boundary_method, boundary_version</text>
+  <text x="421.0" y="652" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">alignment_source  mfa | whisper-base</text>
+  <text x="421.0" y="669" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">word_lo, word_hi, token_map, pause_ms</text>
+  <text x="421.0" y="687" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">7,760,517 · 7.47M whole · 196k cut · 92k pending</text>
+  <text x="788.0" y="443" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">Read path (views) · use audio_playback_readiness for eligibility</text>
+  <rect x="1169.0" y="457" width="339.0" height="52" rx="6" fill="#e9f0fa" stroke="#677583"/>
+  <text x="1338.5" y="480.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="middle">audio_plan_readiness</text>
+  <text x="1338.5" y="499.0" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="middle">internal part check per plan</text>
+  <rect x="790.0" y="539" width="339.0" height="52" rx="6" fill="#e9f0fa" stroke="#677583"/>
+  <text x="959.5" y="562.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="middle">audio_sequence_members</text>
+  <text x="959.5" y="581.0" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="middle">paragraph → its reader sentences by lo</text>
+  <rect x="1169.0" y="539" width="339.0" height="52" rx="6" fill="#e9f0fa" stroke="#677583"/>
+  <text x="1338.5" y="562.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="middle">audio_playback_readiness</text>
+  <text x="1338.5" y="581.0" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="middle">source eligibility, sequences included</text>
+  <rect x="1169.0" y="621" width="339.0" height="52" rx="6" fill="#e9f0fa" stroke="#677583"/>
+  <text x="1338.5" y="644.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="middle">audio_playback_assets</text>
+  <text x="1338.5" y="663.0" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="middle">ready plan + render + highlight state</text>
+  <text x="794.0" y="635" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">Fails closed on counts, ordering, receipt</text>
+  <text x="794.0" y="653" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">identity, narrator, language, take validity</text>
+  <text x="794.0" y="671" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">and frame bounds. Timing never gates audio.</text>
+  <rect x="32.0" y="762" width="339.0" height="148" rx="6" fill="#ffffff"/>
+  <rect x="32.0" y="762" width="339.0" height="30" rx="6" fill="#daeeea"/>
+  <rect x="32.0" y="777.0" width="339.0" height="15.0" fill="#daeeea"/>
+  <line x1="32.0" y1="792" x2="371.0" y2="792" stroke="#677583"/>
+  <rect x="32.0" y="762" width="339.0" height="148" rx="6" fill="none" stroke="#677583"/>
+  <text x="42.0" y="782" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_request</text>
+  <text x="361.0" y="782" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">021</text>
+  <text x="42.0" y="813" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK lookup_sha</text>
+  <text x="42.0" y="830" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">lang, voice</text>
+  <text x="42.0" y="847" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">kind  word | sentence | passage</text>
+  <text x="42.0" y="864" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">requested_text</text>
+  <text x="42.0" y="881" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">profile  voice, model, budget policy</text>
+  <text x="42.0" y="899" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">715,670 · one request, many takes</text>
+  <rect x="411.0" y="762" width="339.0" height="148" rx="6" fill="#ffffff"/>
+  <rect x="411.0" y="762" width="339.0" height="30" rx="6" fill="#f3f5f7"/>
+  <rect x="411.0" y="777.0" width="339.0" height="15.0" fill="#f3f5f7"/>
+  <line x1="411.0" y1="792" x2="750.0" y2="792" stroke="#677583"/>
+  <rect x="411.0" y="762" width="339.0" height="148" rx="6" fill="none" stroke="#677583"/>
+  <text x="421.0" y="782" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_take</text>
+  <text x="740.0" y="782" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">016</text>
+  <text x="421.0" y="813" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (lookup_sha, master_sha)</text>
+  <text x="421.0" y="830" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">run_sha, source_job</text>
+  <text x="421.0" y="847" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">voice, lang</text>
+  <text x="421.0" y="864" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">kind  word | passage | sentence</text>
+  <text x="421.0" y="881" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">byte_count</text>
+  <text x="421.0" y="899" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">715,670 · master_sha = FLAC SHA-256</text>
+  <rect x="790.0" y="762" width="339.0" height="165" rx="6" fill="#ffffff"/>
+  <rect x="790.0" y="762" width="339.0" height="30" rx="6" fill="#f3f5f7"/>
+  <rect x="790.0" y="777.0" width="339.0" height="15.0" fill="#f3f5f7"/>
+  <line x1="790.0" y1="792" x2="1129.0" y2="792" stroke="#677583"/>
+  <rect x="790.0" y="762" width="339.0" height="165" rx="6" fill="none" stroke="#677583"/>
+  <text x="800.0" y="782" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_source</text>
+  <text x="1119.0" y="782" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">017</text>
+  <text x="800.0" y="813" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (edition_sha, campaign,</text>
+  <text x="828.8" y="830" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">source_job, master_sha)</text>
+  <text x="800.0" y="847" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">(lookup_sha, master_sha) → audio_take</text>
+  <text x="800.0" y="864" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">source_unit, requested_text</text>
+  <text x="800.0" y="881" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">frames, sample_rate, attempt, image</text>
+  <text x="800.0" y="898" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">sentence_provenance</text>
+  <text x="800.0" y="916" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">715,670 · receipt is evidence, not approval</text>
+  <rect x="1169.0" y="762" width="339.0" height="114" rx="6" fill="#ffffff"/>
+  <rect x="1169.0" y="762" width="339.0" height="30" rx="6" fill="#f3f5f7"/>
+  <rect x="1169.0" y="777.0" width="339.0" height="15.0" fill="#f3f5f7"/>
+  <line x1="1169.0" y1="792" x2="1508.0" y2="792" stroke="#677583"/>
+  <rect x="1169.0" y="762" width="339.0" height="114" rx="6" fill="none" stroke="#677583"/>
+  <text x="1179.0" y="782" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_source_span</text>
+  <text x="1498.0" y="782" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">017</text>
+  <text x="1179.0" y="813" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (edition_sha, book, page, lang, lo)</text>
+  <text x="1179.0" y="830" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">hi, sentence_ids</text>
+  <text x="1179.0" y="847" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">original_unit  ~ source_unit</text>
+  <text x="1179.0" y="865" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">102,869 · legacy span map</text>
+  <rect x="32.0" y="1005" width="339.0" height="131" rx="6" fill="#ffffff"/>
+  <rect x="32.0" y="1005" width="339.0" height="30" rx="6" fill="#daeeea"/>
+  <rect x="32.0" y="1020.0" width="339.0" height="15.0" fill="#daeeea"/>
+  <line x1="32.0" y1="1035" x2="371.0" y2="1035" stroke="#677583"/>
+  <rect x="32.0" y="1005" width="339.0" height="131" rx="6" fill="none" stroke="#677583"/>
+  <text x="42.0" y="1025" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_take_status</text>
+  <text x="361.0" y="1025" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">021</text>
+  <text x="42.0" y="1056" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (lookup_sha, master_sha)</text>
+  <text x="63.6" y="1073" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">→ audio_take</text>
+  <text x="42.0" y="1090" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">validity  pending | valid | failed</text>
+  <text x="42.0" y="1107" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">policy, diagnostics</text>
+  <text x="42.0" y="1125" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">715,558 valid · 112 pending</text>
+  <rect x="411.0" y="1005" width="339.0" height="114" rx="6" fill="#ffffff"/>
+  <rect x="411.0" y="1005" width="339.0" height="30" rx="6" fill="#f3f5f7"/>
+  <rect x="411.0" y="1020.0" width="339.0" height="15.0" fill="#f3f5f7"/>
+  <line x1="411.0" y1="1035" x2="750.0" y2="1035" stroke="#677583"/>
+  <rect x="411.0" y="1005" width="339.0" height="114" rx="6" fill="none" stroke="#677583"/>
+  <text x="421.0" y="1025" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_choice</text>
+  <text x="740.0" y="1025" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">016</text>
+  <text x="421.0" y="1056" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK lookup_sha</text>
+  <text x="421.0" y="1073" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">(lookup_sha, master_sha) → audio_take</text>
+  <text x="421.0" y="1090" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">approved_by, approved_at</text>
+  <text x="421.0" y="1108" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">0 rows · approval kept separate</text>
+  <rect x="790.0" y="1005" width="339.0" height="114" rx="6" fill="#ffffff"/>
+  <rect x="790.0" y="1005" width="339.0" height="30" rx="6" fill="#f3f5f7"/>
+  <rect x="790.0" y="1020.0" width="339.0" height="15.0" fill="#f3f5f7"/>
+  <line x1="790.0" y1="1035" x2="1129.0" y2="1035" stroke="#677583"/>
+  <rect x="790.0" y="1005" width="339.0" height="114" rx="6" fill="none" stroke="#677583"/>
+  <text x="800.0" y="1025" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_release</text>
+  <text x="1119.0" y="1025" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">016</text>
+  <text x="800.0" y="1056" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK manifest_sha</text>
+  <text x="800.0" y="1073" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">recipe_sha</text>
+  <text x="800.0" y="1090" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">book, edition, build, lang, voice</text>
+  <text x="800.0" y="1108" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">0 rows</text>
+  <rect x="1169.0" y="1005" width="339.0" height="114" rx="6" fill="#ffffff"/>
+  <rect x="1169.0" y="1005" width="339.0" height="30" rx="6" fill="#f3f5f7"/>
+  <rect x="1169.0" y="1020.0" width="339.0" height="15.0" fill="#f3f5f7"/>
+  <line x1="1169.0" y1="1035" x2="1508.0" y2="1035" stroke="#677583"/>
+  <rect x="1169.0" y="1005" width="339.0" height="114" rx="6" fill="none" stroke="#677583"/>
+  <text x="1179.0" y="1025" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_pin</text>
+  <text x="1498.0" y="1025" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">016</text>
+  <text x="1179.0" y="1056" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (book, edition, build, lang, voice)</text>
+  <text x="1179.0" y="1073" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">manifest_sha → audio_release</text>
+  <text x="1179.0" y="1090" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">previous_sha → audio_release  rollback</text>
+  <text x="1179.0" y="1108" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">0 rows</text>
+  <text x="409.0" y="991" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">Publication · empty, nothing pinned</text>
+  <line x1="32" y1="1176" x2="1508" y2="1176" stroke="#cdd5dc"/>
+  <text x="32" y="1201" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#1b2632" text-anchor="start">Private staging before 021 · corrections (018), selections (019), quality audit (020)</text>
+  <rect x="32.0" y="1252" width="266.4" height="97" rx="6" fill="#ffffff"/>
+  <rect x="32.0" y="1252" width="266.4" height="30" rx="6" fill="#fff1d8"/>
+  <rect x="32.0" y="1267.0" width="266.4" height="15.0" fill="#fff1d8"/>
+  <line x1="32.0" y1="1282" x2="298.4" y2="1282" stroke="#677583"/>
+  <rect x="32.0" y="1252" width="266.4" height="97" rx="6" fill="none" stroke="#677583"/>
+  <text x="42.0" y="1272" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_revision_head</text>
+  <text x="288.4" y="1272" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">018</text>
+  <text x="42.0" y="1303" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK edition_sha</text>
+  <text x="42.0" y="1320" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">revision → active revision</text>
+  <text x="42.0" y="1338" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">1 row</text>
+  <rect x="334.4" y="1252" width="266.4" height="97" rx="6" fill="#ffffff"/>
+  <rect x="334.4" y="1252" width="266.4" height="30" rx="6" fill="#fff1d8"/>
+  <rect x="334.4" y="1267.0" width="266.4" height="15.0" fill="#fff1d8"/>
+  <line x1="334.4" y1="1282" x2="600.8" y2="1282" stroke="#677583"/>
+  <rect x="334.4" y="1252" width="266.4" height="97" rx="6" fill="none" stroke="#677583"/>
+  <text x="344.4" y="1272" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_revision</text>
+  <text x="590.8" y="1272" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">018</text>
+  <text x="344.4" y="1303" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK revision  (64 hex)</text>
+  <text x="344.4" y="1320" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">edition_sha, inputs, applied_at</text>
+  <text x="344.4" y="1338" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">1 row</text>
+  <rect x="636.8" y="1252" width="266.4" height="131" rx="6" fill="#ffffff"/>
+  <rect x="636.8" y="1252" width="266.4" height="30" rx="6" fill="#fff1d8"/>
+  <rect x="636.8" y="1267.0" width="266.4" height="15.0" fill="#fff1d8"/>
+  <line x1="636.8" y1="1282" x2="903.1999999999999" y2="1282" stroke="#677583"/>
+  <rect x="636.8" y="1252" width="266.4" height="131" rx="6" fill="none" stroke="#677583"/>
+  <text x="646.8" y="1272" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_paragraph</text>
+  <text x="893.1999999999999" y="1272" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">018</text>
+  <text x="646.8" y="1303" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (revision, book, page,</text>
+  <text x="675.5999999999999" y="1320" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">lang, par)</text>
+  <text x="646.8" y="1337" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">pane_sha, build, source_sha</text>
+  <text x="646.8" y="1354" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">[lo, hi), holds</text>
+  <text x="646.8" y="1372" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">67,920</text>
+  <rect x="939.1999999999999" y="1252" width="266.4" height="148" rx="6" fill="#ffffff"/>
+  <rect x="939.1999999999999" y="1252" width="266.4" height="30" rx="6" fill="#fff1d8"/>
+  <rect x="939.1999999999999" y="1267.0" width="266.4" height="15.0" fill="#fff1d8"/>
+  <line x1="939.1999999999999" y1="1282" x2="1205.6" y2="1282" stroke="#677583"/>
+  <rect x="939.1999999999999" y="1252" width="266.4" height="148" rx="6" fill="none" stroke="#677583"/>
+  <text x="949.1999999999999" y="1272" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_rule</text>
+  <text x="1195.6" y="1272" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">018</text>
+  <text x="949.1999999999999" y="1303" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">paragraph key → audio_paragraph</text>
+  <text x="949.1999999999999" y="1320" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">[lo, hi), job, body</text>
+  <text x="949.1999999999999" y="1337" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">mode  word | passage | sentence</text>
+  <text x="963.5999999999999" y="1354" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">| edit | word_owner | word_gap</text>
+  <text x="963.5999999999999" y="1371" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">| approved_cut | acoustic …</text>
+  <text x="949.1999999999999" y="1389" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">820,824</text>
+  <rect x="1241.6" y="1252" width="266.4" height="148" rx="6" fill="#ffffff"/>
+  <rect x="1241.6" y="1252" width="266.4" height="30" rx="6" fill="#fff1d8"/>
+  <rect x="1241.6" y="1267.0" width="266.4" height="15.0" fill="#fff1d8"/>
+  <line x1="1241.6" y1="1282" x2="1508.0" y2="1282" stroke="#677583"/>
+  <rect x="1241.6" y="1252" width="266.4" height="148" rx="6" fill="none" stroke="#677583"/>
+  <text x="1251.6" y="1272" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_remedy</text>
+  <text x="1498.0" y="1272" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">018</text>
+  <text x="1251.6" y="1303" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (revision, job)</text>
+  <text x="1251.6" y="1320" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">unit, lang, voice, kind</text>
+  <text x="1251.6" y="1337" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">action  number | group | expand</text>
+  <text x="1266.0" y="1354" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">| recover | context_only</text>
+  <text x="1266.0" y="1371" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">| excluded</text>
+  <text x="1251.6" y="1389" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">163</text>
+  <rect x="32.0" y="1450" width="266.4" height="97" rx="6" fill="#ffffff"/>
+  <rect x="32.0" y="1450" width="266.4" height="30" rx="6" fill="#fff1d8"/>
+  <rect x="32.0" y="1465.0" width="266.4" height="15.0" fill="#fff1d8"/>
+  <line x1="32.0" y1="1480" x2="298.4" y2="1480" stroke="#677583"/>
+  <rect x="32.0" y="1450" width="266.4" height="97" rx="6" fill="none" stroke="#677583"/>
+  <text x="42.0" y="1470" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_selection_head</text>
+  <text x="288.4" y="1470" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">019</text>
+  <text x="42.0" y="1501" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK revision</text>
+  <text x="42.0" y="1518" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">batch → active batch</text>
+  <text x="42.0" y="1536" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">1 row</text>
+  <rect x="334.4" y="1450" width="266.4" height="97" rx="6" fill="#ffffff"/>
+  <rect x="334.4" y="1450" width="266.4" height="30" rx="6" fill="#fff1d8"/>
+  <rect x="334.4" y="1465.0" width="266.4" height="15.0" fill="#fff1d8"/>
+  <line x1="334.4" y1="1480" x2="600.8" y2="1480" stroke="#677583"/>
+  <rect x="334.4" y="1450" width="266.4" height="97" rx="6" fill="none" stroke="#677583"/>
+  <text x="344.4" y="1470" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_selection_batch</text>
+  <text x="590.8" y="1470" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">019</text>
+  <text x="344.4" y="1501" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK batch  (64 hex)</text>
+  <text x="344.4" y="1518" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">revision → audio_revision</text>
+  <text x="344.4" y="1536" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">1 row</text>
+  <rect x="636.8" y="1450" width="266.4" height="131" rx="6" fill="#ffffff"/>
+  <rect x="636.8" y="1450" width="266.4" height="30" rx="6" fill="#fff1d8"/>
+  <rect x="636.8" y="1465.0" width="266.4" height="15.0" fill="#fff1d8"/>
+  <line x1="636.8" y1="1480" x2="903.1999999999999" y2="1480" stroke="#677583"/>
+  <rect x="636.8" y="1450" width="266.4" height="131" rx="6" fill="none" stroke="#677583"/>
+  <text x="646.8" y="1470" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_selection</text>
+  <text x="893.1999999999999" y="1470" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">019</text>
+  <text x="646.8" y="1501" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK (batch, book, lang, voice,</text>
+  <text x="675.5999999999999" y="1518" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">page, par)</text>
+  <text x="646.8" y="1535" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">paragraph key → audio_paragraph</text>
+  <text x="646.8" y="1552" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">mapping, counts</text>
+  <text x="646.8" y="1570" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">190,176</text>
+  <rect x="939.1999999999999" y="1450" width="266.4" height="131" rx="6" fill="#ffffff"/>
+  <rect x="939.1999999999999" y="1450" width="266.4" height="30" rx="6" fill="#fff1d8"/>
+  <rect x="939.1999999999999" y="1465.0" width="266.4" height="15.0" fill="#fff1d8"/>
+  <line x1="939.1999999999999" y1="1480" x2="1205.6" y2="1480" stroke="#677583"/>
+  <rect x="939.1999999999999" y="1450" width="266.4" height="131" rx="6" fill="none" stroke="#677583"/>
+  <text x="949.1999999999999" y="1470" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#1b2632" text-anchor="start">audio_quality</text>
+  <text x="1195.6" y="1470" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#495968" text-anchor="end">020</text>
+  <text x="949.1999999999999" y="1501" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" fill="#1b2632">PK selection key + policy</text>
+  <text x="949.1999999999999" y="1518" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">→ audio_selection</text>
+  <text x="949.1999999999999" y="1535" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">recipe, manifest</text>
+  <text x="949.1999999999999" y="1552" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" font-weight="400" fill="#1b2632">decisions, counts</text>
+  <text x="949.1999999999999" y="1570" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-style="italic" fill="#495968">134,248</text>
+  <text x="1241.6" y="1466" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#1b2632" text-anchor="start">Staging views</text>
+  <text x="1241.6" y="1490" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" fill="#1b2632">audio_current_rule</text>
+  <text x="1241.6" y="1507" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" fill="#1b2632">audio_occurrence_policy</text>
+  <text x="1241.6" y="1524" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" fill="#1b2632">audio_sentence_overlay</text>
+  <text x="1241.6" y="1541" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" fill="#1b2632">audio_source_repair</text>
+  <text x="1241.6" y="1558" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" fill="#1b2632">audio_alignment_status</text>
+  <text x="1241.6" y="1575" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" fill="#1b2632">audio_number_candidate</text>
+  <text x="1241.6" y="1592" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" fill="#1b2632">audio_current_selection</text>
+  <text x="1241.6" y="1609" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" fill="#1b2632">audio_selection_coverage</text>
+  <text x="1241.6" y="1626" font-family="&#x27;DejaVu Sans Mono&#x27;, Menlo, monospace" font-size="12" fill="#1b2632">audio_quality_summary</text>
+  <text x="32" y="1660" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#495968" text-anchor="start">The 021 plans were backfilled from reader panes and existing receipts (migration21 revision2 index). Legacy selection identifiers live in plan provenance, not as foreign keys to these staging tables.</text>
+</svg>

@@ -1,0 +1,700 @@
+lang,location,kind,written,queued,reading,action,note,context
+ar,alice-in-wonderland:57:5:6,word,M,M,إِم,letter,, شتى الأشياء—كل شيء يبدأ بحرف M—»
+ar,alice-in-wonderland:57:6:7,word,M,M,إِم,letter,,قالت أليس: «ولماذا بحرف M؟»
+ar,alice-in-wonderland:57:9:10,word,M,M,إِم,letter,,تة، وتابعت: «—كل ما يبدأ بحرف M، مثل مصائد الفئران، والقمر، 
+ar,alice-in-wonderland:84:0:0,sentence,,الفَصْلُ XI.,الفَصْلُ أَحَد عَشَر.,number,Arabic may prefer an ordinal in chapter headings,الفصل XI.
+ar,alice-in-wonderland:84:0:0,word,XI,XI,أَحَد عَشَر,number,Arabic may prefer an ordinal in chapter headings,الفصل XI.
+ar,alice-in-wonderland:87:11:15,word,T,T,تِي,letter,,لطبع، كلمة «الوميض» تبدأ بحرف T!»
+ar,arsene-lupin-gentleman-cambrioleur:2:6:6,word,L,L,إِل,letter,,M. L.
+ar,arsene-lupin-gentleman-cambrioleur:2:6:6,word,M,M,إِم,letter,,M. L.
+ar,arsene-lupin-gentleman-cambrioleur:46:5:8,word,B,B,بِي,letter,,—J. B...
+ar,arsene-lupin-gentleman-cambrioleur:46:5:8,word,J,J,جِيه,letter,,—J. B...
+ar,arsene-lupin-gentleman-cambrioleur:49:1:10,word,H,H,إِتْش,letter,,ى السادسة عشرة كل يوم، سينتظر H-P.
+ar,arsene-lupin-gentleman-cambrioleur:49:1:10,word,P,P,بِي,letter,,السادسة عشرة كل يوم، سينتظر H-P.
+ar,arsene-lupin-gentleman-cambrioleur:49:4:18,word,P,P,بِي,letter,,—لكن من يكون هذا الـH-P الذي سينتظر؟
+ar,arsene-lupin-gentleman-cambrioleur:49:5:19,word,H,H,إِتْش,letter,,ترض أن H-P تعني هنا سيارة، أي H-P، حصانًا بخاريًا، أليس هذا 
+ar,arsene-lupin-gentleman-cambrioleur:49:5:19,word,P,P,بِي,letter,,ض أن H-P تعني هنا سيارة، أي H-P، حصانًا بخاريًا، أليس هذا ما
+ar,cuentos-de-la-selva:60:3:6,sentence,,I,وَاحِد,number,,I
+ar,cuentos-de-la-selva:60:3:6,word,I,I,وَاحِد,number,,I
+ar,cuentos-de-la-selva:60:5:8,sentence,,II يَنْبَغِي أَنْ تَنْظُرَ جَيِّدًا إِلَى النَّهْرِ وَأَنْ تَبْقَى ساكِنَةً قَبْلَ أَنْ تَنْزِلَ لِتَشْرَبَ، لِتَتَأَكَّدَ مِنْ عَدَمِ وُجودِ تَماسِيحِ الكِيامانِ.,اِثْنَان يَنْبَغِي أَنْ تَنْظُرَ جَيِّدًا إِلَى النَّهْرِ وَأَنْ تَبْقَى ساكِنَةً قَبْلَ أَنْ تَنْزِلَ لِتَشْرَبَ، لِتَتَأَكَّدَ مِنْ عَدَمِ وُجودِ تَماسِيحِ الكِيامانِ.,number,,II ينبغي أن تنظر جيدًا إلى النهر وأن تبقى ساكنة قبل أن تنزل لتشرب، لتتأكد من عدم وجود تماس
+ar,cuentos-de-la-selva:60:5:8,word,II,II,اِثْنَان,number,,II ينبغي أن تنظر جيدًا إلى الن
+ar,cuentos-de-la-selva:60:6:9,sentence,,III,ثَلَاثَة,number,,III
+ar,cuentos-de-la-selva:60:6:9,word,III,III,ثَلَاثَة,number,,III
+ar,cuentos-de-la-selva:60:8:11,sentence,,IV,أَرْبَعَة,number,,IV
+ar,cuentos-de-la-selva:60:8:11,word,IV,IV,أَرْبَعَة,number,,IV
+ar,die-verwandlung:25:0:0,sentence,,II.,اِثْنَان.,number,,II.
+ar,die-verwandlung:25:0:0,word,II,II,اِثْنَان,number,,II.
+ar,die-verwandlung:2:0:0,sentence,,I.,وَاحِد.,number,,I.
+ar,die-verwandlung:2:0:0,word,I,I,وَاحِد,number,,I.
+ar,die-verwandlung:50:0:0,sentence,,III.,ثَلَاثَة.,number,,III.
+ar,die-verwandlung:50:0:0,word,III,III,ثَلَاثَة,number,,III.
+ar,jekyll-and-hyde:44:0:2,word,G,G,جِي,letter,,«خاص: لا يُسلَّم إلا إلى G. J. Utterson وحده، وفي حال و
+ar,jekyll-and-hyde:44:0:2,word,J,J,جِيه,letter,,«خاص: لا يُسلَّم إلا إلى G. J. Utterson وحده، وفي حال وفات
+ar,jekyll-and-hyde:65:0:2,word,E,E,إِي,letter,,ة ذات الواجهة الزجاجية (الحرف E) إلى اليسار، كاسرًا قفلها إن
+ar,jekyll-and-hyde:67:1:11,word,E,E,إِي,letter,,كان الخزانة المعلّمة بالحرف E غير مقفلة؛ فأخرجتُ الدرج، وم
+ar,la-chevre-de-m-seguin:11:3:4,word,A,A,إِيه,letter,footnote mark: could stay silent,، ثم التهمها الذئب في الصباح [A].
+ar,la-chevre-de-m-seguin:11:4:5,word,A,A,إِيه,letter,footnote mark: could stay silent,[A] عنزة السيد سيغان، التي ظلت 
+ar,la-cigarra-y-la-hormiga:1:0:0,sentence,,خُرافَةٌ II,خُرافَةٌ اِثْنَان,number,,خُرافة II
+ar,la-cigarra-y-la-hormiga:1:0:0,word,II,II,اِثْنَان,number,,خُرافة II
+ar,pinocchio:101:0:0,sentence,,XVIII.,ثَمَانِيَة عَشَر.,number,,XVIII.
+ar,pinocchio:101:0:0,word,XVIII,XVIII,ثَمَانِيَة عَشَر,number,,XVIII.
+ar,pinocchio:109:0:0,sentence,,XIX.,تِسْعَة عَشَر.,number,,XIX.
+ar,pinocchio:109:0:0,word,XIX,XIX,تِسْعَة عَشَر,number,,XIX.
+ar,pinocchio:12:0:0,sentence,,III.,ثَلَاثَة.,number,,III.
+ar,pinocchio:12:0:0,word,III,III,ثَلَاثَة,number,,III.
+ar,pinocchio:132:0:0,sentence,,XXIII.,ثَلَاثَة وَعِشْرُون.,number,,XXIII.
+ar,pinocchio:132:0:0,word,XXIII,XXIII,ثَلَاثَة وَعِشْرُون,number,,XXIII.
+ar,pinocchio:142:0:0,sentence,,XXIV.,أَرْبَعَة وَعِشْرُون.,number,,XXIV.
+ar,pinocchio:142:0:0,word,XXIV,XXIV,أَرْبَعَة وَعِشْرُون,number,,XXIV.
+ar,pinocchio:152:0:0,sentence,,XXV.,خَمْسَة وَعِشْرُون.,number,,XXV.
+ar,pinocchio:152:0:0,word,XXV,XXV,خَمْسَة وَعِشْرُون,number,,XXV.
+ar,pinocchio:158:0:0,sentence,,XXVI.,سِتَّة وَعِشْرُون.,number,,XXVI.
+ar,pinocchio:158:0:0,word,XXVI,XXVI,سِتَّة وَعِشْرُون,number,,XXVI.
+ar,pinocchio:164:0:0,sentence,,XXVII.,سَبْعَة وَعِشْرُون.,number,,XXVII.
+ar,pinocchio:164:0:0,word,XXVII,XXVII,سَبْعَة وَعِشْرُون,number,,XXVII.
+ar,pinocchio:175:0:0,sentence,,XXVIII.,ثَمَانِيَة وَعِشْرُون.,number,,XXVIII.
+ar,pinocchio:175:0:0,word,XXVIII,XXVIII,ثَمَانِيَة وَعِشْرُون,number,,XXVIII.
+ar,pinocchio:184:0:0,sentence,,XXIX.,تِسْعَة وَعِشْرُون.,number,,XXIX.
+ar,pinocchio:184:0:0,word,XXIX,XXIX,تِسْعَة وَعِشْرُون,number,,XXIX.
+ar,pinocchio:199:0:0,sentence,,XXX.,ثَلَاثُون.,number,,XXX.
+ar,pinocchio:199:0:0,word,XXX,XXX,ثَلَاثُون,number,,XXX.
+ar,pinocchio:20:0:0,sentence,,IV.,أَرْبَعَة.,number,,IV.
+ar,pinocchio:20:0:0,word,IV,IV,أَرْبَعَة,number,,IV.
+ar,pinocchio:219:0:0,sentence,,XXXII.,اِثْنَان وَثَلَاثُون.,number,,XXXII.
+ar,pinocchio:219:0:0,word,XXXII,XXXII,اِثْنَان وَثَلَاثُون,number,,XXXII.
+ar,pinocchio:245:0:0,sentence,,XXXIV.,أَرْبَعَة وَثَلَاثُون.,number,,XXXIV.
+ar,pinocchio:245:0:0,word,XXXIV,XXXIV,أَرْبَعَة وَثَلَاثُون,number,,XXXIV.
+ar,pinocchio:24:0:0,sentence,,V.,خَمْسَة.,number,,V.
+ar,pinocchio:24:0:0,word,V,V,خَمْسَة,number,,V.
+ar,pinocchio:267:0:0,sentence,,XXXVI.,سِتَّة وَثَلَاثُون.,number,,XXXVI.
+ar,pinocchio:267:0:0,word,XXXVI,XXXVI,سِتَّة وَثَلَاثُون,number,,XXXVI.
+ar,pinocchio:2:0:0,sentence,,I.,وَاحِد.,number,,I.
+ar,pinocchio:2:0:0,word,I,I,وَاحِد,number,,I.
+ar,pinocchio:48:0:0,sentence,,X.,عَشَرَة.,number,,X.
+ar,pinocchio:48:0:0,word,X,X,عَشَرَة,number,,X.
+ar,pinocchio:53:0:0,sentence,,XI.,أَحَد عَشَر.,number,,XI.
+ar,pinocchio:53:0:0,word,XI,XI,أَحَد عَشَر,number,,XI.
+ar,pinocchio:60:0:0,sentence,,XII.,اِثْنَا عَشَر.,number,,XII.
+ar,pinocchio:60:0:0,word,XII,XII,اِثْنَا عَشَر,number,,XII.
+ar,pinocchio:74:0:0,sentence,,XIV.,أَرْبَعَة عَشَر.,number,,XIV.
+ar,pinocchio:74:0:0,word,XIV,XIV,أَرْبَعَة عَشَر,number,,XIV.
+ar,pinocchio:7:0:0,sentence,,II.,اِثْنَان.,number,,II.
+ar,pinocchio:7:0:0,word,II,II,اِثْنَان,number,,II.
+ar,sherlock-holmes:125:0:0,sentence,,V. بُذُورُ الْبُرْتُقَالِ الْخَمْسُ,خَمْسَة. بُذُورُ الْبُرْتُقَالِ الْخَمْسُ,number,,V. بُذور البرتقال الخمس
+ar,sherlock-holmes:125:0:0,word,V,V,خَمْسَة,number,,V. بُذور البرتقال الخمس
+ar,sherlock-holmes:132:1:3,word,K,K,كِيه,letter,,تناولت الظرف، فرأيت حرف K مخطوطًا بالحبر الأحمر ثلاث م
+ar,sherlock-holmes:132:3:11,word,K,K,كِيه,letter,,ظت، فانتفضت، أن على غطائه حرف K الثلاثي المطبوع، وهو ما كنت 
+ar,sherlock-holmes:135:0:2,word,K,K,كِيه,letter,,ررت عليها الأحرف الأولى K. K. K.، وكُتب تحتها: «رسائل، ومذكر
+ar,sherlock-holmes:135:3:13,word,K,K,كِيه,letter,,قلت: «إنها K. K. K.»
+ar,sherlock-holmes:138:2:6,word,K,K,كِيه,letter,, رسالة وصلت إلى والدي: «K. K. K.»؛ ثم: «ضع الأوراق على المزو
+ar,sherlock-holmes:143:1:8,word,K,K,كِيه,letter,,ناولني من فضلك مجلد الحرف K من الموسوعة الأمريكية القائم
+ar,sherlock-holmes:145:0:5,word,K,K,كِيه,letter,,وهكذا ترى أن الأحرف K. K. K. لم تعد أحرفًا أولى لشخص بعي
+ar,sherlock-holmes:148:5:10,word,H,H,إِتْش,letter,,شرطي المرور كوك، التابع للقسم H، وكان في نوبة قرب جسر واترلو
+ar,sherlock-holmes:151:3:13,word,L,L,إِل,letter,,موجة، وقد نُقشت عليها الحروف «L. S.»، وهذا كل ما سنعرفه أبدً
+ar,sherlock-holmes:151:3:13,word,S,S,إِس,letter,,ة، وقد نُقشت عليها الحروف «L. S.»، وهذا كل ما سنعرفه أبدًا ع
+ar,sherlock-holmes:152:0:0,sentence,,VI.,سِتَّة.,number,,VI.
+ar,sherlock-holmes:152:0:0,word,VI,VI,سِتَّة,number,,VI.
+ar,sherlock-holmes:186:0:0,sentence,,VII.,سَبْعَة.,number,,VII.
+ar,sherlock-holmes:186:0:0,word,VII,VII,سَبْعَة,number,,VII.
+ar,sherlock-holmes:189:0:1,word,B,B,بِي,letter,, أيضًا أن الحرفين الأولين «H. B.» مقروءان على بطانة هذه القب
+ar,sherlock-holmes:189:0:1,word,H,H,إِتْش,letter,,حيح أيضًا أن الحرفين الأولين «H. B.» مقروءان على بطانة هذه ا
+ar,sherlock-holmes:190:0:3,word,B,B,بِي,letter,,الصانع؛ لكن الأحرف الأولى «H. B.» كانت مخطوطة على أحد جانبيه
+ar,sherlock-holmes:190:0:3,word,H,H,إِتْش,letter,,سم الصانع؛ لكن الأحرف الأولى «H. B.» كانت مخطوطة على أحد جان
+ar,sherlock-holmes:213:0:0,sentence,,VIII.,ثَمَانِيَة.,number,,VIII.
+ar,sherlock-holmes:213:0:0,word,VIII,VIII,ثَمَانِيَة,number,,VIII.
+ar,sherlock-holmes:248:0:0,sentence,,IX.,تِسْعَة.,number,,IX.
+ar,sherlock-holmes:248:0:0,word,IX,IX,تِسْعَة,number,,IX.
+ar,sherlock-holmes:278:0:0,sentence,,X. مُغَامَرَةُ الْأَعْزَبِ النَّبِيلِ,عَشَرَة. مُغَامَرَةُ الْأَعْزَبِ النَّبِيلِ,number,,X. مغامرة الأعزب النبيل
+ar,sherlock-holmes:278:0:0,word,X,X,عَشَرَة,number,,X. مغامرة الأعزب النبيل
+ar,sherlock-holmes:2:0:0,sentence,,I. فَضيحَةٌ في بوهيميا,وَاحِد. فَضيحَةٌ في بوهيميا,number,,I. فضيحة في بوهيميا
+ar,sherlock-holmes:2:0:0,word,I,I,وَاحِد,number,,I. فضيحة في بوهيميا
+ar,sherlock-holmes:309:0:0,sentence,,XI.,أَحَد عَشَر.,number,,XI.
+ar,sherlock-holmes:309:0:0,word,XI,XI,أَحَد عَشَر,number,,XI.
+ar,sherlock-holmes:30:0:0,sentence,,III.,ثَلَاثَة.,number,,III.
+ar,sherlock-holmes:30:0:0,word,III,III,ثَلَاثَة,number,,III.
+ar,sherlock-holmes:344:0:0,sentence,,XII.,اِثْنَا عَشَر.,number,,XII.
+ar,sherlock-holmes:344:0:0,word,XII,XII,اِثْنَا عَشَر,number,,XII.
+ar,sherlock-holmes:34:0:0,sentence,,II.,اِثْنَان.,number,,II.
+ar,sherlock-holmes:34:0:0,word,II,II,اِثْنَان,number,,II.
+ar,sherlock-holmes:3:0:0,sentence,,I.,وَاحِد.,number,,I.
+ar,sherlock-holmes:3:0:0,word,I,I,وَاحِد,number,,I.
+ar,sherlock-holmes:65:0:0,sentence,,III.,ثَلَاثَة.,number,,III.
+ar,sherlock-holmes:65:0:0,word,III,III,ثَلَاثَة,number,,III.
+ar,sherlock-holmes:8:5:14,word,E,E,إِي,letter,,فعلتُ ذلك، فرأيت حرف «E» كبيرًا، وإلى جانبه حرف «g» 
+ar,sherlock-holmes:8:5:14,word,G,G,جِي,letter,,حرف «g» صغير، وحرف «P»، وحرف «G» كبيرًا وإلى جانبه حرف «t» ص
+ar,sherlock-holmes:8:5:14,word,P,P,بِي,letter,,إلى جانبه حرف «g» صغير، وحرف «P»، وحرف «G» كبيرًا وإلى جانبه
+ar,sherlock-holmes:8:8:18,word,G,G,جِي,letter,,فالحرف «G» وإلى جانبه «t» صغير يرمزان 
+ar,sherlock-holmes:8:8:19,word,P,P,بِي,letter,,ر شائع، مثل «Co.» عندنا. أما «P» فترمز، بالطبع، إلى «Papier»
+ar,sherlock-holmes:90:0:0,sentence,,IV.,أَرْبَعَة.,number,,IV.
+ar,sherlock-holmes:90:0:0,word,IV,IV,أَرْبَعَة,number,,IV.
+ar,the-gift-of-the-magi:1:4:17,word,D,D,دِي,letter,,فكر جديًا في الانكماش إلى حرف D متواضع لا يدّعي شيئًا. لكن ك
+ar,the-great-gatsby:106:0:0,sentence,,VII,سَبْعَة,number,,VII
+ar,the-great-gatsby:106:0:0,word,VII,VII,سَبْعَة,number,,VII
+ar,the-great-gatsby:128:5:14,word,M,M,إِم,letter,,«M - a - v —» كان الشرطي يقول، 
+ar,the-great-gatsby:128:6:15,word,M,M,إِم,letter,,«لا، r —» صحح الرجل، «M - a - v - r - o —»
+ar,the-great-gatsby:135:0:0,sentence,,VIII,ثَمَانِيَة,number,,VIII
+ar,the-great-gatsby:135:0:0,word,VIII,VIII,ثَمَانِيَة,number,,VIII
+ar,the-great-gatsby:151:0:0,sentence,,IX,تِسْعَة,number,,IX
+ar,the-great-gatsby:151:0:0,word,IX,IX,تِسْعَة,number,,IX
+ar,the-great-gatsby:23:0:0,sentence,,II,اِثْنَان,number,,II
+ar,the-great-gatsby:23:0:0,word,II,II,اِثْنَان,number,,II
+ar,the-great-gatsby:2:0:0,sentence,,I,وَاحِد,number,,I
+ar,the-great-gatsby:2:0:0,word,I,I,وَاحِد,number,,I
+ar,the-great-gatsby:39:0:0,sentence,,III,ثَلَاثَة,number,,III
+ar,the-great-gatsby:39:0:0,word,III,III,ثَلَاثَة,number,,III
+ar,the-great-gatsby:59:0:0,sentence,,IV,أَرْبَعَة,number,,IV
+ar,the-great-gatsby:59:0:0,word,IV,IV,أَرْبَعَة,number,,IV
+ar,the-great-gatsby:78:0:0,sentence,,V,خَمْسَة,number,,V
+ar,the-great-gatsby:78:0:0,word,V,V,خَمْسَة,number,,V
+ar,the-great-gatsby:92:0:0,sentence,,VI,سِتَّة,number,,VI
+ar,the-great-gatsby:92:0:0,word,VI,VI,سِتَّة,number,,VI
+ar,tour-du-monde:100:0:0,sentence,,XV,خَمْسَة عَشَر,number,,XV
+ar,tour-du-monde:100:0:0,word,XV,XV,خَمْسَة عَشَر,number,,XV
+ar,tour-du-monde:108:0:0,sentence,,XVI,سِتَّة عَشَر,number,,XVI
+ar,tour-du-monde:108:0:0,word,XVI,XVI,سِتَّة عَشَر,number,,XVI
+ar,tour-du-monde:115:0:0,sentence,,XVII,سَبْعَة عَشَر,number,,XVII
+ar,tour-du-monde:115:0:0,word,XVII,XVII,سَبْعَة عَشَر,number,,XVII
+ar,tour-du-monde:11:0:0,sentence,,II,اِثْنَان,number,,II
+ar,tour-du-monde:11:0:0,word,II,II,اِثْنَان,number,,II
+ar,tour-du-monde:123:0:0,sentence,,XVIII,ثَمَانِيَة عَشَر,number,,XVIII
+ar,tour-du-monde:123:0:0,word,XVIII,XVIII,ثَمَانِيَة عَشَر,number,,XVIII
+ar,tour-du-monde:129:0:0,sentence,,XIX,تِسْعَة عَشَر,number,,XIX
+ar,tour-du-monde:129:0:0,word,XIX,XIX,تِسْعَة عَشَر,number,,XIX
+ar,tour-du-monde:138:0:0,sentence,,XX,عِشْرُون,number,,XX
+ar,tour-du-monde:138:0:0,word,XX,XX,عِشْرُون,number,,XX
+ar,tour-du-monde:145:0:0,sentence,,XXI,وَاحِد وَعِشْرُون,number,,XXI
+ar,tour-du-monde:145:0:0,word,XXI,XXI,وَاحِد وَعِشْرُون,number,,XXI
+ar,tour-du-monde:156:0:0,sentence,,XXII,اِثْنَان وَعِشْرُون,number,,XXII
+ar,tour-du-monde:156:0:0,word,XXII,XXII,اِثْنَان وَعِشْرُون,number,,XXII
+ar,tour-du-monde:165:0:0,sentence,,XXIII,ثَلَاثَة وَعِشْرُون,number,,XXIII
+ar,tour-du-monde:165:0:0,word,XXIII,XXIII,ثَلَاثَة وَعِشْرُون,number,,XXIII
+ar,tour-du-monde:174:0:0,sentence,,XXIV,أَرْبَعَة وَعِشْرُون,number,,XXIV
+ar,tour-du-monde:174:0:0,word,XXIV,XXIV,أَرْبَعَة وَعِشْرُون,number,,XXIV
+ar,tour-du-monde:17:0:0,sentence,,III,ثَلَاثَة,number,,III
+ar,tour-du-monde:17:0:0,word,III,III,ثَلَاثَة,number,,III
+ar,tour-du-monde:182:0:0,sentence,,XXV,خَمْسَة وَعِشْرُون,number,,XXV
+ar,tour-du-monde:182:0:0,word,XXV,XXV,خَمْسَة وَعِشْرُون,number,,XXV
+ar,tour-du-monde:190:0:0,sentence,,XXVI,سِتَّة وَعِشْرُون,number,,XXVI
+ar,tour-du-monde:190:0:0,word,XXVI,XXVI,سِتَّة وَعِشْرُون,number,,XXVI
+ar,tour-du-monde:198:0:0,sentence,,XXVII,سَبْعَة وَعِشْرُون,number,,XXVII
+ar,tour-du-monde:198:0:0,word,XXVII,XXVII,سَبْعَة وَعِشْرُون,number,,XXVII
+ar,tour-du-monde:207:0:0,sentence,,XXVIII,ثَمَانِيَة وَعِشْرُون,number,,XXVIII
+ar,tour-du-monde:207:0:0,word,XXVIII,XXVIII,ثَمَانِيَة وَعِشْرُون,number,,XXVIII
+ar,tour-du-monde:20:1:2,word,F,F,فْرَنْك,unit,francs,كافأة قدرها ألفا جنيه (50 000 F) عند النجاح، وخمسة في المئة 
+ar,tour-du-monde:218:0:0,sentence,,XXIX,تِسْعَة وَعِشْرُون,number,,XXIX
+ar,tour-du-monde:218:0:0,word,XXIX,XXIX,تِسْعَة وَعِشْرُون,number,,XXIX
+ar,tour-du-monde:227:0:0,sentence,,XXX,ثَلَاثُون,number,,XXX
+ar,tour-du-monde:227:0:0,word,XXX,XXX,ثَلَاثُون,number,,XXX
+ar,tour-du-monde:236:0:0,sentence,,XXXI,وَاحِد وَثَلَاثُون,number,,XXXI
+ar,tour-du-monde:236:0:0,word,XXXI,XXXI,وَاحِد وَثَلَاثُون,number,,XXXI
+ar,tour-du-monde:245:0:0,sentence,,XXXII,اِثْنَان وَثَلَاثُون,number,,XXXII
+ar,tour-du-monde:245:0:0,word,XXXII,XXXII,اِثْنَان وَثَلَاثُون,number,,XXXII
+ar,tour-du-monde:250:0:0,sentence,,XXXIII,ثَلَاثَة وَثَلَاثُون,number,,XXXIII
+ar,tour-du-monde:250:0:0,word,XXXIII,XXXIII,ثَلَاثَة وَثَلَاثُون,number,,XXXIII
+ar,tour-du-monde:260:0:0,sentence,,XXXIV,أَرْبَعَة وَثَلَاثُون,number,,XXXIV
+ar,tour-du-monde:260:0:0,word,XXXIV,XXXIV,أَرْبَعَة وَثَلَاثُون,number,,XXXIV
+ar,tour-du-monde:264:0:0,sentence,,XXXV,خَمْسَة وَثَلَاثُون,number,,XXXV
+ar,tour-du-monde:264:0:0,word,XXXV,XXXV,خَمْسَة وَثَلَاثُون,number,,XXXV
+ar,tour-du-monde:26:0:0,sentence,,IV,أَرْبَعَة,number,,IV
+ar,tour-du-monde:26:0:0,word,IV,IV,أَرْبَعَة,number,,IV
+ar,tour-du-monde:270:0:0,sentence,,XXXVI,سِتَّة وَثَلَاثُون,number,,XXXVI
+ar,tour-du-monde:270:0:0,word,XXXVI,XXXVI,سِتَّة وَثَلَاثُون,number,,XXXVI
+ar,tour-du-monde:275:0:0,sentence,,XXXVII,سَبْعَة وَثَلَاثُون,number,,XXXVII
+ar,tour-du-monde:275:0:0,word,XXXVII,XXXVII,سَبْعَة وَثَلَاثُون,number,,XXXVII
+ar,tour-du-monde:30:0:0,sentence,,V,خَمْسَة,number,,V
+ar,tour-du-monde:30:0:0,word,V,V,خَمْسَة,number,,V
+ar,tour-du-monde:35:0:0,sentence,,VI,سِتَّة,number,,VI
+ar,tour-du-monde:35:0:0,word,VI,VI,سِتَّة,number,,VI
+ar,tour-du-monde:3:0:0,sentence,,I,وَاحِد,number,,I
+ar,tour-du-monde:3:0:0,word,I,I,وَاحِد,number,,I
+ar,tour-du-monde:41:0:0,sentence,,VII,سَبْعَة,number,,VII
+ar,tour-du-monde:41:0:0,word,VII,VII,سَبْعَة,number,,VII
+ar,tour-du-monde:44:0:0,sentence,,VIII,ثَمَانِيَة,number,,VIII
+ar,tour-du-monde:44:0:0,word,VIII,VIII,ثَمَانِيَة,number,,VIII
+ar,tour-du-monde:48:0:0,sentence,,IX,تِسْعَة,number,,IX
+ar,tour-du-monde:48:0:0,word,IX,IX,تِسْعَة,number,,IX
+ar,tour-du-monde:55:0:0,sentence,,X,عَشَرَة,number,,X
+ar,tour-du-monde:55:0:0,word,X,X,عَشَرَة,number,,X
+ar,tour-du-monde:62:0:0,sentence,,XI,أَحَد عَشَر,number,,XI
+ar,tour-du-monde:62:0:0,word,XI,XI,أَحَد عَشَر,number,,XI
+ar,tour-du-monde:82:0:0,sentence,,XIII,ثَلَاثَة عَشَر,number,,XIII
+ar,tour-du-monde:82:0:0,word,XIII,XIII,ثَلَاثَة عَشَر,number,,XIII
+ar,tour-du-monde:90:0:0,sentence,,XIV,أَرْبَعَة عَشَر,number,,XIV
+ar,tour-du-monde:90:0:0,word,XIV,XIV,أَرْبَعَة عَشَر,number,,XIV
+ja,alice-in-wonderland:57:5:6,word,Ｍ,メートル,エム,fix_unit,,こすりながら続けた。とても眠くなってきていたのだ。「それで、Ｍで始まるものなら何でも――何もかも描いたんだよ――」
+ja,alice-in-wonderland:57:6:7,word,Ｍ,メートル,エム,fix_unit,,「どうしてＭなの？」とアリスは言った。
+ja,alice-in-wonderland:57:7:8,word,Ｍ,メートル,エム,fix_unit,,「どうしてＭじゃいけないんだ？」と三月ウサギは言った。
+ja,alice-in-wonderland:57:9:10,word,Ｍ,メートル,エム,fix_unit,,れると、小さく悲鳴を上げてまた目を覚まし、話を続けた。「――Ｍで始まるものだよ。たとえばネズミ捕りとか、月とか、記憶とか
+ja,alice-in-wonderland:87:11:15,word,Ｔ,トン,ティー,fix_unit,,「きらきら光るものは、もちろんＴで始まる！」
+ja,sherlock-holmes:132:1:3,word,Ｋ,キロ,ケー,fix_unit,,封筒を手に取り、内側の折り返しの、糊のすぐ上に、赤インクでＫの字が三つ続けて走り書きされているのを見た。
+ja,sherlock-holmes:132:3:11,word,Ｋ,キロ,ケー,fix_unit,,箱に目をやると、ふたに、朝、封筒の上で見たのと同じＫの三つ並んだ文字が印刷されているのに気づき、はっとした。
+ja,sherlock-holmes:278:0:0,sentence,,エックス. 独身の貴族の冒険,ジュウ. 独身の貴族の冒険,number,,X. 独身の貴族の冒険
+ja,sherlock-holmes:278:0:0,word,X,エックス,ジュウ,number,,X. 独身の貴族の冒険
+ja,sherlock-holmes:46:0:2,word,Ａ,アール,エー,fix_unit,,彼はまずＡの文字から始めさせ、それから私を残して出ていきましたが、私
+ja,the-great-gatsby:60:1:6,word,Ｇ,グラム,ジー,fix_unit,,ベンバーグ家、そして後に妻を絞め殺したあのマルドゥーンの弟、Ｇ・アール・マルドゥーンも来た。
+ko,alice-in-wonderland:25:3:15,word,W,W,더블유,letter,optional: the voice may already say it, 앨리스는 단정하고 작은 집 앞에 이르렀다. 문에는 ‘W. 토끼’라는 이름이 밝은 황동 명판에 새겨져 있었다
+ko,arsene-lupin-gentleman-cambrioleur:110:6:14,word,H,H,에이치,letter,optional: the voice may already say it, 형제라는 두 사람을 통해 그는 금속상회를 막 설립한 H. 조르주 앙데르마트와 관계를 맺었다. 형제 중 한 
+ko,arsene-lupin-gentleman-cambrioleur:118:12:28,word,S,S,에스,letter,optional: the voice may already say it,S.”
+ko,arsene-lupin-gentleman-cambrioleur:12:11:15,word,R,R,알,letter,optional: the voice may already say it,"여러분도 확인하실 수 있듯이, R 씨라는 신사 열세 명 가운데 아홉 명은 여자나 아이"
+ko,arsene-lupin-gentleman-cambrioleur:12:1:1,word,R,R,알,letter,optional: the voice may already say it,"“—첫째, 루팽은 자신을 R 씨라고 부릅니다……”"
+ko,arsene-lupin-gentleman-cambrioleur:170:0:2,word,G,G,지,letter,optional: the voice may already say it," 원에 닿아 있고, 그 옆에는 대문자 두 글자 ‘T. G.’가 적혀 있지요. 아마 ‘기욤 탑’이라는 뜻이겠지"
+ko,arsene-lupin-gentleman-cambrioleur:170:0:2,word,T,T,티,letter,optional: the voice may already say it," 작은 원에 닿아 있고, 그 옆에는 대문자 두 글자 ‘T. G.’가 적혀 있지요. 아마 ‘기욤 탑’이라는 뜻"
+ko,arsene-lupin-gentleman-cambrioleur:2:6:6,word,L,L,엘,letter,optional: the voice may already say it,M. L.
+ko,arsene-lupin-gentleman-cambrioleur:2:6:6,word,M,M,엠,letter,optional: the voice may already say it,M. L.
+ko,arsene-lupin-gentleman-cambrioleur:46:5:8,word,B,B,비,letter,optional: the voice may already say it,—J. B…
+ko,arsene-lupin-gentleman-cambrioleur:46:5:8,word,J,J,제이,letter,optional: the voice may already say it,—J. B…
+ko,arsene-lupin-gentleman-cambrioleur:9:3:11,word,R,R,알,letter,optional: the voice may already say it,"일등석, 금발, 오른쪽 팔뚝에 상처, 혼자 여행 중. R...라는 이름 사용.”"
+ko,cuentos-de-la-selva:60:3:6,sentence,,I,일,number,,I
+ko,cuentos-de-la-selva:60:3:6,word,I,I,일,number,,I
+ko,jekyll-and-hyde:44:0:2,word,G,G,지,letter,optional: the voice may already say it,봉투에는 단호하게 이렇게 쓰여 있었다. “기밀: G. J. 어터슨만 열어 볼 것. 어터슨이 먼저 사망할
+ko,jekyll-and-hyde:44:0:2,word,J,J,제이,letter,optional: the voice may already say it,봉투에는 단호하게 이렇게 쓰여 있었다. “기밀: G. J. 어터슨만 열어 볼 것. 어터슨이 먼저 사망할 경우
+ko,jekyll-and-hyde:65:0:2,word,E,E,이,letter,optional: the voice may already say it," 혼자 들어가십시오. 왼편의 유리문 달린 수납장(표시 E)을 열되, 잠겨 있으면 자물쇠를 부수고, 위에서 네"
+ko,la-chevre-de-m-seguin:11:3:4,word,A,A,에이,letter,footnote mark: could stay silent,"웠고, 그러고는 아침에 늑대가 그 염소를 잡아먹었지 [A]."
+ko,la-chevre-de-m-seguin:11:4:5,word,A,A,에이,letter,footnote mark: could stay silent,"[A] 세갱 씨의 염소는 밤새도록 늑대와 싸웠고, 그러고"
+ko,sherlock-holmes:125:0:0,sentence,,V. 다섯 개의 오렌지 씨앗,오. 다섯 개의 오렌지 씨앗,number,,V. 다섯 개의 오렌지 씨앗
+ko,sherlock-holmes:125:0:0,word,V,V,오,number,,V. 다섯 개의 오렌지 씨앗
+ko,sherlock-holmes:131:1:13,word,K,K,케이,letter,optional: the voice may already say it,히 들고 있는 봉투를 노려보며 외쳤어요. 『K. K. K.!』
+ko,sherlock-holmes:135:0:2,word,K,K,케이,letter,optional: the voice may already say it,"에는 종이 라벨이 붙어 있었는데, 거기에는 K. K. K.라는 글자가 거듭 적혀 있었고, 그 아래에는 ‘편지"
+ko,sherlock-holmes:135:3:13,word,K,K,케이,letter,optional: the voice may already say it,‘K. K. K.예요.’ 내가 말했습니다.
+ko,sherlock-holmes:138:2:6,word,K,K,케이,letter,optional: the voice may already say it," 마지막 전갈에 적혀 있던 바로 그 말, ‘K. K. K.’가 있고, 그다음에는 ‘서류를 해시계 위에 올려놓"
+ko,sherlock-holmes:141:7:15,word,K,K,케이,letter,optional: the voice may already say it,"이 K. K. K.라는 자는 누구이며, 왜 이 불행한 가족을 쫓는 겁"
+ko,sherlock-holmes:145:0:5,word,K,K,케이,letter,optional: the voice may already say it,이렇게 보면 K. K. K.는 한 개인의 이니셜이기를 그치고 단체의 표식이 되
+ko,sherlock-holmes:147:2:6,word,A,A,에이,letter,optional: the voice may already say it,"내 기억이 맞다면, ‘A, B, C에게 핍스를 보냈다’고 적혀 있었습니다. "
+ko,sherlock-holmes:147:2:6,word,B,B,비,letter,optional: the voice may already say it,"내 기억이 맞다면, ‘A, B, C에게 핍스를 보냈다’고 적혀 있었습니다. 다시 "
+ko,sherlock-holmes:150:0:2,word,H,H,에이치,letter,optional: the voice may already say it,그는 봉투 덮개 안쪽에 “J. O.를 위한 S. H.”라고 썼다. 그런 다음 봉투를 봉하고 “조지아주 
+ko,sherlock-holmes:150:0:2,word,J,J,제이,letter,optional: the voice may already say it,그는 봉투 덮개 안쪽에 “J. O.를 위한 S. H.”라고 썼다. 그런 다음 봉
+ko,sherlock-holmes:150:0:2,word,O,O,오,letter,optional: the voice may already say it,그는 봉투 덮개 안쪽에 “J. O.를 위한 S. H.”라고 썼다. 그런 다음 봉투를 
+ko,sherlock-holmes:150:0:2,word,S,S,에스,letter,optional: the voice may already say it,그는 봉투 덮개 안쪽에 “J. O.를 위한 S. H.”라고 썼다. 그런 다음 봉투를 봉하고 “조지
+ko,sherlock-holmes:151:3:13,word,L,L,엘,letter,optional: the voice may already say it,"들리는 배의 부서진 선미 기둥이 발견되었고, 거기에 “L. S.”라는 글자가 새겨져 있었다는 것뿐이다. 론 "
+ko,sherlock-holmes:151:3:13,word,S,S,에스,letter,optional: the voice may already say it," 배의 부서진 선미 기둥이 발견되었고, 거기에 “L. S.”라는 글자가 새겨져 있었다는 것뿐이다. 론 스타호"
+ko,sherlock-holmes:189:0:1,word,B,B,비,letter,optional: the voice may already say it,여 있었던 것은 사실이네. 또 이 모자 안감에 ‘H. B.’라는 이니셜이 읽을 수 있게 적혀 있는 것도 사실
+ko,sherlock-holmes:189:0:1,word,H,H,에이치,letter,optional: the voice may already say it,에 묶여 있었던 것은 사실이네. 또 이 모자 안감에 ‘H. B.’라는 이니셜이 읽을 수 있게 적혀 있는 것도
+ko,sherlock-holmes:190:0:3,word,B,B,비,letter,optional: the voice may already say it, 이름은 없었다. 하지만 홈스가 말했듯 한쪽에 ‘H. B.’라는 이니셜이 휘갈겨 쓰여 있었다.
+ko,sherlock-holmes:190:0:3,word,H,H,에이치,letter,optional: the voice may already say it,업자의 이름은 없었다. 하지만 홈스가 말했듯 한쪽에 ‘H. B.’라는 이니셜이 휘갈겨 쓰여 있었다.
+ko,sherlock-holmes:278:0:0,sentence,,X. 독신 귀족의 모험,십. 독신 귀족의 모험,number,,X. 독신 귀족의 모험
+ko,sherlock-holmes:278:0:0,word,X,X,십,number,,X. 독신 귀족의 모험
+ko,sherlock-holmes:296:0:7,word,F,F,에프,letter,optional: the voice may already say it,F. H. M.’ 지금까지 줄곧 제 이론은 세인트 사이
+ko,sherlock-holmes:296:0:7,word,H,H,에이치,letter,optional: the voice may already say it,F. H. M.’ 지금까지 줄곧 제 이론은 세인트 사이먼 부
+ko,sherlock-holmes:296:0:7,word,M,M,엠,letter,optional: the voice may already say it,F. H. M.’ 지금까지 줄곧 제 이론은 세인트 사이먼 부인이 
+ko,sherlock-holmes:2:0:0,sentence,,I. 보헤미아의 스캔들,일. 보헤미아의 스캔들,number,,I. 보헤미아의 스캔들
+ko,sherlock-holmes:2:0:0,word,I,I,일,number,,I. 보헤미아의 스캔들
+ko,sherlock-holmes:307:2:6,word,H,H,에이치,letter,optional: the voice may already say it,"번째 호텔에서 장부를 살펴보다가, 미국 신사 프랜시스 H. 몰턴이 바로 전날 떠났다는 사실을 알아냈지. 그 "
+ko,sherlock-holmes:3:0:0,sentence,,I.,일.,number,,I.
+ko,sherlock-holmes:3:0:0,word,I,I,일,number,,I.
+ko,the-great-gatsby:113:18:33,word,J,J,제이,letter,optional: the voice may already say it,"그러다 길 아래쪽으로 닥터 T. J. 에클버그의 빛바랜 눈이 보이자, 나는 개츠비가 휘"
+ko,the-great-gatsby:113:18:33,word,T,T,티,letter,optional: the voice may already say it,"그러다 길 아래쪽으로 닥터 T. J. 에클버그의 빛바랜 눈이 보이자, 나는 개츠비"
+ko,the-great-gatsby:115:3:8,word,J,J,제이,letter,optional: the voice may already say it,잿더미 너머로 T. J. 에클버그 박사의 거대한 두 눈이 계속 망을 보고 
+ko,the-great-gatsby:115:3:8,word,T,T,티,letter,optional: the voice may already say it,잿더미 너머로 T. J. 에클버그 박사의 거대한 두 눈이 계속 망을 
+ko,the-great-gatsby:147:8:15,word,J,J,제이,letter,optional: the voice may already say it, 밤 속에서 창백하고 거대한 모습으로 막 드러난 T. J. 에클버그 박사의 눈을 윌슨이 바라보고 있는 것을 
+ko,the-great-gatsby:147:8:15,word,T,T,티,letter,optional: the voice may already say it,내리는 밤 속에서 창백하고 거대한 모습으로 막 드러난 T. J. 에클버그 박사의 눈을 윌슨이 바라보고 있는 
+ko,the-great-gatsby:154:4:11,word,C,C,씨,letter,optional: the voice may already say it,되던 날이었던 것 같다. 미네소타의 한 마을에서 헨리 C. 개츠비라는 이름으로 전보가 도착했다.
+ko,the-great-gatsby:155:10:18,word,J,J,제이,letter,optional: the voice may already say it,제임스 J. 힐 같은 사람 말이오.
+ko,the-great-gatsby:156:9:22,word,B,B,비,letter,optional: the voice may already say it,주소는 B. F. 앞으로—”
+ko,the-great-gatsby:156:9:22,word,F,F,에프,letter,optional: the voice may already say it,주소는 B. F. 앞으로—”
+ko,the-great-gatsby:23:2:4,word,J,J,제이,letter,optional: the voice may already say it," 황량한 먼지의 경련 너머로, 잠시 뒤면 당신은 T. J. 에클버그 박사의 눈을 알아차린다."
+ko,the-great-gatsby:23:2:4,word,T,T,티,letter,optional: the voice may already say it,"떠도는 황량한 먼지의 경련 너머로, 잠시 뒤면 당신은 T. J. 에클버그 박사의 눈을 알아차린다."
+ko,the-great-gatsby:23:2:5,word,J,J,제이,letter,optional: the voice may already say it,T. J. 에클버그 박사의 눈은 파랗고 거대하다. 망막의 높
+ko,the-great-gatsby:23:2:5,word,T,T,티,letter,optional: the voice may already say it,T. J. 에클버그 박사의 눈은 파랗고 거대하다. 망막
+ko,the-great-gatsby:24:3:11,word,B,B,비,letter,optional: the voice may already say it,조지 B. 윌슨.
+ko,the-great-gatsby:27:2:7,word,D,D,디,letter,optional: the voice may already say it,"우리는 존 D. 록펠러와 터무니없이 닮은, 나이 든 회색 머리 남"
+ko,the-great-gatsby:33:4:8,word,B,B,비,letter,optional: the voice may already say it,"다가 생각해 낸 말을 입에 올렸다. “『주유소의 조지 B. 윌슨』, 뭐 그런 식으로.”"
+ko,the-great-gatsby:60:0:2,word,O,O,오,letter,optional: the voice may already say it,"섬 더 안쪽에서는 치들 부부와 O. R. P. 슈레이더 부부, 조지아 출신의 스톤월 "
+ko,the-great-gatsby:60:0:2,word,P,P,피,letter,optional: the voice may already say it,"섬 더 안쪽에서는 치들 부부와 O. R. P. 슈레이더 부부, 조지아 출신의 스톤월 잭슨 에이브"
+ko,the-great-gatsby:60:0:2,word,R,R,알,letter,optional: the voice may already say it,"섬 더 안쪽에서는 치들 부부와 O. R. P. 슈레이더 부부, 조지아 출신의 스톤월 잭슨 "
+ko,the-great-gatsby:60:0:4,word,A,A,에이,letter,optional: the voice may already say it,", 예순이 훌쩍 넘은 S. B. 화이트베이트와 모리스 A. 플링크, 해머헤드 부부, 담배 수입상 벨루가와 벨"
+ko,the-great-gatsby:60:0:4,word,B,B,비,letter,optional: the voice may already say it,"댄시 부부도 왔고, 예순이 훌쩍 넘은 S. B. 화이트베이트와 모리스 A. 플링크, 해머헤드 부부"
+ko,the-great-gatsby:60:0:4,word,S,S,에스,letter,optional: the voice may already say it,"댄시 부부도 왔고, 예순이 훌쩍 넘은 S. B. 화이트베이트와 모리스 A. 플링크, 해머헤드"
+ko,the-great-gatsby:60:1:5,word,S,S,에스,letter,optional: the voice may already say it,"하는 뉴턴 오키드, 에크하우스트와 클라이드 코언, 돈 S. 슈워츠 2세, 아서 매카티가 왔는데, 이들은 모두"
+ko,the-great-gatsby:60:1:6,word,G,G,지,letter,optional: the voice may already say it,"부부, 훗날 자기 아내의 목을 졸라 죽인 멀둔의 형제 G. 얼 멀둔도 왔다."
+ko,the-great-gatsby:60:1:7,word,B,B,비,letter,optional: the voice may already say it,"업자 다 폰타노가 그곳에 왔고, 에드 르그로와 제임스 B.('썩은 술') 페럿, 드 용 부부와 어니스트 릴리"
+ko,the-great-gatsby:61:0:2,word,L,L,엘,letter,optional: the voice may already say it," 그리고 지금은 이혼한 젊은 퀸 부부가 있었고, 헨리 L. 팔메토도 있었다. 그는 타임스스퀘어에서 지하철 열"
+ko,the-great-gatsby:61:0:2,word,S,S,에스,letter,optional: the voice may already say it,"리건 부부, 켈러허 부부, 듀어 부부, 스컬리 부부, S. W. 벨처와 스마이크 부부, 그리고 지금은 이혼한"
+ko,the-great-gatsby:61:0:2,word,W,W,더블유,letter,optional: the voice may already say it,"부부, 켈러허 부부, 듀어 부부, 스컬리 부부, S. W. 벨처와 스마이크 부부, 그리고 지금은 이혼한 젊은"
+ko,the-great-gatsby:61:2:6,word,P,P,피,letter,optional: the voice may already say it,"아르디타 피츠피터스, 한때 미국 재향군인회 회장이었던 P. 주잇 씨, 운전기사라는 소문이 난 남자와 함께 온"
+ko,tour-du-monde:188:6:15,word,W,W,더블유,letter,optional: the voice may already say it,— 스탬프 W. 프록터 대령이오.”
+ko,tour-du-monde:208:4:8,word,W,W,더블유,letter,optional: the voice may already say it,"어스 포그에게 그토록 무례하게 굴었던 미국인, 스탬프 W. 프록터 대령을 알아보았다."
+ko,tour-du-monde:212:6:20,word,W,W,더블유,letter,optional: the voice may already say it,"량의 승객이 자리를 떠나 있었고, 그들 가운데 스탬프 W. 프록터 대령도 있었다."
+ko,tour-du-monde:214:1:1,word,W,W,더블유,letter,optional: the voice may already say it,—눈 속을 12마일이나요!» 스탬프 W. 프록터가 외쳤다.
+ko,tour-du-monde:219:0:0,word,J,J,제이,letter,optional: the voice may already say it,"퍼시픽 철도의 개통식이 거행되었으며, 수석 엔지니어는 J. M. 도지 장군이었다."
+ko,tour-du-monde:219:0:0,word,M,M,엠,letter,optional: the voice may already say it," 철도의 개통식이 거행되었으며, 수석 엔지니어는 J. M. 도지 장군이었다."
+ko,tour-du-monde:219:0:1,word,C,C,씨,letter,optional: the voice may already say it, 끌고 이곳에 멈춰 섰다. 초대 손님 가운데는 토머스 C. 듀랜트 부사장도 있었다. 이곳에서 환호성이 울려 
+ko,tour-du-monde:220:3:9,word,W,W,더블유,letter,optional: the voice may already say it,스탬프 W. 프로터와 필리어스 포그는 서로를 즉시 알아보았다.
+ko,tour-du-monde:221:10:17,word,W,W,더블유,letter,optional: the voice may already say it,스탬프 W. 프록터가 외쳤다.
+pt,alice-in-wonderland:11:0:0,sentence,,CAPÍTULO II.,CAPÍTULO dois.,number,,CAPÍTULO II.
+pt,alice-in-wonderland:11:0:0,word,II,II,dois,number,,CAPÍTULO II.
+pt,alice-in-wonderland:19:0:0,sentence,,CAPÍTULO III.,CAPÍTULO três.,number,,CAPÍTULO III.
+pt,alice-in-wonderland:19:0:0,word,III,III,três,number,,CAPÍTULO III.
+pt,alice-in-wonderland:22:2:3,word,C,C,cê,letter,,e por que você odeia tanto... C e D — acrescentou num sussur
+pt,alice-in-wonderland:22:2:3,word,D,D,dê,letter,,"r que você odeia tanto... C e D — acrescentou num sussurro, "
+pt,alice-in-wonderland:25:0:0,sentence,,CAPÍTULO IV.,CAPÍTULO quatro.,number,,CAPÍTULO IV.
+pt,alice-in-wonderland:25:0:0,word,IV,IV,quatro,number,,CAPÍTULO IV.
+pt,alice-in-wonderland:25:3:15,word,W,W,dáblio,letter,,e latão brilhante com o nome “W. RABBIT” gravado nela.
+pt,alice-in-wonderland:34:0:0,sentence,,CAPÍTULO V. Conselhos de uma Lagarta,CAPÍTULO cinco. Conselhos de uma Lagarta,number,,CAPÍTULO V. Conselhos de uma Lagarta
+pt,alice-in-wonderland:34:0:0,word,V,V,cinco,number,,CAPÍTULO V. Conselhos de uma Lagarta
+pt,alice-in-wonderland:3:0:0,sentence,,CAPÍTULO I. Na toca do Coelho,CAPÍTULO um. Na toca do Coelho,number,,CAPÍTULO I. Na toca do Coelho
+pt,alice-in-wonderland:3:0:0,word,I,I,um,number,,CAPÍTULO I. Na toca do Coelho
+pt,alice-in-wonderland:42:0:0,sentence,,CAPÍTULO VI.,CAPÍTULO seis.,number,,CAPÍTULO VI.
+pt,alice-in-wonderland:42:0:0,word,VI,VI,seis,number,,CAPÍTULO VI.
+pt,alice-in-wonderland:51:0:0,sentence,,CAPÍTULO VII.,CAPÍTULO sete.,number,,CAPÍTULO VII.
+pt,alice-in-wonderland:51:0:0,word,VII,VII,sete,number,,CAPÍTULO VII.
+pt,alice-in-wonderland:57:5:6,word,M,M,eme,letter,,e coisa — tudo que começa com M —”
+pt,alice-in-wonderland:57:6:7,word,M,M,eme,letter,,"“Por que com M?”, disse Alice."
+pt,alice-in-wonderland:57:9:10,word,M,M,eme,letter,,"e continuou: “—que começa com M, como ratoeiras, a lua, a me"
+pt,alice-in-wonderland:59:0:0,sentence,,CAPÍTULO VIII.,CAPÍTULO oito.,number,,CAPÍTULO VIII.
+pt,alice-in-wonderland:59:0:0,word,VIII,VIII,oito,number,,CAPÍTULO VIII.
+pt,alice-in-wonderland:68:0:0,sentence,,CAPÍTULO IX.,CAPÍTULO nove.,number,,CAPÍTULO IX.
+pt,alice-in-wonderland:68:0:0,word,IX,IX,nove,number,,CAPÍTULO IX.
+pt,alice-in-wonderland:76:0:0,sentence,,CAPÍTULO X. A Quadrilha da Lagosta,CAPÍTULO dez. A Quadrilha da Lagosta,number,,CAPÍTULO X. A Quadrilha da Lagosta
+pt,alice-in-wonderland:76:0:0,word,X,X,dez,number,,CAPÍTULO X. A Quadrilha da Lagosta
+pt,alice-in-wonderland:84:0:0,sentence,,CAPÍTULO XI.,CAPÍTULO onze.,number,,CAPÍTULO XI.
+pt,alice-in-wonderland:84:0:0,word,XI,XI,onze,number,,CAPÍTULO XI.
+pt,alice-in-wonderland:87:11:15,word,T,T,tê,letter,,aro que tremeluzir começa com T!”
+pt,alice-in-wonderland:91:0:0,sentence,,CAPÍTULO XII.,CAPÍTULO doze.,number,,CAPÍTULO XII.
+pt,alice-in-wonderland:91:0:0,word,XII,XII,doze,number,,CAPÍTULO XII.
+pt,arsene-lupin-gentleman-cambrioleur:110:6:14,word,H,H,agá,letter,,"adores, entrou em contato com H. Georges Andermatt, que acab"
+pt,arsene-lupin-gentleman-cambrioleur:118:12:28,word,S,S,esse,letter,,S.”
+pt,arsene-lupin-gentleman-cambrioleur:12:11:15,word,R,R,erre,letter,,"Desses treze senhores R..., como podem verificar, no"
+pt,arsene-lupin-gentleman-cambrioleur:12:1:1,word,R,R,erre,letter,,1° Lupin se faz chamar senhor R...
+pt,arsene-lupin-gentleman-cambrioleur:15:3:7,word,R,R,erre,letter,, e tinha um nome começado por R?
+pt,arsene-lupin-gentleman-cambrioleur:168:6:9,sentence,,"— Havia ali um livro, um livro do século XVI intitulado Crônica de Thibermesnil, que contava a história do castelo desde sua construção pelo duque Rollon no lugar de uma fortaleza feudal.","— Havia ali um livro, um livro do século dezesseis intitulado Crônica de Thibermesnil, que contava a história do castelo desde sua construção pelo duque Rollon no lugar de uma fortaleza feudal.",number,,"— Havia ali um livro, um livro do século XVI intitulado Crônica de Thibermesnil, que conta"
+pt,arsene-lupin-gentleman-cambrioleur:168:6:9,word,XVI,XVI,dezesseis,number,," um livro, um livro do século XVI intitulado Crônica de Thib"
+pt,arsene-lupin-gentleman-cambrioleur:170:0:2,word,G,G,gê,letter,,"do dessas duas maiúsculas «T. G.», o que sem dúvida signific"
+pt,arsene-lupin-gentleman-cambrioleur:170:0:2,word,T,T,tê,letter,,"nhado dessas duas maiúsculas «T. G.», o que sem dúvida signi"
+pt,arsene-lupin-gentleman-cambrioleur:170:2:10,sentence,,"De pai para filho, dizia a lenda, os poderosos senhores o transmitiam no leito de morte, até o dia em que Geoffroy, o último da linhagem, foi decapitado na guilhotina, em 7 de Termidor do Ano II, aos dezenove anos.","De pai para filho, dizia a lenda, os poderosos senhores o transmitiam no leito de morte, até o dia em que Geoffroy, o último da linhagem, foi decapitado na guilhotina, em 7 de Termidor do Ano dois, aos dezenove anos.",number,,"De pai para filho, dizia a lenda, os poderosos senhores o transmitiam no leito de morte, a"
+pt,arsene-lupin-gentleman-cambrioleur:170:2:10,word,II,II,dois,number,,"tina, em 7 de Termidor do Ano II, aos dezenove anos."
+pt,arsene-lupin-gentleman-cambrioleur:171:18:27,sentence,,"— E esse bom Luís XVI, também foi para receber a visita de uma dama que mandou abrir o subterrâneo?","— E esse bom Luís dezesseis, também foi para receber a visita de uma dama que mandou abrir o subterrâneo?",number,,"— E esse bom Luís XVI, também foi para receber a visita de uma dama que mandou abrir o sub"
+pt,arsene-lupin-gentleman-cambrioleur:171:18:27,word,XVI,XVI,dezesseis,number,,"— E esse bom Luís XVI, também foi para receber a"
+pt,arsene-lupin-gentleman-cambrioleur:171:6:8,sentence,,— Henrique IV e Luís XVI.,— Henrique quarto e Luís dezesseis.,number,,— Henrique IV e Luís XVI.
+pt,arsene-lupin-gentleman-cambrioleur:171:6:8,word,IV,IV,quarto,number,regnal ordinal,— Henrique IV e Luís XVI.
+pt,arsene-lupin-gentleman-cambrioleur:171:6:8,word,XVI,XVI,dezesseis,number,,— Henrique IV e Luís XVI.
+pt,arsene-lupin-gentleman-cambrioleur:171:8:14,sentence,,"Na véspera da véspera da batalha de Arques, o rei Henrique IV veio jantar e passar a noite neste castelo.","Na véspera da véspera da batalha de Arques, o rei Henrique quarto veio jantar e passar a noite neste castelo.",number,regnal ordinal,"Na véspera da véspera da batalha de Arques, o rei Henrique IV veio jantar e passar a noite"
+pt,arsene-lupin-gentleman-cambrioleur:171:8:14,word,IV,IV,quarto,number,regnal ordinal,"lha de Arques, o rei Henrique IV veio jantar e passar a noit"
+pt,arsene-lupin-gentleman-cambrioleur:171:8:16,sentence,,"Mais tarde, Henrique IV confiou esse segredo a seu ministro Sully, que conta o episódio em suas «Economias Reais do Estado» sem acrescentar outro comentário além desta frase incompreensível:","Mais tarde, Henrique quarto confiou esse segredo a seu ministro Sully, que conta o episódio em suas «Economias Reais do Estado» sem acrescentar outro comentário além desta frase incompreensível:",number,regnal ordinal,"Mais tarde, Henrique IV confiou esse segredo a seu ministro Sully, que conta o episódio em"
+pt,arsene-lupin-gentleman-cambrioleur:171:8:16,word,IV,IV,quarto,number,regnal ordinal,"Mais tarde, Henrique IV confiou esse segredo a seu "
+pt,arsene-lupin-gentleman-cambrioleur:172:0:1,sentence,,"Tudo o que se pode dizer é que Luís XVI esteve em Thibermesnil em 1784, e que o famoso armário de ferro, encontrado no Louvre após a denúncia de Gamain, continha um papel com estas palavras, escritas por ele: «","Tudo o que se pode dizer é que Luís dezesseis esteve em Thibermesnil em 1784, e que o famoso armário de ferro, encontrado no Louvre após a denúncia de Gamain, continha um papel com estas palavras, escritas por ele: «",number,,"Tudo o que se pode dizer é que Luís XVI esteve em Thibermesnil em 1784, e que o famoso arm"
+pt,arsene-lupin-gentleman-cambrioleur:172:0:1,word,XVI,XVI,dezesseis,number,, que se pode dizer é que Luís XVI esteve em Thibermesnil em 
+pt,arsene-lupin-gentleman-cambrioleur:21:21:34,word,R,R,erre,letter,, Lupin embarcou sob o nome de R.
+pt,arsene-lupin-gentleman-cambrioleur:25:2:9,sentence,,"Fala-se do famoso subterrâneo que antigamente levava à abadia de Jumièges e ao solar de Agnès Sorel, a bela amiga de Carlos VII.","Fala-se do famoso subterrâneo que antigamente levava à abadia de Jumièges e ao solar de Agnès Sorel, a bela amiga de Carlos sétimo.",number,regnal ordinal,Fala-se do famoso subterrâneo que antigamente levava à abadia de Jumièges e ao solar de Ag
+pt,arsene-lupin-gentleman-cambrioleur:25:2:9,word,VII,VII,sétimo,number,regnal ordinal,"Sorel, a bela amiga de Carlos VII."
+pt,arsene-lupin-gentleman-cambrioleur:27:2:8,sentence,,"Na sala da direita, observo o aparador Luís XIII, as tapeçarias de Beauvais, a mesinha de centro Império assinada por Jacob e o bufê renascentista.","Na sala da direita, observo o aparador Luís treze, as tapeçarias de Beauvais, a mesinha de centro Império assinada por Jacob e o bufê renascentista.",number,,"Na sala da direita, observo o aparador Luís XIII, as tapeçarias de Beauvais, a mesinha de "
+pt,arsene-lupin-gentleman-cambrioleur:27:2:8,word,XIII,XIII,treze,number,,"eita, observo o aparador Luís XIII, as tapeçarias de Beauvai"
+pt,arsene-lupin-gentleman-cambrioleur:27:6:15,word,P,P,pê,letter,,"“P.S. — Sobretudo, não me envie"
+pt,arsene-lupin-gentleman-cambrioleur:27:6:15,word,S,S,esse,letter,,"“P.S. — Sobretudo, não me envie o"
+pt,arsene-lupin-gentleman-cambrioleur:27:7:18,sentence,,"Também não faço questão da chatelaine Luís XV, cuja autenticidade me parece duvidosa.”","Também não faço questão da chatelaine Luís quinze, cuja autenticidade me parece duvidosa.”",number,,"Também não faço questão da chatelaine Luís XV, cuja autenticidade me parece duvidosa.”"
+pt,arsene-lupin-gentleman-cambrioleur:27:7:18,word,XV,XV,quinze,number,,"ço questão da chatelaine Luís XV, cuja autenticidade me pare"
+pt,arsene-lupin-gentleman-cambrioleur:2:6:6,word,L,L,ele,letter,,M. L.
+pt,arsene-lupin-gentleman-cambrioleur:2:6:6,word,M,M,eme,letter,,M. L.
+pt,arsene-lupin-gentleman-cambrioleur:34:8:20,sentence,,— E meus candelabros Luís XVI!... e o castiçal do Regente!... e minha Virgem do século XII!...,— E meus candelabros Luís dezesseis!... e o castiçal do Regente!... e minha Virgem do século doze!...,number,,— E meus candelabros Luís XVI!... e o castiçal do Regente!... e minha Virgem do século XII
+pt,arsene-lupin-gentleman-cambrioleur:34:8:20,word,XII,XII,doze,number,,!... e minha Virgem do século XII!...
+pt,arsene-lupin-gentleman-cambrioleur:34:8:20,word,XVI,XVI,dezesseis,number,,— E meus candelabros Luís XVI!... e o castiçal do Regent
+pt,arsene-lupin-gentleman-cambrioleur:40:1:1,word,Z,Z,zê,letter,,—De A a Z.
+pt,arsene-lupin-gentleman-cambrioleur:46:5:8,word,B,B,bê,letter,,—J. B...
+pt,arsene-lupin-gentleman-cambrioleur:46:5:8,word,J,J,jota,letter,,—J. B...
+pt,arsene-lupin-gentleman-cambrioleur:9:3:11,word,R,R,erre,letter,," viaja sozinho, sob o nome de R... »"
+pt,cuentos-de-la-selva:60:3:6,sentence,,I,um,number,,I
+pt,cuentos-de-la-selva:60:3:6,word,I,I,um,number,,I
+pt,cuentos-de-la-selva:60:5:8,sentence,,"II É preciso olhar bem o rio e ficar quieta antes de descer para beber, para ter certeza de que não há jacarés.","dois É preciso olhar bem o rio e ficar quieta antes de descer para beber, para ter certeza de que não há jacarés.",number,,"II É preciso olhar bem o rio e ficar quieta antes de descer para beber, para ter certeza d"
+pt,cuentos-de-la-selva:60:5:8,word,II,II,dois,number,,II É preciso olhar bem o rio e
+pt,cuentos-de-la-selva:60:6:9,sentence,,III,três,number,,III
+pt,cuentos-de-la-selva:60:6:9,word,III,III,três,number,,III
+pt,cuentos-de-la-selva:60:8:11,sentence,,IV,quatro,number,,IV
+pt,cuentos-de-la-selva:60:8:11,word,IV,IV,quatro,number,,IV
+pt,die-verwandlung:25:0:0,sentence,,II.,dois.,number,,II.
+pt,die-verwandlung:25:0:0,word,II,II,dois,number,,II.
+pt,die-verwandlung:2:0:0,sentence,,I.,um.,number,,I.
+pt,die-verwandlung:2:0:0,word,I,I,um,number,,I.
+pt,die-verwandlung:50:0:0,sentence,,III.,três.,number,,III.
+pt,die-verwandlung:50:0:0,word,III,III,três,number,,III.
+pt,jekyll-and-hyde:44:0:2,word,G,G,gê,letter,,"VADO: somente para as mãos de G. J. Utterson e, caso ele mor"
+pt,jekyll-and-hyde:44:0:2,word,J,J,jota,letter,,"O: somente para as mãos de G. J. Utterson e, caso ele morra "
+pt,jekyll-and-hyde:53:0:3,word,J,J,jota,letter,,"No ano de 18—, o Dr. J. comprou dos senhores M. uma"
+pt,jekyll-and-hyde:53:0:3,word,M,M,eme,letter,,o Dr. J. comprou dos senhores M. uma quantidade bastante gra
+pt,jekyll-and-hyde:53:0:5,word,J,J,jota,letter,, importância disso para o Dr. J. dificilmente poderia ser ex
+pt,jekyll-and-hyde:61:5:8,word,E,E,é,letter,,“E certamente nada mais estranh
+pt,jekyll-and-hyde:62:2:11,word,E,E,é,letter,,"E então, por que fugiu?"
+pt,jekyll-and-hyde:62:2:12,word,E,E,é,letter,,E como?
+pt,jekyll-and-hyde:62:2:13,word,E,E,é,letter,,"E, nesse caso, podemos nos atr"
+pt,jekyll-and-hyde:62:4:19,word,E,E,é,letter,,"E, dizendo isso, levou o papel"
+pt,jekyll-and-hyde:65:0:2,word,E,E,é,letter,," o armário envidraçado (letra E), à esquerda, arrombando a f"
+pt,jekyll-and-hyde:66:3:9,word,H,H,agá,letter,,H.J.”
+pt,jekyll-and-hyde:66:3:9,word,J,J,jota,letter,,H.J.”
+pt,jekyll-and-hyde:67:0:0,word,P,P,pê,letter,,“P.S. — Eu já havia lacrado est
+pt,jekyll-and-hyde:67:0:0,word,S,S,esse,letter,,“P.S. — Eu já havia lacrado esta 
+pt,jekyll-and-hyde:67:1:11,word,E,E,é,letter,,O armário marcado com a letra E estava destrancado; tirei a 
+pt,jekyll-and-hyde:68:0:11,word,E,E,é,letter,,"E, mesmo admitindo algum imped"
+pt,la-cigarra-y-la-hormiga:1:0:0,sentence,,FÁBULA II,FÁBULA dois,number,,FÁBULA II
+pt,la-cigarra-y-la-hormiga:1:0:0,word,II,II,dois,number,,FÁBULA II
+pt,la-zorra-y-las-uvas:1:0:0,sentence,,FÁBULA VI,FÁBULA seis,number,,FÁBULA VI
+pt,la-zorra-y-las-uvas:1:0:0,word,VI,VI,seis,number,,FÁBULA VI
+pt,pinocchio:101:0:0,sentence,,XVIII.,dezoito.,number,,XVIII.
+pt,pinocchio:101:0:0,word,XVIII,XVIII,dezoito,number,,XVIII.
+pt,pinocchio:109:0:0,sentence,,XIX.,dezenove.,number,,XIX.
+pt,pinocchio:109:0:0,word,XIX,XIX,dezenove,number,,XIX.
+pt,pinocchio:117:0:0,sentence,,XX.,vinte.,number,,XX.
+pt,pinocchio:117:0:0,word,XX,XX,vinte,number,,XX.
+pt,pinocchio:122:0:0,sentence,,XXI.,vinte e um.,number,,XXI.
+pt,pinocchio:122:0:0,word,XXI,XXI,vinte e um,number,,XXI.
+pt,pinocchio:127:0:0,sentence,,XXII.,vinte e dois.,number,,XXII.
+pt,pinocchio:127:0:0,word,XXII,XXII,vinte e dois,number,,XXII.
+pt,pinocchio:12:0:0,sentence,,III.,três.,number,,III.
+pt,pinocchio:12:0:0,word,III,III,três,number,,III.
+pt,pinocchio:132:0:0,sentence,,XXIII.,vinte e três.,number,,XXIII.
+pt,pinocchio:132:0:0,word,XXIII,XXIII,vinte e três,number,,XXIII.
+pt,pinocchio:142:0:0,sentence,,XXIV.,vinte e quatro.,number,,XXIV.
+pt,pinocchio:142:0:0,word,XXIV,XXIV,vinte e quatro,number,,XXIV.
+pt,pinocchio:152:0:0,sentence,,XXV.,vinte e cinco.,number,,XXV.
+pt,pinocchio:152:0:0,word,XXV,XXV,vinte e cinco,number,,XXV.
+pt,pinocchio:158:0:0,sentence,,XXVI.,vinte e seis.,number,,XXVI.
+pt,pinocchio:158:0:0,word,XXVI,XXVI,vinte e seis,number,,XXVI.
+pt,pinocchio:164:0:0,sentence,,XXVII.,vinte e sete.,number,,XXVII.
+pt,pinocchio:164:0:0,word,XXVII,XXVII,vinte e sete,number,,XXVII.
+pt,pinocchio:175:0:0,sentence,,XXVIII.,vinte e oito.,number,,XXVIII.
+pt,pinocchio:175:0:0,word,XXVIII,XXVIII,vinte e oito,number,,XXVIII.
+pt,pinocchio:184:0:0,sentence,,XXIX.,vinte e nove.,number,,XXIX.
+pt,pinocchio:184:0:0,word,XXIX,XXIX,vinte e nove,number,,XXIX.
+pt,pinocchio:199:0:0,sentence,,XXX.,trinta.,number,,XXX.
+pt,pinocchio:199:0:0,word,XXX,XXX,trinta,number,,XXX.
+pt,pinocchio:207:0:0,sentence,,XXXI.,trinta e um.,number,,XXXI.
+pt,pinocchio:207:0:0,word,XXXI,XXXI,trinta e um,number,,XXXI.
+pt,pinocchio:20:0:0,sentence,,IV.,quatro.,number,,IV.
+pt,pinocchio:20:0:0,word,IV,IV,quatro,number,,IV.
+pt,pinocchio:219:0:0,sentence,,XXXII.,trinta e dois.,number,,XXXII.
+pt,pinocchio:219:0:0,word,XXXII,XXXII,trinta e dois,number,,XXXII.
+pt,pinocchio:231:0:0,sentence,,XXXIII.,trinta e três.,number,,XXXIII.
+pt,pinocchio:231:0:0,word,XXXIII,XXXIII,trinta e três,number,,XXXIII.
+pt,pinocchio:245:0:0,sentence,,XXXIV.,trinta e quatro.,number,,XXXIV.
+pt,pinocchio:245:0:0,word,XXXIV,XXXIV,trinta e quatro,number,,XXXIV.
+pt,pinocchio:24:0:0,sentence,,V.,cinco.,number,,V.
+pt,pinocchio:24:0:0,word,V,V,cinco,number,,V.
+pt,pinocchio:24:0:1,word,H,H,agá,letter,,"uma omelete; mas, bem na hora H, a omelete voa pela janela."
+pt,pinocchio:257:0:0,sentence,,XXXV.,trinta e cinco.,number,,XXXV.
+pt,pinocchio:257:0:0,word,XXXV,XXXV,trinta e cinco,number,,XXXV.
+pt,pinocchio:267:0:0,sentence,,XXXVI.,trinta e seis.,number,,XXXVI.
+pt,pinocchio:267:0:0,word,XXXVI,XXXVI,trinta e seis,number,,XXXVI.
+pt,pinocchio:28:0:0,sentence,,VI.,seis.,number,,VI.
+pt,pinocchio:28:0:0,word,VI,VI,seis,number,,VI.
+pt,pinocchio:2:0:0,sentence,,I.,um.,number,,I.
+pt,pinocchio:2:0:0,word,I,I,um,number,,I.
+pt,pinocchio:31:0:0,sentence,,VII.,sete.,number,,VII.
+pt,pinocchio:31:0:0,word,VII,VII,sete,number,,VII.
+pt,pinocchio:37:0:0,sentence,,VIII.,oito.,number,,VIII.
+pt,pinocchio:37:0:0,word,VIII,VIII,oito,number,,VIII.
+pt,pinocchio:43:0:0,sentence,,IX.,nove.,number,,IX.
+pt,pinocchio:43:0:0,word,IX,IX,nove,number,,IX.
+pt,pinocchio:48:0:0,sentence,,X.,dez.,number,,X.
+pt,pinocchio:48:0:0,word,X,X,dez,number,,X.
+pt,pinocchio:53:0:0,sentence,,XI.,onze.,number,,XI.
+pt,pinocchio:53:0:0,word,XI,XI,onze,number,,XI.
+pt,pinocchio:60:0:0,sentence,,XII.,doze.,number,,XII.
+pt,pinocchio:60:0:0,word,XII,XII,doze,number,,XII.
+pt,pinocchio:68:0:0,sentence,,XIII.,treze.,number,,XIII.
+pt,pinocchio:68:0:0,word,XIII,XIII,treze,number,,XIII.
+pt,pinocchio:74:0:0,sentence,,XIV.,quatorze.,number,,XIV.
+pt,pinocchio:74:0:0,word,XIV,XIV,quatorze,number,,XIV.
+pt,pinocchio:7:0:0,sentence,,II.,dois.,number,,II.
+pt,pinocchio:7:0:0,word,II,II,dois,number,,II.
+pt,pinocchio:80:0:0,sentence,,XV.,quinze.,number,,XV.
+pt,pinocchio:80:0:0,word,XV,XV,quinze,number,,XV.
+pt,pinocchio:85:0:0,sentence,,XVI.,dezesseis.,number,,XVI.
+pt,pinocchio:85:0:0,word,XVI,XVI,dezesseis,number,,XVI.
+pt,pinocchio:92:0:0,sentence,,XVII.,dezessete.,number,,XVII.
+pt,pinocchio:92:0:0,word,XVII,XVII,dezessete,number,,XVII.
+pt,sherlock-holmes:125:0:0,sentence,,V. AS CINCO SEMENTES DE LARANJA,cinco. AS CINCO SEMENTES DE LARANJA,number,,V. AS CINCO SEMENTES DE LARANJA
+pt,sherlock-holmes:125:0:0,word,V,V,cinco,number,,V. AS CINCO SEMENTES DE LARANJ
+pt,sherlock-holmes:131:1:13,word,K,K,cá,letter,,gurava na mão trêmula. ‘K. K. K.!’
+pt,sherlock-holmes:132:1:3,word,K,K,cá,letter,,", logo acima da goma, a letra K repetida três vezes."
+pt,sherlock-holmes:132:3:11,word,K,K,cá,letter,,ampa estava impresso o triplo K que eu vira de manhã no enve
+pt,sherlock-holmes:135:0:2,word,K,K,cá,letter,," papel, com as iniciais K. K. K. repetidas nela e, abaixo, a"
+pt,sherlock-holmes:135:3:13,word,K,K,cá,letter,,— São as iniciais K. K. K. — disse eu.”
+pt,sherlock-holmes:138:2:6,word,K,K,cá,letter,,a mensagem de meu pai: ‘K. K. K.’; e depois: ‘Coloque os pap
+pt,sherlock-holmes:141:7:15,word,K,K,cá,letter,,"Quem é esse K. K. K., e por que persegue essa in"
+pt,sherlock-holmes:143:1:8,word,K,K,cá,letter,,"Por favor, passe-me o volume K da Enciclopédia Americana qu"
+pt,sherlock-holmes:145:0:5,word,K,K,cá,letter,,"Assim, você vê, K. K. K. deixa de ser as iniciais de"
+pt,sherlock-holmes:147:2:6,word,B,B,bê,letter,,"m: ‘enviaram as sementes a A, B e C’ — isto é, enviaram o av"
+pt,sherlock-holmes:147:2:7,word,B,B,bê,letter,,"gistros sucessivos de que A e B partiram, ou deixaram o país"
+pt,sherlock-holmes:147:2:7,word,C,C,cê,letter,,"u, um resultado sinistro para C. Bem, doutor, acho que podem"
+pt,sherlock-holmes:148:5:10,word,H,H,agá,letter,,", o policial Cook, da Divisão H, de serviço perto da Ponte d"
+pt,sherlock-holmes:150:0:2,word,H,H,agá,letter,,"interno da aba, escreveu: “S. H. para J. O.” Depois, lacrou-"
+pt,sherlock-holmes:150:0:2,word,J,J,jota,letter,,"da aba, escreveu: “S. H. para J. O.” Depois, lacrou-o e o en"
+pt,sherlock-holmes:150:0:2,word,S,S,esse,letter,,"do interno da aba, escreveu: “S. H. para J. O.” Depois, lacr"
+pt,sherlock-holmes:151:3:13,word,L,L,ele,letter,,"o de uma onda, com as letras “L. S.” entalhadas nele, e isso"
+pt,sherlock-holmes:151:3:13,word,S,S,esse,letter,,"e uma onda, com as letras “L. S.” entalhadas nele, e isso é "
+pt,sherlock-holmes:152:0:0,sentence,,VI.,seis.,number,,VI.
+pt,sherlock-holmes:152:0:0,word,VI,VI,seis,number,,VI.
+pt,sherlock-holmes:16:0:0,sentence,,II.,dois.,number,,II.
+pt,sherlock-holmes:16:0:0,word,II,II,dois,number,,II.
+pt,sherlock-holmes:186:0:0,sentence,,VII.,sete.,number,,VII.
+pt,sherlock-holmes:186:0:0,word,VII,VII,sete,number,,VII.
+pt,sherlock-holmes:189:0:1,word,B,B,bê,letter,,é verdade que as iniciais ‘H. B.’ são legíveis no forro dest
+pt,sherlock-holmes:189:0:1,word,H,H,agá,letter,,ém é verdade que as iniciais ‘H. B.’ são legíveis no forro d
+pt,sherlock-holmes:190:0:3,word,B,B,bê,letter,,"es observara, as iniciais “H. B.” estavam rabiscadas em um d"
+pt,sherlock-holmes:190:0:3,word,H,H,agá,letter,,"olmes observara, as iniciais “H. B.” estavam rabiscadas em u"
+pt,sherlock-holmes:195:0:7,word,B,B,bê,letter,,"spetor Bradstreet, da divisão B, prestou depoimento sobre a "
+pt,sherlock-holmes:213:0:0,sentence,,VIII.,oito.,number,,VIII.
+pt,sherlock-holmes:213:0:0,word,VIII,VIII,oito,number,,VIII.
+pt,sherlock-holmes:248:0:0,sentence,,IX.,nove.,number,,IX.
+pt,sherlock-holmes:248:0:0,word,IX,IX,nove,number,,IX.
+pt,sherlock-holmes:278:0:0,sentence,,X. A AVENTURA DO NOBRE SOLTEIRÃO,dez. A AVENTURA DO NOBRE SOLTEIRÃO,number,,X. A AVENTURA DO NOBRE SOLTEIRÃO
+pt,sherlock-holmes:278:0:0,word,X,X,dez,number,,X. A AVENTURA DO NOBRE SOLTEIR
+pt,sherlock-holmes:296:0:7,word,F,F,efe,letter,,"F. H. M.’ Minha teoria, desde "
+pt,sherlock-holmes:296:0:7,word,H,H,agá,letter,,"F. H. M.’ Minha teoria, desde o i"
+pt,sherlock-holmes:296:0:7,word,M,M,eme,letter,,"F. H. M.’ Minha teoria, desde o iníc"
+pt,sherlock-holmes:2:0:0,sentence,,I. UM ESCÂNDALO NA BOÊMIA,um. UM ESCÂNDALO NA BOÊMIA,number,,I. UM ESCÂNDALO NA BOÊMIA
+pt,sherlock-holmes:2:0:0,word,I,I,um,number,,I. UM ESCÂNDALO NA BOÊMIA
+pt,sherlock-holmes:307:2:6,word,H,H,agá,letter,,"vro de registros, que Francis H. Moulton, um cavalheiro amer"
+pt,sherlock-holmes:309:0:0,sentence,,XI.,onze.,number,,XI.
+pt,sherlock-holmes:309:0:0,word,XI,XI,onze,number,,XI.
+pt,sherlock-holmes:30:0:0,sentence,,III.,três.,number,,III.
+pt,sherlock-holmes:30:0:0,word,III,III,três,number,,III.
+pt,sherlock-holmes:344:0:0,sentence,,XII.,doze.,number,,XII.
+pt,sherlock-holmes:344:0:0,word,XII,XII,doze,number,,XII.
+pt,sherlock-holmes:34:0:0,sentence,,II.,dois.,number,,II.
+pt,sherlock-holmes:34:0:0,word,II,II,dois,number,,II.
+pt,sherlock-holmes:3:0:0,sentence,,I.,um.,number,,I.
+pt,sherlock-holmes:3:0:0,word,I,I,um,number,,I.
+pt,sherlock-holmes:46:2:9,word,B,B,bê,letter,,"a, com afinco, chegar à letra B em pouco tempo."
+pt,sherlock-holmes:65:0:0,sentence,,III.,três.,number,,III.
+pt,sherlock-holmes:65:0:0,word,III,III,três,number,,III.
+pt,sherlock-holmes:8:5:14,word,G,G,gê,letter,," um “g” pequeno, um “P” e um “G” grande com um “t” pequeno, "
+pt,sherlock-holmes:8:5:14,word,P,P,pê,letter,,"” grande, um “g” pequeno, um “P” e um “G” grande com um “t” "
+pt,sherlock-holmes:90:0:0,sentence,,IV.,quatro.,number,,IV.
+pt,sherlock-holmes:90:0:0,word,IV,IV,quatro,number,,IV.
+pt,the-gift-of-the-magi:1:4:17,word,D,D,dê,letter,,seriamente em se reduzir a um D modesto e despretensioso. Ma
+pt,the-great-gatsby:106:0:0,sentence,,VII,sete,number,,VII
+pt,the-great-gatsby:106:0:0,word,VII,VII,sete,number,,VII
+pt,the-great-gatsby:113:18:33,word,J,J,jota,letter,,"olhos desbotados do Doutor T. J. Eckleburg surgiram à vista,"
+pt,the-great-gatsby:113:18:33,word,T,T,tê,letter,,os olhos desbotados do Doutor T. J. Eckleburg surgiram à vis
+pt,the-great-gatsby:115:3:8,word,J,J,jota,letter,,s olhos gigantes do doutor T. J. Eckleburg continuavam sua v
+pt,the-great-gatsby:115:3:8,word,T,T,tê,letter,,", os olhos gigantes do doutor T. J. Eckleburg continuavam su"
+pt,the-great-gatsby:128:5:14,word,M,M,eme,letter,,"“M - a - v —” dizia o policial,"
+pt,the-great-gatsby:128:6:15,word,M,M,eme,letter,,"“Não, r —” corrigiu o homem, “M - a - v - r - o —”"
+pt,the-great-gatsby:135:0:0,sentence,,VIII,oito,number,,VIII
+pt,the-great-gatsby:135:0:0,word,VIII,VIII,oito,number,,VIII
+pt,the-great-gatsby:147:8:15,word,J,J,jota,letter,,"va para os olhos do doutor T. J. Eckleburg, que acabavam de "
+pt,the-great-gatsby:147:8:15,word,T,T,tê,letter,,"lhava para os olhos do doutor T. J. Eckleburg, que acabavam "
+pt,the-great-gatsby:151:0:0,sentence,,IX,nove,number,,IX
+pt,the-great-gatsby:151:0:0,word,IX,IX,nove,number,,IX
+pt,the-great-gatsby:154:4:11,word,C,C,cê,letter,," telegrama assinado por Henry C. Gatz, enviado de uma cidade"
+pt,the-great-gatsby:155:10:18,word,J,J,jota,letter,,Um homem como James J. Hill.
+pt,the-great-gatsby:156:9:22,word,B,B,bê,letter,,eu endereço é aos cuidados de B. F...”
+pt,the-great-gatsby:156:9:22,word,F,F,efe,letter,,endereço é aos cuidados de B. F...”
+pt,the-great-gatsby:23:0:0,sentence,,II,dois,number,,II
+pt,the-great-gatsby:23:0:0,word,II,II,dois,number,,II
+pt,the-great-gatsby:23:2:4,word,J,J,jota,letter,,"omento, os olhos do doutor T. J. Eckleburg."
+pt,the-great-gatsby:23:2:4,word,T,T,tê,letter,,"m momento, os olhos do doutor T. J. Eckleburg."
+pt,the-great-gatsby:23:2:5,word,J,J,jota,letter,,Os olhos do doutor T. J. Eckleburg são azuis e gigan
+pt,the-great-gatsby:23:2:5,word,T,T,tê,letter,,Os olhos do doutor T. J. Eckleburg são azuis e gi
+pt,the-great-gatsby:24:3:11,word,B,B,bê,letter,,George B. Wilson.
+pt,the-great-gatsby:27:2:7,word,D,D,dê,letter,,a semelhança absurda com John D. Rockefeller.
+pt,the-great-gatsby:2:0:0,sentence,,I,um,number,,I
+pt,the-great-gatsby:2:0:0,word,I,I,um,number,,I
+pt,the-great-gatsby:33:4:8,word,B,B,bê,letter,, enquanto inventava: “‘George B. Wilson no Posto de Gasolina
+pt,the-great-gatsby:39:0:0,sentence,,III,três,number,,III
+pt,the-great-gatsby:39:0:0,word,III,III,três,number,,III
+pt,the-great-gatsby:59:0:0,sentence,,IV,quatro,number,,IV
+pt,the-great-gatsby:59:0:0,word,IV,IV,quatro,number,,IV
+pt,the-great-gatsby:60:0:2,word,P,P,pê,letter,,"vieram os Cheadles e os O. R. P. Schraeders, e os Stonewall "
+pt,the-great-gatsby:60:0:2,word,R,R,erre,letter,,"ha vieram os Cheadles e os O. R. P. Schraeders, e os Stonewa"
+pt,the-great-gatsby:60:0:4,word,B,B,bê,letter,," também vieram, assim como S. B. Whitebait, que já passava d"
+pt,the-great-gatsby:60:0:4,word,S,S,esse,letter,,"ies também vieram, assim como S. B. Whitebait, que já passav"
+pt,the-great-gatsby:60:1:5,word,S,S,esse,letter,," e Eckhaust, Clyde Cohen, Don S. Schwartz (o filho) e Arthur"
+pt,the-great-gatsby:60:1:6,word,G,G,gê,letter,,"E os Catlips, os Bembergs e G. Earl Muldoon, irmão daquele"
+pt,the-great-gatsby:60:1:7,word,B,B,bê,letter,,", assim como Ed Legros, James B. (“Bucho-Podre”) Ferret, os "
+pt,the-great-gatsby:61:0:2,word,L,L,ele,letter,,"n, agora divorciados, e Henry L. Palmetto, que se matou pula"
+pt,the-great-gatsby:61:0:2,word,S,S,esse,letter,,"elleher, os Dewar, os Scully, S. W. Belcher, os Smirke e os "
+pt,the-great-gatsby:61:0:2,word,W,W,dáblio,letter,,"eher, os Dewar, os Scully, S. W. Belcher, os Smirke e os jov"
+pt,the-great-gatsby:61:2:6,word,P,P,pê,letter,," e Ardita Fitz-Peters e o sr. P. Jewett, outrora presidente "
+pt,the-great-gatsby:78:0:0,sentence,,V,cinco,number,,V
+pt,the-great-gatsby:78:0:0,word,V,V,cinco,number,,V
+pt,the-great-gatsby:92:0:0,sentence,,VI,seis,number,,VI
+pt,the-great-gatsby:92:0:0,word,VI,VI,seis,number,,VI
+pt,tour-du-monde:100:0:0,sentence,,XV,quinze,number,,XV
+pt,tour-du-monde:100:0:0,word,XV,XV,quinze,number,,XV
+pt,tour-du-monde:108:0:0,sentence,,XVI,dezesseis,number,,XVI
+pt,tour-du-monde:108:0:0,word,XVI,XVI,dezesseis,number,,XVI
+pt,tour-du-monde:115:0:0,sentence,,XVII,dezessete,number,,XVII
+pt,tour-du-monde:115:0:0,word,XVII,XVII,dezessete,number,,XVII
+pt,tour-du-monde:11:0:0,sentence,,II,dois,number,,II
+pt,tour-du-monde:11:0:0,word,II,II,dois,number,,II
+pt,tour-du-monde:123:0:0,sentence,,XVIII,dezoito,number,,XVIII
+pt,tour-du-monde:123:0:0,word,XVIII,XVIII,dezoito,number,,XVIII
+pt,tour-du-monde:129:0:0,sentence,,XIX,dezenove,number,,XIX
+pt,tour-du-monde:129:0:0,word,XIX,XIX,dezenove,number,,XIX
+pt,tour-du-monde:138:0:0,sentence,,XX,vinte,number,,XX
+pt,tour-du-monde:138:0:0,word,XX,XX,vinte,number,,XX
+pt,tour-du-monde:145:0:0,sentence,,XXI,vinte e um,number,,XXI
+pt,tour-du-monde:145:0:0,word,XXI,XXI,vinte e um,number,,XXI
+pt,tour-du-monde:156:0:0,sentence,,XXII,vinte e dois,number,,XXII
+pt,tour-du-monde:156:0:0,word,XXII,XXII,vinte e dois,number,,XXII
+pt,tour-du-monde:165:0:0,sentence,,XXIII,vinte e três,number,,XXIII
+pt,tour-du-monde:165:0:0,word,XXIII,XXIII,vinte e três,number,,XXIII
+pt,tour-du-monde:174:0:0,sentence,,XXIV,vinte e quatro,number,,XXIV
+pt,tour-du-monde:174:0:0,word,XXIV,XXIV,vinte e quatro,number,,XXIV
+pt,tour-du-monde:17:0:0,sentence,,III,três,number,,III
+pt,tour-du-monde:17:0:0,word,III,III,três,number,,III
+pt,tour-du-monde:182:0:0,sentence,,XXV,vinte e cinco,number,,XXV
+pt,tour-du-monde:182:0:0,word,XXV,XXV,vinte e cinco,number,,XXV
+pt,tour-du-monde:188:6:15,word,W,W,dáblio,letter,,— Coronel Stamp W. Proctor.”
+pt,tour-du-monde:190:0:0,sentence,,XXVI,vinte e seis,number,,XXVI
+pt,tour-du-monde:190:0:0,word,XXVI,XXVI,vinte e seis,number,,XXVI
+pt,tour-du-monde:198:0:0,sentence,,XXVII,vinte e sete,number,,XXVII
+pt,tour-du-monde:198:0:0,word,XXVII,XXVII,vinte e sete,number,,XXVII
+pt,tour-du-monde:207:0:0,sentence,,XXVIII,vinte e oito,number,,XXVIII
+pt,tour-du-monde:207:0:0,word,XXVIII,XXVIII,vinte e oito,number,,XXVIII
+pt,tour-du-monde:208:4:8,word,W,W,dáblio,letter,,"eu entre eles o coronel Stamp W. Proctor, aquele americano q"
+pt,tour-du-monde:20:1:2,word,F,F,francos,unit,francs,sa de duas mil libras (50.000 F) e de cinco por cento da qua
+pt,tour-du-monde:212:6:20,word,W,W,dáblio,letter,,e eles estava o coronel Stamp W. Proctor.
+pt,tour-du-monde:214:1:1,word,W,W,dáblio,letter,,has na neve! — exclamou Stamp W. Proctor.
+pt,tour-du-monde:218:0:0,sentence,,XXIX,vinte e nove,number,,XXIX
+pt,tour-du-monde:218:0:0,word,XXIX,XXIX,vinte e nove,number,,XXIX
+pt,tour-du-monde:219:0:0,word,J,J,jota,letter,,ngenheiro-chefe foi o general J. M. Dodge.
+pt,tour-du-monde:219:0:0,word,M,M,eme,letter,,nheiro-chefe foi o general J. M. Dodge.
+pt,tour-du-monde:219:0:1,word,C,C,cê,letter,,"o vice-presidente, Sr. Thomas C. Durant; ali ressoaram as ac"
+pt,tour-du-monde:220:3:9,word,W,W,dáblio,letter,,Stamp W. Proctor e Phileas Fogg se r
+pt,tour-du-monde:221:10:17,word,W,W,dáblio,letter,,—exclamou Stamp W. Proctor.
+pt,tour-du-monde:227:0:0,sentence,,XXX,trinta,number,,XXX
+pt,tour-du-monde:227:0:0,word,XXX,XXX,trinta,number,,XXX
+pt,tour-du-monde:236:0:0,sentence,,XXXI,trinta e um,number,,XXXI
+pt,tour-du-monde:236:0:0,word,XXXI,XXXI,trinta e um,number,,XXXI
+pt,tour-du-monde:245:0:0,sentence,,XXXII,trinta e dois,number,,XXXII
+pt,tour-du-monde:245:0:0,word,XXXII,XXXII,trinta e dois,number,,XXXII
+pt,tour-du-monde:248:20:27,word,F,F,francos,unit,francs,—Ofereço-lhe dois mil (10.000 F).
+pt,tour-du-monde:250:0:0,sentence,,XXXIII,trinta e três,number,,XXXIII
+pt,tour-du-monde:250:0:0,word,XXXIII,XXXIII,trinta e três,number,,XXXIII
+pt,tour-du-monde:260:0:0,sentence,,XXXIV,trinta e quatro,number,,XXXIV
+pt,tour-du-monde:260:0:0,word,XXXIV,XXXIV,trinta e quatro,number,,XXXIV
+pt,tour-du-monde:264:0:0,sentence,,XXXV,trinta e cinco,number,,XXXV
+pt,tour-du-monde:264:0:0,word,XXXV,XXXV,trinta e cinco,number,,XXXV
+pt,tour-du-monde:26:0:0,sentence,,IV,quatro,number,,IV
+pt,tour-du-monde:26:0:0,word,IV,IV,quatro,number,,IV
+pt,tour-du-monde:270:0:0,sentence,,XXXVI,trinta e seis,number,,XXXVI
+pt,tour-du-monde:270:0:0,word,XXXVI,XXXVI,trinta e seis,number,,XXXVI
+pt,tour-du-monde:275:0:0,sentence,,XXXVII,trinta e sete,number,,XXXVII
+pt,tour-du-monde:275:0:0,word,XXXVII,XXXVII,trinta e sete,number,,XXXVII
+pt,tour-du-monde:28:4:5,word,F,F,francos,unit,francs,te mil libras dentro (500.000 F).”
+pt,tour-du-monde:30:0:0,sentence,,V,cinco,number,,V
+pt,tour-du-monde:30:0:0,word,V,V,cinco,number,,V
+pt,tour-du-monde:33:1:14,word,F,F,francos,unit,francs,tou cinco mil libras (100.000 F) a favor de Phileas Fogg.
+pt,tour-du-monde:35:0:0,sentence,,VI,seis,number,,VI
+pt,tour-du-monde:35:0:0,word,VI,VI,seis,number,,VI
+pt,tour-du-monde:3:0:0,sentence,,I,um,number,,I
+pt,tour-du-monde:3:0:0,word,I,I,um,number,,I
+pt,tour-du-monde:41:0:0,sentence,,VII,sete,number,,VII
+pt,tour-du-monde:41:0:0,word,VII,VII,sete,number,,VII
+pt,tour-du-monde:44:0:0,sentence,,VIII,oito,number,,VIII
+pt,tour-du-monde:44:0:0,word,VIII,VIII,oito,number,,VIII
+pt,tour-du-monde:48:0:0,sentence,,IX,nove,number,,IX
+pt,tour-du-monde:48:0:0,word,IX,IX,nove,number,,IX
+pt,tour-du-monde:55:0:0,sentence,,X,dez,number,,X
+pt,tour-du-monde:55:0:0,word,X,X,dez,number,,X
+pt,tour-du-monde:62:0:0,sentence,,XI,onze,number,,XI
+pt,tour-du-monde:62:0:0,word,XI,XI,onze,number,,XI
+pt,tour-du-monde:71:3:9,word,F,F,francos,unit,francs, pelo animal: dez libras (250 F) por hora.
+pt,tour-du-monde:71:4:18,word,F,F,francos,unit,francs,ria seiscentas libras (15 000 F) ao proprietário.
+pt,tour-du-monde:73:2:9,sentence,,XII,doze,number,,XII
+pt,tour-du-monde:73:2:9,word,XII,XII,doze,number,,XII
+pt,tour-du-monde:82:0:0,sentence,,XIII,treze,number,,XIII
+pt,tour-du-monde:82:0:0,word,XIII,XIII,treze,number,,XIII
+pt,tour-du-monde:90:0:0,sentence,,XIV,quatorze,number,,XIV
+pt,tour-du-monde:90:0:0,word,XIV,XIV,quatorze,number,,XIV
+pt,tour-du-monde:92:0:3,word,F,F,francos,unit,francs,setenta e cinco libras (1 875 F).

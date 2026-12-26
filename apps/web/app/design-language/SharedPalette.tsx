@@ -11,7 +11,7 @@ type Sample = { label: string; token?: string; classes?: string; paint?: Paint }
 const token = (label: string, name: string): Sample => ({ label, token: name });
 const utility = (label: string, classes: string, paint: Paint = "backgroundColor"): Sample =>
   ({ label, classes, paint });
-const names = { en: "English", fr: "French", es: "Spanish", de: "German", it: "Italian" };
+const names = { en: "English", fr: "French", es: "Spanish", de: "German", it: "Italian", pt: "Portuguese", ja: "Japanese", ko: "Korean", ar: "Arabic" };
 const styles = { paper: "Paper", softWhite: "Soft white", dark: "Dark" };
 
 

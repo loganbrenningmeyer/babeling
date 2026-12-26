@@ -15,8 +15,27 @@ LETTERS = {lang: dict(zip("abcdefghijklmnopqrstuvwxyz", names.split(), strict=Tr
 EXCLUDE = [("es", "º"), ("it", "ª"), ("es", "ത"), ("es", "alc")]
 
 
+# Standalone chapter numbers found in the Spain Spanish passage recovery.
+# Only use a spoken expansion after the unmodified heading fails.
+_NUMBERS = (
+    "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece "
+    "catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno "
+    "veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete "
+    "veintiocho veintinueve treinta"
+).split()
+_CHAPTERS = {
+    "X" * (n // 10) + ("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX")[n % 10]:
+    (_NUMBERS[n] if n <= 30 else "treinta y " + _NUMBERS[n - 30])
+    for n in range(1, 38)
+}
+
+
 def prompt(lang, kind, text, voice, attempt):
     if kind == "passage":
+        if lang == "es" and voice == "esESm12-v1" and attempt:
+            numeral = text.removesuffix(".")
+            if numeral in _CHAPTERS:
+                return _CHAPTERS[numeral] + "."
         if lang == "es" and text == "“«Tengo entendido que sí».”} തീalc":
             return "“«Tengo entendido que sí».”"
         return text

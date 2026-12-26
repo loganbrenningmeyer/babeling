@@ -34,3 +34,18 @@ test("Japanese and Korean provider marks can span multiple saved reader tokens",
     [5, 6, 0, 1], [7, 7, 1, 2],
   ]);
 });
+
+test("catalog spans preserve repeated words, punctuation clusters and tied starts", () => {
+  const group = [
+    { text: "“Oh", start: 8, end: 9 },
+    { text: "oh", start: 10, end: 10 },
+    { text: "dear!”", start: 11, end: 13 },
+  ];
+  assert.deepEqual(mapSpeechCues(group, [
+    { word: "Oh", tokens: [1, 2], start: 0, end: 0.2 },
+    { word: "oh dear", tokens: [2, 4], start: 0.2, end: 1 },
+  ]), [
+    { first: 8, last: 8, start: 0, end: 0.2 },
+    { first: 10, last: 11, start: 0.2, end: 1 },
+  ]);
+});

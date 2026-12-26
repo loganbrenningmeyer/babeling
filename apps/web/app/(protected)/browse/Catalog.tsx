@@ -78,13 +78,14 @@ export default function Catalog({ books, initialInput, initialBookId }: { books:
   const numbers = new Intl.NumberFormat(locale);
   const genreLabels: Readonly<Record<string, string>> = copy.genres;
   const genreLabel = (genre: string) => genreLabels[genre] ?? genre;
-  const editionSlots = TRANSLATION_LANGS;
+  // An enabled language takes part only once a book has an edition in it.
+  const editionSlots = TRANSLATION_LANGS.filter(code => books.some(book => book.editions[code]));
   const languages = [...new Set(books.map(book => book.original))].sort(compareLanguages);
   const [active, setActive] = useState<string[]>(restored?.active ?? []);
   const selectedInDisplayOrder = languages.filter(code => active.includes(code));
   const selectedLanguageNames = languageList.format(selectedInDisplayOrder.map(languageName));
   const languageSummary = active.length > 1 ? selectedInDisplayOrder.join(" + ").toUpperCase() : active.length ? languageName(active[0]) : copy.allLanguages;
-  const preferredReference = TRANSLATION_LANGS.find(code => code === prefs.srcLang) ?? null;
+  const preferredReference = editionSlots.find(code => code === prefs.srcLang) ?? null;
   const [libraryFilterUser, setLibraryFilterUser] = useState<string | null>(null);
   const hideSaved = Boolean(isSignedIn && userId && libraryFilterUser === userId);
   const [list, setList] = useState(restored?.list ?? false);

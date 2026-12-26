@@ -37,9 +37,9 @@ PORTUGUESE = ("O gato dorme.", "Li um livro.")
 
 
 class Portuguese(unittest.TestCase):
-    def test_catalog_is_independent(self):
+    def test_the_catalog_has_portuguese_but_pdf_uploads_do_not(self):
         self.assertEqual(set(CATALOG_BUILD_LANGS), set(PARTNERS))
-        self.assertNotIn("pt", CATALOG_LANGS)
+        self.assertIn("pt", CATALOG_LANGS)
         for enabled in (False, True):
             with patch.object(config, "PORTUGUESE_BETA", enabled):
                 with self.assertRaises(HTTPException) as exc:

@@ -2,6 +2,8 @@
 
 import base64
 import gc
+import hashlib
+from pathlib import Path
 import io
 import json
 import os
@@ -51,6 +53,30 @@ def telemetry():
         return dict(zip(fields.split(","), line.strip().split(", ")))
     except (OSError, subprocess.SubprocessError):
         return {}
+
+
+def word_limit(text):
+    """Seconds per spoken prompt. Short tokens retain the original guard."""
+    if len(set(text.strip())) < 2:
+        return 2.8
+    letters = sum(c.isalnum() for c in text)
+    extra_words = max(0, len(text.split()) - 1)
+    return min(6.0, 2.8 + max(0, letters - 14) * 0.09 + extra_words * 0.14)
+
+
+def word_cap(texts):
+    return max(64, round((max(map(word_limit, texts)) + 1) * 12.5))
+
+
+def japanese_word_limit(text):
+    # Preserve the short-clip guard. Allow slower readings for long kana.
+    return min(10.0, max(2.8, 0.65 + len(text.rstrip("。")) / 5))
+
+
+def japanese_cap(word, texts):
+    if word:
+        return max(64, round((max(map(japanese_word_limit, texts)) + 1) * 12.5))
+    return min(720, max(110, 5 * max(map(len, texts))))
 
 
 def catalog(data):
@@ -146,6 +172,7 @@ def run():
     emit(
         "start",
         revision=REVISIONS[size],
+        worker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         threads=os.getenv("OMP_NUM_THREADS"),
         backend=os.getenv("ATTENTION", "sdpa"),
     )
@@ -203,7 +230,10 @@ def run():
 
     def bench(label, kind, items, full, seed, opts):
         word = kind in ("word", "original_word")
-        cap = 64 if word else min(575, round(95 + 1.55 * max(len(x[3]) for x in items)))
+        cap = word_cap([x[3] for x in items]) if word else min(575, round(95 + 1.55 * max(len(x[3]) for x in items)))
+        japanese = all(refs[x[2]][2] == "Japanese" for x in items)
+        if japanese:
+            cap = japanese_cap(word, [x[3] for x in items])
         if opts.get("original"):
             cap = 80 if word else 600
         # Only the final isolated passage retry may be split. Preserve all words
@@ -246,6 +276,7 @@ def run():
                 voice_clone_prompt=[active[x[2]] for x in inputs],
                 max_new_tokens=cap,
                 non_streaming_mode=full,
+                **({"temperature": 0.55} if japanese else {}),
             )
         torch.cuda.synchronize()
         dt = clock() - t
@@ -270,9 +301,9 @@ def run():
                 or not np.isfinite(x).all()
                 or d >= cap / 12.5 - 0.15
                 or np.sum(abs(x) > 0.006) < sr * 0.085
-                or (word and d > 2.8)
+                or (word and d > (japanese_word_limit(item[3]) if japanese else word_limit(item[3])))
             )
-            for x, d in zip(waves, dur)
+            for x, d, item in zip(waves, dur, items, strict=True)
         ]
         emit(
             "batch" if label != "warmup" else "warmup",
@@ -289,6 +320,7 @@ def run():
             allocated_gib=round(torch.cuda.max_memory_allocated() / 2**30, 3),
             reserved_gib=round(torch.cuda.max_memory_reserved() / 2**30, 3),
             options=opts,
+            **({"temperature":0.55,"token_limit":cap} if japanese else {}),
             gpu_stats=telemetry(),
         )
         if label == "warmup" or (suite == "fleet" and label in probe_ids):

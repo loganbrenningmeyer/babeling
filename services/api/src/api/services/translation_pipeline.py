@@ -314,7 +314,7 @@ def run_translation_pipeline(source_text: str, src_lang: str, tgt_lang: str) -> 
     target_text = build_target_text(response, tgt_lang)
     paragraphs = build_translate_paragraphs(request, response)
 
-    if src_lang in config.PERSONAL_ONLY:
+    if src_lang in config.BETA_FLAGS:
         # Preserve missing and repeated separators inside each normalized paragraph.
         for text, par in zip(get_segmenter(src_lang).split_pars(sanitized_source_text), paragraphs, strict=True):
             cursor = 0

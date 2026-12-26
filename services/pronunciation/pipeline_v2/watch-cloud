@@ -1,0 +1,3 @@
+#!/bin/sh
+# Live progress for the V2 cloud folders. Ctrl+C to exit; it only reads.
+exec python3 -u "$(dirname "$0")/watch_cloud.py" "$@"

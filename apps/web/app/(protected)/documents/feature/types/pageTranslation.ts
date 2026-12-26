@@ -2,6 +2,7 @@
 // Frontend types
 // -------------------------
 export type TokenBlock = {
+  japaneseClips?: import("@/lib/japaneseClip").JapaneseClips;
   // Original (pre-modernization) surface by display index for EPUB offsets.
   sourceWordIds?: number[];
   originalWords?: Record<number, string>;

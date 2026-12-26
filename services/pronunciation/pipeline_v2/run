@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$(dirname "$0")/.."
+module=pipeline_v2
+if [ "${1:-}" = sentences ]; then
+    module=pipeline_v2.independent
+    shift
+fi
+exec uv run --offline --python 3.11 --with numpy==2.4.6 --with soundfile --with pyopenjtalk-plus==0.4.1.post11 python -B -m "$module" "$@"

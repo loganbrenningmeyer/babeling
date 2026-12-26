@@ -1,0 +1,210 @@
+[
+  {
+    "language": "ar",
+    "locations": [
+      "jekyll-and-hyde:79:0:5",
+      "jekyll-and-hyde:79:0:6"
+    ],
+    "bind": "d825879e473f675a7c377f8d76013850a283b3930a2f0fb6efd542a9b1040a7e",
+    "action": "join"
+  },
+  {
+    "language": "ar",
+    "locations": [
+      "the-great-gatsby:6:0:1",
+      "the-great-gatsby:6:0:2"
+    ],
+    "bind": "07803dabcfd9a67071373b9214ad333f19d30329dea4c7234e2c8c86e158caf4",
+    "action": "join"
+  },
+  {
+    "language": "ar",
+    "locations": [
+      "the-great-gatsby:14:0:0",
+      "the-great-gatsby:14:0:1"
+    ],
+    "bind": "c9c4dc07cd597fc18aa8c2681601a723b1361f2f6cdd73dc5769fcbcc1dca8a5",
+    "action": "join"
+  },
+  {
+    "language": "ar",
+    "locations": [
+      "tour-du-monde:14:0:11",
+      "tour-du-monde:14:0:12"
+    ],
+    "bind": "c2d13b72614e442e430b7d3cdb6f46d734075bb12381bd3b9b4840795ff9e592",
+    "action": "join"
+  },
+  {
+    "language": "ar",
+    "locations": [
+      "tour-du-monde:44:1:1",
+      "tour-du-monde:44:1:2"
+    ],
+    "bind": "a507f9d663a96ff5aafc1059f0edec40c37ba0b477b65825379fe31e23cd29f7",
+    "action": "join"
+  },
+  {
+    "language": "ar",
+    "locations": [
+      "tour-du-monde:86:5:17",
+      "tour-du-monde:86:5:18"
+    ],
+    "bind": "6b33d67123de5bcdcf664547494d12781e299ad5e24477297ecb8011dbfa3c61",
+    "action": "join"
+  },
+  {
+    "language": "ja",
+    "locations": [
+      "sherlock-holmes:117:0:3",
+      "sherlock-holmes:117:0:4"
+    ],
+    "bind": "e1d3ec12e2e7f707937d900adf0f06eeb9875183ded85b7b122a3f824923cfb6",
+    "action": "join"
+  },
+  {
+    "language": "ja",
+    "locations": [
+      "sherlock-holmes:282:0:1",
+      "sherlock-holmes:282:0:2"
+    ],
+    "bind": "1ce2dd49998c9d6c36f9fc5198dcca8e760f1ac0f5b1d08102552a9505243e84",
+    "action": "join",
+    "left_ends": [
+      37,
+      77
+    ]
+  },
+  {
+    "language": "ja",
+    "locations": [
+      "alice-in-wonderland:56:7:10",
+      "alice-in-wonderland:56:7:11"
+    ],
+    "bind": "3d1430ebb1d0d572dcfb280e1c4dc3206b1fbabc3abdf427938d0b2e3cd08483",
+    "action": "join"
+  },
+  {
+    "language": "ja",
+    "locations": [
+      "tour-du-monde:11:1:1",
+      "tour-du-monde:11:1:2"
+    ],
+    "bind": "f9dad7fced54ca83602f53844c20d23b59281e1f0f5feb13c65b291cf7d9755c",
+    "action": "join"
+  },
+  {
+    "language": "ja",
+    "locations": [
+      "tour-du-monde:130:3:9",
+      "tour-du-monde:130:3:10"
+    ],
+    "bind": "5d58dfd8529eefefae4004048e7edc436e680f53b530b62eda83a406a95dd812",
+    "action": "join"
+  },
+  {
+    "language": "ja",
+    "locations": [
+      "pinocchio:154:9:13",
+      "pinocchio:154:9:14"
+    ],
+    "bind": "aaccabc2eab8ca83b36475b9e0fb30a65bce4833170e3579fe455bb38e8fd4c8",
+    "action": "join"
+  },
+  {
+    "language": "ja",
+    "locations": [
+      "pinocchio:155:1:2",
+      "pinocchio:155:1:3"
+    ],
+    "bind": "07bf1ae7edb12432214e1c874ee4919b196349d710ea98b520a85fa2d1150dad",
+    "action": "join",
+    "left_ends": [
+      8
+    ]
+  },
+  {
+    "language": "ja",
+    "locations": [
+      "la-cigarra-y-la-hormiga:2:0:7",
+      "la-cigarra-y-la-hormiga:2:0:8"
+    ],
+    "bind": "86767d60bcd6a6430c357b0981212bb84129d274939f3e82ba0efd5995008317",
+    "action": "exclude_note"
+  },
+  {
+    "language": "ko",
+    "locations": [
+      "tour-du-monde:92:0:2",
+      "tour-du-monde:92:0:3"
+    ],
+    "bind": "29d623ba272330552a11813b8a66e90ca162b6c0b556f364c202168d35b902b2",
+    "action": "join",
+    "right_ends": [
+      34
+    ]
+  },
+  {
+    "language": "pt",
+    "locations": [
+      "jekyll-and-hyde:24:0:0",
+      "jekyll-and-hyde:24:0:1"
+    ],
+    "bind": "d167ed511ef51d2921ea7618cbccd63e7a6043d56dc3b0c6b31d8f139ea0146a",
+    "action": "title"
+  },
+  {
+    "language": "pt",
+    "locations": [
+      "jekyll-and-hyde:79:0:5",
+      "jekyll-and-hyde:79:0:6"
+    ],
+    "bind": "bb6dd40cd99dfe1b5bacbb96969f4c29aa73cce942bd24c13c1ef35d3f35d76e",
+    "action": "join"
+  },
+  {
+    "language": "pt",
+    "locations": [
+      "sherlock-holmes:80:0:6",
+      "sherlock-holmes:80:1:7"
+    ],
+    "bind": "46614aa945ee67790efa00bacc12317c1b895ec475544cce78de1727147d1787",
+    "action": "paragraph"
+  },
+  {
+    "language": "pt",
+    "locations": [
+      "sherlock-holmes:282:0:1",
+      "sherlock-holmes:282:0:2"
+    ],
+    "bind": "a3dad98b9b7da2bae5a514b48c43638ca27b56f37b6c3c3f2baf60f63e1d4070",
+    "action": "join"
+  },
+  {
+    "language": "pt",
+    "locations": [
+      "pinocchio:150:9:15",
+      "pinocchio:151:0:0"
+    ],
+    "bind": "0b6655f9c21fc920d73c861306e961a142da8447f97344f77ca149a142ed93ff",
+    "action": "hesitation"
+  },
+  {
+    "language": "pt",
+    "locations": [
+      "pinocchio:151:0:0",
+      "pinocchio:151:0:1"
+    ],
+    "bind": "bd0241d7322458043f35a1696518a072fb2da681695f435e40788a2dc9ee7e36",
+    "action": "join"
+  },
+  {
+    "language": "pt",
+    "locations": [
+      "pinocchio:151:0:1",
+      "pinocchio:151:0:2"
+    ],
+    "bind": "84e6427d87889275b7306d55762dc7c1953748db9ff3d10c0d76a6af2c491d90",
+    "action": "hesitation"
+  }
+]
