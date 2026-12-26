@@ -17,7 +17,7 @@ export const LANGUAGES = {
   ar: {"native": "العربية", "direction": "rtl", "enabled": ARABIC_BETA},
 } as const;
 export const CAPABILITIES = {
-  catalog: ["en", "es", "fr", "de", "it"],
+  catalog: ["en", "es", "fr", "de", "it", "pt", "ja", "ko", "ar"],
   dictionaryExplorer: ["en", "es", "fr", "de", "it", "ar"],
   eld: ["en", "es", "fr", "de", "it", "pt"],
   epub: ["en", "es", "fr", "de", "it", "pt", "ja", "ko", "ar"],

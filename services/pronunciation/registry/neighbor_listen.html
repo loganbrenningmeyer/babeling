@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentence boundaries · Babeling</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#183b34;font:16px/1.5 system-ui}main,nav div{max-width:990px;margin:auto;padding:0 20px}nav{background:#12483e;color:white;position:sticky;top:0;z-index:4}nav div,header,.actions,.times{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav div{min-height:58px;padding-block:8px}nav strong{margin-right:auto;letter-spacing:1.6px;font:600 13px monospace}h1{font:normal clamp(34px,5vw,52px)/1.1 Georgia;letter-spacing:-1.6px;margin:26px 0 9px}aside{color:#425e57;max-width:830px;margin:0 0 22px}article{background:#fffefa;border:1px solid #d6ded6;border-radius:18px;padding:clamp(16px,3vw,28px);margin-bottom:24px;scroll-margin-top:75px}header{font-weight:650;font-size:15px}header b{color:#a54b10;font:600 15px monospace}code{margin-left:auto;color:#4d6860}p{font:normal clamp(22px,2.8vw,28px)/1.45 Georgia;margin:16px 0 12px;color:#132f28}mark{color:inherit;background:#ffe09c;border-radius:4px;box-decoration-break:clone}aside mark{padding:0 4px}.caption,.times b{color:#914605;font-weight:600}.caption{font-size:14px}.wave{position:relative;margin-top:14px;height:84px;background:#eff3ef;overflow:hidden;border-radius:10px;cursor:pointer}.band,svg,i{position:absolute;height:100%}.band{background:#ffe09c;border-inline:2px solid #bd5d13}svg{width:100%;fill:#30675e}i{background:#122f29;width:2px;left:0;box-shadow:0 0 0 1px #ffffffa0}.times{font:13px monospace;justify-content:space-between;margin-top:4px}.actions{margin:15px 0 8px}button,select{font:600 14px system-ui;cursor:pointer;color:#115849;border:1px solid #b7ccc3;border-radius:9px;padding:9px 13px;background:#fff}button:hover,button.on{background:#ffdf9f}.focus{color:white;background:#105848;border-color:#105848}.focus:hover{background:#217968}nav button,select{padding:6px 10px}audio{width:100%;height:44px;display:block}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:15px}section div{min-width:0;background:#f1f3f1;border-radius:13px;padding:9px 3px 3px}section strong{padding-left:14px;font-size:14px}section div:nth-child(2){background:#fff0cf;color:#864706}details{margin-top:16px;color:#52665f;overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer}footer{padding-bottom:40px;font-size:14px;color:#485d56}.err{color:#9a3014}button:disabled{opacity:.5} @media(max-width:820px){section{grid-template-columns:1fr;gap:8px}nav strong{display:none}nav div{justify-content:center}code{margin:0}.actions{gap:5px}button,select{font-size:13px;padding:8px}.times{font-size:12px}}
+</style>
+<noscript><style>.actions,nav{display:none}</style></noscript>
+<nav><div><strong>BABELING / LISTENING ROOM</strong><button id="prev">← Prev</button><select aria-label="Choose recording" id="jump"></select><button id="next">Next →</button></div></nav>
+<main><h1>Where do the sentences split?</h1>
+<aside>The audit expected these cuts to touch. The <mark>amber interval</mark> is the sentence between them. Listen for a clipped ending on the left, a missing first sound on the right, or speech from the middle spilling into either cut.</aside>
+<noscript>The first player is the full recording. Use the three players beneath it to check the cuts separately.</noscript>
+<!--cards-->
+<footer>Each waveform uses the processed recording that supplied the cuts. The outer players below it are the saved sentence clips. The center player isolates the interval in the original recording, so you can hear exactly what the two cuts leave out. It does not play a replacement take.</footer></main>
+<script>
+const cards=[...document.querySelectorAll('article')], get=id=>document.getElementById(id), jump=get('jump');
+let active=0,playing=null,mode='',timer;
+function stop(){clearInterval(timer);if(playing)playing.pause();playing=null;mode='';document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'))}
+function show(i,scroll=true){stop();active=i;cards.forEach((c,j)=>c.hidden=i!==j);jump.value=i;get('prev').disabled=i===0;get('next').disabled=i===cards.length-1;history.replaceState(null,'','#case-'+(i+1));if(scroll)cards[i].scrollIntoView()}
+cards.forEach((c,i)=>{
+const q=s=>c.querySelector(s),a=q('audio'),wave=q('.wave'),lo=Number(c.dataset.start),hi=Number(c.dataset.end);
+jump.add(new Option(String(i+1).padStart(2,'0')+' / 30 · '+q('code').textContent,i));
+const error=()=>{if(!q('.err'))c.insertAdjacentHTML('beforeend','<div class="err">Playback failed. Open the standalone file in Chrome or Safari.</div>')};
+for(const player of c.querySelectorAll('audio')){
+player.onerror=error;player.onplay=()=>{if(player!==playing){stop();playing=player}};
+player.onended=()=>{if(player===playing)stop()}}
+function play(at,kind){
+stop();playing=a;mode=kind;a.currentTime=at;a.play().catch(e=>{if(e.name!=='AbortError')error()});
+if(kind==='loop')q('.loop').classList.add('on');
+if(kind)timer=setInterval(()=>{if(a.currentTime>=Math.min(hi+1.35,a.duration-.035)){if(mode==='loop')a.currentTime=at;else stop()}},15)}
+q('.focus').onclick=()=>play(Math.max(0,lo-1.35),'focus');
+q('.full').onclick=()=>play(0,'');
+q('.loop').onclick=()=>mode==='loop'?stop():play(Math.max(0,lo-1.35),'loop');
+wave.onclick=e=>play((e.clientX-wave.getBoundingClientRect().left)/wave.clientWidth*a.duration,'');
+const draw=()=>{if(a.duration)q('i').style.left=100*a.currentTime/a.duration+'%';if(!a.paused)requestAnimationFrame(draw)};
+a.addEventListener('playing',draw);a.addEventListener('seeked',()=>{if(a.paused)draw()});
+});
+jump.onchange=()=>show(Number(jump.value));get('next').onclick=()=>show(active+1);get('prev').onclick=()=>show(active-1);
+show(cards.findIndex(c=>'#'+c.id===location.hash)<0?0:cards.findIndex(c=>'#'+c.id===location.hash),false);
+</script></html>

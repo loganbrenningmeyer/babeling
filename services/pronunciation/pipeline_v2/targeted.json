@@ -1,0 +1,291 @@
+[
+  {
+    "lang": "ja",
+    "location": "jekyll-and-hyde:28:0:0",
+    "digest": "6e875893bc9c5ee129d69199f0707926e3727be50b13fc82f71985254721d4f8",
+    "readings": {
+      "後": "ご",
+      "18—年": "せんはっぴゃくなんねん"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "jekyll-and-hyde:64:2:4",
+    "digest": "c9d2f816c12e9007de45af7befc53e522e5552f9bc0f320a1752e8c25d068f5b",
+    "readings": {
+      "18—年": "せんはっぴゃくなんねん"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "jekyll-and-hyde:76:0:0",
+    "digest": "2333c88296e898bee48bd11a3b41e1541cc3622e92ae3ed69e9608a95b1b4714",
+    "readings": {
+      "一八—年": "せんはっぴゃくなんねん"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "jekyll-and-hyde:53:0:3",
+    "digest": "315214af750cbd1b657424d3b530de443bf9ff2572e96d50d451679e9a677fd8",
+    "readings": {
+      "18—年": "せんはっぴゃくなんねん",
+      "J": "じぇー"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "arsene-lupin-gentleman-cambrioleur:172:0:2",
+    "digest": "7cc392d07cd57a818de4757ef2541309b09e810b095f6c10ec5c0377d958c23d",
+    "readings": {
+      "2": "に",
+      "6": "ろく",
+      "12": "じゅうに"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "la-cigarra-y-la-hormiga:2:0:1",
+    "digest": "936d49fd99e5299b1b147414ffa9bd05edaecdf4a4b1383e04a2ce721bbc881a",
+    "readings": {},
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "la-cigarra-y-la-hormiga:2:0:2",
+    "digest": "4cb76aa1832a55517427f4991e5728b2ffbdbb6688dcc1084c436e6ad74cacd6",
+    "readings": {},
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "arsene-lupin-gentleman-cambrioleur:173:0:0",
+    "digest": "d2c875f4df6a951d7d607100cf2e15299ec0e95be849409baa1e348988fa4dea",
+    "readings": {
+      "20": "にじゅう",
+      "30": "さんじゅう"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "arsene-lupin-gentleman-cambrioleur:108:3:4",
+    "digest": "5044d725146aa1dc8bf856356bb8165407201f319753a37a712dbb4f28900cbc",
+    "readings": {
+      "415": "よんいちご",
+      "21": "にいち"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "sherlock-holmes:117:3:13",
+    "digest": "2176b3e8881e9eadfd63dcaf2907328c3495499ec27b935cfc6c76c6b4389827",
+    "readings": {
+      "ARAT": "えーあーるえーてぃー"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "sherlock-holmes:37:8:17",
+    "digest": "b10ec0fe9512ffc82e526501c98a26045f15faeb75fdef15bea7fe4826133db6",
+    "readings": {
+      "Omne": "おむね",
+      "ignotum": "いぐのーとぅむ",
+      "pro": "ぷろー",
+      "magnifico": "まぐにふぃこー"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "alice-in-wonderland:26:1:7",
+    "digest": "840d47f8d68a1c8df2f1b661d1778a950485c15628e453401a82bf514155e2b9",
+    "readings": {
+      "二": "に",
+      "三組": "さんくみ",
+      "一組": "ひとくみ"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "the-yellow-wallpaper:6:0:2",
+    "digest": "2aa7b59d44ba45b3f787d27a11cb6d2c593d549a81e680be3906d62a8e695cff",
+    "readings": {
+      "二幅": "ふたはば",
+      "一か所": "いっかしょ"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "arsene-lupin-gentleman-cambrioleur:170:0:2",
+    "digest": "e1955835252b4ddc0ae8aec246261498c1734638f1fd90a55f9553e102078a21",
+    "readings": {
+      "T": "てぃー",
+      "G": "じー"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ja",
+    "location": "sherlock-holmes:151:3:13",
+    "digest": "65e7d131e7d57f04237e24f101895007496ba1a36bab79485f1bd62cd3fea042",
+    "readings": {
+      "大西洋": "たいせいよう",
+      "L": "える",
+      "S": "えす"
+    },
+    "cuts": null
+  },
+  {
+    "lang": "ar",
+    "location": "arsene-lupin-gentleman-cambrioleur:170:0:2",
+    "digest": "43cbf69a082cc1d7f6185a028e644f1b4deb0b279c7d065d856fe1e832223a96",
+    "readings": null,
+    "cuts": [
+      [
+        "بدائرة",
+        "بِدَائِرَةٍ"
+      ],
+      [
+        "وهذا",
+        "وَهَذَا"
+      ]
+    ]
+  },
+  {
+    "lang": "ar",
+    "location": "arsene-lupin-gentleman-cambrioleur:2:5:5",
+    "digest": "974ff9b5de3be0f0acc6ca277f46b946a697a77310883a3902d0c573b3413bff",
+    "readings": null,
+    "cuts": [
+      [
+        "وقد",
+        "وَقَدْ"
+      ],
+      [
+        "ما يجعلني",
+        "مَا يَجْعَلُنِي"
+      ],
+      [
+        "وأن أؤكد",
+        "وَأَنْ أُؤَكِّدَ"
+      ]
+    ]
+  },
+  {
+    "lang": "ar",
+    "location": "tour-du-monde:3:2:2",
+    "digest": "8f2d6f1e103bfc798493b7cce7f4d24f87c3d7a2e8aafa21244ffe7ec5a341fa",
+    "readings": null,
+    "cuts": [
+      [
+        "وهو",
+        "وَهُوَ"
+      ],
+      [
+        "مسكنًا",
+        "مَسْكَنًا"
+      ]
+    ]
+  },
+  {
+    "lang": "ar",
+    "location": "arsene-lupin-gentleman-cambrioleur:108:4:5",
+    "digest": "c8dbe5820a9a50787c27cb7fb4d63da2aa284ec0013af34e2c2ecc9b86170dde",
+    "readings": null,
+    "cuts": [
+      [
+        "أرجو",
+        "أَرْجُو",
+        1
+      ],
+      [
+        "أن يأتي",
+        "أَنْ يَأْتِيَ"
+      ]
+    ]
+  },
+  {
+    "lang": "ar",
+    "location": "arsene-lupin-gentleman-cambrioleur:29:1:6",
+    "digest": "8e4b78a5673ac07d35142f101136e511d9514aeb516015a28e573b41f0fda1ea",
+    "readings": null,
+    "cuts": [
+      [
+        "وهذا",
+        "وَهَذَا",
+        1
+      ]
+    ]
+  },
+  {
+    "lang": "ar",
+    "location": "jekyll-and-hyde:53:0:3",
+    "digest": "6c7f5d4e4a365ca48d9aa42a892d83859557e62a54a04ae2b74b9acae5142163",
+    "readings": null,
+    "cuts": [
+      [
+        "وهو",
+        "وَهُوَ",
+        1
+      ],
+      [
+        "وأن يرسلوا",
+        "وَأَنْ يُرْسِلُوا"
+      ]
+    ]
+  },
+  {
+    "lang": "ar",
+    "location": "la-cigarra-y-la-hormiga:2:0:2",
+    "digest": "bcaa7e0d8176326e4af6553f89a293b5a3b77e44dfe6f33fa769f59ef5487301",
+    "readings": null,
+    "cuts": [
+      [
+        "فقالت",
+        "فَقالَتْ",
+        1
+      ],
+      [
+        "«يا",
+        "«يا"
+      ],
+      [
+        "فأعيريني",
+        "فَأَعيريني"
+      ],
+      [
+        "ولم تعرف",
+        "وَلَمْ تَعْرِفْ"
+      ]
+    ]
+  },
+  {
+    "lang": "ar",
+    "location": "tour-du-monde:219:0:0",
+    "digest": "0575aa8cd4e74e142388fde3885ca9c8d915fba2be5289cead99bc2f1a76ee79",
+    "readings": null,
+    "cuts": [
+      [
+        "وكان",
+        "وَكانَ"
+      ]
+    ]
+  },
+  {
+    "lang": "pt",
+    "location": "la-cigarra-y-la-hormiga:2:0:8",
+    "digest": "5e009fe54236e1a83f376bc8622b91aff73d6f1b011826d787fe4cf1bff78f9f",
+    "readings": null,
+    "cuts": null
+  }
+]

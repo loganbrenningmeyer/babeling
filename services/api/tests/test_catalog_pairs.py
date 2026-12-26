@@ -6,7 +6,8 @@ from unittest.mock import Mock, patch
 
 from fastapi import HTTPException
 from api.services import catalog_storage
-from api.services.catalog_pairs import translated_page, saved_pair
+from api.services.catalog_pairs import require_release, translated_page, saved_pair
+from api.services.catalog_payloads import IN_RELEASE, database_alignment
 
 
 class PairTests(unittest.TestCase):
@@ -46,3 +47,27 @@ class PairTests(unittest.TestCase):
         self.release.page.side_effect = KeyError
         with self.assertRaises(HTTPException):
             saved_pair(self.db,2,"de","fr")
+
+
+class ReleaseLinksTest(unittest.TestCase):
+    """Rows and pairs whose word links exist only in a release object."""
+
+    def database(self, marked):
+        db = Mock()
+        db.execute.return_value.first.return_value = (1,) if marked else None
+        return db
+
+    def test_a_marked_row_is_unavailable_without_its_release(self):
+        row = SimpleNamespace(catalog_payload_id=None, alignment_data=dict(IN_RELEASE))
+        with self.assertRaises(HTTPException) as exc:
+            database_alignment(Mock(), row)
+        self.assertEqual(exc.exception.status_code, 503)
+
+    def test_a_pair_without_a_row_fails_only_on_a_published_page(self):
+        with self.assertRaises(HTTPException) as exc:
+            require_release(self.database(True), 2, "ja", "de")
+        self.assertEqual(exc.exception.status_code, 503)
+        require_release(self.database(False), 2, "ja", "de")  # Blank or unpublished.
+        earlier = self.database(True)
+        require_release(earlier, 2, "fr", "de")
+        earlier.execute.assert_not_called()

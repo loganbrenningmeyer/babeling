@@ -1,0 +1,407 @@
+[
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:110:6:14",
+  "text_sha": "8ccba069a6064e6dec56113425dd3e291f331fdd69db1bcfaa4179b88f560b54"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:144:4:12",
+  "text_sha": "88918b1dfe4982ea732aacd64b2528b0563a9d18ec166596798fda5f516bcd7e"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:144:5:13",
+  "text_sha": "4bec6d163bc369caa15e0d84f817babf2ea5a5a93ba6cd0d7445c887179858f1"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:158:12:21",
+  "text_sha": "035995829dc2dc9706d0bb3b3c182e240ee50b711485758966858a6460092c2e"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:159:6:9",
+  "text_sha": "9b25b80da989843b828c55545e3663904d01c423dfcf8894d10f3a709b751c8e"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:164:6:14",
+  "text_sha": "67b1a337cf9f5ed6c3047c1fb95a502e77a40dce125985a66385969922ff2ddc"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:170:0:2",
+  "text_sha": "abfa54c44de6150e219e13ea3023b93ded6879f9b7f0ab91938688a83adab565"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:2:6:6",
+  "text_sha": "ce6b2446fa4a7b031c77f2d6a201f1566777258a94d42d7676e4209ae502af9a"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:44:11:31",
+  "text_sha": "1b6e440aa5bfb1e294c1b2cec144118cb885b13df7919a1004b923b0406105a2"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:46:5:8",
+  "text_sha": "3c65f07425e7a20d48162c7998ef8a5d3ceaffd76518305e3f0bb71d4c5baeb8"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:50:4:9",
+  "text_sha": "f6d5825c4d2a6a602f14d0e7680ec260e3399733fc8a0e0546a17c2ad1c04aac"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:71:13:21",
+  "text_sha": "1a4182dfadb21773741771033512a3c4162fa7f9837595e038a16d9d1d4c26e5"
+ },
+ {
+  "lang": "pt",
+  "location": "arsene-lupin-gentleman-cambrioleur:71:13:22",
+  "text_sha": "c9d1c0cd66341c469504390fcf3ab69ea8b325feccf2e0b037d45e1f4d3bbdbc"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:100:12:18",
+  "text_sha": "731a59f171b7485c10c0e82dddc41019252ff025b986c449aa558cb17df5a1a7"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:100:2:4",
+  "text_sha": "02d1aceb21897639813fdda82d076919a39bcace8543b53b0fe144a97a088f14"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:121:0:1",
+  "text_sha": "3018d4b09878fc0c473eb857e2d58772b95e45b132c09e158d1240ab7d251d73"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:123:5:15",
+  "text_sha": "6afb27c5eb4c155859124d0ec566acb38745c5a4c51dc0b91de252c05ee6b4e6"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:134:2:5",
+  "text_sha": "08d0a60c2f8fc765e213b7adf65290fbb175b31b0092b91852d52cf940247444"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:134:8:25",
+  "text_sha": "c3d1a8c13ba88270987bf2a855228693c978c5ff708783ba4889c3bf2d466c3b"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:142:16:26",
+  "text_sha": "563345bdb34a535e2a94e050afa5bec54e74e2c8e77584306c522ee7c5128417"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:157:1:4",
+  "text_sha": "6980f8d022dbaf923cf94b2c6dcac2abd86d7a8076e190bda2dcd740363d3c37"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:157:2:5",
+  "text_sha": "2d23affb5e13fd4ef38574014cdb1f152e7c1abf049b62875adc5ce0ae74b708"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:15:2:12",
+  "text_sha": "8c0ece2224a79267d7e606624e9668b09a16833fae488d5338b1789a5f69db88"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:15:2:13",
+  "text_sha": "0ecc75d66920db10cd150a18d98f615a29f33e7e0c803395626dac26db2f1156"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:175:0:0",
+  "text_sha": "ac66878f07029ed7212b3c0d360b1f44fb76ef21f25a9c09e10be2108d573b93"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:175:2:4",
+  "text_sha": "28d9523f5b8d53b15728ac7efe730a4f213d5ed4874a8120df888b243011657a"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:182:2:2",
+  "text_sha": "61c1ad6bc21620e99a38962288caeff3ee7dda6b69d30c31e793b95db3807a5c"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:182:4:11",
+  "text_sha": "6b8aa5f909fc8cb65a1f596643278c1b4da00c0e37c0a1859411f5a2c915b81d"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:182:4:12",
+  "text_sha": "6aac4c180f45eae24eefe08bcac674b9b94f4468be37f986c6628ff27d623739"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:182:4:9",
+  "text_sha": "f9dc6d6d8d5b71369c1fddc0735b390e9f30281cdba7081ce9294b08b1e0de03"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:188:6:15",
+  "text_sha": "67aa038925b9026a9811063ec958db616b010c051730ec5edbe7563fc36e961c"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:189:12:22",
+  "text_sha": "8c0d764cfc61845fcd2669494213ab66377a26df854b77c71f78c76b27aa1019"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:189:1:3",
+  "text_sha": "e938b787e0275a08b5e831540775beacfca2853f6ed705abf78d9be31e1862fd"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:189:1:4",
+  "text_sha": "a28d01e16b07bf748347c2fcaf824ce2c39aa6e260eb50297de07c502bf43722"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:189:2:8",
+  "text_sha": "f060a91950b7e6adba78da08dcf527bade5c003fffa42200c1e862375ea11c35"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:189:6:14",
+  "text_sha": "406a645cbbf793b9db11472a6b076f836e39bc1c840fc3f745a99bce46ddae22"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:189:7:16",
+  "text_sha": "b36d6d770213ad23aa3a66aafc57e82f2676ee9927a7889f15b1090f4f0ebcbe"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:208:4:8",
+  "text_sha": "f04b5ea5085878c6bb6f1be07a7ea45dda6dcfa63ca5901c9c5bc62bcee02dd9"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:212:6:20",
+  "text_sha": "685f96981ab09fe793c6fabdc47e906ea8b09c855b4ea59da6b59389381e2309"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:214:1:1",
+  "text_sha": "9bfe5fede9efcbcad256583bac12e46bba1863513612f5bfd2f9a95415413e89"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:215:0:3",
+  "text_sha": "5a8dd6f732171b4c1de55000fff8e08ff2eef6b5a9ae32a5ac3dfd323c9999f9"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:215:0:4",
+  "text_sha": "b594b4da3dafbc27a98bda0a433ba6fe98fffe4de48f794ccbd8e77c1a37285c"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:219:0:0",
+  "text_sha": "a1d039de3408bc4073ae0d6fcbfb53659af978d0dc1753c92160016665d49c1f"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:219:0:1",
+  "text_sha": "56ec75037842e50a330549b0886e4133be1d281343e199e1d3ed80656c6f331e"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:220:3:9",
+  "text_sha": "9498dfc58a4bfb5794a83762054ad008da84731e63266434e5bc40b75bea20b7"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:221:10:17",
+  "text_sha": "d5b852435813d346eb770eeaf4b2e747d862855df5571e085cdddf1348d5590f"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:228:15:36",
+  "text_sha": "7d8daa8fc4a591739002ef85e5085c5f3e325441caee116f38c7e7ee5ad095d8"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:228:2:7",
+  "text_sha": "df75a9bbaa02694e28f49d937ac425c11208179575de2e6115a7bbc3acd375f6"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:22:7:17",
+  "text_sha": "5bcb5823e6eeae68564bc0b0c0fba44da3d1c45e6b62f2fde1b0f1d284d7c5a5"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:22:8:18",
+  "text_sha": "d8b0b73d1edc4d2eadee83b394917624db3053ab665508ce3e08fd3c0a05b620"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:247:0:0",
+  "text_sha": "72ef16289e7fafab3c468eea3db540cf6b0fff7cd1ef8e9430abaa5bf44b01b2"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:247:5:10",
+  "text_sha": "2e993c241e7ab651084d7daa0444c271193bc1772392fe4b0faa9ac933b0b216"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:249:0:0",
+  "text_sha": "d02d2c0345fbe594672ae4677550df89526a06a1dd6eeba113741362708d5134"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:249:1:2",
+  "text_sha": "f0e2d1d2ea8e6e0833012d2c792363d9e0517fd15b98ffb4fcb8a3783acf9106"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:257:0:0",
+  "text_sha": "a5350fb5b0aecf6ad651b2c26eeab6811966525f261421e20f086c11de8688a3"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:260:3:6",
+  "text_sha": "2991b8694fb5fe2f78194ea6bf10cf2e8004a8ef397897373aeec4a42c764802"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:260:3:8",
+  "text_sha": "d13b2cd9036f943c0b09567cb643dbe88ea5bc469821d1683ec5b945d5c6b1e2"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:260:5:13",
+  "text_sha": "116681ed9dbd801b1e363417a79dc462ab8b4d4933d12d34a6b9b7aa714c532a"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:266:3:6",
+  "text_sha": "4c56a8a3c4983e2f39df98df32de0d35c0b80a1c55b1b13d80d6cd569c0f749d"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:266:3:7",
+  "text_sha": "e8eea2c6be51e9584b3972d66a7191d29fac00978533617d19d45554cc88a47d"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:45:18:37",
+  "text_sha": "8baa76a745658d4c55fa0b08a899a6f813477df41e89fcbb0e37f873721b19aa"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:45:2:9",
+  "text_sha": "87a80e6fde6c5d3ab898c40a69a9d1f9944f8cbcdef15d63a7cb56591e4eb6e1"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:46:0:1",
+  "text_sha": "c2f448b4582281ee74a9966b6cd1ea049d1368b60a9a482e07596acfa581ffb1"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:56:0:1",
+  "text_sha": "827bd027c2a13746bddb7e92624251b8fd2e6c1472cf047613511e14e07fd11c"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:58:0:0",
+  "text_sha": "3ecbc6a9dc6a1e9dae8dff171c0bba5a09548674e59d15a5f48b4825ac2f5fa2"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:58:1:1",
+  "text_sha": "82434742b373ffb1758c065ee7b3090500a3c48dd1b0585c29dfa2e8aa117803"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:58:4:16",
+  "text_sha": "214a0271fe8e4e16449918e83a0fefe09a1a599b9ae861b7107b15c8bf6de268"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:69:5:8",
+  "text_sha": "c7e910191c70bd9c838d1233bfee9408205d0e7ef6e037351a0a18d4eef514f6"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:70:0:2",
+  "text_sha": "b433b426d4f55d2dddeae30cd7d095f79134898db837004813689bc0273d83ef"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:70:0:3",
+  "text_sha": "851df79284c5305fa9f6f902d7a5199d45d0658759dd03566ac0f82010c0135f"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:70:6:11",
+  "text_sha": "67858b51be9b28f8d61ce8ea131f6516341d5a910cc08cedefd8a6afac1b1c07"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:70:7:14",
+  "text_sha": "9bdcf8014ac4f9a00424d13c2bcb37cee460591e129c070d665f91ca88e496bb"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:82:2:3",
+  "text_sha": "b801aab7d8e87e4f0f5af9c8c5ff753dbf0c25e6dc9a9f85368fe8177d36dcbe"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:82:7:16",
+  "text_sha": "4ccedc712ab2216d7a45551bfab4780cffba5686b13db84eeb7b773804a614b8"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:82:9:19",
+  "text_sha": "5ec4d1636752559077f41fe45c46ba25babfa8d0608915ef8fa226bf6cec34be"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:89:2:3",
+  "text_sha": "a23ec171ed1b6092da4787ce019940c117226b67c0faa4c83bb6d07e05592b89"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:89:3:6",
+  "text_sha": "4fc80f320169175b66399acc40024f41d6fcae8c4d638e636a5dc7c23ea9d4eb"
+ },
+ {
+  "lang": "pt",
+  "location": "tour-du-monde:92:1:5",
+  "text_sha": "311d9047decc737d1cc00ab17d9c7ca9f321128f14e246c8f8c2fa27110e7b23"
+ },
+ {
+  "lang": "ja",
+  "location": "pinocchio:223:6:18",
+  "text_sha": "34b976a6d8ce184be9900b4ff9e46f89622591236b31f499eef22d1ddbeb064d"
+ },
+ {
+  "lang": "ja",
+  "location": "arsene-lupin-gentleman-cambrioleur:9:3:11",
+  "text_sha": "ca7ccb0056d8d6593f8bd06d9c859ef56d46e74d12ae6df9d87e853a5ccadeb2"
+ },
+ {
+  "lang": "ja",
+  "location": "sherlock-holmes:135:4:17",
+  "text_sha": "55cd421001ad8267b00318bbe50f1190e81302ad0b52abbed07d4fe1732df717"
+ }
+]

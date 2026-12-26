@@ -1,0 +1,1139 @@
+{
+ "boundary": {
+  "048d9c47db0cbd7679ce1eea7234994ee4908b30430ede1cbf638f98bb45d85d": "S",
+  "077fdbad99fb89a8d3cd7dbc3f76169f44c98a2392c48967f154604b6c041506": "K",
+  "0a6c720aeacb6a060e7577a824b52c725ee42b4d84b815a1131ec03f216e4a09": "S",
+  "0a71b44b12db94720fd35561aadfa51253c210e6895b4e801e29bde02f0618c7": "K",
+  "0b3645ff53a0a414975f18eea1e89bca093f7245d560b5f3059986c9896d697c": "S",
+  "0c6ed93d20635ea99b834a4cf6d0bdb05a7b24ad727e287361b6ecaa2ee80304": "S",
+  "0ceac448b77e0792a13bdc691f1bb66a6fb6ead8ed98d852c025bdedb51b805e": "S",
+  "0f924624798f206b328fdeb19f7f74f9e0887363acd23bb23bd4603de61d5910": "S",
+  "1014556712e6fcbc3da3a065494ea21b0176f3d5676224111b915b6ad186c0c5": "K",
+  "136a026de22658dbdc6c406e0d751a4be6c2b4dcd06c8c8789038ad690c1954f": "S",
+  "14edecadc4bd3db14774894f49c7c89f458eb0c734a3b6c9fd4e81bdffc8d431": "K",
+  "171140589bda1b3df773571f79d71fa676924149eded9221c743e7db4dc616d0": "K",
+  "19ce7785bf1abe192e41abf80a95f251a7ac48418d4c0b7f822f68597f91c70f": "S",
+  "19f81df24e2cb35294af749870f043378a4a689924acd32c7ebb1845dcecf1d3": "K",
+  "1a03e537cd7464c43e17b635321f2c41d875e30f9434e9118f74fdc2ff9513a1": "S",
+  "1ab1e8c096fca91c2a47bc514baeb80a76f5964f00b9fa946c5709a04a0f09eb": "K",
+  "1b42abd4a8f1eb8f2d0eb433fac3772898ee0604d13862e31c8fbc0e3a0344f9": "K",
+  "1c5c68e85c38727eb91932a4903a31ebdc0d663e978167e817b07a1920c72836": "K",
+  "23384dede010c15747ca2963eb344fd1e168b1e65e2df18b0a60e743f5c90eaf": "K",
+  "239c24a1a8ca54943381aeb90c74f9a5b72481a4ac84394c6059410aaf297271": "K",
+  "25b45b2ca18cbea4d02383faae821c7080465b83c8d0ed816684f92037e95904": "K",
+  "2a6b91327f67b409874dfb0d3b33f30f6bd8173de5c86c62ceeef190dca7bba8": "K",
+  "2b98f2214e09aab936dc56fa969acac3853feef0d5e7a2751dd63035c3e44456": "S",
+  "2e4bd1e168ddd6f4f47371db1107d414bfe3276e2d597c7313ee84e756f8b873": "K",
+  "2ef3dc052919d059038a74db4697a4b5463937662b0c0e541035f1ed73559a65": "K",
+  "3343dbc6f910b6a30b46f997e1c924c94f2676d6838be3077f184347ec98cf60": "K",
+  "3524802a6464e41eee57b69514e3eb634fd2e1ef18330e62b1e14ca030380348": "S",
+  "39b2a7865f9f27087aeafd25c0df2bf37fe0306ad6c691cd5d8fa8bd2e966999": "S",
+  "3a0b1a00aac38ab328a18d8aebca5494c4481f8eb9bb943edc7705ff1f19ef46": "S",
+  "3a9607fbd986f4dad58ab4aa8316f07d74cf12802c3e3efd56b3fa8a651d6bc6": "K",
+  "3ae9be1734a1fcdd31974dec25f4b82882ada5afa4eb7d5297619db51df60aae": "K",
+  "400e84e4c759e80426bcfa8b8c31d0200ef05dfb7d50bbc2444e0c374c42571b": "K",
+  "469d188e31fcd4e8f6c6ef6171a2fc691abcd5e9de93c4dace1ac4d2616d399f": "S",
+  "48494d15172b2ed5fb4e2def59e9bb047e9dad2119e7b1923d43df774a7a54b7": "K",
+  "4ac86dfeaf0c7b042539ba437146949530be35e2170e41839d873847acbc703e": "K",
+  "4e5ce21bd20b1a57dd1146b9159ea6a6c0ab5cafd45e66e8d0019d1f77ee820a": "S",
+  "4fa3f5f2633168a1485b9b6ed2c3caab5f7ac9e6c9de59c0eda90ab405aef10b": "K",
+  "5173142a9c1192807a40cff0abe2ecb61366127930c1109d666674bc3777deca": "K",
+  "54fed90f34fd0fb5a048f1e47595a8e178004873538f6e07083e04569fffde90": "K",
+  "55b37e4a732f67c1544d51858e3854ad6c5e57e41ca4a08efd9ced7b8380fce0": "S",
+  "55d3c4ed0e63ea609433408e41a4b359e47624c21e36b57b10fce66cf03248a4": "K",
+  "591338ad6391b52e10e1bec587cbba3c16dc6a38c92930c3c67425c6c4d16926": "K",
+  "5e88027daa4a07230ce498242169904229490446e9077b2c8d3d01ddba534f25": "K",
+  "6413ed727a3d62f143350f431680c56a525e1d311e0285785cfe9cf2772769a8": "S",
+  "67609e58c0b8d66ea3cd0d8b213454afd64d0a99938ba26764b463754e8e2810": "S",
+  "6816f72366331c5231e590ad95e4445c1bf47003afab1103c4816ae75febe352": "K",
+  "6dcd55d6d1a7b69aec19e2cbf828f67deb044d5576dd2d5205fdb4305f9ec153": "S",
+  "6e7da2ec6107b48f3933f0a6bf6bc4b4543f145f4ea76d964611a15af7e204cf": "K",
+  "7003aa595746fb32850197841c646ac1f18b5e7c0512ffa8682fb60fe6be5c8d": "K",
+  "748d6bc11468665d39a65844e761b87d2217159b060f7de0692ff5c519661b66": "K",
+  "75ea57d37de5d6cea3d76e967974332e88bd68df7a84dc4c6dc7e2816b092834": "K",
+  "7913c94d56de054e1597b66fade1639cff84ce32e6a2f14803b330052ffeca4b": "K",
+  "7d664e9435112231e3301fa5e9a5d1e54d99f61d8af183e64cf3efa1ef3c7bc9": "S",
+  "7e51c32dd6a5097e96ab15b1d45911f73bd3bc5eb191674cb9e5874cadcf9a64": "K",
+  "8111b7e59f021b176a0ea68a7a3bec7ce56f63cb4e6c154b9d322eeed0b3e8a2": "S",
+  "869e307ebbf6e3588bd1b35cc5e813ad969c939f02da44beef339da0d43a907f": "K",
+  "8b2442a29801b337b22f2b77838509772bfa6478376dd18bf1c3db01c650790f": "S",
+  "8cb09209c398b68dac1d40496c6289c5c190dd8fc40fdff9e1c513c715463365": "S",
+  "90d5f5eafbafd5554d7359745f9bfb13eca4ba5c6fa01fb94995ed798491a2d3": "K",
+  "91c9c2d19129810da8867b8bee3880a9995c7d2805c047ca0891ae78f4f74911": "S",
+  "93f26271508baa08686627aca96e91fcd3cac7e954de9225df358f40eacc7ae3": "K",
+  "9504f7ecd58b2827fcd4a6b16bc3c4876e34742d26aef25b62e22debb7a5e2f0": "K",
+  "96bbfed653ddcfa6711ab68886f10002b8cda536f80ba2d420c755d11cca9ae7": "S",
+  "98ca363642eab03a66b485f5ffbdbdf9edbb71a643754e786ed8f119211e7e6b": "S",
+  "9bc326a1ff7d1fb8ce9543986d5b943a2cf53b1d2d178e869bb3296a52fc92cf": "S",
+  "a10370c543d0ab41e71449e0b510f0cf2879c50a319b62e74f41e167a85a8072": "K",
+  "a1c91499a3ca5d43b54377d9251cf945f82314f4685f818e96d2bf1e4d41970c": "S",
+  "a76c934dc7ae1c70c158c8d13fa2183d3418bce73185291237af2e4131c55932": "K",
+  "ade7e0404cd68f5319d2b155a8f867b71617341c9e23d55e950a1ac871aaa048": "S",
+  "af8d16d76288e929deebcbe3fc0f43ff5d65087f724aeaf2319db6cd81de937a": "K",
+  "bce44756355dc1b3c825656e1a26ec23e95132e172e5b875ce6a6a969cac64fc": "K",
+  "bfbb1a2533f7e83bcc5ff8fdb11259f32521e2f040b8f7afd3a59d1788952cc1": "K",
+  "c294e396c8eec82a9d9699df8e5ef33888c628ee09866cd3de25fd0388c1933e": "S",
+  "c401c27c0ad238dce0215a6673cd299da216243662d8b0c441ad01ad339ad599": "S",
+  "c5c1a604fdaf780d76fae22dcfb1b20dbb8cf39c7a0c4cfc8c6dd2b4d912f4c3": "S",
+  "c9359135ba8c47e19b472f61d2b98baf51d240e6056eaa8b3f0c1bf0d1396009": "K",
+  "c983949c4aa611e12d489e587368fa044885c1efa7e32148a52a92015f249df8": "S",
+  "cd969e8b52ec761fe00b715dc5bd3ec272adca26442e1c02fb6de82c2199ddb0": "K",
+  "cffbbdccb16ba3f3b21f9887bd2523e3b4b833a0bff02c5c5b050f8b1d27ed76": "K",
+  "d2d034e0a2dfac9951799ada0ab84585cc781fb2cda77e31e47388ce4def6074": "K",
+  "d46643786bcc9518e609eab46828a24c2984bd32fd7c22d9292edd814f104bd7": "K",
+  "d752346b2a891ef0bb871f5aa205529d38d0e382fb18a5a22069a2630311cc88": "S",
+  "d895e5c11206e806e871a0e8f1150bac0be5bd77b1cd281dda39cc7cb3dc9e8b": "K",
+  "dda6dffc06d441039250b7597fdc252e689fb4f63df25242a7f8a5946c6fffea": "S",
+  "e12e5ed1f77126c0e5c0bf6357ed25826255775d8e63e6afc65385c61f7ec088": "K",
+  "e22c87994e841b386e30b013e00a0d2399efa65bc5c6d8521bebd5a2c00b0991": "K",
+  "e4eeeee2575820f5a1b3851256dc112702c1583ac8c00660f6f0bb7010135064": "K",
+  "e500ef17cd8a2c6c7b7f37ecdf1f9a0fcbffdb8d497667667e40d92eff94918c": "K",
+  "e615435a1b5933559b760fa57ff9990cc71ca912d88103bda028c38977d6f46a": "S",
+  "e618b006cfb7cdfeff5a5631bc045218a92cf8f543184b7b8953b02133785f1a": "K",
+  "e9e6f47c795c1cf995a5b1faf624f8bac48adfef0489bcad086b522a98ab81ef": "K",
+  "ea01c923790c6abe6aa1ff0468d1933ab1033ca82fed41e2d55d4eac59f3d4da": "K",
+  "ec4fe1977fa6be87e2358ca12f2e7057d6359cda878aa64f283ff70ca425d535": "K",
+  "ed0f8adf968428acee90d886b5dab85f8c337a4714b4766e9839761267cbae3f": "K",
+  "f37f89ad907ced0f2be1688c135bfb072caf2f691d6fd47bf7afefb16155f2a1": "S",
+  "f90814e3063ee97480da1c9721b642b3bfc2d4bef7c5de6120464a52accd911b": "K",
+  "fa2a1c3347201d3f07cac6b4d7c21dfbed6f28788ad4d89135fc4c7b149e4153": "K"
+ },
+ "edge": {
+  "1d05d45e9f6d1681e43c41c7680d8d1e6ed0d8d680f7e91dd10ccab9b81ba18f": "P",
+  "258c91c4d4eef45a69088813eba7d180198eb42c86dd9ed49fd55a1d7b412caa": "J",
+  "2827488d743830a3127cececbfc28149cc75a6e02c545e07000f3a363308e46d": "J",
+  "2aa76477b3f8cfd611f59f4f218a878df26a71f122a3ee9569f39513c840ae15": "P",
+  "31d85c02786e67f4ed5d8816ed99f963598b0d8c3fbc59a7ffbd660e2295efd8": "J",
+  "387d546ed57b90873e581eafdc94ee804f81ac9ece2b1a664e82561315681f96": "J",
+  "3ae127d178abbe5f1b2f7003999cb0c0df592bc86f5503b7550f4e2ecd22b19e": "J",
+  "3b9a80043e40c2d1bc7a8f535644afeea4c6940d0bae90b98916a7bd51d06bc4": "P",
+  "3fdc7da7d62d39ccfe527d1b89552d8bee0082b0572ac93fcf0bcb6f8a0d8bbc": "P",
+  "4714d652f8e7a7a9b72db71eb51327a9960f8da593da4df799f34a084d5e1917": "J",
+  "5a69e86bf0adf083ab5c1cd0fc0d7c71dfd83052a916b4f26a9df1238028bcb9": "J",
+  "5af1ed8bd1caaaea5cc79b37dbfe6a62c6fd556e43599ba82ef4d78631373b69": "P",
+  "66a05aad2ca365ab2ed154591bfd2b010d9bb6df6a8b3c5ec7b20d99d18507f2": "J",
+  "6b2875aa8b202f8ea4197f6e85c8359b9d715216f3783bbd8f5a203c59f0e94d": "P",
+  "7032926ce8028e4eafe5477a40dc0c6cda64688470a379eb7098b60536377992": "J",
+  "79571675670fe1feac66b0a6e2f87939a8cc4f4fd17f673d2247b778e89ba05e": "P",
+  "7c127fc859df41a86f903bf623dd0fa5bb38f954003af6fa9ddcb6be2a2bf5db": "J",
+  "839b3d927f26b5b9a18baa5d0794b648a9ffd9921370d2ea7ded5a201242509c": "J",
+  "92ce1b5de6e4c259da93da26fd0b6f54202a938f833e3350e492c311bc258e9a": "J",
+  "a3bd03368cfbcfdd9b68f488b2232287d219d09e46801800ba6c7df669e3d55c": "J",
+  "ad2ab69fcb232eb129c4016d9199905b38863e5297adc78b41eb14138844e3ac": "J",
+  "add3afdf8b6de5a7972e1a8f8060dfc2f207e291bc56eda82a468eadcd0d0c7e": "J",
+  "bc40f54efc7613df4817df6980aa5372835527652078a6a62e3da13e101956f2": "J",
+  "c1de7297e43968181d66f2779832ea77c265cec7889d9af1444b111fc525aac7": "J",
+  "c3173da6c6f8d00a8a32b62309326205f9ff4d24122b0f47970e066559cf1d1a": "P",
+  "c3e5df27b687eb7cd665404226a53d3b37bc3ce9e163bbb7c978bf1bfe6eb77d": "P",
+  "c92ebe8bdf3ce99c916f297801f2616f650653e316608922cc9ff3483ed576c2": "J",
+  "d306aec4a6e17b17af1cc4470a243efd311f2da3ed2f321aaec3aea7456c44ce": "J",
+  "de3039ce344de0d9ebc30cb7d8ab50f2b69abfe0251a368b7151d27da2df8dde": "J",
+  "e30fc441cf666b8b0a7c1fc88ac8666331f317de0314ff06d0e5dab732660c6f": "J",
+  "e58c26ed0020a2c2f216521ef8e289e7045a674647f1c3da39a5060c7f864fad": "J",
+  "eb033909806605f56f352f2e6063f18f4857cc19459159e006171796aa1e9943": "J"
+ },
+ "kana": {
+  "0783897f66ea08fbba6c7bf8507b2883cc8cefe5a6ed9c36f744a8240fdac5f3": "B",
+  "1c2c1632dc56deca3dcc994d4e1ec66a1534caa931a2faabe4a08889b5c1cb35": "U",
+  "3c81f32d53f7d454b8a913610b57e0db4727c98d47b02d47a1e9827e0292f9b7": "B",
+  "3f7e80e66c405beac254bdcfa4560e839796e71b9393a6f111d67c00da406b79": "A",
+  "43227bae8b6a50c8164c7222a9ed14d3bb5a3bcba495682267f1a42e5ba3ec69": "B",
+  "544a156bbc720bee0f17dff0059776b3ba88ab0b0e66ffbefa1525a92438afd3": "B",
+  "551871652a47995238a13b28a5043a59834c44d57cd6617fea57c1c2be68aa34": "A",
+  "5f7badd3ccbbd3c5331bbfef046e9ef83a335e759c3d350ddb96988d192720f2": "B",
+  "6accc8b51f70fcb87dcd290190f07447bd54c5bfbb227c1f4ac8fb110741f6ad": "A",
+  "6ce84eb2f9e7381d4015c3d3692eef06c19cc3111cd6358937759ef9ac476c8a": "U",
+  "7c32f5f1a1e56b44451c9d2ffa43a5318e0f40509b4cf5566b63959137d4b35a": "B",
+  "8eb2151f7be71c44d602ed8dcc08b8804856584c0d4484f29c5ac14f6a31131d": "U",
+  "98e981bf818af158a2b367de10220bf4253ac3761df41d3d9423a7c96adca00b": "A",
+  "a9b62ee84c76cfcf02d4df4e27a7c918c2efeb7441ee5498bf00e89ee72c7364": "A",
+  "b0b71241a79800422fd4c079e320c2ff9b43561e1e57a95a835cb7360e00237c": "A",
+  "bebaff2bc680d44993d31abf7a5d4d1d003308e6a0fedeebeaa6701967dad27f": "A",
+  "c6a22c11d38d312948d9a8e47b6f73a33ead61356c6f98da967e0a24e6f6acd0": "U",
+  "cec2ba3563150624f7c06f699b3adbbb42ba91d7842e8d5748653954afd0c5b8": "B",
+  "f8b70b66affefa9f26a05a82eae064dad2b45b40de6db211d93ab3db2c293792": "B"
+ },
+ "scope": {
+  "ar|arsene-lupin-gentleman-cambrioleur:108:4:5": "8d0dd97e4edcacc580cd7b8601f5a46355459b680eda257646dc2470a32729ab",
+  "ar|arsene-lupin-gentleman-cambrioleur:29:1:6": "db1701ae72e415b7eb41ffb5f3821f8658f20f76797aeef4f972be50a2d17656",
+  "ar|jekyll-and-hyde:53:0:3": "6ea6a29c9b3e212f2920a03d678ba957ee070fdf0a5fd1828efd385f9d567617",
+  "ar|jekyll-and-hyde:66:3:9": "0ba5e36bede7cfbed676942ff714a1a2a3c73566688020836fb5871bf8c3c644",
+  "ar|la-cigarra-y-la-hormiga:2:0:2": "85d2ddb8d4317ae903af94ba9c1e6134c369e01172fd7b61462277e14e7fdce0",
+  "ar|tour-du-monde:219:0:0": "4ed019dea66cbf28e36961ae368a37462b17d3e43952c38836a14cc013b3ac77",
+  "ja|alice-in-wonderland:21:4:9": "4b62da6c51893e698a0a4cb66a73e62af264274c884d8714145baa8f09b17113",
+  "ja|alice-in-wonderland:26:1:7": "1fba788a174ff256b316a22dcd490dd83ca0f47dbaef25cd305d68d6c5ce96b5",
+  "ja|alice-in-wonderland:36:0:3": "f02959d3d82bcf830b19ba7625db665537e4f8c6e02254bb512b16dac791f4e4",
+  "ja|alice-in-wonderland:56:7:10": "3a47765bf1c4d42ccd6b72d13bf24b64c8b64aaddf42a915db5b6a58a891d74e",
+  "ja|alice-in-wonderland:73:2:4": "c8fc49da0a6c690fb10905506bdfc54a715a4419908d9c5af68a5012fb1162a9",
+  "ja|alice-in-wonderland:76:0:0": "9a1fa30c649dd32c792bd9124a60ec949d8449f22721c8bffc88b798ce5a80c2",
+  "ja|arsene-lupin-gentleman-cambrioleur:108:3:4": "801e1ee7b7f544851519cda78242f84e593091099802c695b7ff079efab47ba2",
+  "ja|arsene-lupin-gentleman-cambrioleur:110:6:13": "31d6a4841386003e24706a5b2088196ad139e5f7a6981fd3561665608dc7a689",
+  "ja|arsene-lupin-gentleman-cambrioleur:156:0:0": "77c0f138e9ba339c7e457e9f29e2df86f8e0c8ad947ea581776265faa630a4b7",
+  "ja|arsene-lupin-gentleman-cambrioleur:170:0:2": "e6ca2f92a21a08f19b61d7eee0c2c488ec88856420b05fec634038e0bb5970a6",
+  "ja|arsene-lupin-gentleman-cambrioleur:172:0:2": "b9c1308c5b52c21c90849d99792f850e5a9bf2a5f1810dc7ecad71f9c8f388ff",
+  "ja|arsene-lupin-gentleman-cambrioleur:173:0:0": "1604ccebe2ea074365994ae79bc7e4d048b759106475e2fc895866c7e82aff5c",
+  "ja|arsene-lupin-gentleman-cambrioleur:21:9:17": "a6c38fe9635a416646150834d1a549bad69f9b0b49c7336764e77812c07e5a71",
+  "ja|arsene-lupin-gentleman-cambrioleur:25:2:9": "0406855adfaab5a85816ccbb00eaf845404e57e3f14504f08a4d6978bcc5a1d4",
+  "ja|arsene-lupin-gentleman-cambrioleur:2:5:5": "2cf1cb7efe829d7c47f1a389aea96d6ef45c328a3e73bf612d197b0d60f57eb2",
+  "ja|arsene-lupin-gentleman-cambrioleur:41:2:8": "2deba5f56a8235176b9dbee6b8c31c1f132c7cc039bfacddddeb97c3c918c041",
+  "ja|arsene-lupin-gentleman-cambrioleur:49:5:19": "7741fbc3e8800574f958c590f0bb6af86a135944e22db6146b2d73c6233a62e9",
+  "ja|arsene-lupin-gentleman-cambrioleur:9:3:11": "cf36e993fffafb18f39834f808e41f007b6b2fcb4c92a24d8325418d5ed8ff11",
+  "ja|cuentos-de-la-selva:11:0:2": "a22bbff5382d0313b8e57f5a133e488e0439bee7fc235da83a71f75a118d7b76",
+  "ja|cuentos-de-la-selva:17:3:8": "00c0555a7ae274e8f4ac8b1dfc88ec2d46476ccc011a0b2bc76d92eed4854f7a",
+  "ja|cuentos-de-la-selva:24:1:9": "ab247da37bfb7a779bc4d93bef06d9e91ee9c708af02db43ee9a6969172797b4",
+  "ja|cuentos-de-la-selva:54:0:2": "e2635f3a7e005202b488582babeebacc12e805e994bc90dd865c9d8674aee6f9",
+  "ja|cuentos-de-la-selva:58:0:1": "0e5cf44335f1d384c4195cd1a0898410a563a0d4bfafc06e275ecc5d4fa162c9",
+  "ja|cuentos-de-la-selva:60:5:8": "30bddc3bc247aaa56f8332faa5d171ba1a43275d5c332c6399e4c08d4df9d3ee",
+  "ja|cuentos-de-la-selva:62:2:3": "71b14e2beaf9a178b884f4c95d29ce5d00c9a3402956f8023e34d966a9bd71f1",
+  "ja|die-verwandlung:28:1:1": "13bc9c2370dd32b578b328a320423b7022077b5ecd8c6bd7d87d3b13d10fa544",
+  "ja|die-verwandlung:46:0:4": "d7a32a5aa8c700240cdd29f38c0fb55770e016f097d3e4d5db5e43eb96de5d7c",
+  "ja|die-verwandlung:7:0:0": "3cfffc9b529ec388f4b36daa0f091c7215e2abcf3fa92b0c3a3fbc3ff2f5cc4c",
+  "ja|jekyll-and-hyde:28:0:0": "76a091f2b8a32581b3d649050e4ebf18629165ede082689026df775a138720a0",
+  "ja|jekyll-and-hyde:31:0:0": "e05c092417b1ff349e66da942c68c408fd94e665bda928ed3c944f498eb2d5ce",
+  "ja|jekyll-and-hyde:42:2:6": "aaa9069df41c66ccd9c1b32bde04182688c0490646091437f4447b647c856887",
+  "ja|jekyll-and-hyde:53:0:3": "63938c8f1b4bae541edc8f590b6a47955f0f8d32b0224c6149174581929254b9",
+  "ja|jekyll-and-hyde:64:2:4": "e5bda5a71da0dcc244bdcf3aada65d716f15b3107a843cf522815a1300dbe251",
+  "ja|jekyll-and-hyde:68:0:6": "406958de37270ad697f06393ef890b478cf5fbb68de1a7ed3f558effbe3fc7dc",
+  "ja|jekyll-and-hyde:76:0:0": "273c05c69f2e55b41c65c2dcdceb7cc1c0c534c456207cae1cf0074edef82356",
+  "ja|jekyll-and-hyde:76:0:1": "4d04aca4540be821261672413774db431135d1d9f90425522b17c859c42d3344",
+  "ja|jekyll-and-hyde:86:0:4": "c8c8bbee0c71b235a0b0987a1e63b0dff3ae9c8c939878d65fc9987d69149dd4",
+  "ja|la-chevre-de-m-seguin:2:6:9": "7dfdfc33f689a064b61377466d98426277db281d154953ec52476e3a9d696a5b",
+  "ja|la-chevre-de-m-seguin:4:3:10": "605c85223f911a03e91c99ce31d28ff48e402ed203e0674e3694f4f615afd5a9",
+  "ja|la-cigarra-y-la-hormiga:1:0:0": "81b2448ae1df8983017d2f26978dbae0ac95245ca838c50b0ee636ed47182521",
+  "ja|la-cigarra-y-la-hormiga:2:0:1": "57217e18622ab4fec773fbc9eb162d8a05225a8b7aae1d0800e6bf2cf3a4f46a",
+  "ja|la-cigarra-y-la-hormiga:2:0:2": "19bc70312496718c1fbdd15168b93b00b4bc9c716b38f36c2e3b482bfadfe4b3",
+  "ja|la-cigarra-y-la-hormiga:2:0:8": "efe92ff0a2b72688f86e1a3aca1c470efd62e1b9b8814970eb8e3aa917d2d3c0",
+  "ja|la-zorra-y-las-uvas:2:0:5": "5cfda451b1cd5c00e101bac95660e1a2e594a4dfcdcf4f07f3a71c06da0cd42d",
+  "ja|lazarillo:22:3:6": "5a8eceedf4426cbb221c67bda4465d1d8650a6df5ad5821b9e0ffbc19047378f",
+  "ja|lazarillo:29:2:3": "b077af3143a464ecd9fe2d8d2158b503585727ab9f35f179976fb4697bdd10a6",
+  "ja|lazarillo:35:2:5": "c6beb61b52b71827aad7f4b1e6ba3a24b5099156078a8ebec0b8a06ea406484b",
+  "ja|lazarillo:71:0:0": "ebefe32e810ab8f36152dcafe05f3a4c2f932589086e757c1f8f45ff49cb7eb2",
+  "ja|lazarillo:71:0:1": "f54eeaa8a831dcbac2d175cb4b498d67ee42b89ea3541eb7ded28ccfbb184a31",
+  "ja|lazarillo:72:0:0": "99df058f86ad692781b6f27f9e2ae75c6f30aaef15c641b8781cdcd1606cadd0",
+  "ja|pinocchio:155:1:2": "bc9fab01c3581035b443876edc5fab7fec54431d11c4da23ede3e34ca67c5673",
+  "ja|sherlock-holmes:111:0:4": "18d1c534424bba226d6a19dfb6c33f461e8ed1818824ffd9bbbd5a4b87365e93",
+  "ja|sherlock-holmes:117:3:13": "af3d4a718393556e094381b8a6e33170547a93f147bd1bc1f6a5102793916166",
+  "ja|sherlock-holmes:117:5:16": "c00e63c451a02fd658b39299ac787bc84e0b8f6b7ce6c573301e555f23c99e58",
+  "ja|sherlock-holmes:125:1:1": "83c561961fb4118231eb0963157ea86c59c901fe5b3e33785d70f359a5230e61",
+  "ja|sherlock-holmes:128:9:16": "0a16e6a8002e397bc71395366d441f15dfdbc83bbe6be2625f9827410782de7e",
+  "ja|sherlock-holmes:141:0:4": "716cbff4aefe3d998863d13bcd3440b86b2ba610965cc7431c4fe32a7dc855c2",
+  "ja|sherlock-holmes:150:0:2": "166fab48e398d3d64b957a41eb87a6abf92d2895a874d04ed0c8efa1eb364bd7",
+  "ja|sherlock-holmes:151:3:13": "1d8ab21046ae2e2ca6c40e39a84285dc40d5da207a4ae3aae92a31e93a302774",
+  "ja|sherlock-holmes:182:0:10": "03f39c3041d648eb976fe89b5a11f1b9b90ae2259deb281c757b62a1ef6ac019",
+  "ja|sherlock-holmes:182:1:12": "706798ea27739ff0d58f382651cbe09265001fc663ffe8ba0a0fded51ccc4270",
+  "ja|sherlock-holmes:196:2:11": "93351119b2d45cfdd81eb029a023966a2f9000eac707c24a0fdff1ee4cfed2f0",
+  "ja|sherlock-holmes:201:6:14": "5230802d7784679804f16e66741a1f026859a9592b8a5660743559e181679f37",
+  "ja|sherlock-holmes:22:12:26": "390dc53e12a0fed52f3018fa3066c212293b2a006205f194cb6e750058c95f4c",
+  "ja|sherlock-holmes:230:0:2": "0bf6ad324ea7bc0c7a7522a475a537a004f14ff410bde5d28ab1d841336d4e20",
+  "ja|sherlock-holmes:268:2:17": "2735d026fa984632109b8818452b90b399254b91117fe178393daec5c0bd55b5",
+  "ja|sherlock-holmes:282:0:1": "6cb371e95a2e904d0b37544a19245562b7afd1800434dff078c06333b0eda6fd",
+  "ja|sherlock-holmes:352:0:3": "065747a6b216b508f806b873739e76c35efa842f1261b7c6cdacf162f308a9e1",
+  "ja|sherlock-holmes:358:6:16": "6589c7ecdd7175e8d7dc3752171a8dd7d0af9e9bce485d95f200b91caf567fad",
+  "ja|sherlock-holmes:37:8:17": "61b48be911a0a030d765cb22ee7ff1bd0ae9a57b3587d106ff461e95f84fbc70",
+  "ja|sherlock-holmes:38:3:10": "07e321572cd3d6409d8a0edc6c5462e062b38a78a1eeae15bb8f59ce9c84583b",
+  "ja|sherlock-holmes:43:0:1": "0a6720445ff019189d2ac7379bba908db3d97773f0c5e34f6917a3446e89a747",
+  "ja|sherlock-holmes:46:6:20": "156bf58b8a746b7f04978f2a756102f666562a7ba5b88d78f1733a5c78c43080",
+  "ja|sherlock-holmes:50:0:1": "a8627389d193604258d1799d6af4d69402e6a4f37c1c665d44a0e63d4a862ba3",
+  "ja|sherlock-holmes:51:3:10": "ef8b698fd6e697697cfbdfb2582149732f0db01b4ec1a32737e1de5e4c39e98c",
+  "ja|sherlock-holmes:83:4:14": "248316555deb02c3ca10b0ab7a71a7e908a6ebba89b91fe6d4311b48776e9962",
+  "ja|sherlock-holmes:84:0:5": "e12fd3ca8d46b76fdf4237ccc9d1b540705333a7e22d27fedb1b3d06871677d3",
+  "ja|sherlock-holmes:8:5:14": "e2782789509b11774f642b8be3272bde87eca5db2b53194ba3e2fb01d5fa2b20",
+  "ja|sherlock-holmes:8:8:19": "2bc3267068d4e0719a245480ca87ee170eb3d869b6534a27abbe9a75423c9710",
+  "ja|siddhartha:149:1:13": "09071cd70f2b3ca15005fdbc621ad1051da393a27dc721dbf6123b767aba41f9",
+  "ja|siddhartha:152:0:1": "8c457224b53cbfde85dc9dc19fef2ef19d1952d6eb2f9f83f658866ce6a580d7",
+  "ja|siddhartha:96:0:3": "6e7a2b5ae1d57101853c27997ebc6b3d2dd8af43643831a0fbaa57db808472c1",
+  "ja|the-great-gatsby:107:0:4": "3c036326219049f1478cf65ca95ea5928467018ffc5227053544c200a1f27074",
+  "ja|the-great-gatsby:115:0:0": "3490e7d6737704a35dada44206c3e696480cafd1af420694f9100ef35bcb36f2",
+  "ja|the-great-gatsby:115:3:8": "b9d982f279fcaf4c9eb8c9e152120c9cd85bd5b2ee598191f130a933d6b734f1",
+  "ja|the-great-gatsby:155:1:2": "c82023235820e41c9258035f327f75e1e23b117405709bb3767c44c5fa7c05ae",
+  "ja|the-great-gatsby:47:2:4": "74eb5784400dc5f2dd0cf43b5439212e5c0efc67439e88cb504c084bbda5165b",
+  "ja|the-great-gatsby:47:4:8": "e22278cd5ced9a4ca2f22e1e9a1aa81b1862fc1edc961d449bf2c1a4c245d1bf",
+  "ja|the-great-gatsby:56:0:2": "2e19412e118a2790089048602b8a06f3ed5dcff0b043f477683dd9e3c94fdcab",
+  "ja|the-great-gatsby:67:1:4": "47a6d7deff1425342ea1ce1151484359f3bbaf908c898e07614a991ad311675d",
+  "ja|the-great-gatsby:7:1:4": "ff247378d100b9bc3c6b8ada5555448e1fe3f25096312f46aa3b14c6d877e2a1",
+  "ja|the-great-gatsby:94:1:5": "7f1adab48b502b2a37d0582250999d7243c093c45468b50b3bdaec0c3ddc0a8e",
+  "ja|the-happy-prince:4:2:16": "faf9a1514082c78a6ca591fa4dea8fa47a731af837c9672701acde91d7eb76a0",
+  "ja|the-yellow-wallpaper:2:10:16": "55b5fbfc7ca975ea417f241eca33f5f68197510238eabe20c03f1ab974e64320",
+  "ja|the-yellow-wallpaper:6:0:2": "bf1b07e8a9375ee0c5a8465c1ce140b67a26c4da23dafbe7eae73b5587023fb0",
+  "ja|tour-du-monde:116:0:0": "62558b9e3b8dbb071e35573b51cd9efb116ab37da56f182434a3a7659720749f",
+  "ja|tour-du-monde:145:2:4": "281ee33fc049583229e92fe5d63a3d3d6ad580d2556dd031bcfcc44d2edf4745",
+  "ja|tour-du-monde:163:1:2": "a5540adff0bca9f29b47d2e6cc6f96a57af37a2d480ec8bdee42810b28315591",
+  "ja|tour-du-monde:198:5:9": "2b6c33327b1b5c73dd69c5865088e1729d50f6bbbbff2a0768f754a721ae7ec7",
+  "ja|tour-du-monde:203:0:2": "0a06db56a33b47cfa7e7a7323320fa7325a78145619a968ab77dbbd0b9b9c174",
+  "ja|tour-du-monde:207:0:0": "9887602036764949ada0155e3af7a936bdf54eaa075d33104b85ff4a37084565",
+  "ja|tour-du-monde:218:4:7": "a8cc76c2c02ec0db69138b42ffb9a1ddc67a2211bb23208409c6a0553f67c1c0",
+  "ja|tour-du-monde:219:1:5": "3a82f1b7e05483f0dab5b079151dd5d5f342dad580b10a121ef7b9f899e34e3b",
+  "ja|tour-du-monde:249:4:7": "be8cd265a03aad0e0685254e2fb20e7f792650fe69bd7792cea605ad809e4461",
+  "ja|tour-du-monde:256:0:0": "846c73471d862ce3797b2d0609105884af37169484c755970306e652e1d98be0",
+  "ja|tour-du-monde:256:10:14": "714ab0cbb2558df98503a8a54b1371a5dbd436d58063386df2f593713c61e915",
+  "ja|tour-du-monde:256:9:13": "01019cf790111ee1c153c016189bc6e1212990d2bbfaa4329ed957cddfcaecaf",
+  "ja|tour-du-monde:257:1:3": "97029a2d166d9ff51192ab41bae7cb77d4c92b7c23be757ebee3b16ba90545b6",
+  "ja|tour-du-monde:43:10:12": "02d570504948b84cd63eb510bea29cb2246e234daf479475462145069d25b9c0",
+  "ja|tour-du-monde:48:4:7": "b1b6ad7af24358e1b17262770306879c635c703f8892656ca4cdd22b6f16e1f0",
+  "ko|arsene-lupin-gentleman-cambrioleur:13:8:18": "aef73a4fd83be52cf1471c9d67536b5f05ce1d97e39e80590011db6bc2d693e2",
+  "ko|arsene-lupin-gentleman-cambrioleur:170:0:2": "e4eb5a68916b034c5a27cdbfdffca874eaa7472bd0c659298ff9401ab2f4aff3",
+  "ko|arsene-lupin-gentleman-cambrioleur:2:5:5": "5d94492202e010cdf777e076610dd235047e4e70ea75bdedddc480f226cf9343",
+  "ko|pinocchio:159:3:6": "f24a324a4fa2a9ee635295c62e16b585f0d72c93d387737c4fbcf4aaca80f7c8",
+  "ko|pinocchio:170:1:1": "9b18ce0c4ecba05df1098a64b91e71fa5707fd3a0451d2cf6de07b740b3cbd33",
+  "ko|pinocchio:170:1:10": "7929c8836a3d70fda4d5681c5764a89b5561387c0366dd159007f59e8b605805",
+  "ko|pinocchio:176:5:8": "160187e098e1fc4f22efffbe557aa35598025ca10baa45dc4c609b5342c526c9",
+  "ko|pinocchio:191:1:2": "3cdd1d4173a31180bcc384fb21417f19d7bfe1ba762111fa857bb0c1a6e50897",
+  "ko|pinocchio:192:2:3": "6effaaf281a9ffb94ae757cf5a77054b0037105c3998612d233ed18424d92797",
+  "ko|pinocchio:206:6:9": "59559d83f4748a4d3f9ea73582bd4ff9b31a4d2df874ec04102c9089008ff438",
+  "ko|pinocchio:223:6:13": "449d3d49cc052d5c4ee6ee52218ba4c2fafafef88387963789880f1c14803f13",
+  "ko|pinocchio:226:8:10": "aad055639d8414d93fa1601bb35729c2529c2a88e9df46e4fe26c6d2f3c3e023",
+  "ko|pinocchio:23:0:0": "c3e47c20e79c24ccac423b38bf12b5cc07da37969f9464c87189d7a3685aeb12",
+  "ko|pinocchio:248:0:0": "07a870dd00dfd6430cb6d3e06192c5e07d314e1d5812592c141175d866f25fd4",
+  "ko|pinocchio:253:0:0": "32e9d4788e16cf3ff221848948d30c58afe62e9be49cc6a61e516177425ba1e8",
+  "ko|pinocchio:26:0:2": "37c357ae6e0f210c29825279a66c3a1dd29749d854e20a34956884f8ee380877",
+  "ko|tour-du-monde:92:0:3": "36df148fcaaa044f58649cd1695777fb419c1a0261b4bded3e6a884d0298882d",
+  "pt|cuentos-de-la-selva:16:3:4": "eaab9c4213a67d1c39238fe96df44936841d68dc665f75dd4a29b7d7eb300c42",
+  "pt|cuentos-de-la-selva:17:3:8": "b0f880e58b2a50423c678f9c6e2134a81e84d32f442d7b988240f40b1c583ebf",
+  "pt|cuentos-de-la-selva:18:2:14": "cdf8c175246e5e3632bfa8eb4905b99bea14a735ab6b02071975060899a7a152",
+  "pt|cuentos-de-la-selva:63:17:27": "9f0edbe0facf075931833c63e273c42f3fc1af70c1e57f7bae7e427dbcc5fccf",
+  "pt|la-cigarra-y-la-hormiga:2:0:8": "905fa1841b61412dea0c2f8a244d5d085f22dccebceee62773c0ff7671d8aef4",
+  "pt|pinocchio:117:5:8": "1d8d78d107873156491398a52987bc5e0e89c01460caf54e9db3b581d8652974",
+  "pt|pinocchio:133:4:9": "c76e2334df6a49b196e9723f7ea8f69a76de9d277b9cc54166d2c406ba9e6c62",
+  "pt|pinocchio:154:4:6": "510c1cb3e08fc2bd48a949bedf89ab4895c819017e9b6c9032a2a548e731a5cb",
+  "pt|pinocchio:170:1:1": "54c4145b4f2cb18403486a5ea337e32beb6014a3556ce053d38b11770b2dacdf",
+  "pt|pinocchio:248:2:7": "0a868122c0ee1ab738f7e785cabc99200032a74c29f2320d31147486d9fd8d92",
+  "pt|pinocchio:253:0:1": "04e1267f7e62e0942c063c9ee072524acd62a546cba984500d00bd2fdded8200",
+  "pt|pinocchio:34:0:0": "13b53803252e7bcd542557a6d1b67d56007e92ebb52ab537710fcf29c1a87367",
+  "pt|sherlock-holmes:147:2:7": "be5caf1f57a8dce4029fd741c8840f2688b7187552c0f7e89abde89671790e23",
+  "pt|sherlock-holmes:282:0:1": "fe2c7c77a139828179c7916ccbcf7c1d2fe044726bd32b99c47d9613b9bcc838",
+  "pt|sherlock-holmes:48:3:12": "6595d53e55d77083516b560a8b50e4112a7209b1125f951202c1411a44a58a2f"
+ },
+ "word": {
+  "00ec151d96f26fb8476eb29a723e2168856c664cf4d8b31eb97accb8d61345fb": [
+   [
+    1,
+    5,
+    "あらっと"
+   ]
+  ],
+  "020e3e26f8db6818c7b0e30759958c8fb27a64e9739e5b7f7a429720d798c5b6": [
+   [
+    2,
+    4,
+    "じっぽ"
+   ]
+  ],
+  "0253c1cfc39a7e67020c7407a333dbf533fd0236d10e0884642fd28bf08e8eca": [
+   [
+    4,
+    6,
+    "にじゅっ"
+   ]
+  ],
+  "033de84aaee5828d9603cc9b6cf5d2e0925625ad791305fe75ba0279220f0159": [
+   [
+    3,
+    10,
+    "?"
+   ]
+  ],
+  "066e9742f50950ea6091af26120b02e1e3739c830fe0e1b430a3a0e91f3b05c2": [
+   [
+    9,
+    11,
+    "さんぷく"
+   ],
+   [
+    17,
+    21,
+    "ごじゅっぷんかん"
+   ]
+  ],
+  "081ac120fc0b1fee08d9b65bb890ba59969a75c1c90a2e87f036949d5623aec8": [
+   [
+    10,
+    12,
+    "じゅうはち"
+   ]
+  ],
+  "09e685551ac2f00a02710d76e0fef37fbbd2e75aaeaa321adb5765a758eaf446": [
+   [
+    5,
+    7,
+    "ろくまん"
+   ],
+   [
+    10,
+    13,
+    "さんじゅうまん"
+   ]
+  ],
+  "14058298165594d7c1db9f02ea00b68ae7558931a4eee455f12d1845ba6138e4": [
+   [
+    4,
+    5,
+    "なな"
+   ],
+   [
+    6,
+    9,
+    "はっかしょ"
+   ]
+  ],
+  "159c7087b04b1c86fb0ac85267b1a56694f152de5e8b72880dc4e6ddeacd93b9": [
+   [
+    0,
+    2,
+    "ごまん"
+   ],
+   [
+    5,
+    8,
+    "にじゅうごまん"
+   ]
+  ],
+  "16011b1a145246b53ff28a69a14c8f46dc316be2e011e7983206ae0fc9bd427f": [
+   [
+    30,
+    31,
+    "いー"
+   ],
+   [
+    43,
+    44,
+    "あーる"
+   ]
+  ],
+  "174e8b3a5f4aa7a8ea45f54d895f057c36149c59f9e4075020399199e79df53a": [
+   [
+    3,
+    5,
+    "つー"
+   ]
+  ],
+  "1c583bc19eb377da9a43231e0d585483ca3bf10fb2b23e9895753818d53a94dc": [
+   [
+    7,
+    9,
+    "きゅうじゅう"
+   ],
+   [
+    13,
+    24,
+    "しゃーろっく・ほーむず"
+   ]
+  ],
+  "1d4bd6d0a50dbda717ce0181f4afcf675139778c8ea257f22871629e7a71edca": [
+   [
+    8,
+    9,
+    "さん"
+   ],
+   [
+    10,
+    12,
+    "よんじゅっ"
+   ]
+  ],
+  "1dab2f2074d639de0c2b0d6e049f917ff04d855e6f47d03b0299b8eea0fefc4a": [
+   [
+    7,
+    8,
+    "ピー"
+   ],
+   [
+    24,
+    25,
+    "ぴー"
+   ]
+  ],
+  "21fd83007c0cb881824e0339d879383c13c1ce8e17ddc451c800fd79eef6bc1d": [
+   [
+    0,
+    2,
+    "にふく"
+   ],
+   [
+    15,
+    18,
+    "いっかしょ"
+   ]
+  ],
+  "23e501d48bb2daf433f42ebf343ab57bb78d8de963fc1fca4dff9851f0fbb7ca": [
+   [
+    14,
+    16,
+    "いっせい"
+   ]
+  ],
+  "26517218540c4a9d8895a20e3b0824c6c43391363e78e2cbf98656e5ba63ee2e": [
+   [
+    0,
+    2,
+    "にほつ"
+   ],
+   [
+    4,
+    6,
+    "いつはつ"
+   ],
+   [
+    15,
+    16,
+    "つつみ"
+   ]
+  ],
+  "31be082d6c7a87ff437c984f7e29f311f6f180ce6aaa4ca5fe1cbab016f7fc5a": [
+   [
+    8,
+    11,
+    "いっせいき"
+   ]
+  ],
+  "37b198a9dccc54dbec68f6df31c6f950acb7143be88fe37947a736ea4fb4575a": [
+   [
+    47,
+    48,
+    "しょう"
+   ]
+  ],
+  "385779ba8c23d71f1e9fd51b4476b1c9b6c6f5359437035f72daf4f698b6200e": [
+   [
+    16,
+    18,
+    "ろくとう"
+   ],
+   [
+    25,
+    27,
+    "ななとう"
+   ]
+  ],
+  "3aa9e938df361b553c139e0dee76a8c3f28aed73481fb4c015073a21bfef0a08": [
+   [
+    27,
+    28,
+    "なに"
+   ],
+   [
+    18,
+    19,
+    "あいだ"
+   ]
+  ],
+  "3af61b3d98016008f81ef6b535c33e0e898c476f3d2309ad3d51305ae54bb3d6": [
+   [
+    12,
+    15,
+    "よんひゃくじゅうご"
+   ],
+   [
+    16,
+    18,
+    "にじゅういち"
+   ]
+  ],
+  "3bba9f542be8a6cccc122c5d140fda864ba3bd95aa7f49f33ac678820a1c4cf1": [
+   [
+    51,
+    53,
+    "よんじゅうはち"
+   ],
+   [
+    79,
+    82,
+    "ひゃくじゅうなな"
+   ]
+  ],
+  "3bc960199c1ebe69ec3234229184807f78133830eda4e27a6fdb342d9e44c846": [
+   [
+    49,
+    51,
+    "ひとはこ"
+   ],
+   [
+    51,
+    52,
+    "いち"
+   ],
+   [
+    60,
+    62,
+    "ふたはこ"
+   ]
+  ],
+  "4160b18cc02b3e90d2a7f51ea8a4bea9b536acc000fed236a254e03fd81fb563": [
+   [
+    22,
+    24,
+    "にじゅう"
+   ],
+   [
+    25,
+    27,
+    "さんじゅう"
+   ]
+  ],
+  "49265be50560431e633b6441563800db33706659c7f2d1e8dd21215ccd2be966": [
+   [
+    17,
+    19,
+    "じゅうご"
+   ]
+  ],
+  "4c3ff7a5ab61d46003afc17894b92ecf62cdba9b8af52ee28773d1032e546372": [
+   [
+    16,
+    22,
+    "せんさんびゃくはちじゅうに"
+   ],
+   [
+    29,
+    31,
+    "さんばん"
+   ]
+  ],
+  "4da05dd8f5221d867426d6eb982987edf044cf909b024b7fd676ae43741d9221": [
+   [
+    8,
+    9,
+    "さん"
+   ],
+   [
+    9,
+    10,
+    "ほう"
+   ],
+   [
+    56,
+    57,
+    "ひゃく"
+   ],
+   [
+    71,
+    73,
+    "とおっ"
+   ]
+  ],
+  "4fb215dc30dfe48412fd409414c2328d26980e46b363d5ed65667cf627f3dc93": [
+   [
+    67,
+    68,
+    "に"
+   ],
+   [
+    69,
+    71,
+    "さんくみ"
+   ],
+   [
+    84,
+    87,
+    "ひとくみて"
+   ]
+  ],
+  "52e02a1b40d6b3f2ac24cf4835f09e57aba8b88be5b030871222986f195b79cd": [
+   [
+    39,
+    41,
+    "じゅうなな"
+   ]
+  ],
+  "58ab201ec544a192c09f5d9de048765f3f65e2514fc1c7484a1a119a08edb5bd": [
+   [
+    10,
+    11,
+    "えす"
+   ],
+   [
+    18,
+    19,
+    "じぇい"
+   ],
+   [
+    20,
+    21,
+    "おー"
+   ],
+   [
+    37,
+    43,
+    "じょーじあしゅう"
+   ]
+  ],
+  "5c395e7bc170a4f4c3462f0b57646012ecb5e8a7a473cebccdcda43db8c45dfa": [
+   [
+    21,
+    22,
+    "イー"
+   ],
+   [
+    35,
+    36,
+    "ピー"
+   ]
+  ],
+  "6224d423cefabf278f0da2bb28df0e27c5d1bf3bdfe87f249ca7dd6d85f1025c": [
+   [
+    0,
+    2,
+    "にじゅう"
+   ],
+   [
+    7,
+    9,
+    "はっぴゃく"
+   ]
+  ],
+  "62d2658e6febdb1df7362f441a1f644d60e5d502b13ee92061a0bd6b2098eaae": [
+   [
+    0,
+    2,
+    "じゅうはち"
+   ],
+   [
+    5,
+    6,
+    "じぇい"
+   ]
+  ],
+  "64453abe348e09bac0947e0d102b7e36970478f0825fb109cf6d0b43a1100d1e": [
+   [
+    17,
+    20,
+    "ひともんちゃく"
+   ]
+  ],
+  "65431f989412c80ce490cdff65633c91f799f96851dc09bf41f098a2f25b6740": [
+   [
+    5,
+    6,
+    "いち"
+   ],
+   [
+    7,
+    10,
+    "いちひゃくななじゅう"
+   ],
+   [
+    19,
+    20,
+    "いち"
+   ],
+   [
+    21,
+    24,
+    "ぜろぜろぜろ"
+   ]
+  ],
+  "663338342860d9f06b6166cfc41a71881c6f7c53e402b90411463a83f2c1e903": [
+   [
+    8,
+    10,
+    "じゅうはち"
+   ]
+  ],
+  "67d6b145ce2a181b91cb69cf3d02915027dc758015984101c9ccbef808fed167": [
+   [
+    9,
+    13,
+    "ななひゃくななじゅう"
+   ],
+   [
+    17,
+    20,
+    "さんびゃく"
+   ]
+  ],
+  "7537a95fe4f55e0e51e2ee56ba1fac0dd9b54e3ad880770c63a16046e425bf91": [
+   [
+    158,
+    161,
+    "ひとふり"
+   ],
+   [
+    293,
+    294,
+    "せん"
+   ]
+  ],
+  "7b09e691810f6b539d140f5452377b9689dd9b76725ca40de38acdbb5f1e1c8e": [
+   [
+    5,
+    15,
+    "こヴぇんとがーでん"
+   ],
+   [
+    21,
+    22,
+    "に"
+   ]
+  ],
+  "7c15ff47b8ef85fa56dce202ec99b7431ab41bd6141bd0a7c9fb1bb2ec7fe31a": [
+   [
+    17,
+    19,
+    "みこと"
+   ]
+  ],
+  "7c9d825c9d9bde035fd8f37005aa9e30d9e793e38f8428d1b0fba3c38fced688": [
+   [
+    3,
+    4,
+    "なん"
+   ],
+   [
+    30,
+    32,
+    "ななせん"
+   ],
+   [
+    36,
+    41,
+    "じゅうななまんごせん"
+   ]
+  ],
+  "7eb01affcfcfb0ecea026c23be313e4825e226fb8c213cf1320cd570ff77ab1c": [
+   [
+    49,
+    51,
+    "しおみず"
+   ]
+  ],
+  "7f74895bb0130421b09d0181c49bc4975ef92c51477bb89b143c04e0102c6dba": [
+   [
+    23,
+    26,
+    "ににいち"
+   ],
+   [
+    26,
+    27,
+    "びい"
+   ]
+  ],
+  "80c0c29b61b63a6963717de5f62dd244bc56aca99ebceb16ed40ae5d5965796d": [
+   [
+    14,
+    17,
+    "よばんめ"
+   ],
+   [
+    35,
+    38,
+    "さんばんめ"
+   ]
+  ],
+  "883d77ea4f5f3c7b6de4e1b4b68dbdbc8c51e21c873c008fe7228ef2207415db": [
+   [
+    1,
+    9,
+    "ばららっと"
+   ]
+  ],
+  "92925854da1b605691ee0f8ecad53bccce3c3e6befe4d89a639045727fb6406a": [
+   [
+    48,
+    50,
+    "ひとひら"
+   ]
+  ],
+  "94321689ca2aa753aa2603b29114ecf22a9e48b3cc0f6c75913a4d810d65b2be": [
+   [
+    53,
+    56,
+    "ひゃくに"
+   ]
+  ],
+  "96ff9eb8980cd18e0abb9d4b3f23cf85b4135b04f2122c351a91b45a2d3e9ea8": [
+   [
+    56,
+    58,
+    "にじゅうご"
+   ]
+  ],
+  "981663d277ec8653c837d259af8cded0f02dbc04bc3731546e030f44696d0b20": [
+   [
+    0,
+    4,
+    "せんはっぴゃくきゅうじゅう"
+   ]
+  ],
+  "9bac35e0511c42e9c783f2da31421261fab26097dcf2d85c840f16f39c7a3482": [
+   [
+    16,
+    17,
+    "なに"
+   ],
+   [
+    38,
+    39,
+    "なに"
+   ]
+  ],
+  "a40dc2d8a7eeed79d7cf1d32d4f555060cc7f90053b80b1bd5ce33e4c2806091": [
+   [
+    1,
+    5,
+    "オムネ"
+   ],
+   [
+    6,
+    13,
+    "イグノートゥム"
+   ],
+   [
+    18,
+    27,
+    "マグニフィコ"
+   ]
+  ],
+  "a71a5133dd2051337cb1b8c14b065a8019485a3ae15e3737b4300751fd7e3924": [
+   [
+    8,
+    10,
+    "にほつ"
+   ],
+   [
+    32,
+    33,
+    "つつみ"
+   ],
+   [
+    36,
+    38,
+    "いっぺん"
+   ],
+   [
+    26,
+    27,
+    "あいだ"
+   ]
+  ],
+  "b021a0e1fca18fd1bb3832152fca6c50a31d5319bfb98d124bcfe560a0e16d3c": [
+   [
+    69,
+    71,
+    "いだく"
+   ]
+  ],
+  "b15353448a6c46c96838ae79142b5d4c1fc38a282b64b2dfabc5894a1f6ae709": [
+   [
+    20,
+    22,
+    "ごまん"
+   ],
+   [
+    40,
+    42,
+    "よんまん"
+   ]
+  ],
+  "b3149fdb055fa7ee823d4c401525bb9f23758d1838e90e44c68218235bdf7e84": [
+   [
+    28,
+    29,
+    "ピー"
+   ],
+   [
+    32,
+    38,
+    "パピエ"
+   ]
+  ],
+  "b56a13c732f3cc5d6511773805b108f09182f4ba7b0f03da6b50b72bbb0b1095": [
+   [
+    1,
+    3,
+    "にじゅうはち"
+   ]
+  ],
+  "b72e5e47b76213f7ae6c8fca80a6e0a5cb3236155763bc2c98ae497cbab49180": [
+   [
+    2,
+    4,
+    "いちはち"
+   ]
+  ],
+  "b9ec15dfcfd30121aa283bdb4eda3b7a893d3b8cbeebf42ca23842e04e7cc7fd": [
+   [
+    1,
+    3,
+    "じゅう"
+   ]
+  ],
+  "baafe97d84536173743678c4bdd51b3031c54e67fb0e7a907abe05b678978759": [
+   [
+    64,
+    68,
+    "せんきゅうひゃくに"
+   ],
+   [
+    79,
+    80,
+    "あいだ"
+   ]
+  ],
+  "c0ee7b017d3080868fb7dec66f75f203dc947661181cb6faac35dd75c170fd34": [
+   [
+    50,
+    52,
+    "さんじゅうさん"
+   ]
+  ],
+  "c49afb22c069ee56115d55579e1900ef9d5aa349c0397f51f4919d4533a6cd3c": [
+   [
+    1,
+    3,
+    "にじゅうはち"
+   ]
+  ],
+  "c77c82837878b5018a183b19d079674781a2f39258ba5aee6a81bc3cd7c550a2": [
+   [
+    24,
+    26,
+    "にじゅうろく"
+   ]
+  ],
+  "c83b7c00fdabb486683601f08a7e8b62884b22df69302d733f0dfe5ee49418b6": [
+   [
+    27,
+    37,
+    "?"
+   ]
+  ],
+  "cb7b3eec75851bbcebc81d0fa84980ed7ebd1d0f35eb93f6930d41da7f591980": [
+   [
+    41,
+    43,
+    "さんじゅう"
+   ],
+   [
+    53,
+    56,
+    "ひゃくにじゅう"
+   ]
+  ],
+  "d9f350c17144e9c84c8c6412193df06fd470d6afa09ea5acb6e3962bbe396116": [
+   [
+    1,
+    4,
+    "いちはちきゅう"
+   ],
+   [
+    4,
+    13,
+    "ねんしがつにじゅうしちにちづけ"
+   ]
+  ],
+  "de14d2f70049ffdd1f67a65fa3b20b4d972a21524fb2aa0b69a8f5331ae641d2": [
+   [
+    5,
+    6,
+    "いー"
+   ],
+   [
+    13,
+    14,
+    "あーる"
+   ],
+   [
+    41,
+    43,
+    "じゅうよん"
+   ]
+  ],
+  "e107b78d26f9aa9870030c0fa18c1846bce948c4a4553e8f6057f29b3d83a865": [
+   [
+    0,
+    2,
+    "に"
+   ]
+  ],
+  "e323e0620d9ea70e326a935a2a270e7f144775da2a78aa4507986934536fb1d3": [
+   [
+    12,
+    14,
+    "じゅうに"
+   ]
+  ],
+  "e660b8c2df29bd59c023f74096956d5bb24d19a0c745abe2be066b8ea657a7cd": [
+   [
+    19,
+    21,
+    "ななせい"
+   ]
+  ],
+  "ebb864f31da6947bca3c82e09a9178b835590a23db7b975ff435cb4a1583efd0": [
+   [
+    11,
+    13,
+    "きせん"
+   ],
+   [
+    17,
+    19,
+    "にとう"
+   ],
+   [
+    36,
+    37,
+    "?"
+   ]
+  ],
+  "ebd6b8a3a7b64c1b469d977642e18ba9d9e0ce5bb2a7e9bde31e4b4001f4b42d": [
+   [
+    10,
+    11,
+    "ジェー"
+   ],
+   [
+    47,
+    49,
+    "にじゅう"
+   ]
+  ],
+  "f26ab7c6ef8fb83b6558dd297bf7c968a6b0421133deac5558fbb977a79786d0": [
+   [
+    58,
+    59,
+    "に"
+   ],
+   [
+    101,
+    103,
+    "いっぱい"
+   ]
+  ],
+  "f55a3d90b2abd6d2fadea4e26a772e452e3b43c3c07ac44615852fc63ec92529": [
+   [
+    12,
+    17,
+    "さんびゃくごじゅうなな"
+   ]
+  ],
+  "f908d18cabf35ffabbf4fc96695d79be191ebebc07bd53719833b87e0c9adb56": [
+   [
+    20,
+    22,
+    "じゅうろく"
+   ]
+  ],
+  "fa3e2bd9149b85d61e04e864a90ce5802564ebc6604b98d646a45471525acc86": [
+   [
+    1,
+    4,
+    "にひゃくじゅういち"
+   ]
+  ],
+  "faaeba2a794b9c20bc2983bff688c9285994cbe5a71b0d017e0e0d7db5c7149a": [
+   [
+    50,
+    53,
+    "ななひゃくごじゅう"
+   ]
+  ],
+  "fdabbea3117f33a164790f9c034c6f9bc43ae410ee0ee02acdd9c2cd829cef16": [
+   [
+    4,
+    6,
+    "あまぬの"
+   ]
+  ]
+ }
+}

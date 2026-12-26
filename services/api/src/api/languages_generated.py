@@ -26,7 +26,7 @@ CATALOG_BUILD_LANGS = {'en': 'English',
  'ja': 'Japanese',
  'ko': 'Korean',
  'ar': 'Modern Standard Arabic'}
-CATALOG_LANGS = ('en', 'es', 'fr', 'de', 'it')
+CATALOG_LANGS = ('en', 'es', 'fr', 'de', 'it', 'pt', 'ja', 'ko', 'ar')
 BETA_WORKER_LANGS = ('pt', 'ja', 'ko')
 MORPHOLOGY_LANGS = ('pt', 'ja', 'ko')
 SPEECHIFY_VOICES = {'en': ('en-US', 'geffen_32'),

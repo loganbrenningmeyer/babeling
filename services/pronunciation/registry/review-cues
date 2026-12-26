@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+exec uv run --offline --python 3.11 --with openai-whisper --with sqlalchemy --with pyloudnorm --with soundfile --with scipy --with numpy==2.4.6 python -u review_cues.py "$@"

@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from api.database.auth import get_current_clerk_user_id
-from api.config import PERSONAL_ONLY
+from api.config import BETA_FLAGS
 from api.languages_generated import MORPHOLOGY_LANGS, SEGMENTERS
 from api.routes.reading_languages import check_pair
 
@@ -35,7 +35,7 @@ class PreviewPage(BaseModel):
 @router.post("")
 def reader_preview(page: PreviewPage, lang: str, reference: str):
     """Look up each spelling once, then rank each occurrence in context."""
-    if {lang, reference} & PERSONAL_ONLY:
+    if {lang, reference} & BETA_FLAGS.keys():
         check_pair(lang, reference)
     elif lang not in SUPPORTED or reference not in SUPPORTED:
         raise HTTPException(422, "Unsupported language")

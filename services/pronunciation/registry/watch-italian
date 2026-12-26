@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Read-only progress watcher for recover-italian. Usage: ./watch-italian [workspace] [--once]"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from selection_store import HOME, query  # noqa: E402
+
+REFRESH = 5
+ARGS = [a for a in sys.argv[1:] if a != "--once"]
+ROOT = HOME / "hold-replay" / (ARGS[0] if ARGS else "italian_keys_full")
+STAGES = [
+    ("italian_recovery.py", "Realign recordings"),
+    ("italian_probe.py", "Check speech sounds"),
+    ("italian_render.py", "Rebuild clips"),
+    ("italian_verify.py", "Re-audit results"),
+]
+# Same selection as italian_render.inputs(), counted without loading the rows.
+PARAGRAPHS = """select json_build_array(count(*)) from audio_quality q
+ join audio_current_selection s using(batch,book,lang,voice,page,par)
+ where q.lang='it' and q.policy='mfa-only-dual-v2'
+ and q.counts::text ~ 'mfa_(unmapped|extra_tokens|missing_output)'"""
+
+
+def read_json(name):
+    try:
+        return json.loads((ROOT / name).read_bytes())
+    except (OSError, ValueError):
+        return {}
+
+
+def lines(path):
+    try:
+        with path.open() as f:
+            return f.readlines()
+    except OSError:
+        return []
+
+
+def recordings():
+    return sum('"voice": "itIT' in x for x in lines(HOME / "mfa-only/alignment-failures.jsonl"))
+
+
+def current():
+    """Stage index of the running script, or None."""
+    ps = subprocess.run(["ps", "-axo", "command="], capture_output=True, text=True).stdout
+    return next((i for i, (s, _) in enumerate(STAGES) if f"-u {s}" in ps), None)
+
+
+def snapshot(total, paragraphs):
+    state, report, stage = read_json("state.json"), read_json("report.json"), current()
+    aligned = len({x.split('"', 2)[1] for x in lines(ROOT / "comparison.jsonl") if x.startswith('["')})
+    rebuilt = sum(1 for _ in (ROOT / "verified_patches").glob("*.json"))
+    # A folder with a report is finished, unless a queued run is rewriting it.
+    if report and state.get("state") in (None, "done"):
+        status, stage = "COMPLETE", len(STAGES)
+    elif state.get("state") in ("failed", "blocked"):
+        status = state["state"].upper()
+    elif stage is not None:
+        status = "IN PROGRESS"
+    elif state.get("state") == "waiting":
+        status = "WAITING"
+    else:
+        status = "STOPPED"
+    if stage is None:  # not running: infer how far it got from its files
+        stage = 2 if rebuilt else 1 if (ROOT / "phone-check.json").exists() else 0
+    bars = [(aligned, total), None, (rebuilt, paragraphs), None]
+    eta = None
+    if status == "IN PROGRESS" and stage == 0 and aligned and state.get("time"):
+        left = (total - aligned) * (time.time() - state["time"]) / aligned
+        eta = f"~{max(1, round(left / 60))} min left in this stage"
+    return status, stage, bars, eta, state, report
+
+
+def draw(snap, columns, color):
+    status, stage, bars, eta, state, report = snap
+    width = max(30, min(96, columns - 1) - 4)
+    paint = lambda s, c: f"\033[{c}m{s}\033[0m" if color and c else s
+    out = []
+
+    def rule(a, b):
+        out.append(paint(a + "─" * (width + 2) + b, "2"))
+
+    def row(text, code="", length=None):
+        if length is None:
+            text = text[:width]
+            length = len(text)
+            text = paint(text, code)
+        edge = paint("│", "2")
+        out.append(f"{edge} {text}{' ' * (width - length)} {edge}")
+
+    def pair(a, b, code=""):
+        if len(a) + len(b) < width:
+            row(a + b.rjust(width - len(a)), code)
+        else:
+            row(a, code)
+            row(b.rjust(width), code)
+
+    tone = {"COMPLETE": "1;32", "IN PROGRESS": "1;36", "WAITING": "1;33"}.get(status, "1;31")
+    rule("╭", "╮")
+    pair("ITALIAN REPAIR", status, tone)
+    row(ROOT.name, "2")
+    rule("├", "┤")
+    for i, (_, name) in enumerate(STAGES):
+        if i < stage:
+            mark, code = "done", "32"
+        elif i == stage and status == "IN PROGRESS":
+            mark, code = "running", "36"
+        elif i == stage and status in ("FAILED", "STOPPED"):
+            mark, code = status.lower(), "31"
+        else:
+            mark, code = "pending", "2"
+        pair(f"{i + 1}. {name}", mark, code)
+        if status != "COMPLETE" and bars[i] and i <= stage and bars[i][1]:
+            n, total = bars[i]
+            unit = "recordings" if i == 0 else "paragraphs"
+            share = min(1, n / total)
+            pair(f"   {n:,} / {total:,} {unit}", f"{share:.1%}")
+            if i == stage:
+                size = width - 3
+                filled = int(size * share)
+                row("   " + paint("█" * filled, "36") + paint("░" * (size - filled), "2"), length=width)
+    if eta:
+        pair("", eta, "1;36")
+    if status in ("WAITING", "BLOCKED", "FAILED"):
+        row(state.get("message", ""), "33" if status == "WAITING" else "31")
+    if status == "COMPLETE":
+        rule("├", "┤")
+        counts = report["counts"]
+        for kind in ("sentence", "paragraph"):
+            got, was = counts.get(f"{kind}_recovered", 0), counts.get(f"{kind}_failed_before", 0)
+            pair(f"{kind.title()}s recovered", f"{got:,} / {was:,} ({got / max(1, was):.1%})", "32")
+        for why, n in sorted(report["remaining"].items(), key=lambda x: -x[1])[:5]:
+            pair(f"Still held: {why}", f"{n:,}", "33")
+    rule("├", "┤")
+    active = status in ("IN PROGRESS", "WAITING")
+    pair(time.strftime("%Y-%m-%d %H:%M:%S"), f"{REFRESH}s refresh · Ctrl+C quit" if active else "Finished", "2")
+    rule("╰", "╯")
+    return "\n".join(out)
+
+
+def main():
+    if not ROOT.is_dir():
+        sys.exit(f"No such workspace: {ROOT}")
+    interactive = sys.stdout.isatty() and os.getenv("TERM") != "dumb"
+    color = interactive and not os.getenv("NO_COLOR")
+    once = "--once" in sys.argv
+    total = recordings()
+    (paragraphs,) = next(iter(query(PARAGRAPHS)))
+    stopped = 0
+    try:
+        while True:
+            snap = snapshot(total, paragraphs)
+            # A short gap between two scripts must not read as stopped.
+            stopped = stopped + 1 if snap[0] == "STOPPED" else 0
+            last = once or not interactive or snap[0] in ("COMPLETE", "FAILED", "BLOCKED") or stopped >= 3
+            text = draw(snap, shutil.get_terminal_size().columns, color)
+            if interactive and not once:
+                text = "\033[H\033[2J" + text
+            print(text, flush=True)
+            if last:
+                return
+            time.sleep(REFRESH)
+    except KeyboardInterrupt:
+        print()
+
+
+if __name__ == "__main__":
+    main()

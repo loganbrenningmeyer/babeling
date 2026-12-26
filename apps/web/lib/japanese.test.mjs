@@ -27,12 +27,13 @@ for (const enabled of [false, true]) {
     assert.equal(UI_LANGS.includes("ja"), false);
     assert.equal(getLangLabel("ja", messages.en.langs), "Japanese");
     for (const sourceKind of ["txt", "epub", "pdf", undefined]) {
-      const personal = sourceKind === "txt" || sourceKind === "epub";
+      const offered = sourceKind !== "pdf"; // Without a kind, these are the catalog's languages.
       const doc = { srcLang: "en", sourceKind };
-      assert.equal(importLanguages(sourceKind).includes("ja"), personal && enabled);
-      assert.equal(readerTargetLanguage(doc, "ja", null, null, false), personal ? "ja" : "es");
-      assert.equal(readerTargetLanguage(doc, undefined, "ja", null, false), personal && enabled ? "ja" : "es");
-      assert.equal(readerTargetLanguage({ ...doc, catalogBookId: "x" }, "ja", null, null, false), "es");
+      assert.equal(importLanguages(sourceKind).includes("ja"), offered && enabled);
+      assert.equal(readerTargetLanguage(doc, "ja", null, null, false), offered ? "ja" : "es");
+      assert.equal(readerTargetLanguage(doc, undefined, "ja", null, false), offered && enabled ? "ja" : "es");
+      assert.equal(readerTargetLanguage({ ...doc, catalogBookId: "x" }, "ja", null, null, false), "ja");
+      assert.equal(readerTargetLanguage({ ...doc, catalogBookId: "x" }, undefined, "ja", null, false), enabled ? "ja" : "es");
     }
     for (const studyOriginal of [true, false]) {
       assert.deepEqual(readingLanguages({ srcLang: "ja" }, { tgtLang: "ar", studyOriginal }, {}),

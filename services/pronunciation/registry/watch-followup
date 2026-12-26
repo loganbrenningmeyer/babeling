@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Read-only progress watcher for followup_holds.py --all. Usage: ./watch-followup [name] [--once]"""
+
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+REFRESH = 5
+ARGS = [a for a in sys.argv[1:] if a != "--once"]
+ROOT = (Path(__file__).resolve().parents[3] / "outputs/audio-registry/consolidated/followup"
+        / (ARGS[0] if ARGS else "full"))
+
+
+def snapshot():
+    try:
+        d = json.loads((ROOT / "progress.json").read_bytes())
+    except (OSError, ValueError):
+        return None
+    d["status"] = d["state"].upper()
+    if d["state"] == "running":
+        try:
+            os.kill(d["pid"], 0)
+        except ProcessLookupError:
+            d["status"] = "STOPPED"
+    return d
+
+
+def draw(d, columns, color):
+    width = max(30, min(96, columns - 1) - 4)
+    paint = lambda s, c: f"\033[{c}m{s}\033[0m" if color and c else s
+    edge, out = paint("│", "2"), []
+    rule = lambda a, b: out.append(paint(a + "─" * (width + 2) + b, "2"))
+
+    def pair(a, b="", code=""):
+        if len(a) + len(b) < width:
+            out.append(f"{edge} {paint(a + b.rjust(width - len(a)), code)} {edge}")
+        else:
+            pair(a[:width - 1], "", code)
+            pair("", b[:width - 1], code)
+
+    status = d["status"]
+    tone = {"RUNNING": "1;36", "COMPLETE": "1;32", "STOPPED": "1;31"}.get(status, "1;33")
+    n, total = d["done"], d["total"]
+    share = n / total if total else 0
+    rule("╭", "╮")
+    pair("HELD-CLIP FOLLOW-UP", status, tone)
+    pair(ROOT.name, "", "2")
+    rule("├", "┤")
+    pair(f"{n:,} / {total:,} paragraphs", f"{share:.1%}", "1")
+    filled = int(width * share)
+    out.append(f"{edge} {paint('█' * filled, '36')}{paint('░' * (width - filled), '2')} {edge}")
+    rule("├", "┤")
+    pair("Clips recovered", f"{d['recovered']:,}", "32")
+    pair("Paragraph errors", f"{d['errors']:,}", "31" if d["errors"] else "2")
+    fresh = n - d["resumed"]
+    if status == "RUNNING" and fresh > 50:
+        rate = fresh / (d["updated"] - d["started"])
+        left = (total - n) / rate
+        pair("Paragraphs per hour", f"{rate * 3600:,.0f}")
+        pair("Est. finish", time.strftime("%a %I:%M %p", time.localtime(time.time() + left)), "1;36")
+    if status == "STOPPED":
+        pair("Run the same command again to resume.", "", "31")
+    rule("├", "┤")
+    pair(time.strftime("%Y-%m-%d %H:%M:%S"), f"{REFRESH}s refresh · Ctrl+C quit" if status == "RUNNING" else "Finished", "2")
+    rule("╰", "╯")
+    return "\n".join(out)
+
+
+def main():
+    interactive = sys.stdout.isatty() and os.getenv("TERM") != "dumb"
+    color = interactive and not os.getenv("NO_COLOR")
+    once = "--once" in sys.argv or not interactive
+    try:
+        while True:
+            d = snapshot()
+            if not d:
+                sys.exit(f"No progress yet in {ROOT}")
+            text = draw(d, shutil.get_terminal_size().columns, color)
+            print(("" if once else "\033[H\033[2J") + text, flush=True)
+            if once or d["status"] != "RUNNING":
+                return
+            time.sleep(REFRESH)
+    except KeyboardInterrupt:
+        print()
+
+
+if __name__ == "__main__":
+    main()

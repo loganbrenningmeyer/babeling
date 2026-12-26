@@ -1,6 +1,6 @@
 "use client";
 
-import { compareLanguages, enabledLanguages, TRANSLATION_LANGS } from "@/types/languageOrder";
+import { compareLanguages, enabledLanguages } from "@/types/languageOrder";
 import { timedFetch } from "../../lib/timedFetch";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef } from "react";
@@ -59,7 +59,8 @@ type Result = {
   lookups: Lookup[];
 };
 
-const previousLanguages: readonly string[] = TRANSLATION_LANGS;
+// The earlier dictionary was built for these five only.
+const previousLanguages: readonly string[] = ["en", "es", "fr", "de", "it"];
 const readerLanguages: readonly string[] = enabledLanguages("dictionaryExplorer");
 const names = new Intl.DisplayNames(["en"], {
   type: "language",

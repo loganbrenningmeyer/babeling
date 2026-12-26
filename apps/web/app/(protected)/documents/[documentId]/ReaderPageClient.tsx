@@ -595,6 +595,7 @@ export default function ReaderPageClient({
                 setExpandedPane={setExpandedPane}
                 onSwapSides={swapStudyLanguage}
                 documentId={document?.documentId ?? null}
+                catalogBookId={document?.catalogBookId}
                 currentPage={pdf.page}
                 documentImages={document?.images ?? []}
                 session={session}

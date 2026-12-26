@@ -31,10 +31,15 @@ import { useDictionaryPage } from "../hooks/useDictionaryPage";
 import { readerFonts } from "@/lib/reader-font";
 import type { DefineEntry, ExplainEntry } from "./Annotate/AnnotateCard";
 import { ScopeControl } from "@/components/ScopeControl/ScopeControl";
+import { cardSelection } from "../lib/cardSelection";
+import { headingParts, studySelection } from "../lib/readerUnit";
+import { usePreviewVoice } from "./Pronounce/PreviewVoice";
+import { useRecordedVoice } from "./Pronounce/RecordedVoice";
 import { PlaybackRateSettings } from "./Pronounce/PlaybackRateSettings";
+import { japaneseClip } from "@/lib/japaneseClip";
 import { DefinitionPlayback } from "./Pronounce/DefinitionPlayback";
 import { useUserPreferences } from "@/components/UserPreferencesProvider";
-import { usePronunciation } from "@/app/hooks/usePronunciation";
+import { usePronunciation, type ReaderRecording } from "@/app/hooks/usePronunciation";
 import { contentCode, LANG_COLOR_BY_CODE, TEXT_LANGS } from "@/types/langs";
 
 import { PdfContext } from "@/app/(protected)/documents/feature/components/Reader/PdfLayout";
@@ -67,6 +72,7 @@ type ReaderShellProps = {
   setExpandedPane: (pane: ReaderPane | null) => void;
   onSwapSides: () => void;
 
+  catalogBookId?: string | null;
   documentId: number | null;
   currentPage: SavedPage | null;
   documentImages: LoadedDocumentImage[];
@@ -142,6 +148,7 @@ export function ReaderShell({
   expandedPane,
   setExpandedPane,
   onSwapSides,
+  catalogBookId,
   documentId,
   currentPage,
   documentImages,
@@ -291,6 +298,14 @@ export function ReaderShell({
   const { play, stop, loading: audioLoading, error: audioError } = player;
   // Definition clips use compound keys. Only Listen uses a language as its key.
   const speakingLanguage = player.activeKey === srcLang || player.activeKey === tgtLang ? player.activeKey : null;
+  const previewEnabled = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_MFA_READER === "1" && !!catalogBookId;
+  const previewVoice = usePreviewVoice(previewEnabled, stop);
+  const recordedVoice = useRecordedVoice(catalogBookId ?? undefined, !guest && !previewEnabled, stop);
+  const recordingOf = (lang: string, scope: BlurMode, tokens: [number, number]): ReaderRecording | undefined => {
+    const voice = recordedVoice.choice(lang);
+    return voice !== undefined && catalogBookId && currentPage
+      ? { book: catalogBookId, page: currentPage.pageNumber, scope, tokens, voice: voice || undefined } : undefined;
+  };
   const listenTarget = focusedPane === "help" ? helpPane : studyPane;
   useEffect(() => {
     stop();
@@ -467,6 +482,8 @@ export function ReaderShell({
             onToggle={() => enableListen(!listenEnabled)} onScopeChange={changeListenScope}
           >
             <PlaybackRateSettings label={msgs.listen.speed} />
+            {previewVoice.settings(listenTarget.lang, listenTarget.label)}
+            {recordedVoice.settings(listenTarget.lang, listenTarget.label)}
           </ScopeControl>
         )}
       </div>
@@ -586,21 +603,35 @@ export function ReaderShell({
                     selectedSourceIndices={interaction.selectedSourceIndices}
                     speakingReferenceParagraph={speakingLanguage === helpPane.lang ? spokenParagraph : null}
                     listenScope={!noListening && listenEnabled ? listenScope : null}
-                    onListen={(text, observe, side, paragraph, wordIndex) => {
+                    onListen={(text, observe, side, paragraph, tokens, wordIndex) => {
                       const language = side === "study" ? studyPane.lang : helpPane.lang;
+                      if (previewEnabled && catalogBookId && currentPage && previewVoice.saved[language] !== undefined) {
+                        setSpokenParagraph(paragraph);
+                        const preview = { book: catalogBookId, page: currentPage.pageNumber, scope: listenScope, tokens, voice: previewVoice.saved[language] || undefined };
+                        void play(text, language, observe, language, undefined, false, undefined, { preview });
+                        return;
+                      }
                       if (guest) {
                         guest.request({kind: "pronunciation", text, language, swapped: isSwapped});
                         return;
                       }
                       setSpokenParagraph(paragraph);
-                      if (language === "ar" && wordIndex !== undefined) {
+                      const recording = recordingOf(language, listenScope, tokens);
+                      if (language === "ja" && wordIndex !== undefined) {
+                        const original = (side === "study") === isSwapped;
+                        const pane = original ? session?.alignment.src : session?.alignment.tgt;
+                        const surface = pane?.words[wordIndex] ?? text;
+                        const japaneseUrl = japaneseClip(pane?.japaneseClips, wordIndex, surface);
+                        if (japaneseUrl) void play(surface, language, observe, language, undefined, true, undefined, { japaneseUrl, recording });
+                        else void play(text, language, observe, language, undefined, false, undefined, { recording });
+                      } else if (language === "ar" && wordIndex !== undefined) {
                         const entries = side === "study" ? studyEntries : sampleReferenceDictionary ?? referenceDictionary.entries;
                         const reading = entries?.words[wordIndex]?.pronunciation;
                         const original = (side === "study") === isSwapped;
                         const pane = original ? session?.alignment.src : session?.alignment.tgt;
-                        void play(pane?.words[wordIndex] ?? text, language, observe, language, undefined, true, reading ?? undefined);
+                        void play(pane?.words[wordIndex] ?? text, language, observe, language, undefined, true, reading ?? undefined, { recording });
                       } else {
-                        void play(text, language, observe, language);
+                        void play(text, language, observe, language, undefined, false, undefined, { recording });
                       }
                     }}
                     expandedPane={focusedPane}
@@ -635,8 +666,37 @@ export function ReaderShell({
     </div>
   );
 
+  const cardIndex = interaction.selectedIndex ?? definitionIndex;
+  const cardPlayer = { ...player };
+  if (previewEnabled && catalogBookId && currentPage && session && cardIndex !== undefined
+    && previewVoice.saved[studyPane.lang] !== undefined) {
+    cardPlayer.play = (text, lang, observe, key, rate, headword, reading, options) => {
+      if (headword && lang === studyPane.lang) {
+        const selection = studySelection(session.alignment, isSwapped, cardIndex);
+        const parts = headingParts(session.alignment, isSwapped, selection.ids);
+        const ids = parts.map(part => part.id);
+        const preview = {
+          book: catalogBookId, page: currentPage.pageNumber, scope: "definition", ids,
+          tokens: [ids[0], ids[ids.length - 1] + 1] as [number, number],
+          voice: previewVoice.saved[lang] || undefined,
+        };
+        return play(text, lang, observe, key, rate, headword, reading, { ...options, preview });
+      }
+      return play(text, lang, observe, key, rate, headword, reading, options);
+    };
+  }
+
+  if (recordedVoice.choice(studyPane.lang) !== undefined && session && cardIndex !== undefined) {
+    const pane = isSwapped ? session.alignment.src : session.alignment.tgt;
+    cardPlayer.play = (text, lang, observe, key, rate, headword, reading, options) => {
+      const found = lang === studyPane.lang ? cardSelection(pane, cardIndex, text, headword) : undefined;
+      const recording = found && recordingOf(studyPane.lang, found.scope, found.tokens);
+      return play(text, lang, observe, key, rate, headword, reading, { ...options, recording });
+    };
+  }
+
   return (
-    <DefinitionPlayback.Provider value={{ player, wordIndex: definitionIndex }}>
+    <DefinitionPlayback.Provider value={{ player: cardPlayer, wordIndex: cardIndex, japaneseClips: (isSwapped ? session?.alignment.src : session?.alignment.tgt)?.japaneseClips }}>
       {reader}
     </DefinitionPlayback.Provider>
   );

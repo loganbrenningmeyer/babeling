@@ -1,6 +1,6 @@
 import type { Cluster } from "./textClusters";
 
-export type WordTiming = { word: string; start: number; end: number };
+export type WordTiming = { word: string; start: number; end: number; tokens?: [number, number] };
 export type SpeechCue = { start: number; end: number; first: number; last: number };
 
 function spokenLetters(text: string) {
@@ -17,6 +17,15 @@ function spokenLetters(text: string) {
 export type SpeechToken = Pick<Cluster, "text" | "start" | "end">;
 
 export function mapSpeechCues(clusters: SpeechToken[], timings: WordTiming[]): SpeechCue[] {
+  // Private catalog cues carry half-open token spans relative to this selection.
+  if (clusters.length && timings[0]?.tokens) {
+    const base = clusters[0].start;
+    return timings.flatMap(({ tokens, start, end }) => {
+      if (!tokens) return [];
+      const covered = clusters.filter(c => c.end >= base + tokens[0] && c.start < base + tokens[1]);
+      return covered.length ? [{ start, end, first: covered[0].start, last: covered[covered.length - 1].start }] : [];
+    });
+  }
   let letters = "";
   const owners: number[] = [];
   for (const cluster of clusters) {

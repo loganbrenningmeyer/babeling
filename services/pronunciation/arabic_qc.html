@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabic listening review</title>
+<style>
+body{max-width:850px;margin:auto;padding:1rem;font:16px/1.5 system-ui;background:#f4f5f2;color:#183734}
+header{z-index:1;position:sticky;top:0;background:#f4f5f2;padding:12px 0;border-bottom:1px solid #aac3bc}
+h1{margin:0;font-size:1.45rem}article{background:white;padding:20px;border-radius:12px;margin:16px 0}
+button,select{font:inherit;border:1px solid #abc;border-radius:6px;padding:6px;background:white;margin:4px}
+button{background:#136557;color:white;cursor:pointer}audio{width:100%}p[lang]{font-size:1.45rem}
+small{color:#546761}b{color:#86500f}
+</style>
+<header><h1>Arabic listening review</h1><span id="count"></span>
+<button id="download">Export decisions</button>
+<label>Resume <input type="file" accept=".json" id="resume"></label><div>
+<button id="prev">Previous</button><span id="page"></span><button id="next">Next</button>
+<select id="filter" aria-label="View"><option value="all">All checks</option><option value="retry">Retakes</option><option value="word">Words</option><option value="passage">Passages</option><option value="held">Unresolved</option></select>
+</div></header>
+<p>Compare each clip with the Arabic prompt. Whisper Small and Base can both mishear names and endings. Leave uncertain audio on hold. Export your decisions before closing.</p>
+<main><!--CARDS--></main>
+<script>
+const rows=/*DATA*/, answers={}
+rows.sort((a,b)=>Number(!!b.candidate)-Number(!!a.candidate)||b.options.length-a.options.length)
+const filter=document.querySelector('#filter')
+let page=0
+const size=24
+for(const r of rows)answers[r.token]='hold'
+document.addEventListener('play',e=>{
+ for(const audio of document.querySelectorAll('audio'))if(audio!==e.target)audio.pause()
+},true)
+const main=document.querySelector('main')
+const cards=new Map(rows.map(r=>[r.id,document.getElementById('clip-'+r.id)]))
+for(const audio of main.querySelectorAll('audio')){
+ const report=()=>{if(!audio.nextElementSibling?.matches('output')){
+  const error=document.createElement('output')
+  error.textContent='Playback failed. Open the downloaded HTML in a browser.'
+  error.style.color='#a32920'
+  audio.after(error)
+ }}
+ audio.onerror=report
+ if(audio.error)report()
+}
+function update(){
+ document.querySelector('#count').textContent=Object.values(answers).filter(x=>x==='hold').length+' of '+rows.length+' pending'
+}
+function render(){
+ const visible=rows.filter(r=>filter.value==='all'||filter.value===r.kind||
+   (filter.value==='retry'&&r.options.length)||(filter.value==='held'&&answers[r.token]==='hold'))
+ const total=Math.max(1,Math.ceil(visible.length/size))
+ page=Math.min(page,total-1)
+ document.querySelector('#prev').disabled=page===0
+ document.querySelector('#next').disabled=page===total-1
+ document.querySelector('#page').textContent=(page+1)+' / '+total
+ for(const a of main.querySelectorAll('audio'))if(!a.paused)a.pause()
+ main.replaceChildren()
+ for(const r of visible.slice(page*size,(page+1)*size)){
+ const card=cards.get(r.id)
+ main.append(card)
+ card.querySelector('select')?.remove()
+ const menu=document.createElement('select')
+ card.append(menu)
+ menu.setAttribute('aria-label','Decision '+r.id)
+ menu.add(new Option('Hold','hold'))
+ if(!r.blocked){
+  menu.add(new Option('Keep original','original'))
+  r.options.forEach((o,i)=>menu.add(new Option('Use take '+(i+1),o.file)))
+ }else menu.title='Requires a reviewed numeric reading and fresh generation'
+ menu.value=answers[r.token]
+ menu.onchange=()=>{answers[r.token]=menu.value;update()}
+ }
+ update()
+}
+filter.onchange=()=>{page=0;render()}
+for(const [id,step] of [['prev',-1],['next',1]])document.getElementById(id).onclick=()=>{
+ page+=step;render();window.scrollTo(0,0)
+}
+render()
+document.querySelector('#resume').onchange=async event=>{
+ try{
+  const prior=JSON.parse(await event.target.files[0].text())
+  for(const r of rows){
+   const value=prior[r.token]
+   if(!r.blocked&&(['hold','original'].includes(value)||r.options.some(o=>o.file===value)))answers[r.token]=value
+  }
+  render()
+ }catch{alert('Unable to read decisions')}
+}
+document.querySelector('#download').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(answers)],{type:'application/json'}))
+ a.download='arabic-decisions.json';a.click()
+}
+</script></html>

@@ -2,7 +2,7 @@ import os
 import sys
 from pathlib import Path
 
-from api.languages_generated import BETA_FLAGS, CATALOG_LANGS, LANGS, SPEECHIFY_VOICES
+from api.languages_generated import BETA_FLAGS, LANGS, SPEECHIFY_VOICES
 
 # -------------------------
 # Supported / Default Languages
@@ -40,7 +40,6 @@ if _local_pt:
     # Only the local HTTPS reader needs the checkout-local spaCy wheel.
     sys.path.append(str(_pt_root / "deps"))
 PORTUGUESE_BETA = _local_pt or _beta_enabled("PORTUGUESE")
-PERSONAL_ONLY = frozenset(LANGS).difference(CATALOG_LANGS)
 
 
 def language_enabled(code: str) -> bool:

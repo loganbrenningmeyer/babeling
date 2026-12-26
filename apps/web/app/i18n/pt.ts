@@ -153,6 +153,7 @@ export const pt = {
     listen: {
       settings: "Configurações de áudio",
       speed: "Velocidade de reprodução",
+      voice: { heading: "Voz", female: "Feminina", male: "Masculina" },
       toggle: "Ouvir",
       heading: {
         click: "Clique para ouvir",

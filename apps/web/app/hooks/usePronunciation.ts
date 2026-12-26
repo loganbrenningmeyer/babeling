@@ -34,13 +34,37 @@ export type ArabicReading = {
   demoClip?: string;
 };
 
+type ReaderPreview = { ids?: number[]; voice?: string; book: string; page: number; scope: string; tokens: [number, number] };
+
+/** An exact selection on a catalog page, which may have a recording. */
+export type ReaderRecording = { book: string; page: number; scope: "word" | "sentence" | "paragraph"; tokens: [number, number]; voice?: string };
+
 type PronunciationError = "busy" | "unavailable";
 
 export type LocalClip = { url: string; timings?: WordTiming[] };
 type ResolveLocalClip = (text: string, language?: string) => LocalClip | undefined;
 
+/** The catalog's own recording, or undefined to use live speech instead. */
+async function recordedSpeech(recording: ReaderRecording, text: string, lang: string | undefined, signal: AbortSignal) {
+  try {
+    const res = await fetch("/api/catalog-audio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...recording, text, lang }),
+      signal: deadline(8000, signal),
+    });
+    if (!res.ok) return undefined;
+    const data: { audioContent: string; contentType: string; wordTimings: WordTiming[] } = await res.json();
+    const bytes = Uint8Array.from(atob(data.audioContent), char => char.charCodeAt(0));
+    return { blob: new Blob([bytes], { type: data.contentType }), timings: data.wordTimings };
+  } catch {
+    return undefined;
+  }
+}
+
 export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed?: PlaybackSpeed) {
   const requestRef = useRef<AbortController | null>(null);
+  const pendingPreview = useRef<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fixedRateRef = useRef<PlaybackSpeed | undefined>(undefined);
   const urlRef = useRef<string | null>(null);
@@ -56,6 +80,7 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
   }, [speed]);
 
   const cleanup = useCallback(() => {
+    pendingPreview.current = null;
     requestRef.current?.abort();
     requestRef.current = null;
     const audio = audioRef.current;
@@ -80,8 +105,13 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
     setError(null);
   }, [cleanup]);
 
-  const play = useCallback(async (text: string, tgtLang?: string, observe?: ObservePronunciation, key?: string, fixedRate?: PlaybackSpeed, headword = false, reading?: ArabicReading, options?: { autoplay?: boolean }) => {
+  const play = useCallback(async (text: string, tgtLang?: string, observe?: ObservePronunciation, key?: string, fixedRate?: PlaybackSpeed, headword = false, reading?: ArabicReading, options?: { autoplay?: boolean; japaneseUrl?: string; preview?: ReaderPreview; recording?: ReaderRecording }) => {
+    // Keep an in-flight alignment alive on a repeated click. Once playing,
+    // another click can replay the same clip as usual.
+    const pendingKey = options?.preview ? JSON.stringify([options.preview, tgtLang, text, key]) : null;
+    if (pendingKey && pendingPreview.current === pendingKey) return;
     stop();
+    pendingPreview.current = pendingKey;
     const request = new AbortController();
     requestRef.current = request;
 
@@ -95,11 +125,20 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
     };
 
     try {
-      if (headword && tgtLang === "ar" && !reading) return fail("unavailable");
       const onPlaying = observe?.(request.signal);
       let url: string;
       let timings: WordTiming[] = [];
-      if (process.env.NODE_ENV === "development" && reading?.demoClip && /^[a-f0-9]{24}$/.test(reading.demoClip)) {
+      const recorded = options?.recording && await recordedSpeech(options.recording, text, tgtLang, request.signal);
+      if (request.signal.aborted) return;
+      if (recorded) {
+        url = URL.createObjectURL(recorded.blob);
+        urlRef.current = url;
+        timings = recorded.timings;
+      } else if (headword && tgtLang === "ar" && !reading) {
+        return fail("unavailable");
+      } else if (headword && tgtLang === "ja" && options?.japaneseUrl) {
+        url = options.japaneseUrl;
+      } else if (process.env.NODE_ENV === "development" && reading?.demoClip && /^[a-f0-9]{24}$/.test(reading.demoClip)) {
         url = "/preview/arabic/pronunciation/clips/" + reading.demoClip;
       } else if (resolveLocalClip) {
         const clip = resolveLocalClip(text, tgtLang);
@@ -110,13 +149,25 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
         url = clip.url;
         timings = clip.timings ?? [];
       } else {
-        const fetchAudio = () => fetch("/api/pronounce", {
+        // The MFA definition endpoint joins isolated takes for multiword cards.
+        // Request connected speech for the displayed phrase instead.
+        let preview = options?.preview;
+        if (preview?.scope === "definition" && /\s/u.test(text.trim())) preview = undefined;
+        const fetchAudio = () => fetch(preview ? "/api/reader-preview" : "/api/pronounce", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, tgt_lang: tgtLang, headword, arabic_source: reading?.source, include_word_timings: observe ? true : undefined }),
-          signal: deadline(45000, request.signal),
+          body: JSON.stringify(preview ? { ...preview, text, lang: tgtLang } : { text, tgt_lang: tgtLang, headword, arabic_source: reading?.source, include_word_timings: observe ? true : undefined }),
+          signal: deadline(preview ? 100000 : 45000, request.signal),
         });
         let res = await fetchAudio();
+        // Preview reports unavailable selections as 422. Paid speech has a
+        // different voice, so Listen reports them as unavailable. Only a card
+        // without a chosen narrator falls back.
+        if (preview?.scope === "definition" && !preview.voice && res.status === 422) {
+          if (request.signal.aborted) return;
+          preview = undefined;
+          res = await fetchAudio();
+        }
         if (res.status === 429) {
           const retry = res.headers.get("Retry-After");
           if (retry && (Number(retry) > 10 || (!/^\d+$/.test(retry) && Date.parse(retry) - Date.now() > 10000))) {
@@ -136,8 +187,11 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
         if (res.headers.get("content-type")?.includes("application/json")) {
           const data: { audioContent: string; wordTimings: WordTiming[] } = await res.json();
           const bytes = Uint8Array.from(atob(data.audioContent), char => char.charCodeAt(0));
-          blob = new Blob([bytes], { type: "audio/mpeg" });
-          timings = data.wordTimings;
+          blob = new Blob([bytes], { type: preview ? "audio/wav" : "audio/mpeg" });
+          // Card highlights use character positions, while Listen uses page token IDs.
+          timings = preview?.scope === "definition"
+            ? data.wordTimings.map(({ word, start, end }) => ({ word, start, end }))
+            : data.wordTimings;
         } else {
           blob = await res.blob();
         }
@@ -152,6 +206,8 @@ export function usePronunciation(resolveLocalClip?: ResolveLocalClip, localSpeed
       const startup = setTimeout(() => fail("unavailable"), 15000);
       request.signal.addEventListener("abort", () => clearTimeout(startup), { once: true });
       audio.onplaying = () => {
+        if (request.signal.aborted) return;
+        pendingPreview.current = null;
         clearTimeout(startup);
         audio.onplaying = null;
         try { onPlaying?.(audio, timings); } catch { fail("unavailable"); return; }

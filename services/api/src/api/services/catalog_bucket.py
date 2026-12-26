@@ -17,7 +17,7 @@ def reverse(data):
             "align": {**links, "srcToTgt": links["tgtToSrc"], "tgtToSrc": links["srcToTgt"]}}
 
 
-def pack_page(book, number, responses):
+def pack_page(book, number, responses, version=1):
     documents, directions, alignments = {}, {}, {}
     for (reading, reference), response in sorted(responses.items()):
         doc = response["document"]
@@ -33,12 +33,58 @@ def pack_page(book, number, responses):
             alignments[key] = alignment
         directions[key] = {"text": response["reference"], "reverse": mirrored}
     page = dict(version=1, documents=documents, directions=directions, alignments=alignments)
+    if version == 2:
+        page = _share(page)
+    elif version != 1:
+        raise ValueError("Unknown catalog page version")
     return gzip.compress(json.dumps(page, ensure_ascii=False, separators=(",", ":"),
                                     sort_keys=True).encode(), compresslevel=6, mtime=0)
 
 
-def _decode(blob, book, number, reading):
+def _share(page):
+    """Version 2 keeps each distinct pane and text once and refers to it by position."""
+    panes, texts, seen = [], [], {}
+
+    def keep(values, value):
+        key = (id(values), json.dumps(value, ensure_ascii=False, sort_keys=True))
+        if key not in seen:
+            seen[key] = len(values)
+            values.append(value)
+        return seen[key]
+
+    alignments = {key: data and {**data, "src": keep(panes, data["src"]), "tgt": keep(panes, data["tgt"])}
+                  for key, data in page["alignments"].items()}
+    directions = {key: {**view, "text": keep(texts, view["text"])}
+                  for key, view in page["directions"].items()}
+    return {**page, "version": 2, "panes": panes, "texts": texts,
+            "alignments": alignments, "directions": directions}
+
+
+def expand_page(blob):
+    """A page object in the version 1 layout, whichever version was stored."""
     page = json.loads(gzip.decompress(blob))
+    if page["version"] == 1:
+        return page
+    if page["version"] != 2:
+        raise ValueError("Unknown catalog page version")
+    panes, texts = page.pop("panes"), page.pop("texts")
+
+    def get(values, index):
+        if type(index) is not int or index < 0:
+            raise ValueError("Bad catalog page reference")
+        return values[index]
+
+    for data in page["alignments"].values():
+        if data:
+            data.update(src=get(panes, data["src"]), tgt=get(panes, data["tgt"]))
+    for view in page["directions"].values():
+        view["text"] = get(texts, view["text"])
+    page["version"] = 1
+    return page
+
+
+def _decode(blob, book, number, reading):
+    page = expand_page(blob)
     doc = page["documents"][reading]
     if (page["version"] != 1 or doc["catalog_book_id"] != book or doc["src_lang"] != reading
             or [p["page_number"] for p in doc["pages"]] != [number]):

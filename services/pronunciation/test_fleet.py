@@ -126,6 +126,28 @@ class TestFleet(unittest.TestCase):
         self.assertEqual(self.state()["state"], "quarantine")
         self.assertEqual(self.db.execute("select text from units").fetchone()[0], "D")
 
+    def test_spanish_heading_retry(self):
+        from spoken import prompt
+        for text, expanded in [("II", "dos."), ("XXIII.", "veintitrés."),
+                               ("XXXVII", "treinta y siete."), ("Parte IV", "Parte IV")]:
+            self.assertEqual(prompt("es", "passage", text, "esESm12-v1", 0), text)
+            self.assertEqual(prompt("es", "passage", text, "esESm12-v1", 1), expanded)
+            self.assertEqual(prompt("es", "passage", text, "esMXm-v1", 1), text)
+
+    def test_short_spanish_passage(self):
+        self.qualify()
+        self.db.execute("update units set lang='es', text='¿Cómo diablos…?'")
+        self.db.execute("update jobs set voice='esESm12-v1'")
+        for attempt in range(3):
+            job = self.call("next", {})
+            self.assertEqual(job["items"], [
+                ["esESm12-v1", "1", "esESm12-v1w", "¿Cómo diablos…?"]
+            ])
+            self.assertEqual(job["split"], attempt == 2)
+            self.upload(sound(.16 if attempt < 2 else 1))
+        self.assertEqual(self.state()["state"], "accepted")
+        self.assertEqual(self.state()["voice"], "esESm12-v1")
+
     def test_restart(self):
         self.qualify()
         first = self.call("next", {})
@@ -185,6 +207,21 @@ class TestFleet(unittest.TestCase):
         for _ in range(3):
             self.upload(sound(0.16))
         self.assertEqual(self.state()["state"], "quarantine")
+
+    def test_adaptive_upload_replay(self):
+        from adaptive import Adaptive
+        from types import SimpleNamespace
+
+        Adaptive(self.f, SimpleNamespace(folder=self.root), time.time())
+        self.qualify()
+        self.upload(sound(0.16))
+        self.upload(sound())
+        # upload() sends every packet twice, including the rejected attempt.
+        self.assertEqual(tuple(self.db.execute(
+            "select count(*),sum(chars),sum(rejected) from scale_uploads"
+        ).fetchone()), (2, 11, 1))
+        verify(self.db, self.root)
+        self.assertEqual(self.state()["state"], "accepted")
 
     def test_http_worker(self):
         self.simulate(1)
@@ -320,6 +357,99 @@ class TestFleet(unittest.TestCase):
             },
             {"d", "e"},
         )
+
+    def test_refill_before_qualification(self):
+        from types import SimpleNamespace
+        import controller
+
+        self.f.retire("test")
+        self.f.slots = 6
+        args = SimpleNamespace(budget=20, candidates=12, slots=6, max_launches=64,
+                               folder=self.root)
+        launched = []
+        def deploy(f, args, lock):
+            name = str(len(launched))
+            launched.append(name)
+            f.register(name, "token")
+            return True
+
+        ticks = iter(range(1, 16))
+
+        def cycle(seconds):
+            tick = next(ticks)
+            if tick == 12:
+                # Eleven starting candidates still leave a recruitment slot.
+                self.f.retire("0")
+            elif tick == 13:
+                self.assertEqual(len(launched), 13)
+                self.f.retire("1")
+                self.db.execute(
+                    "update workers set stage='active',passrate=90,wordrate=5 "
+                    "where cast(id as integer) between 2 and 7"
+                )
+            elif tick == 14:
+                # No further launches despite the open candidate slot.
+                (self.root / "STOP").touch()
+
+        def opened(db):
+            return list(db.execute("select id from workers where stage!='retired'"))
+
+        with patch.object(controller, "open_groups", opened), patch.object(
+            controller, "launch", deploy
+        ), patch("time.sleep", side_effect=cycle):
+            controller.schedule(self.f, args, threading.RLock())
+        self.assertEqual(len(launched), 13)
+
+    def test_maintenance(self):
+        from types import SimpleNamespace
+        import controller
+
+        args = SimpleNamespace(folder=self.root, slots=1, candidates=2, max_launches=5, budget=1)
+        self.qualify()
+        launches = []
+        ticks = iter(range(6))
+
+        def deploy(f, args, lock):
+            n = str(len(launches))
+            launches.append(n)
+            f.register(n, "token")
+            return True
+
+        def cycle(seconds):
+            tick = next(ticks)
+            if tick == 0:
+                self.assertTrue(args.maintenance)
+                self.f.retire("test")
+            elif tick == 2:
+                self.assertEqual(launches, ["0"])
+                self.f.retire("0")
+            elif tick == 4:
+                (self.root / "STOP").touch()
+
+        with patch.object(controller, "launch", deploy), patch("time.sleep", side_effect=cycle):
+            controller.schedule(self.f, args, threading.RLock())
+        self.assertEqual(launches, ["0", "1"])
+
+    def test_confirm_interruption(self):
+        import controller
+
+        self.qualify()
+        self.call("next", {})
+        lock = threading.RLock()
+        now = time.time() + 190
+        running = dict(current_state=dict(status="running"))
+        restarting = dict(instances=[dict(state="downloading", ready=False, started=False)])
+        with patch.object(controller, "api", side_effect=[running, dict(instances=[])]):
+            controller.check_interruptions(self.f, lock, now)
+        self.assertEqual(self.state()["state"], "leased")
+        with patch.object(controller, "api", side_effect=[running, restarting]):
+            controller.check_interruptions(self.f, lock, now)
+        self.assertEqual(self.state()["state"], "pending")
+        self.assertEqual(self.state()["attempt"], 0)
+        with self.assertRaises(PermissionError):
+            self.call("next", {})
+        self.qualify("replacement")
+        self.assertIn("items", self.call("next", {}, "replacement"))
 
     def test_scheduler(self):
         from types import SimpleNamespace

@@ -20,7 +20,7 @@ from api.database.models import DocumentReadProgress, GlossaryItem
 from api.database.models.document_read_progress import ReaderPage
 from api.routes.read_progress import SaveReadProgressRequest, save_read_progress
 from api.routes.library import delete_library_document
-from api.database.models.catalog import CatalogPreviousEdition
+from api.database.models.catalog import CatalogLanguagePair, CatalogPreviousEdition
 from api.parsing.epub import EpubBlock, EpubDocument, EpubImage, EpubSection
 from api.routes.documents import create_document_with_file, load_document, load_image
 
@@ -43,6 +43,7 @@ class EpubReuploadTests(unittest.TestCase):
         schema.tables["page_translations"].c.alignment_data.type = JSON()
         CatalogBook.__table__.to_metadata(schema).c.genres.type = JSON()
         CatalogEdition.__table__.to_metadata(schema)
+        CatalogLanguagePair.__table__.to_metadata(schema)
         CatalogPreviousEdition.__table__.to_metadata(schema)
         EditorialCover.__table__.to_metadata(schema)
         schema.create_all(engine)
@@ -436,6 +437,19 @@ class EpubReuploadTests(unittest.TestCase):
                 document_id=document.id, tgt_lang="ar", current_page_number=1,
             ), self.db, self.user)
         self.assertEqual(error.exception.status_code, 422)
+
+        # The same choice is saved once the book has that pair.
+        self.db.add(Document(id=900, title="Verse", src_lang="ar", source_kind="epub", source_file_hash="0", source_filename="v.epub",
+                             src_text="", src_text_hash="0", total_pages=1))
+        self.db.flush()
+        self.db.add(CatalogEdition(book_id="verse", lang="ar", document_id=900, display_title="Verse"))
+        self.db.flush()
+        self.db.add(CatalogLanguagePair(book_id="verse", reading_lang="en", reference_lang="ar"))
+        self.db.commit()
+        with patch("api.config.ARABIC_BETA", True):
+            save_read_progress(SaveReadProgressRequest(
+                document_id=document.id, tgt_lang="ar", current_page_number=1,
+            ), self.db, self.user)
 
     def test_exact_reupload_fills_image_gaps_once(self):
         db, user = self.db, self.user

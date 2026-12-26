@@ -13,7 +13,13 @@ def catalog_alignment(db: Session, row):
     return page["alignment"] if page else database_alignment(db, row)
 
 
+# A published row whose word links exist only in the pinned release object.
+IN_RELEASE = {"storedIn": "release"}
+
+
 def database_alignment(db: Session, row):
+    if row.alignment_data == IN_RELEASE:
+        raise HTTPException(503, "Published alignment unavailable")
     if row.catalog_payload_id is None or row.alignment_data:
         return row.alignment_data
     if os.getenv("CATALOG_ARCHIVE_SHA256"):

@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Read-only watcher for the split-sentence run. Usage: ./watch-split [queue folder] [--once]"""
+
+import json
+import os
+import shutil
+import sqlite3
+import sys
+import time
+from contextlib import closing
+from pathlib import Path
+
+REFRESH = 5
+ARGS = [a for a in sys.argv[1:] if a != "--once"]
+FOLDER = Path(ARGS[0] if ARGS else Path(__file__).resolve().parents[2] / "outputs/audio-split-24").resolve()
+
+
+def alive():
+    try:
+        os.kill(int((FOLDER / "launch.pid").read_text()), 0)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def snapshot():
+    uri = (FOLDER / "queue.db").as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True, timeout=2)) as db:
+        jobs = {s: (n, c or 0) for s, n, c in db.execute("select state,count(*),sum(size) from jobs group by state")}
+        stages = dict(db.execute("""select coalesce(w.stage,'starting'),count(*) from charges c
+          left join workers w using(id) where c.stop is null group by 1"""))
+        spent = db.execute("select coalesce(sum(rate*(coalesce(stop,?)-start)/3600),0) from charges", (time.time(),)).fetchone()[0]
+        meta = dict(db.execute("select key,value from meta where key in ('adaptive','budget')"))
+    scale = json.loads(meta.get("adaptive", "{}"))
+    total = sum(n for s, (n, _) in jobs.items() if s != "excluded")
+    chars = sum(c for s, (_, c) in jobs.items() if s != "excluded")
+    done, done_chars = jobs.get("accepted", (0, 0))
+    waiting, waiting_chars = jobs.get("pending", (0, 0))
+    leased, leased_chars = jobs.get("leased", (0, 0))
+    status = "RUNNING" if alive() else "COMPLETE" if total and done == total else "STOPPED"
+    return dict(status=status, total=total, chars=chars, done=done, done_chars=done_chars,
+                waiting=waiting, leased=leased, left_chars=waiting_chars + leased_chars,
+                held=total - done - waiting - leased, stages=stages, spent=spent,
+                budget=float(meta.get("budget", 0)), speed=scale.get("speed") or 0,
+                target=scale.get("target"), cap=scale.get("group_limit"),
+                pulls=scale.get("pulls") or {}, reason=scale.get("reason") or "")
+
+
+def draw(d, columns, color):
+    width = max(30, min(96, columns - 1) - 4)
+    paint = lambda s, c: f"\033[{c}m{s}\033[0m" if color and c else s
+    edge, out = paint("│", "2"), []
+    rule = lambda a, b: out.append(paint(a + "─" * (width + 2) + b, "2"))
+
+    def pair(a, b="", code=""):
+        if len(a) + len(b) < width:
+            out.append(f"{edge} {paint(a + b.rjust(width - len(a)), code)} {edge}")
+        else:
+            pair(a[: width - 1], "", code)
+            pair("", b[: width - 1], code)
+
+    status = d["status"]
+    tone = {"RUNNING": "1;36", "COMPLETE": "1;32", "STOPPED": "1;31"}[status]
+    share = d["done_chars"] / d["chars"] if d["chars"] else 0
+    rule("╭", "╮")
+    pair("SPLIT-SENTENCE RUN", status, tone)
+    pair(FOLDER.name, "", "2")
+    rule("├", "┤")
+    pair(f"{d['done']:,} / {d['total']:,} sentences", f"{share:.1%}", "1")
+    filled = int(width * share)
+    out.append(f"{edge} {paint('█' * filled, '36')}{paint('░' * (width - filled), '2')} {edge}")
+    pair("Characters done", f"{d['done_chars']:,} / {d['chars']:,}", "2")
+    rule("├", "┤")
+    pair("Accepted", f"{d['done']:,}", "32")
+    pair("Generating now", f"{d['leased']:,}", "36")
+    pair("Waiting", f"{d['waiting']:,}")
+    pair("Held or failed", f"{d['held']:,}", "31" if d["held"] else "2")
+    rule("├", "┤")
+    open_now = sum(d["stages"].values())
+    active = d["stages"].get("active", 0)
+    pair("Containers open", f"{open_now} of {d['cap'] or '?'} max", "1")
+    pair("  Working", f"{active} (target {d['target'] or '?'})", "32" if active else "2")
+    for stage, count in sorted(d["stages"].items()):
+        if stage != "active":
+            name = "Downloading or starting" if stage == "launch" else stage.capitalize()
+            pair("  " + name, str(count), "36")
+    if status == "RUNNING" and d["pulls"] and not active:
+        progress = [p["progress"] for p in d["pulls"].values() if p.get("progress") is not None]
+        if progress:
+            pair("  Furthest image download", f"{max(progress):.0%}", "2")
+    rule("├", "┤")
+    pair("Spent (estimate)", f"${d['spent']:.2f} of ${d['budget']:.0f}", "33" if d["spent"] > 0.8 * d["budget"] else "")
+    if status == "RUNNING":
+        if d["done"] and d["speed"] > 0:
+            left = d["left_chars"] / d["speed"]
+            pair("Characters per second", f"{d['speed']:,.0f}")
+            pair("Est. finish (recent speed)", time.strftime("%a %I:%M %p", time.localtime(time.time() + left)), "1;36")
+        else:
+            pair("Est. finish", "after first clips", "2")
+        if d["reason"]:
+            pair("Scaler: " + d["reason"][: width - 9], "", "2")
+    elif status == "STOPPED":
+        pair("Controller is not running.", "See run.log", "31")
+    rule("├", "┤")
+    pair(time.strftime("%Y-%m-%d %H:%M:%S"), f"{REFRESH}s refresh · Ctrl+C quit" if status == "RUNNING" else "Finished", "2")
+    rule("╰", "╯")
+    return "\n".join(out)
+
+
+def main():
+    interactive = sys.stdout.isatty() and os.getenv("TERM") != "dumb"
+    color = interactive and not os.getenv("NO_COLOR")
+    once = "--once" in sys.argv or not interactive
+    if not (FOLDER / "queue.db").is_file():
+        sys.exit(f"No queue in {FOLDER}")
+    try:
+        while True:
+            try:
+                d = snapshot()
+            except (sqlite3.OperationalError, ValueError):
+                time.sleep(1)  # The controller is writing.
+                continue
+            print(("" if once else "\033[H\033[2J") + draw(d, shutil.get_terminal_size().columns, color), flush=True)
+            if once or d["status"] != "RUNNING":
+                return
+            time.sleep(REFRESH)
+    except KeyboardInterrupt:
+        print()
+
+
+if __name__ == "__main__":
+    main()

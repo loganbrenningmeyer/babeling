@@ -1,0 +1,984 @@
+{
+  "ko": {
+    "alice-in-wonderland:16:1:8": {
+      "forms": {
+        "passage|그래서 앨리스는 다시 말을 꺼냈다. “Où est ma chatte?” 그것은 프랑스어 교과서의 첫 문장이었다.": "그래서 앨리스는 다시 말을 꺼냈다. “우 에 마 샤트?” 그것은 프랑스어 교과서의 첫 문장이었다.",
+        "word|Où": "우",
+        "word|chatte": "샤트",
+        "word|est": "에",
+        "word|ma": "마"
+      },
+      "target_sha": "b140ec1e4f24d0868244820fc386827737c9d9407fd89fd282371864f7736e92"
+    },
+    "alice-in-wonderland:75:5:6": {
+      "forms": {
+        "passage|“그래서 수업을 영어로 레슨(lesson)이라고 부르는 거야. 날마다 줄어드니까(lessen).” 그리핀이 말했다.": "“그래서 수업을 영어로 레슨이라고 부르는 거야. 날마다 줄어드니까(레슨).” 그리핀이 말했다.",
+        "word|lessen": "레슨",
+        "word|lesson": "레슨"
+      },
+      "target_sha": "eb18b4c4183f332566c54b91ee430e6d147c0ff7b1638c78f63e9ba4cd19944a"
+    },
+    "alice-in-wonderland:80:0:0": {
+      "forms": {
+        "passage|“물론 아니지.” 가짜 거북이 말했다. “왜, 물고기 한 마리가 내게 와서 여행을 떠난다고 말하면, 나는 ‘무슨 돌고래(porpoise)와 함께 가는 거니?’라고 할 거야.”": "“물론 아니지.” 가짜 거북이 말했다. “왜, 물고기 한 마리가 내게 와서 여행을 떠난다고 말하면, 나는 ‘무슨 돌고래(포퍼스)와 함께 가는 거니?’라고 할 거야.”",
+        "word|porpoise": "포퍼스"
+      },
+      "target_sha": "562a32de7fb06bd8fc55de991bbf1e60d3a48fa15dfd3887a9e0b2d4e46fd73c"
+    },
+    "alice-in-wonderland:80:1:1": {
+      "forms": {
+        "passage|“‘목적(purpose)’이라고 하려던 거 아니에요?” 앨리스가 말했다.": "“‘목적(퍼퍼스)’이라고 하려던 거 아니에요?” 앨리스가 말했다.",
+        "word|purpose": "퍼퍼스"
+      },
+      "target_sha": "cc06c6f9c4799b92d0392d174a897d47cd5ee746cac8640101feb0153e731da9"
+    },
+    "alice-in-wonderland:84:0:0": {
+      "forms": {
+        "passage|제XI장.": "제십일장.",
+        "word|제XI장": "제십일장"
+      },
+      "target_sha": "5c67bf8394336860d30a06631921e9bea0f49c06ca224ec216403299597f8297"
+    },
+    "arsene-lupin-gentleman-cambrioleur:49:1:10": {
+      "forms": {
+        "passage|매일 열두 시부터 네 시까지, H-P가 기다릴 거예요.": "매일 열두 시부터 네 시까지, 에이치 피가 기다릴 거예요.",
+        "word|H-P가": "에이치 피가"
+      },
+      "target_sha": "a807ea91172a7f1ee76ecdce1bfcb9953a4ec25ca87ddfba89714f09e97a17b3"
+    },
+    "arsene-lupin-gentleman-cambrioleur:49:4:18": {
+      "forms": {
+        "passage|—그런데 기다린다는 H-P는 누구지?": "—그런데 기다린다는 에이치 피는 누구지?",
+        "word|H-P는": "에이치 피는"
+      },
+      "target_sha": "6440217ed6ec9c5c25066fcc626698877d4d2e7f9140ed0d898f354b55843eb7"
+    },
+    "arsene-lupin-gentleman-cambrioleur:49:5:19": {
+      "forms": {
+        "passage|—여기서 H-P는 자동차를 뜻하는 게 틀림없습니다. H-P, 곧 horse power 말입니다. 스포츠 용어로 엔진의 힘을 그렇게 부르는 게 맞지요?": "—여기서 에이치 피는 자동차를 뜻하는 게 틀림없습니다. 에이치 피, 곧 호스 파워 말입니다. 스포츠 용어로 엔진의 힘을 그렇게 부르는 게 맞지요?",
+        "word|H-P": "에이치 피",
+        "word|H-P는": "에이치 피는",
+        "word|horse": "호스",
+        "word|power": "파워"
+      },
+      "target_sha": "2fdd2ed7066daebe50ce22dea7ee7e76ab4b8636d57fd2521e89bb857ba095d0"
+    },
+    "arsene-lupin-gentleman-cambrioleur:49:5:20": {
+      "forms": {
+        "passage|24 H-P 자동차라면 24마력 자동차입니다.": "24 에이치 피 자동차라면 이십사 마력 자동차입니다.",
+        "word|24마력": "이십사 마력",
+        "word|H-P": "에이치 피"
+      },
+      "target_sha": "59acf78b54f75c2f423fbb3c294802267a0c3ac97ac8fa5a9ac0cc40c24c17d1"
+    },
+    "arsene-lupin-gentleman-cambrioleur:50:9:20": {
+      "forms": {
+        "passage|«당신께 맡기겠습니다. H-P가 매일 멀리서 뒤따를 겁니다.": "«당신께 맡기겠습니다. 에이치 피가 매일 멀리서 뒤따를 겁니다.",
+        "word|H-P가": "에이치 피가"
+      },
+      "target_sha": "69b784cae4eb78bc363a0b65c55e2ff1e9d04d02424a38d460ff286b8cd00e6a"
+    },
+    "arsene-lupin-gentleman-cambrioleur:86:3:12": {
+      "forms": {
+        "passage|옛 노르망디 도시를 둘러싼 대로를 내 35마력 모로-렙통으로 힘차게 달리면서, 어느 정도 자부심을 느끼지 않을 수 없었다고 고백하겠다.": "옛 노르망디 도시를 둘러싼 대로를 내 삼십오 마력 모로-렙통으로 힘차게 달리면서, 어느 정도 자부심을 느끼지 않을 수 없었다고 고백하겠다.",
+        "word|35마력": "삼십오 마력"
+      },
+      "target_sha": "10a96f256c55cc0f803754fca907efee5f6dd5e43f95724938b02bff48e8a3e0"
+    },
+    "die-verwandlung:25:0:0": {
+      "forms": {
+        "passage|II.": "이.",
+        "word|II": "이"
+      },
+      "target_sha": "c7e15ed5d6855b3d9c4d1d9c8df86084dd7b9012db5a79f92d626c17e0c445fc"
+    },
+    "die-verwandlung:2:0:0": {
+      "forms": {
+        "passage|I.": "일.",
+        "word|I": "일"
+      },
+      "target_sha": "6177fd2664d785bf3c9f9b89a952d6510465c507c1b37b3b4d93295eb409896b"
+    },
+    "die-verwandlung:50:0:0": {
+      "forms": {
+        "passage|III.": "삼.",
+        "word|III": "삼"
+      },
+      "target_sha": "f8c27f79b3c0d27534bf7d7fb53370d9cb62a85bdf46de1012aebc74804c0124"
+    },
+    "pinocchio:101:0:0": {
+      "forms": {
+        "passage|XVIII.": "십팔.",
+        "word|XVIII": "십팔"
+      },
+      "target_sha": "60499e9205fa41b541fdb113ab1241126c8f8567a7cd569741c179d0d62c1fac"
+    },
+    "pinocchio:117:0:0": {
+      "forms": {
+        "passage|XX.": "이십.",
+        "word|XX": "이십"
+      },
+      "target_sha": "083d409b54ec33b92b20e42ef7fe0027fe737f1f99218409371e78f945ce374a"
+    },
+    "pinocchio:122:0:0": {
+      "forms": {
+        "passage|XXI.": "이십일.",
+        "word|XXI": "이십일"
+      },
+      "target_sha": "aa655e4461ce70311e4b55929459fdeeb8aa296acaaa408dba67fb27caebb859"
+    },
+    "pinocchio:127:0:0": {
+      "forms": {
+        "passage|XXII.": "이십이.",
+        "word|XXII": "이십이"
+      },
+      "target_sha": "c0a7dbed3efd610931489cc7ed37076027b47ddf2c5cb20dceeb27bf55643138"
+    },
+    "pinocchio:12:0:0": {
+      "forms": {
+        "passage|III.": "삼.",
+        "word|III": "삼"
+      },
+      "target_sha": "f8c27f79b3c0d27534bf7d7fb53370d9cb62a85bdf46de1012aebc74804c0124"
+    },
+    "pinocchio:132:0:0": {
+      "forms": {
+        "passage|XXIII.": "이십삼.",
+        "word|XXIII": "이십삼"
+      },
+      "target_sha": "4feb071837e8a0ab89a6410b991fd467823f44816ef76e8fbe7252d48fbe2575"
+    },
+    "pinocchio:142:0:0": {
+      "forms": {
+        "passage|XXIV.": "이십사.",
+        "word|XXIV": "이십사"
+      },
+      "target_sha": "cae51e07e150f137cb113f4ff4ef1360c4350a910f086cedbc70667cce3fe20b"
+    },
+    "pinocchio:152:0:0": {
+      "forms": {
+        "passage|XXV.": "이십오.",
+        "word|XXV": "이십오"
+      },
+      "target_sha": "d76c545e30cd09b3ed566abf6ea731ee3fb14de342fded262cee2f968849f09d"
+    },
+    "pinocchio:158:0:0": {
+      "forms": {
+        "passage|XXVI.": "이십육.",
+        "word|XXVI": "이십육"
+      },
+      "target_sha": "0e871ea76e114f471a84eaae200ea398795ebed771ec75e2cb9c912a2686754e"
+    },
+    "pinocchio:164:0:0": {
+      "forms": {
+        "passage|XXVII.": "이십칠.",
+        "word|XXVII": "이십칠"
+      },
+      "target_sha": "9b263f0ed9507786f270be020fe1b4e7670c463e5ac090c3d5efa3ef44327e13"
+    },
+    "pinocchio:175:0:0": {
+      "forms": {
+        "passage|XXVIII.": "이십팔.",
+        "word|XXVIII": "이십팔"
+      },
+      "target_sha": "6dc06253ed589908c1086252373e1bc3bfec0e6ef3fa988cc536216d4a594160"
+    },
+    "pinocchio:184:0:0": {
+      "forms": {
+        "passage|XXIX.": "이십구.",
+        "word|XXIX": "이십구"
+      },
+      "target_sha": "ca3fb2fc0f8a33fb49adec5aaadc201db29a0194d242a1d32d4d19801e4ca2b3"
+    },
+    "pinocchio:199:0:0": {
+      "forms": {
+        "passage|XXX.": "삼십.",
+        "word|XXX": "삼십"
+      },
+      "target_sha": "45aaf29f8907f30ae0510b5061030dc5253a16a599207a3b388d0f85381e7ee7"
+    },
+    "pinocchio:207:0:0": {
+      "forms": {
+        "passage|XXXI.": "삼십일.",
+        "word|XXXI": "삼십일"
+      },
+      "target_sha": "bee96e8472f7f1db6ee0e2cb114aaf6155ee9922c7962c4fc0cf4ad1aece4160"
+    },
+    "pinocchio:20:0:0": {
+      "forms": {
+        "passage|IV.": "사.",
+        "word|IV": "사"
+      },
+      "target_sha": "042bf14ef0ebc2b8f29436c42ed32592d55e6c559e473dad955da5ef0c302db3"
+    },
+    "pinocchio:219:0:0": {
+      "forms": {
+        "passage|XXXII.": "삼십이.",
+        "word|XXXII": "삼십이"
+      },
+      "target_sha": "7f9d764fb569d7672976f0efc13436b1cfaedb148beb7c1df821d159df93acde"
+    },
+    "pinocchio:231:0:0": {
+      "forms": {
+        "passage|XXXIII.": "삼십삼.",
+        "word|XXXIII": "삼십삼"
+      },
+      "target_sha": "93e2c94bda8e3a1197d0cfdcc75076bc0b478ea0b150ad5ba79b27a6602dc2ec"
+    },
+    "pinocchio:245:0:0": {
+      "forms": {
+        "passage|XXXIV.": "삼십사.",
+        "word|XXXIV": "삼십사"
+      },
+      "target_sha": "67fb0442ea70fc1552f1259e4c53ac26625bd3c86c962f363fd69da8b41ca25f"
+    },
+    "pinocchio:24:0:0": {
+      "forms": {
+        "passage|V.": "오.",
+        "word|V": "오"
+      },
+      "target_sha": "d816c31e610c123f63c806863c99c199a73e629443d055e25e8272dc367e5f53"
+    },
+    "pinocchio:257:0:0": {
+      "forms": {
+        "passage|XXXV.": "삼십오.",
+        "word|XXXV": "삼십오"
+      },
+      "target_sha": "b860c4d5fe36e682dcbf0a48c0b313d3dad41ff505939461bd4a129ad281a21c"
+    },
+    "pinocchio:267:0:0": {
+      "forms": {
+        "passage|XXXVI.": "삼십육.",
+        "word|XXXVI": "삼십육"
+      },
+      "target_sha": "eedb2d6630b615f30fd40a5529b0cbdb7ef645668630b71523a202c4ad5306ef"
+    },
+    "pinocchio:28:0:0": {
+      "forms": {
+        "passage|VI.": "육.",
+        "word|VI": "육"
+      },
+      "target_sha": "36dcfd7ef46ff35907e3858c9d25342fa480f250291306cd053e626745258f1a"
+    },
+    "pinocchio:2:0:0": {
+      "forms": {
+        "passage|I.": "일.",
+        "word|I": "일"
+      },
+      "target_sha": "6177fd2664d785bf3c9f9b89a952d6510465c507c1b37b3b4d93295eb409896b"
+    },
+    "pinocchio:31:0:0": {
+      "forms": {
+        "passage|VII.": "칠.",
+        "word|VII": "칠"
+      },
+      "target_sha": "88748f6113547074307afd17e2fbd898887ca599eb1854556241c1a417ea59d1"
+    },
+    "pinocchio:37:0:0": {
+      "forms": {
+        "passage|VIII.": "팔.",
+        "word|VIII": "팔"
+      },
+      "target_sha": "c088e4857fd8912879ed0d96c2ce4d2e555555c4b3b559fa71a34553304877be"
+    },
+    "pinocchio:43:0:0": {
+      "forms": {
+        "passage|IX.": "구.",
+        "word|IX": "구"
+      },
+      "target_sha": "27b2789fe20153e83a905785d364ae4e1292f0c1a0dab52033560751efeb4fe9"
+    },
+    "pinocchio:48:0:0": {
+      "forms": {
+        "passage|X.": "십.",
+        "word|X": "십"
+      },
+      "target_sha": "e133b5dffc18ee9c2d97c6c4bb1cdaae377a22dbbfa33967419c6747e1b787c8"
+    },
+    "pinocchio:53:0:0": {
+      "forms": {
+        "passage|XI.": "십일.",
+        "word|XI": "십일"
+      },
+      "target_sha": "844fd7414049202ed35a6bfe11a7cd6987fd22d616cada1ab664265de463bc8a"
+    },
+    "pinocchio:60:0:0": {
+      "forms": {
+        "passage|XII.": "십이.",
+        "word|XII": "십이"
+      },
+      "target_sha": "81c75202fba1ee230ed09b0a1e2cb266f94c2685dd91cce7a363f592874342a8"
+    },
+    "pinocchio:68:0:0": {
+      "forms": {
+        "passage|XIII.": "십삼.",
+        "word|XIII": "십삼"
+      },
+      "target_sha": "055a565d40a2277489b1c3526ed1ef5c0cd81620b1d94e194554845f0079b9e3"
+    },
+    "pinocchio:74:0:0": {
+      "forms": {
+        "passage|XIV.": "십사.",
+        "word|XIV": "십사"
+      },
+      "target_sha": "2afd8ffc2d56765970e553369e55fce03b59d38c3dd2263d51c341c13fbcd4aa"
+    },
+    "pinocchio:7:0:0": {
+      "forms": {
+        "passage|II.": "이.",
+        "word|II": "이"
+      },
+      "target_sha": "c7e15ed5d6855b3d9c4d1d9c8df86084dd7b9012db5a79f92d626c17e0c445fc"
+    },
+    "pinocchio:80:0:0": {
+      "forms": {
+        "passage|XV.": "십오.",
+        "word|XV": "십오"
+      },
+      "target_sha": "2c3fa47c92bb3831f65e5d44715f0319950aa83bdeacb1eb92964edc1ffe7537"
+    },
+    "pinocchio:85:0:0": {
+      "forms": {
+        "passage|XVI.": "십육.",
+        "word|XVI": "십육"
+      },
+      "target_sha": "95dcd02b81f5c4dd8271050079cd8deee226e411737d98c5e25e32c0a09e9815"
+    },
+    "pinocchio:92:0:0": {
+      "forms": {
+        "passage|XVII.": "십칠.",
+        "word|XVII": "십칠"
+      },
+      "target_sha": "ded7b69b6faa523d29d1a5be5540ca8ee4cd42bd081d795b9f1a58049d916e05"
+    },
+    "sherlock-holmes:152:0:0": {
+      "forms": {
+        "passage|VI.": "육.",
+        "word|VI": "육"
+      },
+      "target_sha": "36dcfd7ef46ff35907e3858c9d25342fa480f250291306cd053e626745258f1a"
+    },
+    "sherlock-holmes:160:0:0": {
+      "forms": {
+        "passage|“리(Lee)에 도착하기 전에 사건의 사실관계를 말씀드릴 시간은 있겠군요.": "“리에 도착하기 전에 사건의 사실관계를 말씀드릴 시간은 있겠군요.",
+        "word|Lee": "리"
+      },
+      "target_sha": "d900af3c91b4ab408eb84ce7840bb520de7f17d2273fbd8bb764eef5ba282730"
+    },
+    "sherlock-holmes:160:2:5": {
+      "forms": {
+        "passage|“몇 해 전 일입니다. 정확히 말하자면 1884년 5월, 네빌 세인트클레어라는 신사가 리(Lee)에 왔는데, 돈이 꽤 많은 듯 보였습니다.": "“몇 해 전 일입니다. 정확히 말하자면 1884년 5월, 네빌 세인트클레어라는 신사가 리에 왔는데, 돈이 꽤 많은 듯 보였습니다.",
+        "word|Lee": "리"
+      },
+      "target_sha": "1bf04a6268a25d714c48b366215100bb4c8b1a2efd4a63c200d046e413690852"
+    },
+    "sherlock-holmes:16:0:0": {
+      "forms": {
+        "passage|II.": "이.",
+        "word|II": "이"
+      },
+      "target_sha": "c7e15ed5d6855b3d9c4d1d9c8df86084dd7b9012db5a79f92d626c17e0c445fc"
+    },
+    "sherlock-holmes:186:0:0": {
+      "forms": {
+        "passage|VII.": "칠.",
+        "word|VII": "칠"
+      },
+      "target_sha": "88748f6113547074307afd17e2fbd898887ca599eb1854556241c1a417ea59d1"
+    },
+    "sherlock-holmes:213:0:0": {
+      "forms": {
+        "passage|VIII.": "팔.",
+        "word|VIII": "팔"
+      },
+      "target_sha": "c088e4857fd8912879ed0d96c2ce4d2e555555c4b3b559fa71a34553304877be"
+    },
+    "sherlock-holmes:248:0:0": {
+      "forms": {
+        "passage|IX.": "구.",
+        "word|IX": "구"
+      },
+      "target_sha": "27b2789fe20153e83a905785d364ae4e1292f0c1a0dab52033560751efeb4fe9"
+    },
+    "sherlock-holmes:309:0:0": {
+      "forms": {
+        "passage|XI.": "십일.",
+        "word|XI": "십일"
+      },
+      "target_sha": "844fd7414049202ed35a6bfe11a7cd6987fd22d616cada1ab664265de463bc8a"
+    },
+    "sherlock-holmes:30:0:0": {
+      "forms": {
+        "passage|III.": "삼.",
+        "word|III": "삼"
+      },
+      "target_sha": "f8c27f79b3c0d27534bf7d7fb53370d9cb62a85bdf46de1012aebc74804c0124"
+    },
+    "sherlock-holmes:342:0:12": {
+      "forms": {
+        "passage|그에게 달려가 한참 흥정을 벌인 끝에 보석을 개당 £1000에 되찾았습니다.": "그에게 달려가 한참 흥정을 벌인 끝에 보석을 개당 천 파운드에 되찾았습니다."
+      },
+      "target_sha": "21044ca8793888e525a63e39e5365a02e1d154ccfe7e4f0e78ec100903ed7815"
+    },
+    "sherlock-holmes:342:0:8": {
+      "forms": {
+        "passage|저는 그가 가진 보석을 개당 £1000에 사겠다고 말했습니다.": "저는 그가 가진 보석을 개당 천 파운드에 사겠다고 말했습니다."
+      },
+      "target_sha": "524a88a6c14cc8770e0e831fc147cae6b2e3293d8293f76f66069615ba4109bb"
+    },
+    "sherlock-holmes:344:0:0": {
+      "forms": {
+        "passage|XII.": "십이.",
+        "word|XII": "십이"
+      },
+      "target_sha": "81c75202fba1ee230ed09b0a1e2cb266f94c2685dd91cce7a363f592874342a8"
+    },
+    "sherlock-holmes:34:0:0": {
+      "forms": {
+        "passage|II.": "이.",
+        "word|II": "이"
+      },
+      "target_sha": "c7e15ed5d6855b3d9c4d1d9c8df86084dd7b9012db5a79f92d626c17e0c445fc"
+    },
+    "sherlock-holmes:65:0:0": {
+      "forms": {
+        "passage|III.": "삼.",
+        "word|III": "삼"
+      },
+      "target_sha": "f8c27f79b3c0d27534bf7d7fb53370d9cb62a85bdf46de1012aebc74804c0124"
+    },
+    "sherlock-holmes:8:8:18": {
+      "forms": {
+        "passage|작은 ‘t’가 붙은 ‘G’는 ‘Gesellschaft’를 뜻하는데, 독일어로 ‘회사’라는 말이지.": "작은 ‘티’가 붙은 ‘지’는 ‘게젤샤프트’를 뜻하는데, 독일어로 ‘회사’라는 말이지.",
+        "word|Gesellschaft’를": "게젤샤프트’를"
+      },
+      "target_sha": "ba98dd14ae67345a6c63e61378fae3f6038354a854fdc83497ad053565200a32"
+    },
+    "sherlock-holmes:8:8:19": {
+      "forms": {
+        "passage|우리말의 ‘Co.’처럼 흔히 쓰는 약자야. 물론 ‘P’는 ‘Papier’를 뜻하고.": "우리말의 ‘씨 오’처럼 흔히 쓰는 약자야. 물론 ‘피’는 ‘파피어’를 뜻하고.",
+        "word|Co": "씨 오",
+        "word|Papier’를": "파피어’를"
+      },
+      "target_sha": "dcf7497994e18bf598639ed6630b64c9f2eb7deeaca5269f9c3581078fc4eed9"
+    },
+    "sherlock-holmes:8:8:20": {
+      "forms": {
+        "passage|이제 ‘Eg’를 살펴보세.": "이제 ‘이 지’를 살펴보세.",
+        "word|Eg’를": "이 지’를"
+      },
+      "target_sha": "f95e1d8dedce89f7240f4786dace92905feb80301df5ee23be306fb2afeefdb2"
+    },
+    "sherlock-holmes:90:0:0": {
+      "forms": {
+        "passage|IV.": "사.",
+        "word|IV": "사"
+      },
+      "target_sha": "042bf14ef0ebc2b8f29436c42ed32592d55e6c559e473dad955da5ef0c302db3"
+    },
+    "the-great-gatsby:106:0:0": {
+      "forms": {
+        "passage|VII": "칠",
+        "word|VII": "칠"
+      },
+      "target_sha": "41bea372966c972f437fa98bac0e5b2d46f7a5f8609bc7fb1eedf1b8c3f055a5"
+    },
+    "the-great-gatsby:128:5:14": {
+      "forms": {
+        "passage|“M-a-v—” 순경이 말했다. “—o—”": "“엠 에이 브이—” 순경이 말했다. “—오—”",
+        "word|M-a-v": "엠 에이 브이"
+      },
+      "target_sha": "29eb02d76b486d7343a85d36bb70e86a1535c258e26f1f32dc3abe2554b029db"
+    },
+    "the-great-gatsby:128:6:15": {
+      "forms": {
+        "passage|“아니, r—” 그 남자가 고쳐 말했다. “M-a-v-r-o—”": "“아니, 알—” 그 남자가 고쳐 말했다. “엠 에이 브이 알 오—”",
+        "word|M-a-v-r-o": "엠 에이 브이 알 오"
+      },
+      "target_sha": "37ef0ab24cf6a81f4d32b7fc5ba3211a1f1df2e82e534733532da56802e64c1e"
+    },
+    "the-great-gatsby:135:0:0": {
+      "forms": {
+        "passage|VIII": "팔",
+        "word|VIII": "팔"
+      },
+      "target_sha": "2e1a3a69796bfe6fab63b81b55ed913f1597459886f62a1d2824fd100eba871c"
+    },
+    "the-great-gatsby:151:0:0": {
+      "forms": {
+        "passage|IX": "구",
+        "word|IX": "구"
+      },
+      "target_sha": "5eb1f0f9433a0b6f61dd40a6c4369a77cbeaa0a98402d5b4f1add182dd7f4e23"
+    },
+    "the-great-gatsby:23:0:0": {
+      "forms": {
+        "passage|II": "이",
+        "word|II": "이"
+      },
+      "target_sha": "2e561ff2355c06484efc416619b5b7f7fc055acdb4e5b6db7a4bc0a5016b19e3"
+    },
+    "the-great-gatsby:2:0:0": {
+      "forms": {
+        "passage|I": "일",
+        "word|I": "일"
+      },
+      "target_sha": "a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c"
+    },
+    "the-great-gatsby:2:3:6": {
+      "forms": {
+        "passage|대부분의 속내 고백은 내가 바라지 않은 것이었다. 가까운 고백이 곧 터져 나올 듯하다는 걸 unmistakable한 징후로 알아차리면, 나는 자주 잠든 척하거나, 딴생각에 빠진 척하거나, 적대적인 농담을 하곤 했다. 젊은이들의 은밀한 고백은, 아니 적어도 그들이 그런 고백을 표현하는 말은 대개 남의 것을 베낀 데다 뻔한 억압으로 얼룩져 있기 때문이다.": "대부분의 속내 고백은 내가 바라지 않은 것이었다. 가까운 고백이 곧 터져 나올 듯하다는 걸 언미스테이커블한 징후로 알아차리면, 나는 자주 잠든 척하거나, 딴생각에 빠진 척하거나, 적대적인 농담을 하곤 했다. 젊은이들의 은밀한 고백은, 아니 적어도 그들이 그런 고백을 표현하는 말은 대개 남의 것을 베낀 데다 뻔한 억압으로 얼룩져 있기 때문이다.",
+        "word|unmistakable한": "언미스테이커블한"
+      },
+      "target_sha": "e8b5fc1dbb9356f6f0632ba0fe612f711e6bee664ad7a8d875bab74ab600c2a7"
+    },
+    "the-great-gatsby:39:0:0": {
+      "forms": {
+        "passage|III": "삼",
+        "word|III": "삼"
+      },
+      "target_sha": "399dbc8659309a249da966067c99d646aca9aa7868a5962559b64f15f5e99005"
+    },
+    "the-great-gatsby:59:0:0": {
+      "forms": {
+        "passage|IV": "사",
+        "word|IV": "사"
+      },
+      "target_sha": "2c65a48513a36d846e69232a88c404b4d44b99d846cd1fc598b08e95c0a75b9a"
+    },
+    "the-great-gatsby:78:0:0": {
+      "forms": {
+        "passage|V": "오",
+        "word|V": "오"
+      },
+      "target_sha": "de5a6f78116eca62d7fc5ce159d23ae6b889b365a1739ad2cf36f925a140d0cc"
+    },
+    "the-great-gatsby:92:0:0": {
+      "forms": {
+        "passage|VI": "육",
+        "word|VI": "육"
+      },
+      "target_sha": "dc7b94e12cffc1d23c55f1f9bf77857827d2148f12a8f010df361e3b2db05533"
+    },
+    "tour-du-monde:100:0:0": {
+      "forms": {
+        "passage|XV": "십오",
+        "word|XV": "십오"
+      },
+      "target_sha": "cddc3895eb025399ffa7ea885ad307323375c0892660ee787d82992f75bfb23f"
+    },
+    "tour-du-monde:108:0:0": {
+      "forms": {
+        "passage|XVI": "십육",
+        "word|XVI": "십육"
+      },
+      "target_sha": "fa39a7be5a69ca50404ba06e1b4139bd4c6c1ed63d0b82f5618172b1d7d8cd5b"
+    },
+    "tour-du-monde:108:2:2": {
+      "forms": {
+        "passage|랭군호는 중국과 일본 해역을 운항하는 동양반도회사가 운용하는 정기선 가운데 하나로, 철제 선체에 프로펠러를 단 증기선이었다. 총톤수는 1,770톤이었고 명목 출력은 400마력이었다.": "랭군호는 중국과 일본 해역을 운항하는 동양반도회사가 운용하는 정기선 가운데 하나로, 철제 선체에 프로펠러를 단 증기선이었다. 총톤수는 1,770톤이었고 명목 출력은 사백 마력이었다.",
+        "word|400마력이었다": "사백 마력이었다"
+      },
+      "target_sha": "fe4f1fd79d4dd53427e37bbe3941dd186af0544e2c1aa7636097077d87382a4a"
+    },
+    "tour-du-monde:115:0:0": {
+      "forms": {
+        "passage|XVII": "십칠",
+        "word|XVII": "십칠"
+      },
+      "target_sha": "c189ff843bc4a93e6fedc9cf4c26d798e80d1c10b507e2ae61a68cfb17b0fe54"
+    },
+    "tour-du-monde:11:0:0": {
+      "forms": {
+        "passage|II": "이",
+        "word|II": "이"
+      },
+      "target_sha": "2e561ff2355c06484efc416619b5b7f7fc055acdb4e5b6db7a4bc0a5016b19e3"
+    },
+    "tour-du-monde:123:0:0": {
+      "forms": {
+        "passage|XVIII": "십팔",
+        "word|XVIII": "십팔"
+      },
+      "target_sha": "e3afba59d1ce00b693b77c38dd47cde01ac81bb671e70416cc31f662758e312c"
+    },
+    "tour-du-monde:129:0:0": {
+      "forms": {
+        "passage|XIX": "십구",
+        "word|XIX": "십구"
+      },
+      "target_sha": "af4b27c0cefadc973cf5fa5a9214b614556c83806cfefb182569ac565903193a"
+    },
+    "tour-du-monde:138:0:0": {
+      "forms": {
+        "passage|XX": "이십",
+        "word|XX": "이십"
+      },
+      "target_sha": "ecc76c19c9f3c5108773d6c3a18a6c25c9bf1131c4e250b71213274e3b2b5d08"
+    },
+    "tour-du-monde:145:0:0": {
+      "forms": {
+        "passage|XXI": "이십일",
+        "word|XXI": "이십일"
+      },
+      "target_sha": "529455afadaf8eeeba4d3a57cd520247d51a47e4a556bc9750ddce83794e6b1b"
+    },
+    "tour-du-monde:156:0:0": {
+      "forms": {
+        "passage|XXII": "이십이",
+        "word|XXII": "이십이"
+      },
+      "target_sha": "df2199c6bea2e1fc74e009bb062957326bb3a128a7e3bd2f7acad0ebb53dcf2b"
+    },
+    "tour-du-monde:165:0:0": {
+      "forms": {
+        "passage|XXIII": "이십삼",
+        "word|XXIII": "이십삼"
+      },
+      "target_sha": "bf287a8a944d37a8a5e747d90753f837504d79bbf7280c6c7cb623797e86afe1"
+    },
+    "tour-du-monde:174:0:0": {
+      "forms": {
+        "passage|XXIV": "이십사",
+        "word|XXIV": "이십사"
+      },
+      "target_sha": "c967d1e79198bab0a58e8c80279965f5790efe25895333dba7ed6ff64c2caf67"
+    },
+    "tour-du-monde:17:0:0": {
+      "forms": {
+        "passage|III": "삼",
+        "word|III": "삼"
+      },
+      "target_sha": "399dbc8659309a249da966067c99d646aca9aa7868a5962559b64f15f5e99005"
+    },
+    "tour-du-monde:182:0:0": {
+      "forms": {
+        "passage|XXV": "이십오",
+        "word|XXV": "이십오"
+      },
+      "target_sha": "5971054e28e0c9731f08b9d1433721b9f4bb362b7b442d9436f5420f0423ff77"
+    },
+    "tour-du-monde:190:0:0": {
+      "forms": {
+        "passage|XXVI": "이십육",
+        "word|XXVI": "이십육"
+      },
+      "target_sha": "1af14e082277517235357e60c9ef0b679cddf17216f0b27fc042e7796ec0f0c0"
+    },
+    "tour-du-monde:198:0:0": {
+      "forms": {
+        "passage|XXVII": "이십칠",
+        "word|XXVII": "이십칠"
+      },
+      "target_sha": "2bb1c025ac256acca7384a2b056054d801bdecdadf1eabd0b9caa9d8a2c261fc"
+    },
+    "tour-du-monde:207:0:0": {
+      "forms": {
+        "passage|XXVIII": "이십팔",
+        "word|XXVIII": "이십팔"
+      },
+      "target_sha": "336364116d49ae4e97f05c6d9f6dce585ab4927df1d87cc08905920f474c3b59"
+    },
+    "tour-du-monde:209:0:4": {
+      "forms": {
+        "passage|분명 우연히 대령 프로ctor가 이 열차에 타게 된 것뿐이었지만, 어쨌든 그는 그곳에 있었고, 필리어스 포그가 자신의 적수를 알아보는 일만은 무슨 수를 써서라도 막아야 했다.": "분명 우연히 대령 프록터가 이 열차에 타게 된 것뿐이었지만, 어쨌든 그는 그곳에 있었고, 필리어스 포그가 자신의 적수를 알아보는 일만은 무슨 수를 써서라도 막아야 했다.",
+        "word|프로ctor가": "프록터가"
+      },
+      "target_sha": "8fd5d369ee3202a9254132742f6afcc17587fe443c7546e48c22d17df145022b"
+    },
+    "tour-du-monde:209:2:6": {
+      "forms": {
+        "passage|“프로ctor가 열차에 타고 있어요!": "“프록터가 열차에 타고 있어요!",
+        "word|프로ctor가": "프록터가"
+      },
+      "target_sha": "705909b65db8354883357287455c67f896a701891294aa5c2b352ecd156aa622"
+    },
+    "tour-du-monde:209:4:13": {
+      "forms": {
+        "passage|그러니 대령 프로ctor를 보게 되면, 우리는 끔찍한 결과를 불러올지도 모를 대결을 막을 수 없을 겁니다.": "그러니 대령 프록터를 보게 되면, 우리는 끔찍한 결과를 불러올지도 모를 대결을 막을 수 없을 겁니다.",
+        "word|프로ctor를": "프록터를"
+      },
+      "target_sha": "efcb0c3e305d75fc5a4a212a7916f70afd40793d42e68dfc13fa89532e21948e"
+    },
+    "tour-du-monde:218:0:0": {
+      "forms": {
+        "passage|XXIX": "이십구",
+        "word|XXIX": "이십구"
+      },
+      "target_sha": "c0c9cc64bf5f16acfaf830aadc1b2487dc9166041d4af67d11b2ea1256d6df08"
+    },
+    "tour-du-monde:227:0:0": {
+      "forms": {
+        "passage|XXX": "삼십",
+        "word|XXX": "삼십"
+      },
+      "target_sha": "9b38b8f5877f2395b4361c1f68c059078ee9c0c8b0cbb22c97d2906e011e40a3"
+    },
+    "tour-du-monde:236:0:0": {
+      "forms": {
+        "passage|XXXI": "삼십일",
+        "word|XXXI": "삼십일"
+      },
+      "target_sha": "803465c5bc9731d5a244e98e5bca9b2c17ac273b2e2f1dab8fd03ef2a0dc17de"
+    },
+    "tour-du-monde:245:0:0": {
+      "forms": {
+        "passage|XXXII": "삼십이",
+        "word|XXXII": "삼십이"
+      },
+      "target_sha": "7ad584bbb55ace0324d97366a513b14c9595af9d9bfe12485d16baa69bfd80e0"
+    },
+    "tour-du-monde:250:0:0": {
+      "forms": {
+        "passage|XXXIII": "삼십삼",
+        "word|XXXIII": "삼십삼"
+      },
+      "target_sha": "1ad0ddc322be914c9022687d43cebe227a160293a00452d8b5ecf189da71ae9b"
+    },
+    "tour-du-monde:260:0:0": {
+      "forms": {
+        "passage|XXXIV": "삼십사",
+        "word|XXXIV": "삼십사"
+      },
+      "target_sha": "08282b2008f87c38bf61bfa4d54840b1c6e5b9f373e13bf02ad2e9d241a13844"
+    },
+    "tour-du-monde:264:0:0": {
+      "forms": {
+        "passage|XXXV": "삼십오",
+        "word|XXXV": "삼십오"
+      },
+      "target_sha": "bb87c8e014926c830f0d2f29f97f27b1e0fa8f5e24145d56d7689b121d772855"
+    },
+    "tour-du-monde:26:0:0": {
+      "forms": {
+        "passage|IV": "사",
+        "word|IV": "사"
+      },
+      "target_sha": "2c65a48513a36d846e69232a88c404b4d44b99d846cd1fc598b08e95c0a75b9a"
+    },
+    "tour-du-monde:270:0:0": {
+      "forms": {
+        "passage|XXXVI": "삼십육",
+        "word|XXXVI": "삼십육"
+      },
+      "target_sha": "34e23413de516f128a6d2e3450e2361a115f0d1b638ea9c20510cbd6ca871153"
+    },
+    "tour-du-monde:275:0:0": {
+      "forms": {
+        "passage|XXXVII": "삼십칠",
+        "word|XXXVII": "삼십칠"
+      },
+      "target_sha": "dd88f77dfb6c70e751f8aadc1a1b4f00fc96239c8c645e933a2b7209808894bf"
+    },
+    "tour-du-monde:30:0:0": {
+      "forms": {
+        "passage|V": "오",
+        "word|V": "오"
+      },
+      "target_sha": "de5a6f78116eca62d7fc5ce159d23ae6b889b365a1739ad2cf36f925a140d0cc"
+    },
+    "tour-du-monde:35:0:0": {
+      "forms": {
+        "passage|VI": "육",
+        "word|VI": "육"
+      },
+      "target_sha": "dc7b94e12cffc1d23c55f1f9bf77857827d2148f12a8f010df361e3b2db05533"
+    },
+    "tour-du-monde:35:3:3": {
+      "forms": {
+        "passage|10월 9일 수요일 오전 11시, 수에즈에서는 동양반도회사의 우편선 몽골리아호가 도착하기를 기다리고 있었다. 철제 선체에 프로펠러와 스파데크 갑판을 갖춘 이 증기선의 총톤수는 2,800톤, 정격 출력은 500마력이었다.": "10월 9일 수요일 오전 11시, 수에즈에서는 동양반도회사의 우편선 몽골리아호가 도착하기를 기다리고 있었다. 철제 선체에 프로펠러와 스파데크 갑판을 갖춘 이 증기선의 총톤수는 2,800톤, 정격 출력은 오백 마력이었다.",
+        "word|500마력이었다": "오백 마력이었다"
+      },
+      "target_sha": "417f1756be2cd017fef00678d5bdc2e30dd27b9dec92f7eeb5691753261ecc73"
+    },
+    "tour-du-monde:3:0:0": {
+      "forms": {
+        "passage|I": "일",
+        "word|I": "일"
+      },
+      "target_sha": "a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c"
+    },
+    "tour-du-monde:41:0:0": {
+      "forms": {
+        "passage|VII": "칠",
+        "word|VII": "칠"
+      },
+      "target_sha": "41bea372966c972f437fa98bac0e5b2d46f7a5f8609bc7fb1eedf1b8c3f055a5"
+    },
+    "tour-du-monde:44:0:0": {
+      "forms": {
+        "passage|VIII": "팔",
+        "word|VIII": "팔"
+      },
+      "target_sha": "2e1a3a69796bfe6fab63b81b55ed913f1597459886f62a1d2824fd100eba871c"
+    },
+    "tour-du-monde:48:0:0": {
+      "forms": {
+        "passage|IX": "구",
+        "word|IX": "구"
+      },
+      "target_sha": "5eb1f0f9433a0b6f61dd40a6c4369a77cbeaa0a98402d5b4f1add182dd7f4e23"
+    },
+    "tour-du-monde:55:0:0": {
+      "forms": {
+        "passage|X": "십",
+        "word|X": "십"
+      },
+      "target_sha": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+    },
+    "tour-du-monde:62:0:0": {
+      "forms": {
+        "passage|XI": "십일",
+        "word|XI": "십일"
+      },
+      "target_sha": "281317f5a54d671f07e300e15e5ca271bc8a5ecee2acbb642ecf8f0c21f0ceeb"
+    },
+    "tour-du-monde:73:2:9": {
+      "forms": {
+        "passage|XII": "십이",
+        "word|XII": "십이"
+      },
+      "target_sha": "89e979f628851dde99311432f4027093fc5f1ff992b926339a76a512f68a2a6d"
+    },
+    "tour-du-monde:82:0:0": {
+      "forms": {
+        "passage|XIII": "십삼",
+        "word|XIII": "십삼"
+      },
+      "target_sha": "1665cfc1eab3813746e0bd3af7c03d8f69978ba7cf3da5302850d6528496343c"
+    },
+    "tour-du-monde:90:0:0": {
+      "forms": {
+        "passage|XIV": "십사",
+        "word|XIV": "십사"
+      },
+      "target_sha": "4b2c561c6b0bc18c8acb8f47266efe27090b040bd582bd6e91b9fc8c536c8fdf"
+    }
+  },
+  "pt": {
+    "jekyll-and-hyde:28:0:0": {
+      "forms": {
+        "passage|Quase um ano depois, no mês de outubro de 18—, Londres foi abalada por um crime de ferocidade singular, que se tornou ainda mais notável devido à elevada posição da vítima.": "Quase um ano depois, no mês de outubro de mil oitocentos e tantos, Londres foi abalada por um crime de ferocidade singular, que se tornou ainda mais notável devido à elevada posição da vítima."
+      },
+      "target_sha": "59eac1bc7015f946e20a8e9f689c98760e99c2a6e6a26b08e145c65343a5bfa9"
+    },
+    "jekyll-and-hyde:53:0:3": {
+      "forms": {
+        "passage|No ano de 18—, o Dr. J. comprou dos senhores M. uma quantidade bastante grande. Agora lhes pede que procurem com o máximo cuidado e, caso ainda reste algo da mesma qualidade, que lhe enviem imediatamente.": "No ano de mil oitocentos e tantos, o Dr. J. comprou dos senhores M. uma quantidade bastante grande. Agora lhes pede que procurem com o máximo cuidado e, caso ainda reste algo da mesma qualidade, que lhe enviem imediatamente."
+      },
+      "target_sha": "6101202a3fd26bf6eed27dee12e5c45a6321c9abe93768ddbdd82e0d235b30cb"
+    },
+    "jekyll-and-hyde:64:2:4": {
+      "forms": {
+        "passage|“10 de dezembro de 18—.": "“Dez de dezembro de mil oitocentos e tantos."
+      },
+      "target_sha": "e2c100ef81923f357a2b3caf4523630e1fe76ffd4a5a9bf16b979cc178f05a5e"
+    },
+    "jekyll-and-hyde:76:0:0": {
+      "break": 132,
+      "forms": {
+        "passage|Nasci no ano de 18—, herdeiro de uma grande fortuna, dotado, além disso, de excelentes talentos, naturalmente inclinado ao trabalho,": "Nasci no ano de mil oitocentos e tantos, herdeiro de uma grande fortuna, dotado, além disso, de excelentes talentos, naturalmente inclinado ao trabalho,"
+      },
+      "target_sha": "6e5134583a4792ecf757f920fc7a21e0ddd88d7afd411fabecec2c1eccf90fd8"
+    },
+    "sherlock-holmes:183:1:6": {
+      "break": 125,
+      "forms": {},
+      "target_sha": "2308b121cb0dcd3d5ff4f4776fd266b94fdac081371de910a29a68eec1f2983c"
+    },
+    "sherlock-holmes:254:1:6": {
+      "forms": {
+        "passage|Minha receita bruta soma £ 27 10 s.": "Minha receita bruta soma vinte e sete libras e dez xelins."
+      },
+      "target_sha": "63fcee1ad931025ba7b4f03452f42607683d0102f3e8074a1525c423bf03121f"
+    },
+    "the-great-gatsby:160:6:10": {
+      "forms": {
+        "passage|riscado] US$ 3,00 por semana": "riscado, três dólares americanos por semana"
+      },
+      "target_sha": "dd879deee254b8bcb914eaf0cc890c82ecead1b2160fd8425aa0a20f28b4bb4b"
+    },
+    "the-great-gatsby:56:0:2": {
+      "forms": {
+        "passage|Depois disso, se a noite estivesse amena, eu passeava pela Madison Avenue, passando pelo velho Murray Hill Hotel, e seguia pela 33rd Street até a Pennsylvania Station.": "Depois disso, se a noite estivesse amena, eu passeava pela Madison Avenue, passando pelo velho Murray Hill Hotel, e seguia pela Rua Trinta e Três até a Pennsylvania Station.",
+        "word|33rd": "trigésima terceira"
+      },
+      "target_sha": "bbcde663f5f98bff14eee9e29be4bc939056cf6947abfde9f478ae34629f26c0"
+    },
+    "arsene-lupin-gentleman-cambrioleur:108:3:4": {
+      "forms": {
+        "passage|Ele consultou a lista telefônica e pediu o número 415.21.": "Ele consultou a lista telefônica e pediu o número quatrocentos e quinze, vinte e um.",
+        "word|415.21": "quatrocentos e quinze, vinte e um"
+      },
+      "target_sha": "05eca86853550a1b8f6038e90acd224f332e138b2efa47d38d4ee9f1095fb050"
+    },
+    "arsene-lupin-gentleman-cambrioleur:172:0:2": {
+      "forms": {
+        "passage|Thibermesnil: 2-6-12.»": "Thibermesnil: dois, seis, doze.»",
+        "word|2-6-12": "dois, seis, doze"
+      },
+      "target_sha": "d34697a68a051d28b926a32c629aee9046f6e9275254f10f9ca1a20c169cbc07"
+    },
+    "arsene-lupin-gentleman-cambrioleur:173:0:0": {
+      "forms": {
+        "passage|O convite foi aceito, despediram-se, e, um instante depois, um Étoile d'Or 20-30 levava Devanne e Velmont pela estrada de Dieppe.": "O convite foi aceito, despediram-se, e, um instante depois, um Étoile d'Or vinte trinta levava Devanne e Velmont pela estrada de Dieppe.",
+        "word|20-30": "vinte trinta"
+      },
+      "target_sha": "72825082110936f84371b87118e8906c43c53f3393b170217dcadfd7c61dbf2b"
+    },
+    "tour-du-monde:262:2:8": {
+      "forms": {
+        "passage|«80º dia, 11h40 da manhã», e esperou.": "«Octogésimo dia, onze horas e quarenta da manhã», e esperou.",
+        "word|80º": "octogésimo"
+      },
+      "target_sha": "f3587a8d8ef1db23b81d8b6aac66c2cd16f720aee2e29d30a85c98c3f13ee741"
+    },
+    "tour-du-monde:43:6:8": {
+      "forms": {
+        "passage|“Chegada a Brindisi, sábado, 5 de outubro, 16h.": "“Chegada a Brindisi, sábado, 5 de outubro, dezesseis horas.",
+        "word|16h": "dezesseis horas"
+      },
+      "target_sha": "c45116b7cdf8ed38db0b8491107f4ff15f52daa8777531ff2e6681bd31c53d23"
+    },
+    "tour-du-monde:43:7:9": {
+      "forms": {
+        "passage|“Embarque no Mongolia, sábado, 17h.": "“Embarque no Mongolia, sábado, dezessete horas.",
+        "word|17h": "dezessete horas"
+      },
+      "target_sha": "92d18f2fb0244cd47ad60fa1f6febd27b3d7492e3e95e3b21d4f1ff91df8557a"
+    },
+    "tour-du-monde:43:8:10": {
+      "forms": {
+        "passage|“Chegada a Suez, quarta-feira, 9 de outubro, 11h.": "“Chegada a Suez, quarta-feira, 9 de outubro, onze horas.",
+        "word|11h": "onze horas"
+      },
+      "target_sha": "6652cc94eeef8ed3f357f63f5295ae937e610b84019f316313e41aa55d1915bf"
+    },
+    "tour-du-monde:43:9:11": {
+      "forms": {
+        "passage|“Total de horas decorridas: 158½, ou seja, em dias: 6 dias e meio.”": "“Total de horas decorridas: cento e cinquenta e oito e meio, ou seja, em dias: 6 dias e meio.”",
+        "word|158½": "cento e cinquenta e oito e meio"
+      },
+      "target_sha": "9b3dec32cc490fb863ad221952e149d2ee640f8cc61417b5919fc941befb6776"
+    },
+    "tour-du-monde:48:4:8": {
+      "forms": {
+        "passage|Companhia das Índias: subtenentes, 7.000 francos; brigadeiros, 60.000; generais, 100.000[1].": "Companhia das Índias: subtenentes, sete mil francos; brigadeiros, sessenta mil; generais, cem mil."
+      },
+      "target_sha": "da5a820ba1b665bcdc80bb326b3f65f99c9570d19a16f1d8c59d0716ca6b223d"
+    },
+    "tour-du-monde:48:5:9": {
+      "forms": {
+        "passage|[1] A remuneração dos funcionários civis é ainda mais elevada.": "A remuneração dos funcionários civis é ainda mais elevada."
+      },
+      "target_sha": "8451dd2f2eb05fb52942b13b0c14daab0f8f36f0a18838c531c28414613cb38b"
+    },
+    "tour-du-monde:71:4:18": {
+      "forms": {
+        "passage|Supondo que o elefante levasse quinze horas para chegar a Allahabad, renderia seiscentas libras (15 000 F) ao proprietário.": "Supondo que o elefante levasse quinze horas para chegar a Allahabad, renderia seiscentas libras (quinze mil francos) ao proprietário.",
+        "word|000": "mil"
+      },
+      "target_sha": "91b1efb6c75c630af71f5c33f7fa6e73ee7733e4fa631b2808ae0db27043e603"
+    }
+  }
+}

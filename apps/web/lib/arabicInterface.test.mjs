@@ -27,7 +27,7 @@ for (const enabled of [true, false]) {
     assert.equal(uiDirection("fr"), "ltr");
     assert.equal(UI_LANGS.includes("ar"), enabled);
     assert.equal(TEXT_LANGS.includes("ar"), enabled);
-    assert.equal(TRANSLATION_LANGS.includes("ar"), false);
+    assert.equal(TRANSLATION_LANGS.includes("ar"), enabled);
   });
 }
 
@@ -52,8 +52,7 @@ test("Arabic setup samples play and keep reciprocal links with every partner", a
   const jiti = load(t, true);
   const { makeSampleSession, sampleAudioClip } = await jiti.import("../app/preview/reading-setup/sampleReader.ts");
   const { sampleAnnotation } = await jiti.import("../app/preview/reading-setup/sampleAnnotations.ts");
-  const { TRANSLATION_LANGS } = await jiti.import("../types/langs.ts");
-  for (const lang of TRANSLATION_LANGS) {
+  for (const lang of ["en", "es", "fr", "de", "it"]) {
     for (const [reading, reference] of [["ar", lang], [lang, "ar"]]) {
       const session = makeSampleSession(reading, reference);
       const { src, tgt, align } = session.alignment;

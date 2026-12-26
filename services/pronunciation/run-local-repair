@@ -1,0 +1,28 @@
+#!/bin/bash
+# One private campaign per directory. Re-running resumes verified receipts.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+src=$PWD
+base="$src/../../work/split-reconciliation/integration"
+name=${1:-repair65}
+[[ "$name" =~ ^repair[a-zA-Z0-9_-]+$ ]] || exit 2
+input=${2:-"$base/integrated"}
+input=$(cd "$input" && pwd)
+mkdir -p "$base/$name"
+cd "$base/$name"
+mkdir -p bundle
+(
+ cd bundle
+ python3 "$src/local_repair.py" prepare "$input"
+ cp "$src/worker.py" "$src/local_repair.py" .
+)
+if [[ -e repair.json ]]; then cmp bundle/repair.json repair.json; else cp bundle/repair.json .; fi
+pin=$(shasum -a 256 repair.json | cut -d' ' -f1)
+export COPYFILE_DISABLE=1
+tar -C bundle -czf - local_repair.py repair.json worker.py | ssh pc "wsl -e bash -lc \"set -e; umask 077; cd ~/work; mkdir -p $name; cd $name; tar xzf -\""
+ssh pc "wsl -e bash -lc \"cd ~/work/$name && nice -n 12 ../audio-first-a2/env/bin/python -u local_repair.py $pin\"" | tee -a generation.log
+ssh pc "wsl -e bash -lc \"cd ~/work/$name && tar czf - audio\"" | tar xzf -
+cd "$src/registry"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+uv run --offline --python 3.11 --with openai-whisper --with av==18.1.1 --with sqlalchemy --with pyloudnorm --with soundfile --with scipy --with numpy==2.4.6 python check_local_repair.py "$base/$name" "$input"

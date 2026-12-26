@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$(dirname "$0")"
+dest=../../../outputs/audio-registry/consolidated/mfa-only/review.csv
+./local-db --csv -q -c "
+SELECT q.book,q.page,q.lang,q.voice,q.par,e.mode,entry->>0 AS lo,entry->>1 AS hi,
+       entry->>2 AS category,entry->>3 AS reason,
+       coalesce(item->>'text',s.mapping->>'source_sha') AS request,
+       coalesce(item->'take',item->'parent')->>0 AS campaign,
+       coalesce(item->'take',item->'parent')->>1 AS job,
+       coalesce(item->'take',item->'parent')->>2 AS master
+FROM audio_quality q JOIN audio_current_selection s USING(batch,book,lang,voice,page,par)
+CROSS JOIN LATERAL jsonb_each(q.decisions) e(mode,items)
+CROSS JOIN LATERAL jsonb_array_elements(e.items) WITH ORDINALITY AS j(entry,n)
+CROSS JOIN LATERAL (SELECT CASE WHEN e.mode='paragraph' THEN s.mapping->'paragraph'
+                               ELSE s.mapping->(e.mode||'s')->(j.n::int-1) END AS item) t
+WHERE q.policy='mfa-only-dual-v2' AND entry->>2 IN ('uncertain','failed')
+ORDER BY q.book,q.lang,q.voice,q.page,q.par,e.mode,j.n" > "$dest.tmp"
+mv "$dest.tmp" "$dest"
+echo "$dest"

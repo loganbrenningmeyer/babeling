@@ -153,6 +153,7 @@ export const ar = {
     listen: {
       settings: "إعدادات الاستماع",
       speed: "سرعة التشغيل",
+      voice: { heading: "الصوت", female: "أنثى", male: "ذكر" },
       toggle: "استماع",
       heading: { click: "انقر للاستماع", tap: "المس للاستماع" },
       instruction: "حدّد النص للاستماع إليه",

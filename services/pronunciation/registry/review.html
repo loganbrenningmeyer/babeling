@@ -1,0 +1,204 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Babeling · Audio review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#173f37;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1160px;width:93%;margin:auto;padding-bottom:36px}
+header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,nav,.spread{justify-content:space-between}
+header{padding:19px 0;border-bottom:1px solid #dadcd4}strong{font:bold 26px Georgia;letter-spacing:-1px}strong:before{content:'◖◗';color:#df7148;letter-spacing:1px;margin-right:9px}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #d9ded5;background:#fffefa;border-radius:10px;padding:9px 13px;cursor:pointer}
+button:hover{background:#edf0e7}button:disabled{opacity:.48;cursor:default}button[aria-pressed=true]{background:#15483d;color:white;border-color:#15483d}
+nav{padding:24px 0}h1{font:44px Georgia;letter-spacing:-1.4px;margin:0}small{color:#577168;font-size:13px}
+section{display:grid;grid-template-columns: minmax(0,1.8fr) minmax(320px,1fr);gap:22px;align-items:start}
+aside,article,.notes{border-radius:20px;background:#fffefa;border:1px solid #e2e2d9;padding:20px;min-width:0}
+article{background:#103f36;color:#fffdf2;padding:27px;border:none}article small{color:#c5dbce}
+b{font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+#quote{font:clamp(25px,2.8vw,35px)/1.34 Georgia;padding:28px 0;min-height:160px;overflow-wrap:anywhere}
+.active{background:#ffb480;color:#103f36;border-radius:4px}
+article button,article select{background:#ffffff09;border-color:#ffffff44}article button:hover{background:#ffffff22}
+article button[aria-pressed=true]{background:#daefd9;color:#143b34}article option{color:#173f37}#play{background:#ffb480;color:#103f36;font-weight:650;min-width:96px;border:0}
+#seek{flex:1;min-width:80px;accent-color:#ffb480;cursor:pointer}time{font:13px monospace}
+.track{margin:22px 0 15px}#source{font-size:13px}.notes{margin-top:16px}.notes button{padding:7px 13px}#flag[aria-pressed=true]{background:#963f23;border-color:#963f23}
+textarea{display:block;resize:vertical;width:100%;margin:14px 0 6px;background:#fafaf6;cursor:text}
+#tabs{display:flex;gap:4px;background:#f1f0ea;padding:4px;border-radius:12px}#tabs button{flex:1;font-size:14px;padding:9px 3px;border:none;background:transparent}
+#tabs [aria-pressed=true]{background:white;color:#15483d;box-shadow:0 1px 4px #18352f20;font-weight:650}
+#list{max-height:490px;overflow:auto;margin-top:8px}#list button{display:grid;grid-template-columns:25px 1fr auto;gap:5px;width:100%;text-align:left;align-items:center;border:none;border-bottom:1px solid #efeee7;border-radius:6px;padding:13px 7px}
+#list [aria-pressed=true]{background:#dfefdf;color:#173f37}#list span{font:12px monospace;color:#61786e}#list em{font:12px system-ui;color:#a14425}
+#filter{font-size:13px;padding:6px}aside .row{margin-top:15px}#page{max-width:100%}
+#save{display:block}#progress{font-variant-numeric:tabular-nums}
+@media(max-width:800px){section{display:flex;flex-direction:column}aside,.left{width:100%}article,.notes,aside{padding:15px}h1{font-size:34px}nav{padding:14px 0}#quote{min-height:0;padding:20px 0}button,select{font-size:14px;padding:8px}#progress{display:none}.row{gap:6px}#list{max-height:320px}#page{width:100%}}
+</style>
+<main>
+<header><strong>Babeling</strong><div class="row"><small id="progress"></small><button id="export">Export reviews ↓</button></div></header>
+<nav><h1>Audio review</h1><select id="page" aria-label="Book and narrator"></select></nav>
+<section>
+<div class="left">
+<article>
+<div class="row spread"><b id="position"></b><select id="speed" aria-label="Speed"><option value=".6">0.6×</option><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option></select></div>
+<div id="quote"></div>
+<div class="row" id="versions"><button id="raw">Original</button><button id="done">Processed</button><button id="both">Play both →</button></div>
+<div class="row track"><button id="play">▶ Play</button><input type="range" id="seek" aria-label="Seek" value="0" min="0" max="1" step=".005"><time>0.0 / —</time></div>
+<div class="row spread"><small id="source" role="status"></small><button id="loop" aria-pressed="false">↻ Loop</button></div>
+</article>
+<div class="notes">
+<div class="row spread"><b>Your review</b><div class="row"><button id="pass">✓ Good</button><button id="flag">⚑ Flag</button><button id="clear">Clear rating</button></div></div>
+<textarea aria-label="Review notes" rows="2" placeholder="What did you hear? Clipped ending, breath, volume change…"></textarea>
+<small id="save">Notes save in this browser. Export a copy to keep them.</small>
+</div>
+</div>
+<aside>
+<div id="tabs"><button>Passages</button><button>Sentences</button><button>Words</button></div>
+<div class="row spread"><select id="filter" aria-label="Review filter"><option value="">All clips</option><option value="new">Unrated</option><option value="flag">Flagged</option><option value="pass">Good</option></select><div class="row"><button id="prev" aria-label="Previous clip">←</button><button id="next" aria-label="Next clip">→</button></div></div>
+<div id="list"></div>
+<small id="pending"></small>
+</aside>
+</section>
+</main>
+<script>
+const {pages,audio}=REVIEW_DATA
+const $=s=>document.querySelector(s), title={pinocchio:'Pinocchio','alice-in-wonderland':'Alice in Wonderland'}
+const storageKey='babeling.registry.review.v1'
+let reviews={},p,mode=0,clips=[],item,player,raw=false,compare=false,frame,repeat=false
+try{reviews=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch{}
+function pressed(el,v){el.setAttribute('aria-pressed',String(v))}
+pages.forEach((d,i)=>$('#page').add(new Option((title[d.book]||d.book)+' · p. '+d.page+' · '+d.voice,i)))
+function collect(){
+  p=pages[$('#page').selectedIndex]
+  clips=[]
+  let missing=0
+  for(const s of p.spans){
+    const chars=Array.from(s.text)
+    function add(id,clip,lo,hi,words,context=false){
+      if(!clip){missing++;return}
+      const asset=p.assets[id]
+      const text=chars.slice(lo,hi).join('')
+      clips.push({key:[p.book,p.page,p.voice,p.recipe,mode,s.tokens[0],lo,clip.sha].join('/'),text,clip,master:asset.master,
+        context,passage:s.text,lo,words,number:clips.length+1,tokens:s.tokens})
+    }
+    const media=p.assets[s.audio]?.media
+    if(mode===0)add(s.audio,media?.full,0,chars.length,s.words)
+    if(mode===1){
+      const bounds=[0,...s.breaks,s.words.length]
+      for(let i=0;i<bounds.length-1;i++)add(s.audio,s.breaks.length?media?.sentences[i]:media?.full,s.cuts[i],s.cuts[i+1],s.words.slice(bounds[i],bounds[i+1]),!!s.breaks.length)
+    }
+    if(mode===2)for(const w of s.words)add(w.audio,p.assets[w.audio]?.media?.full,...w.chars,[w])
+  }
+  $('#pending').textContent=missing?missing+' unavailable on this page. Showing encoded clips only.':'All clips available.'
+  Array.from($('#tabs').children).forEach((el,i)=>pressed(el,i===mode))
+  select(visible()[0])
+}
+function visible(){
+  const f=$('#filter').value
+  return clips.filter(c=>!f||(reviews[c.key]?.rating||'new')===f)
+}
+function list(){
+  const rows=visible()
+  const root=$('#list')
+  root.replaceChildren()
+  for(const c of rows){
+    const button=document.createElement('button')
+    button.lang=p.lang
+    const n=document.createElement('span'),mark=document.createElement('em')
+    n.textContent=String(c.number).padStart(2,'0')
+    mark.textContent=({pass:'✓',flag:'⚑'})[reviews[c.key]?.rating]||''
+    button.append(n,c.text.trim(),mark)
+    pressed(button,c===item)
+    button.onclick=()=>select(c,true)
+    root.append(button)
+  }
+  if(!rows.length)root.textContent='No matching clips.'
+  $('#prev').disabled=!rows.length
+  $('#next').disabled=!rows.length
+  $('#progress').textContent=clips.filter(c=>reviews[c.key]?.rating).length+' of '+clips.length+' rated'
+  pressed($('#pass'),reviews[item?.key]?.rating==='pass')
+  pressed($('#flag'),reviews[item?.key]?.rating==='flag')
+}
+function stop(){
+  cancelAnimationFrame(frame)
+  if(player){player.pause();player.onended=null;player=null}
+  $('#play').textContent='▶ Play'
+}
+function select(c,autoplay=false){
+  stop();item=c;compare=false
+  list()
+  $('textarea').value=reviews[c?.key]?.note||''
+  for(const el of document.querySelectorAll('article button,.notes button,textarea,#seek'))el.disabled=!c
+  if(!c){$('#quote').textContent='Choose a different filter or category.';$('#position').textContent='No selection';$('#source').textContent='';$('time').textContent='—';$('#seek').value=0;return}
+  $('#position').textContent=['Passage','Sentence','Word'][mode]+' '+c.number+' / '+clips.length
+  const selected=$('#list [aria-pressed=true]')
+  if(selected)$('#list').scrollTop=selected.offsetTop-$('#list').firstElementChild.offsetTop-90
+  load(false,autoplay)
+}
+function load(original,autoplay=true){
+  stop();raw=original
+  const c=item,el=$('#quote')
+  el.lang=p.lang
+  el.replaceChildren()
+  const context=raw&&c.context
+  const chars=Array.from(context?c.passage:c.text)
+  let pos=0
+  if(!raw)for(const w of c.words){
+    const [start,end]=w.chars.map(v=>v-c.lo)
+    const token=document.createElement('span')
+    token.textContent=chars.slice(start,end).join('')
+    el.append(chars.slice(pos,start).join(''),token)
+    pos=end
+  }
+  el.append(chars.slice(pos).join(''))
+  const tokens=el.querySelectorAll('span')
+  pressed($('#raw'),raw);pressed($('#done'),!raw);pressed($('#both'),compare)
+  $('#raw').textContent=c.context?'Original passage':'Original'
+  $('#source').textContent=raw?(context?'FLAC · full passage for context':'FLAC · original take'):'AAC → WAV · '+(c.context?'sentence cut':'processed')
+  const a=player=new Audio(audio[raw?c.master:c.clip.sha])
+  a.playbackRate=Number($('#speed').value)
+  a.loop=repeat&&!compare
+  const seek=$('#seek')
+  function tick(){
+    if(a!==player)return
+    seek.max=a.duration||1
+    seek.value=a.currentTime
+    $('time').textContent=a.currentTime.toFixed(1)+' / '+(a.duration?a.duration.toFixed(1)+'s':'—')
+    const i=a.ended?-1:c.clip.starts.findLastIndex(t=>t<=a.currentTime*p.rate)
+    tokens.forEach((t,j)=>t.classList.toggle('active',j===i&&!raw&&(!a.paused||a.currentTime>0)))
+    cancelAnimationFrame(frame)
+    if(!a.paused)frame=requestAnimationFrame(tick)
+  }
+  a.onloadedmetadata=a.onseeked=tick
+  a.onplay=()=>{if(a===player){$('#play').textContent='Ⅱ Pause';tick()}}
+  a.onpause=()=>{if(a===player){$('#play').textContent='▶ Play';tick()}}
+  a.onended=()=>{if(compare&&raw){compare=false;load(false)}else tick()}
+  a.onerror=()=>{if(player===a)$('#source').textContent='Playback failed. Reload the review page to retry.'}
+  tick()
+  if(autoplay)start()
+}
+function start(){const a=player;a.play().catch(()=>{if(player===a)$('#source').textContent='Press Play to retry.'})}
+$('#seek').oninput=e=>player.currentTime=Number(e.target.value)
+$('#speed').onchange=e=>{if(player)player.playbackRate=Number(e.target.value)}
+$('#play').onclick=()=>player.paused?start():player.pause()
+$('#loop').onclick=()=>{repeat=!repeat;pressed($('#loop'),repeat);player.loop=repeat&&!compare}
+$('#raw').onclick=()=>{compare=false;load(true)}
+$('#done').onclick=()=>{compare=false;load(false)}
+$('#both').onclick=()=>{compare=true;load(true)}
+function move(delta){
+  const rows=visible(),i=rows.indexOf(item)
+  if(rows.length)select(rows[(i<0?0:(i+delta+rows.length)%rows.length)],true)
+}
+$('#prev').onclick=()=>move(-1)
+$('#next').onclick=()=>move(1)
+$('#filter').onchange=()=>select(visible()[0])
+$('#page').onchange=collect
+Array.from($('#tabs').children).forEach((el,i)=>el.onclick=()=>{mode=i;collect()})
+function save(rating){
+  reviews[item.key]={book:p.book,page:p.page,voice:p.voice,recipe:p.recipe,kind:['passage','sentence','word'][mode],text:item.text.trim(),tokens:item.tokens,offset:item.lo,master:item.master,sha:item.clip.sha,rating,note:$('textarea').value,updated:new Date().toISOString()}
+  try{localStorage.setItem(storageKey,JSON.stringify(reviews));$('#save').textContent='Saved in this browser. Export a copy to keep it.'}
+  catch{$('#save').textContent='Browser storage unavailable. Export before closing.'}
+  list()
+}
+for(const id of ['pass','flag','clear'])$('#'+id).onclick=()=>save(id==='clear'?null:id)
+$('textarea').oninput=()=>save(reviews[item.key]?.rating)
+$('#export').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(reviews),null,2)],{type:'application/json'}))
+  a.download='babeling-audio-reviews.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+collect()
+</script></html>

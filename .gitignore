@@ -38,3 +38,26 @@ work/
 /outputs/audio-first/
 /outputs/audio-first-rehearsal/
 !/services/pronunciation/README.md
+
+/outputs/audio-sentence-24/
+
+# Generated occurrence report contains source text
+/outputs/audio-registry/quarantine-review.csv
+/outputs/audio-registry/quarantine-review.tmp
+
+# Private PostgreSQL data, controller snapshots and receipt verification cache
+/outputs/audio-registry/consolidated/
+
+/outputs/pronunciation-v2/
+
+# Generated audio, databases and reports. Files already tracked stay tracked.
+/outputs/
+# Partial local copies of this repository
+/src/
+/babeling-catalog-favorites.json
+
+# Keep project documentation despite the *.md rule above
+!/PRODUCTION_PLAN.md
+!/docs/**/*.md
+!/services/pronunciation/**/*.md
+
